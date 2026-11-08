@@ -22,7 +22,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-/.agents
 /.zed
 /.codex
 /.claude
@@ -34,3 +33,6 @@ opencode.json
 
 # Credential files (keystores, private keys, etc.)
 /credentials/
+
+# Edge Node runtime
+/edge/
