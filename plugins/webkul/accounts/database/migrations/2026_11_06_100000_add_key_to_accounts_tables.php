@@ -77,7 +77,7 @@ return new class extends Migration
             Schema::table($tableName, function (Blueprint $table) {
                 $table->string('key')->nullable()->index();
 
-                $table->unique(['company_id', 'key']);
+                $table->unique(['key', 'company_id']);
             });
         }
 
@@ -102,7 +102,7 @@ return new class extends Migration
         foreach (['accounts_journals', 'accounts_tax_groups'] as $tableName) {
             if (Schema::hasColumn($tableName, 'key')) {
                 Schema::table($tableName, function (Blueprint $table) {
-                    $table->dropUnique(['company_id', 'key']);
+                    $table->dropUnique(['key', 'company_id']);
 
                     $table->dropIndex(['key']);
 

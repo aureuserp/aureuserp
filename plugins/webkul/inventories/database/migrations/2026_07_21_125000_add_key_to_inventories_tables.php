@@ -22,7 +22,7 @@ return new class extends Migration
             Schema::table($tableName, function (Blueprint $table) use ($tableName) {
                 $table->string('key')->nullable()->index();
 
-                $table->unique(['company_id', 'warehouse_id', 'key'], $tableName.'_key_unique');
+                $table->unique(['key', 'company_id', 'warehouse_id'], $tableName.'_key_unique');
             });
         }
 
