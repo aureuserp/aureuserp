@@ -393,6 +393,10 @@ class MoveLine extends Model implements Sortable
             return;
         }
 
+        if ($this->exists && $this->account_id && $this->parent_state === MoveState::POSTED) {
+            return;
+        }
+
         $accountId = null;
 
         switch ($this->display_type) {
@@ -458,6 +462,10 @@ class MoveLine extends Model implements Sortable
                 break;
 
             default:
+                if ($this->account_id) {
+                    break;
+                }
+
                 $previousAccounts = MoveLine::where('move_id', $this->move->id)
                     ->where('display_type', $this->display_type)
                     ->whereNotNull('account_id')
