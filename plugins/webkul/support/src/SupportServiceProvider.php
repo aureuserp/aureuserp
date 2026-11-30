@@ -4,6 +4,7 @@ namespace Webkul\Support;
 
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
+use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
@@ -25,12 +26,13 @@ use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
 use Webkul\Support\Support\VersionedCss;
 use Webkul\Support\Traits\HasFilamentDefaults;
+use Webkul\Support\Traits\HasPanelCustomization;
 use Webkul\Support\Traits\HasRouterMacros;
 use Webkul\Support\Traits\HasRtlSupport;
 
 class SupportServiceProvider extends PackageServiceProvider
 {
-    use HasFilamentDefaults;
+    use HasFilamentDefaults, HasPanelCustomization;
     use HasRouterMacros;
     use HasRtlSupport;
 
@@ -157,6 +159,7 @@ class SupportServiceProvider extends PackageServiceProvider
 
         FilamentAsset::register([
             VersionedCss::make('support', __DIR__.'/../resources/dist/support.css'),
+            Js::make('dashboard-charts', __DIR__.'/../resources/js/dashboard-charts.js'),
         ], 'support');
 
         $this->registerFilamentDefaults();
@@ -184,6 +187,8 @@ class SupportServiceProvider extends PackageServiceProvider
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(SupportPlugin::make());
         });
+
+        $this->registerPanelCustomization();
 
         $this->app->scoped(CompanyContext::class);
 

@@ -2,9 +2,11 @@
 
 use ArPHP\I18N\Arabic;
 use Filament\Forms\Components\Field;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Number;
 use Webkul\Security\Settings\CurrencySettings;
 use Webkul\Support\Database\Dialects\DatabaseDialect;
@@ -471,5 +473,56 @@ if (! function_exists('allowed_company_ids')) {
     function allowed_company_ids(): array
     {
         return app(CompanyContext::class)->allowedIds();
+    }
+}
+
+if (! function_exists('acting_as')) {
+    function acting_as(?Authenticatable $actor, Closure $callback): mixed
+    {
+        if (! $actor) {
+            return $callback();
+        }
+
+        $guard = Auth::guard();
+
+        $previous = $guard->user();
+
+        $guard->setUser($actor);
+
+        app()->forgetInstance(CompanyContext::class);
+
+        try {
+            return $callback();
+        } finally {
+            $previous ? $guard->setUser($previous) : $guard->forgetUser();
+
+            app()->forgetInstance(CompanyContext::class);
+        }
+    }
+}
+
+if (! function_exists('compact_money')) {
+    /**
+     * Abbreviate a money amount to a compact, locale-aware form (for example $786K, ₹7.9L, ¥79万).
+     */
+    function compact_money(float $amount, ?string $currency = null): string
+    {
+        $currency ??= default_currency_code();
+
+        $locale = config('app.locale');
+
+        if (SupportServiceProvider::isRtl()) {
+            $locale = 'en';
+        } elseif (! str_contains($locale, '-u-nu-')) {
+            $locale .= '-u-nu-latn';
+        }
+
+        $formatted = MessageFormatter::formatMessage(
+            $locale,
+            '{0, number, :: compact-short currency/'.$currency.'}',
+            [$amount],
+        );
+
+        return $formatted !== false ? $formatted : money($amount, $currency);
     }
 }

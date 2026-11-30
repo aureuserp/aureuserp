@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use Webkul\Account\Casts\CompanyProperty;
 use Webkul\Account\Enums\AccountType;
+use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Facades\Tax as TaxFacade;
 use Webkul\Account\Filament\Resources\PartnerResource\Schemas\AccountPartnerSchema;
@@ -28,7 +29,9 @@ use Webkul\Account\Models\PaymentTerm;
 use Webkul\Account\Models\ProductCompanyAccount;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Observers\CompanyObserver;
+use Webkul\Account\Services\PostingValidatorRegistry;
 use Webkul\Account\Settings\DefaultAccountSettings;
+use Webkul\Account\Support\Posting\PostingClock;
 use Webkul\Chatter\Services\ChatterCleanupService;
 use Webkul\Partner\Filament\Resources\PartnerResource\Support\PartnerSchemaRegistry;
 use Webkul\Partner\Models\Partner;
@@ -126,6 +129,7 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_07_30_120000_create_products_category_company_accounts_table',
                 '2026_07_30_120001_create_partners_partner_company_properties_table',
                 '2026_08_03_130000_seed_accounts_sequences',
+                '2026_10_22_100000_add_source_document_to_accounts_account_moves_table',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -275,6 +279,12 @@ class AccountServiceProvider extends PackageServiceProvider
         Partner::resolveRelationUsing('propertySupplierPaymentTerm', fn (Partner $partner) => $partner->belongsTo(PaymentTerm::class, 'property_supplier_payment_term_id'));
         Partner::resolveRelationUsing('propertyOutboundPaymentMethodLine', fn (Partner $partner) => $partner->belongsTo(PaymentMethodLine::class, 'property_outbound_payment_method_line_id'));
         Partner::resolveRelationUsing('propertyInboundPaymentMethodLine', fn (Partner $partner) => $partner->belongsTo(PaymentMethodLine::class, 'property_inbound_payment_method_line_id'));
+
+        Partner::resolveRelationUsing('invoices', fn (Partner $partner) => $partner->hasMany(Move::class, 'partner_id')
+            ->whereIn('move_type', [MoveType::OUT_INVOICE, MoveType::OUT_REFUND]));
+
+        Partner::resolveRelationUsing('bills', fn (Partner $partner) => $partner->hasMany(Move::class, 'partner_id')
+            ->whereIn('move_type', [MoveType::IN_INVOICE, MoveType::IN_REFUND]));
     }
 
     protected function contributeProductSchema(): void
@@ -401,5 +411,7 @@ class AccountServiceProvider extends PackageServiceProvider
 
         $this->app->singleton('tax', TaxManager::class);
         $this->app->singleton('account', AccountManager::class);
+        $this->app->singleton(PostingValidatorRegistry::class);
+        $this->app->singleton(PostingClock::class);
     }
 }
