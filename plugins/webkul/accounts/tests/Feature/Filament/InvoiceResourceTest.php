@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Account\Enums\MoveState;
@@ -189,4 +190,16 @@ it('marks all payments paid once the invoice is fully paid in installments', fun
     $invoice->matchedPayments->each(
         fn ($payment) => expect($payment->state)->toBe(PaymentStatus::PAID)
     );
+});
+
+it('selects only the current page so the list does not load every invoice', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'delete_account_invoice']);
+
+    $table = Livewire::test(ListInvoices::class)->instance()->getTable();
+
+    expect($table->selectsCurrentPageOnly())->toBeTrue();
+});
+
+it('indexes the invoice listing columns', function () {
+    expect(Schema::hasIndex('accounts_account_moves', 'accounts_account_moves_type_state_payment_index'))->toBeTrue();
 });

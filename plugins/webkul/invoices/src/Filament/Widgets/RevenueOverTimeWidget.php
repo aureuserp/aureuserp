@@ -7,7 +7,6 @@ use DateInterval;
 use DatePeriod;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Carbon;
 use Webkul\Invoice\Filament\Widgets\Concerns\HasInvoiceDashboardFilters;
 use Webkul\Support\Filament\Concerns\HasChartTheme;
 
@@ -39,11 +38,17 @@ class RevenueOverTimeWidget extends ChartWidget
 
         $query = $this->customerInvoices();
 
+        $date = $query->qualifyColumn('invoice_date');
+
+        $amount = $query->qualifyColumn('amount_total_signed');
+
         $totals = $query
             ->where($query->qualifyColumn('payment_state'), 'paid')
-            ->get(['invoice_date', 'amount_total_signed'])
-            ->groupBy(fn ($invoice) => Carbon::parse($invoice->invoice_date)->format('Y-m-d'))
-            ->map(fn ($group) => round((float) $group->sum('amount_total_signed'), 2));
+            ->groupByRaw("DATE({$date})")
+            ->selectRaw("DATE({$date}) as day")
+            ->selectRaw("SUM({$amount}) as total")
+            ->pluck('total', 'day')
+            ->map(fn ($total) => round((float) $total, 2));
 
         $labels = [];
         $data = [];
