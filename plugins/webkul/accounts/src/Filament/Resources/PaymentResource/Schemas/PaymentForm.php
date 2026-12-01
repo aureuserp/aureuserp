@@ -91,7 +91,8 @@ class PaymentForm
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                fn (Builder $query, Get $get) => $query->orderBy('id'),
+                                                fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($state)),
                                             )
                                             ->reactive()
                                             ->afterStateUpdated(function (Set $set, $state) {

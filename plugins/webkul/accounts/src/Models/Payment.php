@@ -142,7 +142,7 @@ class Payment extends Model
 
     public function partner()
     {
-        return $this->belongsTo(Partner::class, 'partner_id');
+        return $this->belongsTo(Partner::class, 'partner_id')->withTrashed();
     }
 
     public function outstandingAccount()
