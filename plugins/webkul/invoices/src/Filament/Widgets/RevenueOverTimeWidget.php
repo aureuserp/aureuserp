@@ -18,6 +18,8 @@ class RevenueOverTimeWidget extends ChartWidget
 
     protected static bool $isLazy = false;
 
+    protected ?string $pollingInterval = null;
+
     protected int|string|array $columnSpan = 1;
 
     protected ?string $maxHeight = '300px';
@@ -53,7 +55,7 @@ class RevenueOverTimeWidget extends ChartWidget
         $labels = [];
         $data = [];
 
-        foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
+        foreach (new DatePeriod($start, new DateInterval('P1D'), $end) as $date) {
             $labels[] = $date->format('M d');
             $data[] = $totals[$date->format('Y-m-d')] ?? 0;
         }

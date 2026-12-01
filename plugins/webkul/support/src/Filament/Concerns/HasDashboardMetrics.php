@@ -80,7 +80,7 @@ trait HasDashboardMetrics
 
         $series = [];
 
-        foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
+        foreach (new DatePeriod($start, new DateInterval('P1D'), $end) as $date) {
             $series[] = round((float) ($totals[$date->format('Y-m-d')] ?? 0), 2);
         }
 

@@ -109,6 +109,7 @@ class AdminPanelProvider extends PanelProvider
                 SetLocale::class,
                 ApplyBrandSettings::class,
             ])
+            ->persistentMiddleware([ApplyBrandSettings::class])
             ->authMiddleware([
                 Authenticate::class,
             ])

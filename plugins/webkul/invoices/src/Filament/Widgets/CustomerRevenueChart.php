@@ -18,6 +18,8 @@ class CustomerRevenueChart extends ChartWidget
 
     protected static bool $isLazy = true;
 
+    protected ?string $pollingInterval = null;
+
     protected ?string $maxHeight = '300px';
 
     /**

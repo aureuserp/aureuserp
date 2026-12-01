@@ -4,8 +4,12 @@ use Illuminate\Support\Facades\Event;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
+use Webkul\Invoice\Filament\Widgets\BillStatsWidget;
+use Webkul\Invoice\Filament\Widgets\CustomerRevenueChart;
 use Webkul\Invoice\Filament\Widgets\InvoiceStatsWidget;
+use Webkul\Invoice\Filament\Widgets\InvoiceStatusChart;
 use Webkul\Invoice\Filament\Widgets\RevenueOverTimeWidget;
+use Webkul\Invoice\Filament\Widgets\SalespersonPerformanceChart;
 use Webkul\Invoice\Models\Invoice;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
@@ -50,8 +54,8 @@ it('builds the daily stat series without loading the invoices', function (bool $
 
     expect($series)->toBe($expected)->and($retrieved)->toBe(0);
 })->with([
-    'amount' => [true, [150.0, 0.0, 25.0, 0.0]],
-    'count'  => [false, [2.0, 0.0, 1.0, 0.0]],
+    'amount' => [true, [150.0, 0.0, 25.0]],
+    'count'  => [false, [2.0, 0.0, 1.0]],
 ]);
 
 it('builds the revenue chart without loading the invoices', function () {
@@ -63,5 +67,22 @@ it('builds the revenue chart without loading the invoices', function () {
 
     $data = (fn () => $this->getData())->call(invoiceDashboardWidget(RevenueOverTimeWidget::class));
 
-    expect($data['datasets'][0]['data'])->toEqual([150, 0, 25, 0])->and($retrieved)->toBe(0);
+    expect($data['datasets'][0]['data'])->toEqual([150, 0, 25])->and($retrieved)->toBe(0);
 });
+
+it('ends the revenue chart on the selected end date', function () {
+    $data = (fn () => $this->getData())->call(invoiceDashboardWidget(RevenueOverTimeWidget::class));
+
+    expect($data['labels'])->toBe(['Jan 01', 'Jan 02', 'Jan 03']);
+});
+
+it('does not poll the server for new dashboard data', function (string $widget) {
+    expect((fn () => $this->getPollingInterval())->call(new $widget))->toBeNull();
+})->with([
+    InvoiceStatsWidget::class,
+    BillStatsWidget::class,
+    RevenueOverTimeWidget::class,
+    InvoiceStatusChart::class,
+    CustomerRevenueChart::class,
+    SalespersonPerformanceChart::class,
+]);
