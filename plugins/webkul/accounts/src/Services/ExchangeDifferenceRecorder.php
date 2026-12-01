@@ -3,6 +3,7 @@
 namespace Webkul\Account\Services;
 
 use Exception;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Models\Move as AccountMove;
@@ -113,7 +114,7 @@ class ExchangeDifferenceRecorder
             }
 
             $move = DB::transaction(function () use ($moveValues) {
-                $move = AccountMove::create($moveValues);
+                $move = AccountMove::create(Arr::except($moveValues, ['lines']));
 
                 foreach ($moveValues['lines'] as $lineValues) {
                     MoveLine::create($lineValues + ['move_id' => $move->id]);
