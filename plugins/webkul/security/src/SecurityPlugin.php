@@ -4,6 +4,8 @@ namespace Webkul\Security;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Webkul\Security\Filament\Auth\PasswordReset\RequestPasswordReset;
+use Webkul\Security\Filament\Auth\PasswordReset\ResetPassword;
 use Webkul\Security\Settings\UserSettings;
 
 class SecurityPlugin implements Plugin
@@ -22,7 +24,7 @@ class SecurityPlugin implements Plugin
     {
         $panel
             ->when($panel->getId() == 'admin', function (Panel $panel) {
-                $panel->passwordReset()
+                $panel->passwordReset(RequestPasswordReset::class, ResetPassword::class)
                     ->discoverResources(
                         in: __DIR__.'/Filament/Resources',
                         for: 'Webkul\\Security\\Filament\\Resources'
@@ -40,17 +42,15 @@ class SecurityPlugin implements Plugin
                         for: 'Webkul\\Security\\Filament\\Widgets'
                     );
             });
-
-        if (
-            ! app()->runningInConsole() &&
-            ! settings(UserSettings::class)?->enable_reset_password
-        ) {
-            $panel->passwordReset(false);
-        }
     }
 
     public function boot(Panel $panel): void
     {
-        //
+        if (
+            $panel->getId() == 'admin' &&
+            ! settings(UserSettings::class)->enable_reset_password
+        ) {
+            $panel->passwordReset(null, null);
+        }
     }
 }
