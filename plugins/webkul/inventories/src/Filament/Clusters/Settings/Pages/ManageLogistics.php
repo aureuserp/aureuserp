@@ -9,6 +9,7 @@ use Filament\Schemas\Schema;
 use Webkul\Inventory\Enums;
 use Webkul\Inventory\Models\OperationType;
 use Webkul\Inventory\Settings\LogisticSettings;
+use Webkul\Inventory\Support\DefaultRoutes;
 use Webkul\Support\Filament\Clusters\Settings;
 
 class ManageLogistics extends SettingsPage
@@ -26,6 +27,8 @@ class ManageLogistics extends SettingsPage
     protected static string $settings = LogisticSettings::class;
 
     protected static ?string $cluster = Settings::class;
+
+    protected ?bool $hasDatabaseTransactions = true;
 
     protected static function getPagePermission(): ?string
     {
@@ -61,6 +64,13 @@ class ManageLogistics extends SettingsPage
 
     protected function afterSave(): void
     {
-        OperationType::withTrashed()->where('type', Enums\OperationType::DROPSHIP)->update(['deleted_at' => $this->data['enable_dropshipping'] ? null : now()]);
+        $enabled = $this->data['enable_dropshipping'];
+
+        DefaultRoutes::setDropshipEnabled($enabled);
+
+        OperationType::withTrashed()
+            ->where('type', Enums\OperationType::DROPSHIP)
+            ->whereKeyNot(DefaultRoutes::DROPSHIP_OPERATION_TYPE_ID)
+            ->update(['deleted_at' => $enabled ? null : now()]);
     }
 }
