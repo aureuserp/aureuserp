@@ -56,6 +56,9 @@
         <testsuite name="ChatterFeature">
             <directory>plugins/webkul/chatter/tests/Feature</directory>
         </testsuite>
+        <testsuite name="TableViewsFeature">
+            <directory>plugins/webkul/table-views/tests/Feature</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
