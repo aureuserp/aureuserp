@@ -133,9 +133,11 @@ class AccountPartnerSchema
                                     ->where('account_type', AccountType::ASSET_RECEIVABLE)
                                     ->where('deprecated', false)
                                     ->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', $record?->company_id ?? current_company_id()))->orWhereDoesntHave('companies'))
+                                    ->orderBy('code')
                             )
+                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                             ->required()
-                            ->searchable()
+                            ->searchable(['code', 'name'])
                             ->preload()
                             ->default(Account::where('account_type', AccountType::ASSET_RECEIVABLE)->where('deprecated', false)->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', current_company_id()))->orWhereDoesntHave('companies'))->first()?->id),
                         Select::make('property_account_payable_id')
@@ -147,9 +149,11 @@ class AccountPartnerSchema
                                     ->where('account_type', AccountType::LIABILITY_PAYABLE)
                                     ->where('deprecated', false)
                                     ->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', $record?->company_id ?? current_company_id()))->orWhereDoesntHave('companies'))
+                                    ->orderBy('code')
                             )
+                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                             ->required()
-                            ->searchable()
+                            ->searchable(['code', 'name'])
                             ->preload()
                             ->default(Account::where('account_type', AccountType::LIABILITY_PAYABLE)->where('deprecated', false)->where(fn ($q) => $q->whereHas('companies', fn ($c) => $c->where('companies.id', current_company_id()))->orWhereDoesntHave('companies'))->first()?->id),
                     ]),
