@@ -26,12 +26,13 @@ use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
 use Webkul\Support\Support\VersionedCss;
 use Webkul\Support\Traits\HasFilamentDefaults;
+use Webkul\Support\Traits\HasPanelCustomization;
 use Webkul\Support\Traits\HasRouterMacros;
 use Webkul\Support\Traits\HasRtlSupport;
 
 class SupportServiceProvider extends PackageServiceProvider
 {
-    use HasFilamentDefaults;
+    use HasFilamentDefaults, HasPanelCustomization;
     use HasRouterMacros;
     use HasRtlSupport;
 
@@ -83,6 +84,7 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
                 '2026_11_02_000001_alter_currencies_rounding_precision',
+                '2026_11_06_100000_add_key_to_unit_of_measures_tables',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -187,6 +189,8 @@ class SupportServiceProvider extends PackageServiceProvider
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(SupportPlugin::make());
         });
+
+        $this->registerPanelCustomization();
 
         $this->app->scoped(CompanyContext::class);
 

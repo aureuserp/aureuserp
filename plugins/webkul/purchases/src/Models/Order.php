@@ -224,6 +224,17 @@ class Order extends Model
         }
     }
 
+    public function getChatterLink(): string
+    {
+        $url = $this->getChatterResourceUrl();
+
+        if (! $url) {
+            return e($this->name);
+        }
+
+        return '<a href="'.e($url).'" target="_blank" class="fi-color fi-color-primary fi-text-color-600 dark:fi-text-color-300 fi-link fi-size-sm">'.e($this->name).'</a>';
+    }
+
     protected static function boot()
     {
         parent::boot();
