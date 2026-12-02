@@ -69,6 +69,29 @@ it('stays balanced once expenses are posted too', function () {
     expect((float) $data['sections'][0]['total'])->toBe((float) $data['grand_total']);
 });
 
+it('keeps a net loss negative in total equity', function () {
+    ReportHelper::postedBill('2026-03-12', 1, 60, $this->expense, $this->partner);
+
+    $data = ReportHelper::data(BalanceSheet::class, 'balanceSheetData', ['date_range' => '2026-03-01 - 2026-03-31']);
+
+    expect((float) $data['sections'][2]['total'])->toBe(-60.0)
+        ->and((float) $data['grand_total'])->toBe((float) $data['sections'][0]['total']);
+});
+
+it('splits unallocated earnings by the year of the report date', function () {
+    ReportHelper::postedSale('2024-05-10', 1, 50, $this->income, $this->partner);
+    ReportHelper::postedSale('2025-06-10', 1, 200, $this->income, $this->partner);
+    ReportHelper::postedSale('2025-10-10', 1, 100, $this->income, $this->partner);
+
+    $data = ReportHelper::data(BalanceSheet::class, 'balanceSheetData', ['date_range' => '2025-06-01 - 2025-06-30']);
+
+    [$currentYear, $previousYears] = $data['sections'][2]['subsections'][0]['accounts'];
+
+    expect((float) $currentYear['balance'])->toBe(200.0)
+        ->and((float) $previousYears['balance'])->toBe(50.0)
+        ->and((float) $data['grand_total'])->toBe((float) $data['sections'][0]['total']);
+});
+
 it('excludes draft entries from the balance sheet', function () {
     ReportHelper::draftSale('2026-03-10', 7, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
