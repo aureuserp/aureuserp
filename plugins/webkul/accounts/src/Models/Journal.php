@@ -170,7 +170,10 @@ class Journal extends Model implements Sortable
             $this->suspense_account_id = null;
         } elseif ($this->suspense_account_id) {
             $this->suspense_account_id = $this->suspense_account_id;
-        } elseif ($accountId = (new DefaultAccountSettings)->account_journal_suspense_account_id) {
+        } elseif (
+            ($accountId = (new DefaultAccountSettings)->account_journal_suspense_account_id)
+            && Account::withoutGlobalScopes()->whereKey($accountId)->where(owned_by_company($this->company_id))->exists()
+        ) {
             $this->suspense_account_id = $accountId;
         } else {
             $this->suspense_account_id = null;
