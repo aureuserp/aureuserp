@@ -9,6 +9,7 @@ use Webkul\Inventory\Enums\OperationState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Facades\Inventory;
 use Webkul\Inventory\Models\Move;
+use Webkul\Inventory\Models\Route;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Purchase\Enums\OrderInvoiceStatus;
@@ -41,6 +42,13 @@ beforeEach(function () {
     $this->warehouse = InventoryHelper::warehouse();
     $this->product = PurchaseHelper::product();
     $this->stock = $this->warehouse->lotStockLocation;
+});
+
+it('makes the seeded buy route and rule available when purchases is installed', function () {
+    $route = Route::query()->where('product_selectable', true)->find(5);
+
+    expect($route)->not->toBeNull()
+        ->and($route->rules()->whereKey(13)->exists())->toBeTrue();
 });
 
 function confirmedPurchaseOrder($warehouse, $product, float $qty, float $price = 100)

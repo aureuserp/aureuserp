@@ -14,6 +14,7 @@ use Webkul\Account\Models\PaymentTerm;
 use Webkul\Chatter\Services\ChatterCleanupService;
 use Webkul\Inventory\Events\OperationBackOrdered;
 use Webkul\Inventory\Events\OperationDone;
+use Webkul\Inventory\Support\DefaultRoutes;
 use Webkul\PluginManager\Console\Commands\InstallCommand;
 use Webkul\PluginManager\Console\Commands\UninstallCommand;
 use Webkul\PluginManager\Package;
@@ -68,6 +69,7 @@ class PurchaseServiceProvider extends PackageServiceProvider
                 '2026_04_23_043412_add_procurement_group_id_column_in_purchases_order_lines_table_from_purchases',
                 '2026_08_03_130000_seed_purchases_sequences',
                 '2026_10_27_100000_alter_amount_columns_in_purchases_order_lines_table',
+                '2026_12_01_000001_enable_default_buy_route',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -87,6 +89,8 @@ class PurchaseServiceProvider extends PackageServiceProvider
             })
             ->hasUninstallCommand(function (UninstallCommand $command) {
                 $command->endWith(function () {
+                    DefaultRoutes::setBuyEnabled(false);
+
                     ChatterCleanupService::purgeForModels([Order::class, Requisition::class]);
 
                     SequenceService::purge(['purchases.order']);
