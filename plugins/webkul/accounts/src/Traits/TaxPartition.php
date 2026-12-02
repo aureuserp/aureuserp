@@ -15,9 +15,11 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Account\Enums\DocumentType;
 use Webkul\Account\Enums\RepartitionType;
+use Webkul\Account\Models\Account;
 
 trait TaxPartition
 {
@@ -45,8 +47,13 @@ trait TaxPartition
                     ->required()
                     ->label(__('accounts::traits/tax-partition.form.document-type')),
                 Select::make('account_id')
-                    ->relationship('account', 'name')
-                    ->searchable()
+                    ->relationship(
+                        'account',
+                        'name',
+                        modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                    )
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->preload()
                     ->label(__('accounts::traits/tax-partition.form.account')),
                 Select::make('tax_id')
