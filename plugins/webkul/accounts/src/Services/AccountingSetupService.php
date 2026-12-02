@@ -101,6 +101,7 @@ class AccountingSetupService
                 $this->copyTaxChildren($taxMap);
                 $this->copyAccountTaxes($accountMap, $taxMap);
                 $journalMap = $this->copyJournals($company, $templateId, $accountMap);
+                $this->copyPaymentMethodLines($company, $journalMap, $accountMap);
                 $this->copySettings($company, $templateId, $accountMap, $taxMap, $journalMap);
 
                 $missing = $this->missingRequirements($company, $templateId);
@@ -245,6 +246,23 @@ class AccountingSetupService
         }
 
         return $map;
+    }
+
+    protected function copyPaymentMethodLines(Company $company, array $journalMap, array $accountMap): void
+    {
+        $rows = DB::table('accounts_payment_method_lines')
+            ->whereIn('journal_id', array_keys($journalMap))
+            ->orderBy('id')
+            ->get();
+
+        foreach ($rows as $row) {
+            DB::table('accounts_payment_method_lines')->insert(
+                $this->rowFor($row, $company, [
+                    'journal_id'         => $journalMap[$row->journal_id],
+                    'payment_account_id' => $this->remap($row->payment_account_id, $accountMap),
+                ])
+            );
+        }
     }
 
     protected function copyTaxPartitionLines(Company $company, array $taxMap, array $accountMap): void
