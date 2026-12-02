@@ -13,6 +13,7 @@ use Webkul\Inventory\Models\Location;
 use Webkul\Inventory\Models\OperationType;
 use Webkul\Inventory\Models\Route;
 use Webkul\Inventory\Models\Warehouse;
+use Webkul\Inventory\Services\CompanyWarehouseProvisioner;
 use Webkul\Inventory\Settings\WarehouseSettings;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\CompanyScope;
@@ -332,6 +333,23 @@ function warehouseFor(Company $company, string $name, string $code): Warehouse
     ]);
 }
 
+function companyWithoutWarehouse(): Company
+{
+    app()->bind(CompanyWarehouseProvisioner::class, fn () => new class extends CompanyWarehouseProvisioner
+    {
+        public function provision(Company $company): ?Warehouse
+        {
+            return null;
+        }
+    });
+
+    try {
+        return Company::factory()->create();
+    } finally {
+        unset(app()[CompanyWarehouseProvisioner::class]);
+    }
+}
+
 function totalWarehouseCount(): int
 {
     return Warehouse::query()->withoutGlobalScope(CompanyScope::class)->count();
@@ -341,8 +359,8 @@ it('counts warehouses per company rather than globally', function () {
     $baseline = Warehouse::maxPerCompany();
     $totalBefore = totalWarehouseCount();
 
-    warehouseFor(Company::factory()->create(), 'Alpha WH', 'AWH');
-    warehouseFor(Company::factory()->create(), 'Beta WH', 'BWH');
+    warehouseFor(companyWithoutWarehouse(), 'Alpha WH', 'AWH');
+    warehouseFor(companyWithoutWarehouse(), 'Beta WH', 'BWH');
 
     expect(totalWarehouseCount())->toBe($totalBefore + 2)
         ->and(Warehouse::maxPerCompany())->toBe($baseline);
@@ -351,7 +369,7 @@ it('counts warehouses per company rather than globally', function () {
 it('reports the highest per company warehouse count', function () {
     $target = Warehouse::maxPerCompany() + 2;
 
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     for ($i = 1; $i <= $target; $i++) {
         warehouseFor($company, "Stacked WH {$i}", "SWH{$i}");
@@ -362,7 +380,7 @@ it('reports the highest per company warehouse count', function () {
 });
 
 it('counts warehouses for a company ignoring the active company scope', function () {
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     warehouseFor($company, 'Hidden WH', 'HWH');
 
@@ -376,7 +394,7 @@ it('counts warehouses for a company ignoring the active company scope', function
 });
 
 it('excludes archived warehouses from the per company count', function () {
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     warehouseFor($company, 'Kept WH', 'KWH');
     $removed = warehouseFor($company, 'Removed WH', 'RWH');
@@ -391,7 +409,7 @@ it('excludes archived warehouses from the per company count', function () {
 it('leaves storage locations disabled for the first warehouse of a company', function () {
     setWarehouseStorageLocations(false);
 
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     warehouseFor($company, 'Solo WH', 'SOLO');
 
@@ -402,7 +420,7 @@ it('leaves storage locations disabled for the first warehouse of a company', fun
 it('enables storage locations once a company owns a second warehouse', function () {
     setWarehouseStorageLocations(false);
 
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     warehouseFor($company, 'First WH', 'FWH');
 
@@ -417,8 +435,8 @@ it('enables storage locations once a company owns a second warehouse', function 
 it('does not enable storage locations when warehouses are spread across companies', function () {
     setWarehouseStorageLocations(false);
 
-    warehouseFor(Company::factory()->create(), 'Split A', 'SPA');
-    warehouseFor(Company::factory()->create(), 'Split B', 'SPB');
+    warehouseFor(companyWithoutWarehouse(), 'Split A', 'SPA');
+    warehouseFor(companyWithoutWarehouse(), 'Split B', 'SPB');
 
     expect(warehouseStorageLocationsEnabled())->toBeFalse();
 });
@@ -426,10 +444,10 @@ it('does not enable storage locations when warehouses are spread across companie
 it('enables storage locations when a warehouse moves into a company that already has one', function () {
     setWarehouseStorageLocations(false);
 
-    $target = Company::factory()->create();
+    $target = companyWithoutWarehouse();
 
     warehouseFor($target, 'Resident WH', 'RES');
-    $moving = warehouseFor(Company::factory()->create(), 'Moving WH', 'MOV');
+    $moving = warehouseFor(companyWithoutWarehouse(), 'Moving WH', 'MOV');
 
     expect(warehouseStorageLocationsEnabled())->toBeFalse();
 
@@ -442,7 +460,7 @@ it('enables storage locations when a warehouse moves into a company that already
 it('keeps storage locations enabled after a company drops back to one warehouse', function () {
     setWarehouseStorageLocations(false);
 
-    $company = Company::factory()->create();
+    $company = companyWithoutWarehouse();
 
     warehouseFor($company, 'Stay WH', 'STAY');
     $removed = warehouseFor($company, 'Gone WH', 'GONE');
@@ -507,7 +525,7 @@ it('keeps a renamed route when the warehouse is saved without step changes', fun
 it('restores inventory keys from the seeded ids and the warehouse structure when names are translated', function () {
     InventoryHelper::warehouse(ReceptionStep::THREE_STEPS, DeliveryStep::THREE_STEPS);
 
-    $otherCompany = Company::factory()->create();
+    $otherCompany = companyWithoutWarehouse();
 
     warehouseFor($otherCompany, 'Entrepôt', 'ENT');
 
@@ -572,4 +590,24 @@ it('keeps user changes, stock and other warehouses when the inventory seeders ru
         ->and(DB::table('inventories_operation_types')->where('id', $otherWarehouse->in_type_id)->value('warehouse_id'))->toBe($otherWarehouse->id)
         ->and(DB::table('inventories_rules')->where('key', 'rule.dropship')->exists())->toBeTrue()
         ->and(collect($counts->keys())->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->count()]))->toEqual($counts);
+});
+
+it('creates a default warehouse with its operation types when a company is created', function () {
+    $company = Company::factory()->create();
+
+    $warehouse = Warehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->first();
+
+    expect($warehouse)->not->toBeNull()
+        ->and($warehouse->in_type_id)->not->toBeNull()
+        ->and($warehouse->out_type_id)->not->toBeNull()
+        ->and($warehouse->lot_stock_location_id)->not->toBeNull()
+        ->and(OperationType::withoutGlobalScope(CompanyScope::class)->find($warehouse->in_type_id)->company_id)->toBe($company->id);
+});
+
+it('does not create a warehouse for a company created without a signed in user', function () {
+    Auth::logout();
+
+    $company = Company::factory()->create();
+
+    expect(Warehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->exists())->toBeFalse();
 });

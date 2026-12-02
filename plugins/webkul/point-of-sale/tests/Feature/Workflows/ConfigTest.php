@@ -5,6 +5,8 @@ use Webkul\Account\Enums\JournalType;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Inventory\Models\OperationType;
+use Webkul\Inventory\Models\Warehouse as InventoryWarehouse;
+use Webkul\Inventory\Services\CompanyWarehouseProvisioner;
 use Webkul\PointOfSale\Enums\PaymentMethodType;
 use Webkul\PointOfSale\Enums\SessionState;
 use Webkul\PointOfSale\Enums\TaxDisplay;
@@ -163,6 +165,35 @@ it('defaults the warehouse and its operation types', function () {
     expect($config->warehouse_id)->not->toBeNull()
         ->and($config->operation_type_id)->toBe($warehouse->pos_type_id)
         ->and($config->return_operation_type_id)->toBe($warehouse->pos_return_type_id);
+});
+
+it('creates a warehouse for a company that has none when a terminal is created', function () {
+    app()->bind(CompanyWarehouseProvisioner::class, fn () => new class extends CompanyWarehouseProvisioner
+    {
+        public function provision(Company $company): ?InventoryWarehouse
+        {
+            return null;
+        }
+    });
+
+    try {
+        $company = Company::factory()->create();
+    } finally {
+        unset(app()[CompanyWarehouseProvisioner::class]);
+    }
+
+    expect(Warehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->exists())->toBeFalse();
+
+    $config = Config::create([
+        'name'       => 'No Warehouse Yet',
+        'code'       => 'NWY',
+        'company_id' => $company->id,
+    ]);
+
+    $warehouse = Warehouse::withoutGlobalScope(CompanyScope::class)->findOrFail($config->warehouse_id);
+
+    expect($warehouse->company_id)->toBe($company->id)
+        ->and($config->operation_type_id)->toBe($warehouse->pos_type_id);
 });
 
 it('defaults the journals when none were given', function () {
