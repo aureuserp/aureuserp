@@ -6,6 +6,7 @@ use Webkul\Product\Models\Product;
 use Webkul\Product\Models\Tag;
 use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 use Webkul\Support\Models\UOM;
 
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
@@ -273,6 +274,44 @@ it('creates a product', function () {
     ]);
 });
 
+it('rejects creating a product in a company outside the user allowed companies', function () {
+    $foreignCompany = Company::factory()->create();
+    $user = actingAsProductsProductApiUser(['create_product_product']);
+
+    expect($user->allowedCompanies()->whereKey($foreignCompany->id)->exists())->toBeFalse();
+
+    $payload = productsProductPayload(['company_id' => $foreignCompany->id]);
+
+    $this->postJson(productsProductRoute('store'), $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['company_id']);
+
+    $this->assertDatabaseMissing('products_products', [
+        'name'       => $payload['name'],
+        'company_id' => $foreignCompany->id,
+    ]);
+});
+
+it('assigns the authenticated user as creator when creating a product', function () {
+    $user = actingAsProductsProductApiUser(['create_product_product']);
+    $otherUser = User::factory()->create();
+
+    $payload = productsProductPayload(['creator_id' => $otherUser->id]);
+
+    $this->postJson(productsProductRoute('store'), $payload)
+        ->assertCreated();
+
+    $this->assertDatabaseHas('products_products', [
+        'name'       => $payload['name'],
+        'creator_id' => $user->id,
+    ]);
+
+    $this->assertDatabaseMissing('products_products', [
+        'name'       => $payload['name'],
+        'creator_id' => $otherUser->id,
+    ]);
+});
+
 it('creates a product with optional fields', function () {
     actingAsProductsProductApiUser(['create_product_product']);
 
@@ -353,6 +392,22 @@ it('returns 404 for a non-existent product', function () {
 });
 
 // ── Update ────────────────────────────────────────────────────────────────────
+
+it('rejects moving a product to a company outside the user allowed companies', function () {
+    $foreignCompany = Company::factory()->create();
+
+    actingAsProductsProductApiUser(['update_product_product']);
+
+    $product = Product::factory()->create(['company_id' => null]);
+
+    $this->patchJson(productsProductRoute('update', $product), [
+        'company_id' => $foreignCompany->id,
+    ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['company_id']);
+
+    expect($product->refresh()->company_id)->toBeNull();
+});
 
 it('updates a product name', function () {
     actingAsProductsProductApiUser(['update_product_product']);
