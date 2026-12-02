@@ -109,7 +109,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                             </slot>
                         </div>
 
-                        <div ref="content" class="fi-modal-content min-h-0 !pt-4 gap-2" :class="contentClass">
+                        <div ref="content" class="fi-modal-content min-h-0 overflow-y-auto !pt-4 gap-2" :class="contentClass">
                             <slot />
                         </div>
 
