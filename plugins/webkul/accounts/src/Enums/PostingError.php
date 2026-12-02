@@ -15,4 +15,8 @@ enum PostingError: string
     case MOVE_NOT_REVERSIBLE = 'move_not_reversible';
 
     case DUPLICATE_SOURCE = 'duplicate_source';
+
+    case PERIOD_LOCKED = 'period_locked';
+
+    case MOVE_SECURED = 'move_secured';
 }

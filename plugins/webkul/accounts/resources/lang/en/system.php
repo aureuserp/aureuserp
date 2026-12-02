@@ -13,6 +13,8 @@ return [
         'move-not-postable'     => 'The journal entry cannot be posted: :reason',
         'move-not-reversible'   => 'Journal entry :move cannot be reversed.',
         'duplicate-source'      => 'The source key was already used by journal entry :move with different details.',
+        'period-locked'         => 'The date :date is on or before the lock date :lock_date. Entries in a locked period cannot be posted, reset to draft, cancelled or reversed.',
+        'move-secured'          => 'Journal entry :move is secured with a hash and can no longer be reset to draft or cancelled.',
         'unexpected-error'      => 'An unexpected error occurred and was logged.',
     ],
 

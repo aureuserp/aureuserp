@@ -33,6 +33,8 @@ class MoveWorkflow
 {
     public function cancel(AccountMove $move): AccountMove
     {
+        $this->assertNotSecured($move);
+
         $this->validatePosting(PostingOperation::CANCEL, $move, $move->date);
 
         $move->state = MoveState::CANCEL;
@@ -77,6 +79,8 @@ class MoveWorkflow
 
         $this->assertBalanced($move);
 
+        app(MoveHasher::class)->secure($move);
+
         if ($move->reversedEntry?->state == MoveState::POSTED) {
             $this->reconcileAgainstReversedEntry($move);
         }
@@ -109,6 +113,8 @@ class MoveWorkflow
         }
 
         $this->assertNotExchangeDifference($move);
+
+        $this->assertNotSecured($move);
 
         $this->validatePosting(PostingOperation::RESET_TO_DRAFT, $move, $move->date);
 
@@ -369,6 +375,15 @@ class MoveWorkflow
                 'credit' => float_round((float) $totals->total_credit, precisionDigits: 4),
             ]);
         }
+    }
+
+    protected function assertNotSecured(AccountMove $move): void
+    {
+        if (! app(MoveHasher::class)->isSecured($move)) {
+            return;
+        }
+
+        throw new PostingException(PostingError::MOVE_SECURED, ['move' => $move->name]);
     }
 
     protected function assertNotExchangeDifference(AccountMove $move): void
