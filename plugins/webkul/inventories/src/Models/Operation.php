@@ -97,10 +97,23 @@ class Operation extends Model
     public function getChatterResourceUrl(): string
     {
         try {
-            return OperationResource::getUrl('view', ['record' => $this], panel: 'admin');
+            $url = OperationResource::getUrl('view', ['record' => $this], panel: 'admin');
         } catch (Throwable $e) {
             return '';
         }
+
+        return $url === '#' ? '' : $url;
+    }
+
+    public function getChatterLink(): string
+    {
+        $url = $this->getChatterResourceUrl();
+
+        if (! $url) {
+            return e($this->name);
+        }
+
+        return '<a href="'.e($url).'" target="_blank" class="text-primary-600 dark:text-primary-400">'.e($this->name).'</a>';
     }
 
     protected function getLogAttributeLabels(): array
@@ -139,6 +152,31 @@ class Operation extends Model
     public function returns(): HasMany
     {
         return $this->hasMany(self::class, 'return_id');
+    }
+
+    public function isReturn(): bool
+    {
+        $operation = $this;
+
+        $visited = [];
+
+        while ($operation) {
+            if ($operation->return_id) {
+                return true;
+            }
+
+            if (! $operation->back_order_id || in_array($operation->back_order_id, $visited, true)) {
+                return false;
+            }
+
+            $visited[] = $operation->back_order_id;
+
+            $operation = self::withoutGlobalScopes()
+                ->select(['id', 'return_id', 'back_order_id'])
+                ->find($operation->back_order_id);
+        }
+
+        return false;
     }
 
     public function user(): BelongsTo
@@ -376,10 +414,6 @@ class Operation extends Model
     {
         foreach ($this->moves as $move) {
             $move->update(['name' => $this->name]);
-        }
-
-        foreach ($this->moveLines as $moveLine) {
-            $moveLine->update(['name' => $this->name]);
         }
     }
 
