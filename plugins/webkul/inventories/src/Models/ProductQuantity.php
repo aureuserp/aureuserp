@@ -144,6 +144,10 @@ class ProductQuantity extends Model
             $stock->refreshCountSchedule();
 
             $stock->company_id = $stock->location?->company_id ?? $stock->company_id;
+
+            if ($stock->inventory_quantity_set && $stock->isDirty('quantity') && ! $stock->isDirty('inventory_diff_quantity')) {
+                $stock->inventory_diff_quantity = $stock->counted_quantity - $stock->quantity;
+            }
         });
 
         static::created(function (ProductQuantity $stock) {

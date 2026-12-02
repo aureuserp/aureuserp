@@ -297,9 +297,10 @@ class QuantitiesTable
                         $countedQuantity = $record->counted_quantity;
 
                         $record->update([
-                            'quantity'               => $countedQuantity,
-                            'counted_quantity'       => 0,
-                            'inventory_quantity_set' => false,
+                            'quantity'                => $countedQuantity,
+                            'counted_quantity'        => 0,
+                            'inventory_quantity_set'  => false,
+                            'inventory_diff_quantity' => $countedQuantity - $record->quantity,
                         ]);
                     }),
                 Action::make('clear')

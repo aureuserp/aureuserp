@@ -137,3 +137,17 @@ it('records a reverse adjustment move when the on hand quantity is reduced from 
 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(4.0);
 });
+
+it('refreshes the pending difference when on hand changes after the count', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 20);
+
+    $quant->update([
+        'counted_quantity'        => 18,
+        'inventory_quantity_set'  => true,
+        'inventory_diff_quantity' => -2,
+    ]);
+
+    $quant->update(['quantity' => 15]);
+
+    expect((float) $quant->refresh()->inventory_diff_quantity)->toBe(3.0);
+});
