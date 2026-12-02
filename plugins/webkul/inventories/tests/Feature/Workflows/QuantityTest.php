@@ -90,6 +90,17 @@ it('leaves the counterpart quantity at the adjustment location', function () {
         ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBeLessThan(0.0);
 });
 
+it('adjusts the adjustment location balance by each counted difference', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 4);
+
+    InventoryHelper::applyInventoryAdjustment($quant, 10);
+
+    InventoryHelper::applyInventoryAdjustment($quant->refresh(), 7);
+
+    expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(7.0)
+        ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBe(-3.0);
+});
+
 it('records a history move when inventory is added from the product', function () {
     $quant = InventoryHelper::addProductQuantity($this->product, $this->stock, 10);
 

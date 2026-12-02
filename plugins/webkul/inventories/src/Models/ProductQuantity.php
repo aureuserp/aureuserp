@@ -228,16 +228,7 @@ class ProductQuantity extends Model
             $isIncrease ? $this->package : null,
         );
 
-        static::updateOrCreate([
-            'location_id' => $adjustmentLocation->id,
-            'product_id'  => $this->product_id,
-            'lot_id'      => $this->lot_id,
-        ], [
-            'quantity'    => -$this->product->available_qty,
-            'company_id'  => $this->company_id,
-            'creator_id'  => Auth::id(),
-            'incoming_at' => now(),
-        ]);
+        static::applyQuantityDelta($this->product, $adjustmentLocation, -$difference, lot: $this->lot);
 
         $this->updateQuietly([
             'inventory_diff_quantity' => 0.0,
