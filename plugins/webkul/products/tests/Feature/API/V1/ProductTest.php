@@ -292,6 +292,18 @@ it('rejects creating a product in a company outside the user allowed companies',
     ]);
 });
 
+it('allows creating a product in another company with bypass company scope permission', function () {
+    $foreignCompany = Company::factory()->create();
+
+    actingAsProductsProductApiUser(['create_product_product', 'bypass_company_scope']);
+
+    $payload = productsProductPayload(['company_id' => $foreignCompany->id]);
+
+    $this->postJson(productsProductRoute('store'), $payload)
+        ->assertCreated()
+        ->assertJsonPath('data.company_id', $foreignCompany->id);
+});
+
 it('assigns the authenticated user as creator when creating a product', function () {
     $user = actingAsProductsProductApiUser(['create_product_product']);
     $otherUser = User::factory()->create();
