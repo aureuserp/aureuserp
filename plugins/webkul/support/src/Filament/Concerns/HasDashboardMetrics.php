@@ -66,22 +66,22 @@ trait HasDashboardMetrics
     {
         [$start, $end] = $this->periodRange();
 
-        $dateColumn = $this->dashboardDateColumn();
+        $dateColumn = $query->qualifyColumn($this->dashboardDateColumn());
 
-        $valueColumn = $this->dashboardValueColumn();
+        $aggregate = $money
+            ? "SUM({$query->qualifyColumn($this->dashboardValueColumn())})"
+            : 'COUNT(*)';
 
-        $byDay = $query
-            ->get([$query->qualifyColumn($dateColumn), $query->qualifyColumn($valueColumn)])
-            ->groupBy(fn ($record): string => Carbon::parse($record->{$dateColumn})->format('Y-m-d'));
+        $totals = $query
+            ->groupByRaw("DATE({$dateColumn})")
+            ->selectRaw("DATE({$dateColumn}) as day")
+            ->selectRaw("{$aggregate} as total")
+            ->pluck('total', 'day');
 
         $series = [];
 
-        foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
-            $group = $byDay->get($date->format('Y-m-d'));
-
-            $series[] = $group
-                ? ($money ? round((float) $group->sum($valueColumn), 2) : (float) $group->count())
-                : 0.0;
+        foreach (new DatePeriod($start, new DateInterval('P1D'), $end) as $date) {
+            $series[] = round((float) ($totals[$date->format('Y-m-d')] ?? 0), 2);
         }
 
         return $series;
