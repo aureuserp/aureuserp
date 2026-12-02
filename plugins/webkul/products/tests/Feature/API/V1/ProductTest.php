@@ -421,6 +421,22 @@ it('rejects moving a product to a company outside the user allowed companies', f
     expect($product->refresh()->company_id)->toBeNull();
 });
 
+it('does not change the creator when updating a product', function () {
+    $user = actingAsProductsProductApiUser(['update_product_product']);
+    $otherUser = User::factory()->create();
+    $product = Product::factory()->create();
+
+    expect($product->creator_id)->toBe($user->id);
+
+    $this->patchJson(productsProductRoute('update', $product), [
+        'creator_id' => $otherUser->id,
+        'name'       => 'Updated Product Name',
+    ])
+        ->assertOk();
+
+    expect($product->refresh()->creator_id)->toBe($user->id);
+});
+
 it('updates a product name', function () {
     actingAsProductsProductApiUser(['update_product_product']);
 
