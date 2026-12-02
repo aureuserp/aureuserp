@@ -14,6 +14,7 @@ use Webkul\Inventory\Database\Factories\ProductQuantityFactory;
 use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
+use Webkul\Inventory\Facades\Inventory as InventoryFacade;
 use Webkul\Inventory\Settings\OperationSettings;
 use Webkul\Inventory\Support\PlannedReservation;
 use Webkul\Partner\Models\Partner;
@@ -239,6 +240,37 @@ class ProductQuantity extends Model
             'inventory_diff_quantity' => 0.0,
             'inventory_quantity_set'  => false,
         ]);
+
+        $this->releaseOverReservation();
+    }
+
+    protected function releaseOverReservation(): void
+    {
+        $excess = $this->reserved_quantity - $this->quantity;
+
+        if (float_compare($excess, 0.0, precisionRounding: $this->uom->rounding) <= 0) {
+            return;
+        }
+
+        $moves = Move::query()
+            ->whereIn('id', MoveLine::query()
+                ->whereNotIn('state', [MoveState::DONE, MoveState::CANCELED])
+                ->where('product_id', $this->product_id)
+                ->where('lot_id', $this->lot_id)
+                ->where('package_id', $this->package_id)
+                ->where('source_location_id', $this->location_id)
+                ->where('is_picked', false)
+                ->where('uom_qty', '>', 0.0)
+                ->select('move_id'))
+            ->get();
+
+        if ($moves->isEmpty()) {
+            return;
+        }
+
+        InventoryFacade::releaseMoves($moves);
+
+        InventoryFacade::reserveMoves($moves->fresh());
     }
 
     protected function recordAdjustmentMove(
