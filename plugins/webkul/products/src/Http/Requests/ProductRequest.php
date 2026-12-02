@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Webkul\Product\Enums\ProductType;
 use Webkul\Product\Rules\UniqueBarcode;
+use Webkul\Support\Rules\WithinAllowedCompanies;
 
 class ProductRequest extends FormRequest
 {
@@ -49,7 +50,7 @@ class ProductRequest extends FormRequest
             'uom_id'               => ['nullable', 'integer'],
             'uom_po_id'            => ['nullable', 'integer'],
             'category_id'          => [...$requiredRule, 'integer', 'exists:products_categories,id'],
-            'company_id'           => ['nullable', 'integer'],
+            'company_id'           => ['nullable', 'integer', 'exists:companies,id', new WithinAllowedCompanies],
             'tags'                 => ['nullable', 'array'],
             'tags.*'               => ['integer', 'exists:products_tags,id'],
         ];
