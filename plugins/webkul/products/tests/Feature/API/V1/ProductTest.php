@@ -26,6 +26,8 @@ const PRODUCTS_PRODUCT_REQUIRED_FIELDS = [
     'name',
     'price',
     'category_id',
+    'uom_id',
+    'uom_po_id',
 ];
 
 beforeEach(function () {
@@ -329,6 +331,17 @@ it('rejects a non-existent category_id', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['category_id']);
 });
+
+it('validates the units of measure when creating a product', function (array $overrides) {
+    actingAsProductsProductApiUser(['create_product_product']);
+
+    $this->postJson(productsProductRoute('store'), productsProductPayload($overrides))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(array_keys($overrides));
+})->with([
+    'empty'   => [['uom_id' => null, 'uom_po_id' => null]],
+    'unknown' => [['uom_id' => 999999, 'uom_po_id' => 999999]],
+]);
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
