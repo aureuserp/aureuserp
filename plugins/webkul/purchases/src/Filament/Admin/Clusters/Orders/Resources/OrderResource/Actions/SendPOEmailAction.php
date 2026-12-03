@@ -32,7 +32,7 @@ class SendPOEmailAction extends Action
             ->schema(fn (Order $record) => [
                 Select::make('vendors')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-po-email.form.fields.to'))
-                    ->options(fn () => Partner::get()->mapWithKeys(fn ($partner) => [
+                    ->options(fn (Order $record) => Partner::get()->push($record->partner)->filter()->mapWithKeys(fn ($partner) => [
                         $partner->id => $partner->email
                             ? "{$partner->name} <{$partner->email}>"
                             : $partner->name,

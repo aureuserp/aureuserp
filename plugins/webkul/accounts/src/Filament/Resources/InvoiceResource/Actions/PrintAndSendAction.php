@@ -61,7 +61,7 @@ class PrintAndSendAction extends Action
             function (Schema $schema) {
                 return $schema->components([
                     Select::make('partners')
-                        ->options(Partner::all()->pluck('name', 'id'))
+                        ->options(fn (Move $record) => Partner::all()->push($record->partner)->filter()->pluck('name', 'id'))
                         ->multiple()
                         ->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.form.partners'))
                         ->searchable()

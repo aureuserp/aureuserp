@@ -1,17 +1,24 @@
 <?php
 
+use Webkul\Account\Facades\Account;
 use Webkul\Account\Filament\Resources\PaymentResource\Pages\CreatePayment;
+use Webkul\Account\Mail\Invoice\Actions\InvoiceEmail;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveLine;
+use Webkul\Account\Models\Partner as AccountModelPartner;
 use Webkul\Account\Models\Payment;
 use Webkul\Inventory\Filament\Clusters\Operations\Resources\ReceiptResource\Pages\CreateReceipt;
 use Webkul\Inventory\Models\Operation;
 use Webkul\Partner\Models\Partner;
 use Webkul\PointOfSale\Models\Order as PointOfSaleOrder;
 use Webkul\PointOfSale\Models\Payment as PointOfSalePayment;
+use Webkul\Purchase\Mail\VendorPurchaseOrderMail;
 use Webkul\Purchase\Models\Order as PurchaseOrder;
 use Webkul\Purchase\Models\Requisition;
+use Webkul\Purchase\Services\OrderWorkflow as PurchaseOrderWorkflow;
+use Webkul\Sale\Mail\SaleOrderCancelQuotation;
 use Webkul\Sale\Models\Order as SaleOrder;
+use Webkul\Sale\Services\OrderMailer;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
@@ -63,3 +70,45 @@ it('does not offer an archived contact on a new document', function (string $pag
     'payment' => CreatePayment::class,
     'receipt' => CreateReceipt::class,
 ]);
+
+it('emails an invoice to an archived customer', function () {
+    Mail::fake();
+
+    $partner = Partner::factory()->create(['email' => 'archived@example.com']);
+
+    $invoice = AccountHelper::invoice(partner: AccountModelPartner::find($partner->id));
+
+    $partner->delete();
+
+    Account::printAndSendMove($invoice, ['partners' => [$partner->id], 'files' => [], 'subject' => 'Invoice', 'description' => 'Invoice']);
+
+    Mail::assertSent(InvoiceEmail::class, fn ($mail) => $mail->hasTo('archived@example.com'));
+});
+
+it('emails a sales order cancellation to an archived customer', function () {
+    Mail::fake();
+
+    $partner = Partner::factory()->create(['email' => 'archived@example.com']);
+
+    $order = SaleOrder::factory()->create(['partner_id' => $partner->id, 'company_id' => AccountHelper::company()->id]);
+
+    $partner->delete();
+
+    app(OrderMailer::class)->sendCancellation($order, ['partners' => [$partner->id], 'subject' => 'Cancelled', 'description' => 'Cancelled']);
+
+    Mail::assertSent(SaleOrderCancelQuotation::class, fn ($mail) => $mail->hasTo('archived@example.com'));
+});
+
+it('emails a purchase order to an archived vendor', function () {
+    Mail::fake();
+
+    $partner = Partner::factory()->create(['email' => 'archived@example.com']);
+
+    $order = PurchaseOrder::factory()->create(['partner_id' => $partner->id, 'company_id' => AccountHelper::company()->id]);
+
+    $partner->delete();
+
+    app(PurchaseOrderWorkflow::class)->sendOrder($order, ['vendors' => [$partner->id], 'subject' => 'Order', 'message' => 'Order']);
+
+    Mail::assertSent(VendorPurchaseOrderMail::class, fn ($mail) => $mail->hasTo('archived@example.com'));
+});

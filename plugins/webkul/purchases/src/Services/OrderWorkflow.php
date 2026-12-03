@@ -57,14 +57,16 @@ class OrderWorkflow
 
     public function countVendorsWithoutEmail(array $vendorIds): int
     {
-        return Partner::whereIn('id', $vendorIds)
+        return Partner::withTrashed()
+            ->whereIn('id', $vendorIds)
             ->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))
             ->count();
     }
 
     protected function mailVendors(array $data, string $pdfPath): int
     {
-        $vendors = Partner::whereIn('id', $data['vendors'])
+        $vendors = Partner::withTrashed()
+            ->whereIn('id', $data['vendors'])
             ->whereNotNull('email')
             ->where('email', '!=', '')
             ->get();

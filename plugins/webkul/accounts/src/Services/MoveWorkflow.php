@@ -224,7 +224,7 @@ class MoveWorkflow
 
     public function sendByEmail(AccountMove $move, array $data): AccountMove
     {
-        $partners = Partner::whereIn('id', $data['partners'])->get();
+        $partners = Partner::withTrashed()->whereIn('id', $data['partners'])->get();
 
         $view = 'accounts::mail/invoice/actions/invoice';
 
