@@ -30,6 +30,7 @@ function rowClass(amount) {
         :open="state.closingOpen"
         width="max-w-2xl"
         :heading="till.t('closing.heading')"
+        content-class="overflow-y-auto"
         @close="state.closingOpen = false"
     >
         <p v-if="state.closingBusy && !report" class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
