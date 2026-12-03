@@ -17,6 +17,7 @@ use Webkul\Account\Models\PaymentTerm;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
+use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Models\Operation;
 use Webkul\Inventory\Models\ProcurementGroup;
 use Webkul\Inventory\Models\Warehouse;
@@ -98,6 +99,7 @@ class Order extends Model
         'amount_tax'      => 'decimal:4',
         'amount_total'    => 'decimal:4',
         'amount_untaxed'  => 'decimal:4',
+        'commitment_date' => 'date',
         'validity_date'   => 'date',
         'date_order'      => 'date',
         'signed_on'       => 'date',
@@ -309,6 +311,22 @@ class Order extends Model
 
         static::created(function ($order) {
             $order->update(['name' => $order->name]);
+        });
+
+        static::updated(function ($order) {
+            if (! $order->wasChanged('commitment_date') || ! Package::isPluginInstalled('inventories')) {
+                return;
+            }
+
+            foreach ($order->lines as $line) {
+                $date = $order->commitment_date ?? $line->expected_date;
+
+                $line->inventoryMoves()
+                    ->whereNotIn('state', [MoveState::DONE, MoveState::CANCELED])
+                    ->update(['deadline' => $date, 'scheduled_at' => $date]);
+            }
+
+            $order->operations->each(fn ($operation) => $operation->refresh()->save());
         });
     }
 

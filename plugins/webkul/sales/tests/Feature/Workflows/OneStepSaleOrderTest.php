@@ -353,3 +353,18 @@ it('reserves and delivers a specific lot for a lot-tracked sale', function () {
         ->and($moveLine->lot_id)->toBe($lot->id)
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(0.0);
 });
+
+it('moves the delivery dates when the delivery date changes on a confirmed order', function () {
+    $order = SaleHelper::order(['warehouse_id' => $this->warehouse->id, 'commitment_date' => '2026-12-10']);
+    SaleHelper::line($order, $this->product, 10, 100);
+    $order = SaleOrderFacade::confirmSaleOrder($order->refresh())->load('operations.moves', 'lines');
+
+    $order->update(['commitment_date' => '2026-12-20']);
+
+    $delivery = SaleHelper::customerDelivery($order)->refresh();
+
+    expect($delivery->moves->first()->deadline->toDateString())->toBe('2026-12-20')
+        ->and($delivery->deadline->toDateString())->toBe('2026-12-20')
+        ->and($delivery->moves->first()->scheduled_at->toDateString())->toBe('2026-12-20')
+        ->and($delivery->scheduled_at->toDateString())->toBe('2026-12-20');
+});
