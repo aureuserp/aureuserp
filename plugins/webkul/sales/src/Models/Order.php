@@ -18,6 +18,7 @@ use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Inventory\Enums\MoveState;
+use Webkul\Inventory\Models\Move as InventoryMove;
 use Webkul\Inventory\Models\Operation;
 use Webkul\Inventory\Models\ProcurementGroup;
 use Webkul\Inventory\Models\Warehouse;
@@ -321,9 +322,15 @@ class Order extends Model
             foreach ($order->lines as $line) {
                 $date = $order->commitment_date ?? $line->expected_date;
 
-                $line->inventoryMoves()
-                    ->whereNotIn('state', [MoveState::DONE, MoveState::CANCELED])
-                    ->update(['deadline' => $date, 'scheduled_at' => $date]);
+                $moves = $line->inventoryMoves;
+
+                while ($moves->isNotEmpty()) {
+                    InventoryMove::whereIn('id', $moves->pluck('id'))
+                        ->whereNotIn('state', [MoveState::DONE, MoveState::CANCELED])
+                        ->update(['deadline' => $date, 'scheduled_at' => $date]);
+
+                    $moves = $moves->flatMap->moveOrigins->unique('id')->whereNotNull('operation_id')->whereNull('purchase_order_line_id');
+                }
             }
 
             $order->operations->each(fn ($operation) => $operation->refresh()->save());
