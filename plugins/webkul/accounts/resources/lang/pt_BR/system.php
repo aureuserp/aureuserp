@@ -13,6 +13,8 @@ return [
         'move-not-postable'     => 'O lançamento contábil não pode ser lançado: :reason',
         'move-not-reversible'   => 'O lançamento contábil :move não pode ser estornado.',
         'duplicate-source'      => 'A chave de origem já foi usada pelo lançamento contábil :move com dados diferentes.',
+        'period-locked'         => 'A data :date é igual ou anterior à data de bloqueio :lock_date. Lançamentos de um período bloqueado não podem ser lançados, voltar para rascunho, cancelados nem estornados.',
+        'move-secured'          => 'O lançamento contábil :move está protegido por um hash e não pode mais voltar para rascunho nem ser cancelado.',
         'unexpected-error'      => 'Ocorreu um erro inesperado, que foi registrado.',
     ],
 

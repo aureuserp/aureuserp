@@ -21,6 +21,7 @@ use Webkul\Account\Enums\CommunicationType;
 use Webkul\Account\Enums\JournalType;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Models\Journal;
+use Webkul\Account\Models\Move;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
 use Webkul\Support\Models\Company;
@@ -313,6 +314,11 @@ class JournalForm
                                                                     ->label(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.allowed-accounts')),
                                                                 Toggle::make('auto_check_on_post')
                                                                     ->label(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.auto-check-on-post')),
+                                                                Toggle::make('restrict_mode_hash_table')
+                                                                    ->label(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.restrict-mode-hash-table'))
+                                                                    ->helperText(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.restrict-mode-hash-table-helper-text'))
+                                                                    ->visible(fn (Get $get): bool => in_array($get('type'), [JournalType::SALE, JournalType::PURCHASE]))
+                                                                    ->disabled(fn (?Journal $record): bool => $record !== null && Move::withoutGlobalScopes()->where('journal_id', $record->id)->whereNotNull('inalterable_hash')->exists()),
                                                             ]),
                                                     ]),
                                                 Fieldset::make(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.payment-communication'))

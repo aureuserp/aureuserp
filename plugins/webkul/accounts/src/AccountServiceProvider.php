@@ -29,6 +29,7 @@ use Webkul\Account\Models\PaymentTerm;
 use Webkul\Account\Models\ProductCompanyAccount;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Observers\CompanyObserver;
+use Webkul\Account\Services\LockDateValidator;
 use Webkul\Account\Services\PostingValidatorRegistry;
 use Webkul\Account\Settings\DefaultAccountSettings;
 use Webkul\Account\Support\Posting\PostingClock;
@@ -131,6 +132,7 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_08_03_130000_seed_accounts_sequences',
                 '2026_10_22_100000_add_source_document_to_accounts_account_moves_table',
                 '2026_11_06_100000_add_key_to_accounts_tables',
+                '2026_12_02_100000_add_lock_dates_to_companies_table',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -167,6 +169,8 @@ class AccountServiceProvider extends PackageServiceProvider
 
         $this->registerObservers();
 
+        $this->registerPostingValidators();
+
         $this->flushCompanyPropertiesOnSave();
 
         $this->contributeProductSchema();
@@ -192,6 +196,15 @@ class AccountServiceProvider extends PackageServiceProvider
         }
 
         Company::observe(CompanyObserver::class);
+    }
+
+    protected function registerPostingValidators(): void
+    {
+        if (! Package::isPluginInstalled(static::$name)) {
+            return;
+        }
+
+        $this->app->make(PostingValidatorRegistry::class)->register(LockDateValidator::class);
     }
 
     protected function flushCompanyPropertiesOnSave(): void

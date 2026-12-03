@@ -13,6 +13,8 @@ return [
         'move-not-postable'     => 'L\'écriture comptable ne peut pas être comptabilisée : :reason',
         'move-not-reversible'   => 'L\'écriture comptable :move ne peut pas être extournée.',
         'duplicate-source'      => 'La clé source a déjà été utilisée par l\'écriture comptable :move avec des données différentes.',
+        'period-locked'         => 'La date :date est antérieure ou égale à la date de verrouillage :lock_date. Les écritures d\'une période verrouillée ne peuvent pas être comptabilisées, remises en brouillon, annulées ni extournées.',
+        'move-secured'          => 'L\'écriture comptable :move est sécurisée par un hachage et ne peut plus être remise en brouillon ni annulée.',
         'unexpected-error'      => 'Une erreur inattendue s\'est produite et a été journalisée.',
     ],
 

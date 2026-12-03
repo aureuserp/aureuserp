@@ -13,6 +13,8 @@ return [
         'move-not-postable'     => 'El asiento contable no se puede contabilizar: :reason',
         'move-not-reversible'   => 'El asiento contable :move no se puede revertir.',
         'duplicate-source'      => 'La clave de origen ya fue utilizada por el asiento contable :move con otros datos.',
+        'period-locked'         => 'La fecha :date es igual o anterior a la fecha de bloqueo :lock_date. Los asientos de un periodo bloqueado no se pueden contabilizar, pasar a borrador, cancelar ni revertir.',
+        'move-secured'          => 'El asiento contable :move está asegurado con un hash y ya no se puede pasar a borrador ni cancelar.',
         'unexpected-error'      => 'Se produjo un error inesperado y quedó registrado.',
     ],
 

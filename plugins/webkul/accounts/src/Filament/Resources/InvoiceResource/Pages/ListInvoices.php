@@ -35,7 +35,7 @@ class ListInvoices extends ListRecords
             'not_secured' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.not-secured'))
                 ->favorite()
                 ->icon('heroicon-s-shield-exclamation')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('inalterable_hash')),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('state', MoveState::POSTED)->whereNull('inalterable_hash')),
             'to_check' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.to-check'))
                 ->icon('heroicon-s-check-badge')
                 ->modifyQueryUsing(function (Builder $query) {
