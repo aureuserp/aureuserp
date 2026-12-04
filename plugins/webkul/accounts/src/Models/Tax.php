@@ -137,7 +137,8 @@ class Tax extends Model implements Sortable
     public function getPriceIncludeAttribute()
     {
         return $this->price_include_override == TaxIncludeOverride::TAX_INCLUDED
-            || (new TaxesSettings)->account_price_include == TaxIncludeOverride::TAX_INCLUDED && ! $this->price_include_override;
+            || ((new TaxesSettings)->account_price_include == TaxIncludeOverride::TAX_INCLUDED
+                && (! $this->price_include_override || $this->price_include_override === TaxIncludeOverride::DEFAULT));
     }
 
     public function evalTaxAmountFixedAmount($batch, $rawBase, $evaluationContext)
