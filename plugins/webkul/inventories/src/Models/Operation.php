@@ -358,6 +358,10 @@ class Operation extends Model
             $operation->updateName();
         });
 
+        static::deleting(function ($operation) {
+            InventoryFacade::cancelMoves($operation->moves()->where('state', '!=', MoveState::DONE)->get());
+        });
+
         static::saved(function ($operation) {
             $operation->computeDeadline();
 
