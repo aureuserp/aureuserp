@@ -109,3 +109,13 @@ it('drops the partner when filtering on an unrelated journal', function () {
 
     expect(ReportHelper::rowBy($data['partners'], 'id', $this->partner->id))->toBeNull();
 });
+
+it('keeps an archived partner in the ledger', function () {
+    ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
+
+    $this->partner->delete();
+
+    $data = ReportHelper::data(PartnerLedger::class, 'partnerLedgerData', ['date_range' => '2026-03-01 - 2026-03-31']);
+
+    expect(ReportHelper::rowBy($data['partners'], 'id', $this->partner->id))->not->toBeNull();
+});

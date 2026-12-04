@@ -148,7 +148,7 @@ class PartnerLedger extends Page implements HasForms
                     Select::make('partners')
                         ->label(__('accounting::filament/clusters/reporting.pages.partner-ledger.filters.partners'))
                         ->multiple()
-                        ->options(Partner::pluck('name', 'id'))
+                        ->options(Partner::withTrashed()->pluck('name', 'id'))
                         ->searchable()
                         ->live()
                         ->afterStateUpdated(fn () => $this->resetExpandedState()),
@@ -185,7 +185,7 @@ class PartnerLedger extends Page implements HasForms
         $debit = $rateMap->weight('accounts_account_move_lines.debit');
         $credit = $rateMap->weight('accounts_account_move_lines.credit');
 
-        $partnersQuery = Partner::select(
+        $partnersQuery = Partner::withTrashed()->select(
             'partners_partners.id',
             'partners_partners.name',
             'partners_partners.email',
