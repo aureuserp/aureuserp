@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Notifications\Notification;
 use Webkul\Account\Facades\Account;
 use Webkul\Account\Filament\Resources\PaymentResource\Pages\CreatePayment;
 use Webkul\Account\Mail\Invoice\Actions\InvoiceEmail;
@@ -19,6 +20,7 @@ use Webkul\Purchase\Services\OrderWorkflow as PurchaseOrderWorkflow;
 use Webkul\Sale\Mail\SaleOrderCancelQuotation;
 use Webkul\Sale\Models\Order as SaleOrder;
 use Webkul\Sale\Services\OrderMailer;
+use Webkul\Support\Services\EmailService;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
@@ -83,6 +85,36 @@ it('emails an invoice to an archived customer', function () {
     Account::printAndSendMove($invoice, ['partners' => [$partner->id], 'files' => [], 'subject' => 'Invoice', 'description' => 'Invoice']);
 
     Mail::assertSent(InvoiceEmail::class, fn ($mail) => $mail->hasTo('archived@example.com'));
+});
+
+it('warns instead of reporting success when no invoice email can be sent', function () {
+    Mail::fake();
+
+    $partner = Partner::factory()->create(['email' => null]);
+
+    $invoice = AccountHelper::invoice(partner: AccountModelPartner::find($partner->id));
+
+    $partner->delete();
+
+    Account::printAndSendMove($invoice, ['partners' => [$partner->id], 'files' => [], 'subject' => 'Invoice', 'description' => 'Invoice']);
+
+    Mail::assertNothingSent();
+
+    Notification::assertNotified('Invoice Not Sent');
+});
+
+it('shows an error instead of crashing when the invoice email fails', function () {
+    $this->mock(EmailService::class, fn ($mock) => $mock->shouldReceive('send')->andThrow(new Exception('Connection refused')));
+
+    $partner = Partner::factory()->create(['email' => 'archived@example.com']);
+
+    $invoice = AccountHelper::invoice(partner: AccountModelPartner::find($partner->id));
+
+    $partner->delete();
+
+    Account::printAndSendMove($invoice, ['partners' => [$partner->id], 'files' => [], 'subject' => 'Invoice', 'description' => 'Invoice']);
+
+    Notification::assertNotified('Unable to Send Invoice');
 });
 
 it('emails a sales order cancellation to an archived customer', function () {
