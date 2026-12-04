@@ -102,8 +102,10 @@ class JournalEntryForm
                                             ->relationship(
                                                 'journal',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query
-                                                    ->where('type', JournalType::GENERAL)
+                                                modifyQueryUsing: fn (Builder $query, Get $get, $record) => $query
+                                                    ->where(fn (Builder $query) => $query
+                                                        ->where('type', JournalType::GENERAL)
+                                                        ->orWhere($query->getModel()->getQualifiedKeyName(), $record?->journal_id))
                                                     ->where('company_id', $get('company_id') ?? current_company_id()),
                                             )
                                             ->searchable()
