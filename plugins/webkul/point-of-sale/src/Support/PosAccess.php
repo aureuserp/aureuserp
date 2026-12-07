@@ -21,13 +21,7 @@ class PosAccess
             return false;
         }
 
-        if ($companyId === null) {
-            return true;
-        }
-
-        $allowed = static::companyIds();
-
-        return $allowed === [] || in_array($companyId, $allowed, true);
+        return $companyId === null || in_array($companyId, static::companyIds(), true);
     }
 
     public static function reachesConfig(?Config $config): bool
