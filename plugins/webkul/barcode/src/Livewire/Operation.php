@@ -5,6 +5,7 @@ namespace Webkul\Barcode\Livewire;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use Livewire\Component;
 use Throwable;
@@ -64,6 +65,8 @@ class Operation extends Component
     public function mount(OperationType $operationType, InventoryOperation $operation): void
     {
         abort_unless(in_array((int) $operation->operation_type_id, OperationTypes::siblingIds($operationType), true), 404);
+
+        $this->authorizeOperation('view', $operationType, $operation);
 
         $this->operationType = $operationType;
         $this->operation = $operation;
@@ -202,7 +205,12 @@ class Operation extends Component
             return;
         }
 
+        $this->authorizeOperation('update', $this->operationType, $this->operation);
+
         $moveLine = MoveLine::query()->findOrFail($this->editingMoveLineId);
+
+        abort_unless((int) $moveLine->operation_id === (int) $this->operation->id, 404);
+
         $quantity = min((float) $moveLine->qty, max(0, (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0)));
 
         $this->countedMoveLineQuantities[$moveLine->id] = $quantity;
@@ -217,6 +225,8 @@ class Operation extends Component
 
     public function executeAction(string $action, bool $cancelBackOrder = false): void
     {
+        $this->authorizeOperation('update', $this->operationType, $this->operation);
+
         try {
             $this->operation = $this->executeOperationAction($this->operation, $action, $cancelBackOrder);
             $this->notice = __('barcode::app.actions.completed');
@@ -426,6 +436,13 @@ class Operation extends Component
         }
 
         return null;
+    }
+
+    private function authorizeOperation(string $ability, OperationType $operationType, InventoryOperation $operation): void
+    {
+        $model = OperationTypes::model($operationType);
+
+        Gate::authorize($ability, (new $model)->newFromBuilder($operation->getAttributes()));
     }
 
     private function executeOperationAction(InventoryOperation $operation, string $action, bool $cancelBackOrder = false): InventoryOperation
