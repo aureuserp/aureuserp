@@ -32,6 +32,7 @@ use Webkul\Field\Filament\Forms\Components\ProgressStepper as FormProgressSteppe
 use Webkul\Inventory\Models\Product as InventoryProduct;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\Inventory\Support\StockScope;
+use Webkul\Partner\Enums\AddressType;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Models\Packaging;
 use Webkul\Product\Models\PriceList;
@@ -107,6 +108,9 @@ class QuotationForm
                                                 $set('payment_term_id', $partner?->propertyPaymentTerm?->id);
 
                                                 static::applyPartnerPriceList($partner, $set, $get);
+
+                                                $set('partner_invoice_id', static::getPartnerAddressId($partner, AddressType::INVOICE));
+                                                $set('partner_shipping_id', static::getPartnerAddressId($partner, AddressType::DELIVERY));
                                             })
                                             ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
                                             ->columnSpan(1)
@@ -120,6 +124,15 @@ class QuotationForm
                                     ->required()
                                     ->hidden(fn ($record) => $record)
                                     ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL])),
+                                Group::make()
+                                    ->schema([
+                                        static::getAddressSelect('partner_invoice_id', 'partnerInvoice')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.form.section.general.fields.invoice-address')),
+                                        static::getAddressSelect('partner_shipping_id', 'partnerShipping')
+                                            ->label(__('sales::filament/clusters/orders/resources/quotation.form.section.general.fields.delivery-address')),
+                                    ])
+                                    ->columns(2)
+                                    ->columnSpanFull(),
                                 DatePicker::make('date_order')
                                     ->label(function ($record) {
                                         return $record?->state == OrderState::SALE
@@ -1322,6 +1335,35 @@ class QuotationForm
         }
 
         return PriceList::find($priceListId);
+    }
+
+    protected static function getPartnerAddressId(?Partner $partner, AddressType $type): ?int
+    {
+        if (! $partner) {
+            return null;
+        }
+
+        return $partner->addresses()->where('sub_type', $type)->orderBy('id')->value('id') ?? $partner->id;
+    }
+
+    protected static function getAddressSelect(string $name, string $relationship): Select
+    {
+        return Select::make($name)
+            ->relationship(
+                $relationship,
+                'name',
+                modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->orderBy('id')->withTrashed()
+                    ->where(hide_deleted_unless_selected($state))
+                    ->where(fn (Builder $query) => $query->whereKey($get('partner_id'))
+                        ->orWhereIn('id', Partner::find($get('partner_id'))?->addresses()->pluck('id') ?? [])),
+            )
+            ->searchable()
+            ->preload()
+            ->required()
+            ->visible(fn (Get $get): bool => filled($get('partner_id')))
+            ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
+            ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.trashed_label_suffix($record))
+            ->disableOptionWhen(fn ($component, $value): bool => is_trashed_option($component, $value));
     }
 
     private static function applyPartnerPriceList(?Partner $partner, Set $set, Get $get): void
