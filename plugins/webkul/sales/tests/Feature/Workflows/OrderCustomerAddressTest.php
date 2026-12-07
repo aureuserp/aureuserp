@@ -64,11 +64,15 @@ it('delivers to the new customer when the customer of a quotation changes', func
 });
 
 it('uses the delivery and invoice addresses of the new customer when the customer changes', function () {
-    $replacement = Partner::factory()->create();
+    [$original, $replacement] = Partner::factory()->count(2)->create();
     $delivery = customerAddress($replacement, AddressType::DELIVERY);
     $invoice = customerAddress($replacement, AddressType::INVOICE);
 
-    $order = SaleHelper::order();
+    $order = SaleHelper::order([
+        'partner_id'          => $original->id,
+        'partner_shipping_id' => $original->id,
+        'partner_invoice_id'  => $original->id,
+    ]);
 
     $order->update(['partner_id' => $replacement->id]);
 
