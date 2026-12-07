@@ -77,6 +77,7 @@ class QuantitiesTable
                 TextInputColumn::make('counted_quantity')
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.columns.counted'))
                     ->sortable()
+                    ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules(['numeric', 'min:0'])
                     ->beforeStateUpdated(function ($record, $state) {
                         $record->update([

@@ -68,6 +68,7 @@ class QuantitiesTable
                 TextInputColumn::make('quantity')
                     ->label(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.table.columns.on-hand'))
                     ->sortable()
+                    ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules(['numeric', 'min:1', 'max:999999999'])
                     ->beforeStateUpdated(function ($record, $state) {
                         $previousQuantity = $record->quantity;

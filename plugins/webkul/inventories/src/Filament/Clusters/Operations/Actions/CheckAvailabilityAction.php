@@ -27,6 +27,7 @@ class CheckAvailabilityAction extends Action
 
         $this
             ->label(__('inventories::filament/clusters/operations/actions/check-availability.label'))
+            ->authorize('update')
             ->action(function (Operation $record, Component $livewire): void {
                 try {
                     $record = Inventory::reserveTransfer($record);

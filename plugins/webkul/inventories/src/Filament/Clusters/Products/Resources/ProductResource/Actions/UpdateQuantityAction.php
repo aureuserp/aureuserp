@@ -72,6 +72,7 @@ class UpdateQuantityAction extends Action
                     ->default(fn (): int|float => ! $record->is_configurable ? (Product::find($record->getKey())?->available_qty ?? 0) : 0),
             ])
             ->modalSubmitActionLabel(__('inventories::filament/clusters/products/resources/product/actions/update-quantity.modal-submit-action-label'))
+            ->authorize('update_inventory_quantity')
             ->visible(fn (BaseProduct $record): bool => (bool) $record->is_storable)
             ->action(function (BaseProduct $record, array $data): void {
                 $record = isset($data['product_id'])

@@ -239,6 +239,7 @@ class ManageQuantities extends ManageRelatedRecords
                 TextInputColumn::make('quantity')
                     ->label(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.table.columns.on-hand'))
                     ->sortable()
+                    ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules([
                         'numeric',
                         'min:1',
