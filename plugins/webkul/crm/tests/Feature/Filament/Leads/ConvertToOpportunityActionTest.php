@@ -100,6 +100,22 @@ it('creates an individual customer from the contact name when there is no compan
         ->and($partner->job_title)->toBe('Collator');
 });
 
+it('keeps the conversion modal mounted while redirecting to the opportunity', function (string $page) {
+    CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
+
+    $lead = CRMHelper::lead();
+
+    Livewire::test($page, ['record' => $lead->id])
+        ->callAction('convertToOpportunity', ['customer' => 'none'])
+        ->assertActionMounted('convertToOpportunity')
+        ->assertRedirect(OpportunityResource::getUrl('view', ['record' => $lead]));
+
+    expect($lead->refresh()->type)->toBe(LeadType::OPPORTUNITY);
+})->with([
+    'view page' => [ViewLead::class],
+    'edit page' => [EditLead::class],
+]);
+
 it('pre-selects the customer option from the lead', function (array $attributes, LeadConversionCustomer $expected) {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
