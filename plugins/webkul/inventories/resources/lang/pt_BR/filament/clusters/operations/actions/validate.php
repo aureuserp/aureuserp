@@ -41,6 +41,11 @@ return [
                 'title' => 'Não é possível movimentar o mesmo conteúdo da embalagem',
                 'body'  => 'Você não pode movimentar o mesmo conteúdo da embalagem mais de uma vez em uma única transferência nem dividir a embalagem entre dois locais.',
             ],
+
+            'insufficient-stock' => [
+                'title' => 'Estoque insuficiente',
+                'body'  => 'Você não pode enviar :quantity :unit de :product porque há apenas :available :unit em estoque em :location. Reduza a quantidade ou adicione estoque antes de validar.',
+            ],
         ],
     ],
 ];

@@ -3,6 +3,7 @@
 namespace Webkul\Inventory\Services;
 
 use Illuminate\Support\Collection;
+use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\OperationType;
 use Webkul\Inventory\Enums\ProcureMethod;
@@ -185,8 +186,49 @@ class MoveCompleter
         }
     }
 
+    protected function assertStockAvailable(Collection $lines): void
+    {
+        $consuming = $lines->filter(fn (MoveLine $line) => ! $line->is_inventory
+            && $line->product?->is_storable
+            && $line->sourceLocation?->type === LocationType::INTERNAL
+            && float_compare($line->uom_qty, 0, precisionRounding: $line->uom->rounding) > 0);
+
+        $grouped = $consuming->groupBy(fn (MoveLine $line) => implode('-', [
+            $line->product_id,
+            $line->source_location_id,
+            $line->lot_id,
+            $line->package_id,
+        ]));
+
+        foreach ($grouped as $group) {
+            $line = $group->first();
+
+            $demand = $group->sum('uom_qty');
+
+            $onHand = ProductQuantity::findFor(
+                product: $line->product,
+                location: $line->sourceLocation,
+                lot: $line->lot,
+                package: $line->package,
+                strict: true,
+            )->sum('quantity');
+
+            if (float_compare($demand, $onHand, precisionRounding: $line->uom->rounding) > 0) {
+                throw new \Exception(__('inventories::filament/clusters/operations/actions/validate.notification.warning.insufficient-stock.body', [
+                    'product'   => $line->product->name,
+                    'quantity'  => (float) $demand,
+                    'available' => (float) $onHand,
+                    'unit'      => $line->uom->name,
+                    'location'  => $line->sourceLocation->full_name,
+                ]));
+            }
+        }
+    }
+
     protected function settleStock(Collection $lines): void
     {
+        $this->assertStockAvailable($lines);
+
         $settledIds = collect();
 
         foreach ($lines as $line) {
