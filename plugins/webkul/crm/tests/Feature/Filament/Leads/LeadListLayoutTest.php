@@ -175,6 +175,31 @@ it('shows the leads as a board with one column per group on the kanban', functio
     expect($unassigned->fresh()->user_id)->toBe($user->id);
 });
 
+it('limits the cards in each lead kanban column and loads more on request', function () {
+    $user = CRMHelper::actingAsCRMUser(['lead']);
+
+    $total = ListLeads::KANBAN_RECORDS_PER_COLUMN + 5;
+
+    foreach (range(1, $total) as $index) {
+        CRMHelper::lead(['user_id' => $user->id]);
+    }
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban', 'activeTableView' => 'all'])->test(ListLeads::class)->set('tableGrouping', 'user.name');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($column->count)->toBe($total)
+        ->and($column->records)->toHaveCount(ListLeads::KANBAN_RECORDS_PER_COLUMN);
+
+    $component->assertSee('Load more (5 remaining)')
+        ->call('loadMoreKanbanRecords', (string) $user->id)
+        ->assertDontSee('Load more (5 remaining)');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($column->records)->toHaveCount($total);
+});
+
 it('keeps the list when no group is chosen', function () {
     CRMHelper::actingAsCRMUser(['lead']);
 

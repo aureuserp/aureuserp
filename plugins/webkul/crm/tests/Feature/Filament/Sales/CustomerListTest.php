@@ -134,6 +134,33 @@ it('shows a kanban board with one column per salesperson when grouped on the kan
         ->and($component->instance()->getTableRecords())->toHaveCount(0);
 });
 
+it('limits the cards in each customer kanban column and loads more on request', function () {
+    CRMHelper::actingAsCRMUser(['customer']);
+
+    $salesperson = listedSalesperson();
+
+    $total = ListCustomers::KANBAN_RECORDS_PER_COLUMN + 5;
+
+    foreach (range(1, $total) as $index) {
+        listedContact(['user_id' => $salesperson->id]);
+    }
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListCustomers::class)->set('tableGrouping', 'user.name');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $salesperson->id);
+
+    expect($column->count)->toBe($total)
+        ->and($column->records)->toHaveCount(ListCustomers::KANBAN_RECORDS_PER_COLUMN);
+
+    $component->assertSee('Load more (5 remaining)')
+        ->call('loadMoreKanbanRecords', (string) $salesperson->id)
+        ->assertDontSee('Load more (5 remaining)');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $salesperson->id);
+
+    expect($column->records)->toHaveCount($total);
+});
+
 it('moves a contact to another salesperson on the board but not between company types', function () {
     CRMHelper::actingAsCRMUser(['customer']);
 
@@ -193,4 +220,18 @@ it('builds a vCard for a contact', function () {
         ->toContain("TEL;TYPE=WORK,VOICE:+1 555 0100\r\n")
         ->toContain(';Paris;')
         ->toEndWith("END:VCARD\r\n");
+});
+
+it('puts blank and missing job positions in one kanban column', function () {
+    CRMHelper::actingAsCRMUser(['customer']);
+
+    $blank = listedContact(['job_title' => '']);
+    $missing = listedContact(['job_title' => null]);
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListCustomers::class)->set('tableGrouping', 'job_title');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', 'none');
+
+    expect($column->records->modelKeys())->toContain($blank->id, $missing->id)
+        ->and($column->count)->toBe($column->records->count());
 });
