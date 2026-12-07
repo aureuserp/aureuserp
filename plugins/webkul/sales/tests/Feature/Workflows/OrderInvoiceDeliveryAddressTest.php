@@ -13,6 +13,7 @@ use Webkul\Partner\Models\Partner;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\CreateQuotation;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
 use Webkul\Sale\Models\Order;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
@@ -94,6 +95,33 @@ it('saves the addresses changed on a quotation and delivers to the delivery addr
     SaleHelper::confirm($order);
 
     expect($order->refresh()->operations->first()->partner_id)->toBe($deliveryAddress->id);
+});
+
+it('delivers to the new customer when the customer of a saved quotation is changed', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+
+    [$original, $replacement] = Partner::factory()->count(2)->create();
+
+    $order = SaleHelper::order([
+        'partner_id'          => $original->id,
+        'partner_shipping_id' => $original->id,
+        'partner_invoice_id'  => $original->id,
+    ]);
+    SaleHelper::line($order, SaleHelper::product(), qty: 1, priceUnit: 100);
+
+    Livewire::test(EditQuotation::class, ['record' => $order->id])
+        ->fillForm([
+            'partner_id'      => $replacement->id,
+            'payment_term_id' => PaymentTerm::query()->value('id'),
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    SaleHelper::confirm($order);
+
+    expect($order->refresh()->partner_shipping_id)->toBe($replacement->id)
+        ->and($order->partner_invoice_id)->toBe($replacement->id)
+        ->and($order->operations->first()->partner_id)->toBe($replacement->id);
 });
 
 it('invoices the invoice address while the accounting stays on the customer', function () {
