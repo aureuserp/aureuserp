@@ -2,8 +2,21 @@
 
 namespace Webkul\Barcode\Support;
 
+use Filament\Facades\Filament;
+
 class Navigation
 {
+    public static function canAccessBackOffice(): bool
+    {
+        foreach (Filament::getCurrentOrDefaultPanel()->getResources() as $resource) {
+            if ($resource::canAccess()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @return array<int, array{
      *     id: string,
