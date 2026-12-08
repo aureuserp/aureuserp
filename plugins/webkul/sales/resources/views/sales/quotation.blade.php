@@ -1,9 +1,17 @@
+@php
+    $design = app(\Webkul\Support\Settings\DocumentLayoutSettings::class)->toArray();
+    $primary = $design['primary_color'] ?: '#1a4587';
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style type="text/css">
         @if ($isPdf ?? false)
+            @page {
+                size: {{ strtolower($design['paper_format'] ?? 'a4') }};
+            }
+
             body {
                 margin: 0;
             }
@@ -18,11 +26,11 @@
         .quotation-document p,
         .quotation-document b,
         .quotation-document strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
+            font-family: '{{ $design['font'] ?: 'DejaVu Sans' }}', 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
         }
 
         .quotation-document {
-            font-size: 14px;
+            font-size: {{ (int) ($design['font_size'] ?? 14) }}px;
             color: #333333;
             line-height: 1.6;
         }
@@ -48,7 +56,7 @@
 
         .company-name {
             font-size: 22px;
-            color: #1a4587;
+            color: {{ $primary }};
             margin-bottom: 6px;
         }
 
@@ -71,10 +79,10 @@
 
         .agreement-title {
             font-size: 22px;
-            color: #1a4587;
+            color: {{ $primary }};
             margin: 15px 0;
             padding: 8px 0;
-            border-bottom: 2px solid #1a4587;
+            border-bottom: 2px solid {{ $primary }};
         }
 
         .details-table {
@@ -95,7 +103,7 @@
         }
 
         .items-table th {
-            background: #1a4587;
+            background: {{ $primary }};
             color: #ffffff;
             padding: 8px 10px;
             text-align: {{ $isRtl ? 'right' : 'left' }};
@@ -122,10 +130,10 @@
         .options-title {
             clear: both;
             font-size: 16px;
-            color: #1a4587;
+            color: {{ $primary }};
             margin-top: 20px;
             padding-bottom: 6px;
-            border-bottom: 1px solid #1a4587;
+            border-bottom: 1px solid {{ $primary }};
         }
 
         .summary {
@@ -163,7 +171,7 @@
             margin-top: 15px;
             padding: 12px;
             border-radius: 6px;
-            color: #1a4587;
+            color: {{ $primary }};
         }
 
         .payment-info-title {
@@ -214,6 +222,16 @@
             <div class="header">
                 <!-- Company Address -->
                 <div class="company-info">
+                    @php
+                        $logoSrc = ($design['show_logo'] ?? true)
+                            ? \Webkul\Support\Support\DocumentLayout::logo($record->company)
+                            : null;
+                    @endphp
+
+                    @if ($logoSrc)
+                        <img src="{{ $logoSrc }}" alt="{{ $record->company->name }}" style="max-height: 54px; max-width: 190px; margin-bottom: 8px;">
+                    @endif
+
                     <div class="company-name">{{ $record->company->name }}</div>
 
                     @if ($record->company->street1)
@@ -475,6 +493,8 @@
                     </div>
                 </div>
             @endif
+
+            @include('support::pdf.footer', ['design' => $design])
         </div>
     </div>
 </body>

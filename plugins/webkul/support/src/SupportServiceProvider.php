@@ -89,6 +89,7 @@ class SupportServiceProvider extends PackageServiceProvider
             ->runsMigrations()
             ->hasSettings([
                 '2026_06_12_000001_create_brand_settings',
+                '2026_12_08_000001_create_document_layout_settings',
             ])
             ->runsSettings()
             ->hasSeeder('Webkul\\Support\\Database\\Seeders\\DatabaseSeeder');

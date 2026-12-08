@@ -1,8 +1,16 @@
+@php
+    $design = app(\Webkul\Support\Settings\DocumentLayoutSettings::class)->toArray();
+    $primary = $design['primary_color'] ?: '#1a4587';
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style type="text/css">
+        @page {
+            size: {{ strtolower($design['paper_format'] ?? 'a4') }};
+        }
+
         html,
         body,
         table,
@@ -13,12 +21,12 @@
         p,
         b,
         strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
+            font-family: '{{ $design['font'] ?: 'DejaVu Sans' }}', 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
         }
 
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: 14px;
+            font-size: {{ (int) ($design['font_size'] ?? 14) }}px;
             color: #333333;
             line-height: 1.6;
             margin: 0;
@@ -57,10 +65,10 @@
 
         .po-number {
             font-size: 22px;
-            color: #1a4587;
+            color: {{ $primary }};
             margin: 15px 0;
             padding: 8px 0;
-            border-bottom: 2px solid #1a4587;
+            border-bottom: 2px solid {{ $primary }};
         }
 
         .details-table {
@@ -81,7 +89,7 @@
         }
 
         .items-table th {
-            background: #1a4587;
+            background: {{ $primary }};
             color: white;
             padding: 8px 10px;
             text-align: left;
@@ -107,7 +115,7 @@
 
         .total-row {
             font-weight: bold;
-            border-top: 2px solid #1a4587;
+            border-top: 2px solid {{ $primary }};
         }
 
         .terms {
@@ -131,7 +139,17 @@
             <!-- Header Section -->
             <div class="header">
                 <div class="company-info">
-                    <div style="font-size: 22px; color: #1a4587; margin-bottom: 6px;">{{ $record->company->name }}</div>
+                    @php
+                        $logoSrc = ($design['show_logo'] ?? true)
+                            ? \Webkul\Support\Support\DocumentLayout::logo($record->company)
+                            : null;
+                    @endphp
+
+                    @if ($logoSrc)
+                        <img src="{{ $logoSrc }}" alt="{{ $record->company->name }}" style="max-height: 54px; max-width: 190px; margin-bottom: 8px;">
+                    @endif
+
+                    <div style="font-size: 22px; color: {{ $primary }}; margin-bottom: 6px;">{{ $record->company->name }}</div>
 
                     @if ($record->company->partner)
                         <div>
@@ -315,6 +333,8 @@
             <div class="note">
                 Thank you for your business! Please contact us if you have any questions.
             </div>
+
+            @include('support::pdf.footer', ['design' => $design])
         </div>
     @endforeach
 </body>
