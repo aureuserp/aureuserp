@@ -13,6 +13,7 @@ use Webkul\Barcode\Support\OperationTypes;
 use Webkul\Inventory\Enums\CreateBackorder;
 use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\OperationState;
+use Webkul\Inventory\Enums\OperationType as OperationTypeEnum;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Facades\Inventory;
 use Webkul\Inventory\Models\Location;
@@ -91,10 +92,8 @@ class Operation extends Component
 
         if (isset($this->scanResult['moveLine']['id'])) {
             $moveLineId = (int) $this->scanResult['moveLine']['id'];
-            $demandQuantity = (float) ($this->scanResult['moveLine']['demand'] ?? 0);
-
             $this->selectedMoveLineId = $moveLineId;
-            $this->countedMoveLineQuantities[$moveLineId] = $demandQuantity;
+            $this->countScannedQuantity($moveLineId);
             $this->countedMoveLineIds[$moveLineId] = true;
             $this->dispatch('barcode-move-line-located', moveLineId: $moveLineId, scannedAt: now()->getTimestampMs());
         }
@@ -102,10 +101,47 @@ class Operation extends Component
         $this->operation->refresh();
     }
 
+    private function countScannedQuantity(int $moveLineId): void
+    {
+        $moveLine = MoveLine::query()->with(['product.uom', 'uom'])->findOrFail($moveLineId);
+        $counted = (float) ($this->countedMoveLineQuantities[$moveLineId] ?? 0);
+
+        $scanned = match ($this->scanResult['type']) {
+            'package'   => max((float) $moveLine->qty - $counted, 0),
+            'packaging' => (float) $moveLine->product->uom->computeQuantity($this->scanResult['record']['qty'], $moveLine->uom),
+            default     => 1,
+        };
+
+        $total = round($counted + $scanned, 4);
+
+        $this->countedMoveLineQuantities[$moveLineId] = $this->clampCountedQuantity($moveLine, $total);
+
+        if ($total > (float) $moveLine->qty) {
+            $this->notice = $this->allowsOverQuantity($moveLine)
+                ? __('barcode::app.scan.over-quantity')
+                : __('barcode::app.scan.quantity-capped');
+
+            $this->dispatchNativeFeedback($this->notice, true, 'long');
+        }
+    }
+
+    private function clampCountedQuantity(MoveLine $moveLine, float $quantity): float
+    {
+        $quantity = max(0, $quantity);
+
+        return $this->allowsOverQuantity($moveLine) ? $quantity : min((float) $moveLine->qty, $quantity);
+    }
+
+    private function allowsOverQuantity(MoveLine $moveLine): bool
+    {
+        return $this->operation->operationType?->type === OperationTypeEnum::INCOMING
+            && $moveLine->product?->tracking !== ProductTracking::SERIAL;
+    }
+
     public function updateMoveLineQuantity(int $moveLineId): void
     {
         $moveLine = MoveLine::query()->findOrFail($moveLineId);
-        $quantity = min((float) $moveLine->qty, max(0, (float) ($this->countedMoveLineQuantities[$moveLineId] ?? 0)));
+        $quantity = $this->clampCountedQuantity($moveLine, (float) ($this->countedMoveLineQuantities[$moveLineId] ?? 0));
 
         $this->countedMoveLineQuantities[$moveLineId] = $quantity;
         $this->countedMoveLineIds[$moveLineId] = true;
@@ -118,7 +154,7 @@ class Operation extends Component
 
         abort_unless((int) $moveLine->operation_id === (int) $this->operation->id, 404);
 
-        $quantity = min((float) $moveLine->qty, max(0, (float) ($this->countedMoveLineQuantities[$moveLineId] ?? 0) + $amount));
+        $quantity = $this->clampCountedQuantity($moveLine, (float) ($this->countedMoveLineQuantities[$moveLineId] ?? 0) + $amount);
 
         $this->countedMoveLineQuantities[$moveLineId] = $quantity;
         $this->countedMoveLineIds[$moveLineId] = true;
@@ -131,7 +167,7 @@ class Operation extends Component
 
         abort_unless((int) $moveLine->operation_id === (int) $this->operation->id, 404);
 
-        $this->countedMoveLineQuantities[$moveLineId] = min((float) $moveLine->qty, max(0, $quantity));
+        $this->countedMoveLineQuantities[$moveLineId] = $this->clampCountedQuantity($moveLine, $quantity);
         $this->countedMoveLineIds[$moveLineId] = true;
         $this->selectedMoveLineId = $this->countedMoveLineQuantities[$moveLineId] > 0
             ? $moveLineId
@@ -152,7 +188,7 @@ class Operation extends Component
             return;
         }
 
-        $this->countedMoveLineQuantities[$moveLineId] = min((float) $moveLine->qty, max(0, (float) $value));
+        $this->countedMoveLineQuantities[$moveLineId] = $this->clampCountedQuantity($moveLine, (float) $value);
         $this->selectedMoveLineId = $this->countedMoveLineQuantities[$moveLineId] > 0
             ? $moveLineId
             : ($this->selectedMoveLineId === $moveLineId ? null : $this->selectedMoveLineId);
@@ -203,7 +239,7 @@ class Operation extends Component
         }
 
         $moveLine = MoveLine::query()->findOrFail($this->editingMoveLineId);
-        $quantity = min((float) $moveLine->qty, max(0, (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0)));
+        $quantity = $this->clampCountedQuantity($moveLine, (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0));
 
         $this->countedMoveLineQuantities[$moveLine->id] = $quantity;
         $this->countedMoveLineIds[$moveLine->id] = true;
@@ -305,6 +341,7 @@ class Operation extends Component
             'operation'             => $operation,
             'moveLines'             => $moveLines,
             'backorderMoveLines'    => $this->backorderMoveLines($moveLines),
+            'overQuantityLineIds'   => $operation->moveLines->filter(fn (MoveLine $moveLine): bool => $this->allowsOverQuantity($moveLine))->modelKeys(),
             'shouldAskBackorder'    => $this->shouldAskBackorder($operation),
         ])->layout('barcode::layouts.app', [
             'title' => $operation->name,
@@ -464,10 +501,7 @@ class Operation extends Component
     private function syncCountedMoveLineQuantitiesForValidation(InventoryOperation $operation): void
     {
         foreach ($operation->moveLines as $moveLine) {
-            $quantityToValidate = min(
-                (float) $moveLine->qty,
-                max(0, (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0))
-            );
+            $quantityToValidate = $this->clampCountedQuantity($moveLine, (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0));
 
             if (
                 (float) $moveLine->qty === $quantityToValidate
@@ -639,6 +673,7 @@ class Operation extends Component
                 'id'      => $packaging->id,
                 'name'    => $packaging->name,
                 'barcode' => $packaging->barcode,
+                'qty'     => (float) $packaging->qty,
             ]);
         }
 
@@ -692,10 +727,15 @@ class Operation extends Component
 
     private function resolveProductMoveLine(InventoryOperation $operation, Product $product, string $type = 'product', array $record = []): array
     {
-        $moveLine = $operation->moveLines()
+        $moveLines = $operation->moveLines()
             ->with(['product', 'uom', 'sourceLocation', 'lot'])
             ->where('product_id', $product->id)
-            ->first();
+            ->where('qty', '>', 0)
+            ->orderBy('id')
+            ->get();
+
+        $moveLine = $moveLines->first(fn (MoveLine $moveLine): bool => (float) ($this->countedMoveLineQuantities[$moveLine->id] ?? 0) < (float) $moveLine->qty)
+            ?? $moveLines->last();
 
         if (! $moveLine) {
             return [

@@ -114,6 +114,7 @@ return [
         'discard'              => 'Ignorer',
         'confirm'              => 'Confirmer',
         'counted'              => 'Compté',
+        'over-quantity'        => 'Plus que prévu.',
         'lot-serial'           => 'Numéro de lot/série',
         'stock-title'          => 'Quantité en stock',
         'empty-moves'          => 'Aucun mouvement trouvé.',
@@ -140,6 +141,8 @@ return [
         'move-located'             => 'Mouvement localisé. Saisissez la quantité comptée.',
         'move-updated'             => 'Quantité du mouvement mise à jour.',
         'move-counted'             => 'Mouvement marqué comme compté.',
+        'over-quantity'            => 'La quantité comptée dépasse la quantité attendue.',
+        'quantity-capped'          => 'La quantité comptée ne peut pas dépasser la quantité attendue.',
     ],
 
     'pagination' => [

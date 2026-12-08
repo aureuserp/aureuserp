@@ -114,6 +114,7 @@ return [
         'discard'              => 'Discard',
         'confirm'              => 'Confirm',
         'counted'              => 'Counted',
+        'over-quantity'        => 'More than expected.',
         'lot-serial'           => 'Lot/Serial Number',
         'stock-title'          => 'Quantity in Stock',
         'empty-moves'          => 'No moves found.',
@@ -140,6 +141,8 @@ return [
         'move-located'             => 'Move located. Enter the counted quantity.',
         'move-updated'             => 'Move quantity updated.',
         'move-counted'             => 'Move marked as counted.',
+        'over-quantity'            => 'More than the expected quantity was counted.',
+        'quantity-capped'          => 'The counted quantity cannot be more than the expected quantity.',
     ],
 
     'pagination' => [

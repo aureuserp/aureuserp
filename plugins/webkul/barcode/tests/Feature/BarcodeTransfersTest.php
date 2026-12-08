@@ -7,6 +7,7 @@ use Webkul\Barcode\Livewire\Operation as BarcodeOperation;
 use Webkul\Barcode\Livewire\Transfers;
 use Webkul\Inventory\Enums\OperationState;
 use Webkul\Inventory\Facades\Inventory;
+use Webkul\Inventory\Models\Packaging;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -108,4 +109,101 @@ it('refuses to validate a draft transfer', function () {
         ->assertSet('notice', __('barcode::app.actions.draft-blocked'));
 
     expect($this->delivery->fresh()->state)->toBe(OperationState::DRAFT);
+});
+
+function barcodeScreen($operation)
+{
+    return Livewire::test(BarcodeOperation::class, [
+        'operationType' => $operation->operationType,
+        'operation'     => $operation->fresh(),
+    ]);
+}
+
+function barcodeReceipt($test, array $quantities = [10])
+{
+    $receipt = InventoryHelper::receipt($test->warehouse, array_map(fn ($quantity) => [$test->product, $quantity], $quantities));
+
+    Inventory::confirmTransfer($receipt);
+
+    return $receipt->fresh();
+}
+
+function scanTimes($screen, string $barcode, int $times = 1)
+{
+    foreach (range(1, $times) as $ignored) {
+        $screen->set('barcode', $barcode)->call('scan');
+    }
+
+    return $screen;
+}
+
+it('adds one unit for each product scan', function () {
+    $this->product->update(['barcode' => 'UNIT-SCAN']);
+    $receipt = barcodeReceipt($this);
+    $line = $receipt->moveLines->first();
+
+    $screen = barcodeScreen($receipt);
+
+    scanTimes($screen, 'UNIT-SCAN')->assertSet("countedMoveLineQuantities.{$line->id}", 1.0);
+    scanTimes($screen, 'UNIT-SCAN')->assertSet("countedMoveLineQuantities.{$line->id}", 2.0);
+});
+
+it('adds the packaging quantity for a packaging scan', function () {
+    Packaging::create([
+        'name'       => 'Box of 6',
+        'barcode'    => 'BOX-6',
+        'qty'        => 6,
+        'product_id' => $this->product->id,
+        'company_id' => $this->product->company_id,
+    ]);
+    $receipt = barcodeReceipt($this);
+    $line = $receipt->moveLines->first();
+
+    scanTimes(barcodeScreen($receipt), 'BOX-6')->assertSet("countedMoveLineQuantities.{$line->id}", 6.0);
+});
+
+it('moves to the next line of the same product once a line is full', function () {
+    $this->product->update(['barcode' => 'TWO-LINES']);
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 2]]);
+    Inventory::confirmTransfer($delivery);
+    $first = $delivery->fresh()->moveLines->first();
+    $second = $first->replicate();
+    $second->save();
+
+    scanTimes(barcodeScreen($delivery), 'TWO-LINES', 3)
+        ->assertSet("countedMoveLineQuantities.{$first->id}", 2.0)
+        ->assertSet("countedMoveLineQuantities.{$second->id}", 1.0);
+});
+
+it('records more than expected on a receipt with a warning', function () {
+    $this->product->update(['barcode' => 'OVER-IN']);
+    $receipt = barcodeReceipt($this, [2]);
+    $line = $receipt->moveLines->first();
+
+    $screen = scanTimes(barcodeScreen($receipt), 'OVER-IN', 3)
+        ->assertSet("countedMoveLineQuantities.{$line->id}", 3.0)
+        ->assertSet('notice', __('barcode::app.scan.over-quantity'))
+        ->assertSee(__('barcode::app.operation.over-quantity'));
+
+    $screen->call('executeAction', 'validate');
+
+    expect($receipt->fresh()->state)->toBe(OperationState::DONE)
+        ->and((float) $receipt->fresh()->moveLines->sum('qty'))->toBe(3.0);
+});
+
+it('keeps a delivery count at the expected quantity and says so', function () {
+    $this->product->update(['barcode' => 'CAP-OUT']);
+    $line = $this->delivery->moveLines->first();
+
+    scanTimes(barcodeScreen($this->delivery), 'CAP-OUT', 6)
+        ->assertSet("countedMoveLineQuantities.{$line->id}", 5.0)
+        ->assertSet('notice', __('barcode::app.scan.quantity-capped'));
+});
+
+it('keeps the fill button on a partly counted line', function () {
+    $line = $this->delivery->moveLines->first();
+
+    barcodeScreen($this->delivery)
+        ->call('setMoveLineQuantity', $line->id, 2)
+        ->assertSeeHtml("setMoveLineQuantity({$line->id}, 5)");
 });
