@@ -645,8 +645,7 @@ class Operation extends Component
         if ($lot = $this->findLot($barcode)) {
             $moveLine = $operation->moveLines()
                 ->with(['product', 'uom', 'sourceLocation', 'lot'])
-                ->where('lot_id', $lot->id)
-                ->orWhere('lot_name', $lot->name)
+                ->where(fn ($query) => $query->where('lot_id', $lot->id)->orWhere('lot_name', $lot->name))
                 ->first();
 
             if ($moveLine) {
@@ -666,8 +665,7 @@ class Operation extends Component
         if ($package = $this->findPackage($barcode)) {
             $moveLine = $operation->moveLines()
                 ->with(['product', 'uom', 'sourceLocation', 'lot'])
-                ->where('package_id', $package->id)
-                ->orWhere('result_package_id', $package->id)
+                ->where(fn ($query) => $query->where('package_id', $package->id)->orWhere('result_package_id', $package->id))
                 ->first();
 
             if ($moveLine) {

@@ -109,3 +109,37 @@ it('refuses to validate a draft transfer', function () {
 
     expect($this->delivery->fresh()->state)->toBe(OperationState::DRAFT);
 });
+
+it('does not locate a scanned lot on the line of another transfer', function () {
+    $lot = InventoryHelper::lot($this->product, 'LOT-1778');
+
+    $other = InventoryHelper::delivery($this->warehouse, [
+        [$this->product, 2],
+    ]);
+    Inventory::confirmTransfer($other);
+    $other->fresh()->moveLines()->first()->update(['lot_name' => $lot->name]);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $this->operationType,
+        'operation'     => $this->delivery->fresh(),
+    ])->set('barcode', $lot->name)
+        ->call('scan')
+        ->assertSet('scanResult.matched', false);
+});
+
+it('does not locate a scanned package on the line of another transfer', function () {
+    $package = InventoryHelper::package();
+
+    $other = InventoryHelper::delivery($this->warehouse, [
+        [$this->product, 2],
+    ]);
+    Inventory::confirmTransfer($other);
+    $other->fresh()->moveLines()->first()->update(['result_package_id' => $package->id]);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $this->operationType,
+        'operation'     => $this->delivery->fresh(),
+    ])->set('barcode', $package->name)
+        ->call('scan')
+        ->assertSet('scanResult.matched', false);
+});
