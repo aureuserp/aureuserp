@@ -16,7 +16,7 @@ use Webkul\Inventory\Models\ProductQuantity;
 
 class MoveCompleter
 {
-    public function complete(Collection $moves, bool $cancelBackorder = false): Collection
+    public function complete(Collection $moves, bool $cancelBackorder = false, bool $enforceStock = true): Collection
     {
         $reconfirmed = app(MoveConfirmer::class)->confirm(
             $moves->filter(fn (Move $move) => $move->state === MoveState::DRAFT
@@ -39,7 +39,7 @@ class MoveCompleter
             app(BackorderCreator::class)->splitShortMoves($completable);
         }
 
-        $this->completeLines($completable->flatMap->lines->sortBy('id'));
+        $this->completeLines($completable->flatMap->lines->sortBy('id'), $enforceStock);
 
         $this->assertPackagesStayWhole($completable);
 
@@ -74,7 +74,7 @@ class MoveCompleter
         return $completable;
     }
 
-    public function completeLines(Collection $lines): void
+    public function completeLines(Collection $lines, bool $enforceStock = true): void
     {
         $missingLotIds = collect();
 
@@ -141,7 +141,7 @@ class MoveCompleter
 
         MoveLine::whereIn('id', $emptyLineIds)->get()->each(fn (MoveLine $line) => $line->delete());
 
-        $this->settleStock($lines->reject(fn (MoveLine $line) => $emptyLineIds->contains($line->id)));
+        $this->settleStock($lines->reject(fn (MoveLine $line) => $emptyLineIds->contains($line->id)), $enforceStock);
     }
 
     protected function assertRoundingPrecision(MoveLine $line): void
@@ -225,9 +225,11 @@ class MoveCompleter
         }
     }
 
-    protected function settleStock(Collection $lines): void
+    protected function settleStock(Collection $lines, bool $enforceStock = true): void
     {
-        $this->assertStockAvailable($lines);
+        if ($enforceStock) {
+            $this->assertStockAvailable($lines);
+        }
 
         $settledIds = collect();
 

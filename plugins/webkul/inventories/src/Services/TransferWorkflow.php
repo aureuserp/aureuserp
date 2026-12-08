@@ -66,7 +66,7 @@ class TransferWorkflow
         return $operation;
     }
 
-    public function complete(Operation $operation, bool $cancelBackorder = false): Operation
+    public function complete(Operation $operation, bool $cancelBackorder = false, bool $enforceStock = true): Operation
     {
         app(TransferValidator::class)->assertReadyToComplete($operation);
 
@@ -80,7 +80,7 @@ class TransferWorkflow
 
         $this->markEverythingPickedIfNeeded($operation);
 
-        app(MoveCompleter::class)->complete($pending, $cancelBackorder);
+        app(MoveCompleter::class)->complete($pending, $cancelBackorder, $enforceStock);
 
         $operation->refresh();
 

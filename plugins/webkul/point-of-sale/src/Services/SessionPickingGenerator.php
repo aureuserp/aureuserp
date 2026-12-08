@@ -141,7 +141,7 @@ class SessionPickingGenerator
                 'is_picked' => true,
             ]));
 
-            Inventory::completeTransfer($operation->refresh(), cancelBackorder: true);
+            Inventory::completeTransfer($operation->refresh(), cancelBackorder: true, enforceStock: false);
 
             DB::commit();
 
