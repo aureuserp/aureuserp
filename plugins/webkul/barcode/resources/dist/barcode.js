@@ -53,9 +53,14 @@
                     this.confirmPending = 'validate';
                     this.confirmLabel = label;
                     this.backorderMoveLines = backorderMoveLines;
-                    this.confirmMode = shouldAskBackorder && hasAnyCounted && backorderMoveLines.length > 0
-                        ? 'backorder'
-                        : 'simple';
+
+                    if (! hasAnyCounted && backorderMoveLines.length > 0) {
+                        this.confirmMode = 'nothing-scanned';
+                    } else if (shouldAskBackorder && hasAnyCounted && backorderMoveLines.length > 0) {
+                        this.confirmMode = 'backorder';
+                    } else {
+                        this.confirmMode = 'simple';
+                    }
                 },
 
                 cancelAction() {

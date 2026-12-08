@@ -422,6 +422,22 @@
                     </div>
                 </template>
 
+                {{-- Nothing scanned warning --}}
+                <template x-if="confirmMode === 'nothing-scanned'">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-950">{{ __('barcode::app.actions.nothing-scanned-title') }}</h3>
+                        <p class="mt-1 mb-4 text-sm text-gray-600">{{ __('barcode::app.actions.nothing-scanned-prompt', ['count' => count($backorderMoveLines)]) }}</p>
+                        <div class="grid w-full grid-cols-2 gap-2">
+                            <x-filament::button color="gray" class="w-full justify-center" x-on:click="cancelAction()">
+                                {{ __('barcode::app.actions.stay-on-transfer') }}
+                            </x-filament::button>
+                            <x-filament::button color="danger" class="w-full justify-center" x-on:click="$wire.executeAction(confirmPending); cancelAction()">
+                                {{ __('barcode::app.actions.nothing-scanned-confirm') }}
+                            </x-filament::button>
+                        </div>
+                    </div>
+                </template>
+
                 {{-- Simple confirmation --}}
                 <template x-if="confirmMode === 'simple'">
                     <div>
