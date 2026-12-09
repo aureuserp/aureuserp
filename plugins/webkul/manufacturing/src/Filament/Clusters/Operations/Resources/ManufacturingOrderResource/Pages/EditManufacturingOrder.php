@@ -34,6 +34,16 @@ class EditManufacturingOrder extends EditRecord
         return $this->getRecord()->reference ?: __('manufacturing::filament/clusters/operations/resources/manufacturing-order/pages/edit-manufacturing-order.title');
     }
 
+    protected function beforeSave(): void
+    {
+        $this->getRecord()->keepComponentQuantities = true;
+    }
+
+    protected function afterSave(): void
+    {
+        $this->getRecord()->keepComponentQuantities = false;
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $data['destination_location_id'] = $data['final_location_id'] ?? $data['destination_location_id'] ?? null;

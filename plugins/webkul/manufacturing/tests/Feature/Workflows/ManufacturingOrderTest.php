@@ -3,12 +3,14 @@
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\BillOfMaterialType;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing;
+use Webkul\Manufacturing\Filament\Clusters\Operations\Resources\ManufacturingOrderResource\Pages\EditManufacturingOrder;
 use Webkul\Manufacturing\Models\BillOfMaterialLine;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -356,4 +358,29 @@ it('expands a kit component into its parts in the kit line unit with strict mode
         ->and($part->uom_id)->toBe($dozens->id)
         ->and((float) $part->product_uom_qty)->toBe(6.0)
         ->and($part->raw_material_order_id)->toBe($order->id);
+});
+
+it('keeps a component quantity typed in the same save that changes the producing quantity', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $key = collect($page->get('data.rawMaterialMoves'))
+        ->search(fn ($row) => (int) $row['product_id'] === $this->componentA->id);
+
+    $page->set('data.quantity_producing', 4)
+        ->set("data.rawMaterialMoves.{$key}.quantity", 12)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $move->refresh()->quantity)->toBe(12.0)
+        ->and($move->is_picked)->toBeTrue();
 });
