@@ -1,5 +1,5 @@
 @php
-    $design = app(\Webkul\Support\Settings\DocumentLayoutSettings::class)->toArray();
+    $design = \Webkul\Support\Support\DocumentLayout::settingsFor($record->company_id);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -25,7 +25,7 @@
 
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: {{ (int) ($design['font_size'] ?? 14) }}px;
+            font-size: 14px;
             color: #333333;
             line-height: 1.6;
             margin: 0;
@@ -196,7 +196,7 @@
                     @endphp
 
                     @if ($logoSrc)
-                        <img src="{{ $logoSrc }}" alt="{{ $record->company?->name }}" style="max-height: 46px; max-width: 170px; margin-bottom: 6px;">
+                        <img src="{{ $logoSrc }}" alt="{{ $record->company?->name }}" style="max-height: 54px; max-width: 190px; margin-bottom: 6px;">
                     @endif
 
                     <div class="slip-title">{{ $record->name }}</div>

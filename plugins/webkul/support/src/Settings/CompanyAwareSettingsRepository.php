@@ -11,6 +11,7 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
     public const COMPANY_SCOPED_GROUPS = [
         'accounts_accounts',
         'accounts_taxes',
+        'document_layout',
         'point_of_sale_account',
         'point_of_sale_inventory',
     ];
@@ -23,8 +24,13 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
             return parent::getPropertiesInGroup($group);
         }
 
+        return $this->getPropertiesInGroupForCompany($group, $this->currentCompanyId());
+    }
+
+    public function getPropertiesInGroupForCompany(string $group, ?int $companyId): array
+    {
         $defaultId = $this->defaultCompanyId();
-        $currentId = $this->currentCompanyId();
+        $currentId = $companyId ?: $defaultId;
 
         $load = fn ($builder) => $builder
             ->get(['name', 'payload'])
@@ -47,6 +53,20 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
         );
 
         return array_merge($base, $override);
+    }
+
+    public function getOwnPropertiesForCompany(string $group, ?int $companyId): array
+    {
+        if (! $companyId || $companyId === $this->defaultCompanyId()) {
+            return [];
+        }
+
+        return $this->getBuilder()
+            ->where('group', $group)
+            ->where('company_id', $companyId)
+            ->get(['name', 'payload'])
+            ->mapWithKeys(fn (object $row) => [$row->name => $this->decode($row->payload, true)])
+            ->toArray();
     }
 
     public function checkIfPropertyExists(string $group, string $name): bool

@@ -1,7 +1,9 @@
 @php
     $logoSrc = null;
 
-    if ($design['show_logo'] ?? true) {
+    if (array_key_exists('logo_src', $design)) {
+        $logoSrc = $design['logo_src'];
+    } elseif ($design['show_logo'] ?? true) {
         $logoSrc = filled($design['logo'] ?? null)
             ? \Webkul\Support\Support\DocumentLayout::logoFromPath($design['logo'])
             : \Webkul\Support\Support\DocumentLayout::logo($company instanceof \Webkul\Support\Models\Company ? $company : null);
@@ -15,11 +17,12 @@
     $companyDetails = collect([
         data_get($company, 'street1'),
         data_get($company, 'street2'),
-        trim(collect([data_get($company, 'city'), data_get($company, 'zip')])->filter()->implode(' ')),
+        trim(collect([data_get($company, 'city'), data_get($company, 'state.name'), data_get($company, 'zip')])->filter()->implode(', ')),
+        data_get($company, 'country.name'),
         data_get($company, 'email'),
         data_get($company, 'phone'),
         data_get($company, 'website'),
-    ])->filter()->values();
+    ])->filter()->unique()->values();
 
     $companyTaxId = data_get($company, 'tax_id');
 
@@ -35,7 +38,7 @@
             data_get($party, 'email'),
             data_get($party, 'phone'),
             data_get($party, 'mobile'),
-        ])->filter()->values()
+        ])->filter()->unique()->values()
         : collect();
 
     $partyTaxId = $party ? data_get($party, 'tax_id') : null;

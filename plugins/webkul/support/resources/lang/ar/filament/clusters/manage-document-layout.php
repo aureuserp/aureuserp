@@ -30,8 +30,23 @@ return [
     ],
 
     'document' => [
-        'tax-id'    => 'الرقم الضريبي',
-        'billed-to' => 'فاتورة إلى',
+        'tax-id'                => 'الرقم الضريبي',
+        'billed-to'             => 'فاتورة إلى',
+        'invoice'               => 'فاتورة',
+        'invoice-number'        => 'رقم الفاتورة',
+        'invoice-date'          => 'تاريخ الفاتورة',
+        'due-date'              => 'تاريخ الاستحقاق',
+        'description'           => 'الوصف',
+        'quantity'              => 'الكمية',
+        'unit-price'            => 'سعر الوحدة',
+        'taxes'                 => 'الضرائب',
+        'amount'                => 'المبلغ',
+        'untaxed-amount'        => 'المبلغ غير شامل الضريبة',
+        'tax'                   => 'ضريبة',
+        'total'                 => 'الإجمالي',
+        'payment-terms'         => 'شروط الدفع',
+        'payment-communication' => 'رسالة الدفع',
+        'bank-account'          => 'الحساب المصرفي',
     ],
 
     'form' => [
@@ -70,7 +85,6 @@ return [
             'show-logo-helper'            => 'يأتي الشعار من إعدادات الشركة.',
             'show-company-details'        => 'إظهار العنوان',
             'font'                        => 'الخط',
-            'font-size'                   => 'حجم الخط الأساسي',
             'paper-format'                => 'حجم الورق',
             'company-tagline'             => 'الشعار النصي',
             'company-tagline-placeholder' => 'مثال: حلول الأعمال العالمية',

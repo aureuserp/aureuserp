@@ -2,7 +2,7 @@
     $primary = $design['primary_color'] ?: '#5a3d7a';
     $secondary = $design['secondary_color'] ?: '#111827';
     $font = $design['font'] ?: 'DejaVu Sans';
-    $fontSize = (int) ($design['font_size'] ?? 13);
+    $fontSize = 13;
     $template = $design['template'] ?? 'light';
     $background = $design['background'] ?? 'blank';
     $paper = strtolower($design['paper_format'] ?? 'a4');
@@ -44,9 +44,11 @@
         font-family: '{{ $font }}', 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif;
     }
 
-    body {
-        margin: 0;
-    }
+    @if ($isPdf)
+        body {
+            margin: 0;
+        }
+    @endif
 
     .doc-root {
         color: {{ $secondary }};
@@ -56,6 +58,14 @@
         padding: 30px 34px;
         position: relative;
         overflow: {{ $isPdf ? 'visible' : 'hidden' }};
+    }
+
+    .doc-page {
+        page-break-after: always;
+    }
+
+    .doc-page:last-child {
+        page-break-after: auto;
     }
 
     .doc-content {
@@ -70,8 +80,11 @@
     }
 
     .doc-header td {
-        /* vertical-align: top; */
         padding: 0;
+    }
+
+    .doc-company {
+        text-align: {{ $start }};
     }
 
     .doc-logo {

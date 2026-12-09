@@ -30,8 +30,23 @@ return [
     ],
 
     'document' => [
-        'tax-id'    => 'N° de TVA',
-        'billed-to' => 'Facturé à',
+        'tax-id'                => 'N° de TVA',
+        'billed-to'             => 'Facturé à',
+        'invoice'               => 'Facture',
+        'invoice-number'        => 'Numéro de facture',
+        'invoice-date'          => 'Date de facture',
+        'due-date'              => 'Date d\'échéance',
+        'description'           => 'Description',
+        'quantity'              => 'Qté',
+        'unit-price'            => 'Prix unitaire',
+        'taxes'                 => 'Taxes',
+        'amount'                => 'Montant',
+        'untaxed-amount'        => 'Montant hors taxes',
+        'tax'                   => 'Taxe',
+        'total'                 => 'Total',
+        'payment-terms'         => 'Conditions de paiement',
+        'payment-communication' => 'Communication de paiement',
+        'bank-account'          => 'Compte bancaire',
     ],
 
     'form' => [
@@ -70,7 +85,6 @@ return [
             'show-logo-helper'            => 'Le logo provient des paramètres de la société.',
             'show-company-details'        => 'Afficher l\'adresse',
             'font'                        => 'Police',
-            'font-size'                   => 'Taille de police de base',
             'paper-format'                => 'Format de papier',
             'company-tagline'             => 'Slogan',
             'company-tagline-placeholder' => 'ex. Solutions d\'affaires mondiales',

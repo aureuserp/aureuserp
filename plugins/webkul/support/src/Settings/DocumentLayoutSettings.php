@@ -20,8 +20,6 @@ class DocumentLayoutSettings extends Settings
 
     public string $font;
 
-    public int $font_size;
-
     public string $paper_format;
 
     public bool $show_logo;
@@ -37,6 +35,11 @@ class DocumentLayoutSettings extends Settings
     public bool $show_bank_account;
 
     public bool $show_qr_code;
+
+    public static function cacheKey(): string
+    {
+        return static::class.':'.(current_company_id() ?? 0);
+    }
 
     public static function group(): string
     {

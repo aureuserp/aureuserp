@@ -30,8 +30,23 @@ return [
     ],
 
     'document' => [
-        'tax-id'    => 'Tax ID',
-        'billed-to' => 'Billed To',
+        'tax-id'                => 'Tax ID',
+        'billed-to'             => 'Billed To',
+        'invoice'               => 'Invoice',
+        'invoice-number'        => 'Invoice number',
+        'invoice-date'          => 'Invoice date',
+        'due-date'              => 'Due date',
+        'description'           => 'Description',
+        'quantity'              => 'Qty',
+        'unit-price'            => 'Unit Price',
+        'taxes'                 => 'Taxes',
+        'amount'                => 'Amount',
+        'untaxed-amount'        => 'Untaxed Amount',
+        'tax'                   => 'Tax',
+        'total'                 => 'Total',
+        'payment-terms'         => 'Payment terms',
+        'payment-communication' => 'Payment Communication',
+        'bank-account'          => 'Bank account',
     ],
 
     'form' => [
@@ -70,7 +85,6 @@ return [
             'show-logo-helper'            => 'The logo comes from your Company settings.',
             'show-company-details'        => 'Show address',
             'font'                        => 'Font',
-            'font-size'                   => 'Base font size',
             'paper-format'                => 'Paper size',
             'company-tagline'             => 'Tagline',
             'company-tagline-placeholder' => 'e.g. Global Business Solutions',

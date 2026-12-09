@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Models\Order;
+use Webkul\Support\SupportServiceProvider;
 
 class PrintPOAction extends Action
 {
@@ -21,9 +22,15 @@ class PrintPOAction extends Action
         $this
             ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/print-po.label'))
             ->action(function (Order $record) {
-                $pdf = Pdf::loadView('purchases::filament.admin.clusters.orders.orders.actions.print-purchase-order', [
+                $html = view('purchases::filament.admin.clusters.orders.orders.actions.print-purchase-order', [
                     'records'  => [$record],
-                ]);
+                ])->render();
+
+                if (SupportServiceProvider::isRtl()) {
+                    $html = prepare_rtl_html($html);
+                }
+
+                $pdf = Pdf::loadHTML($html);
 
                 $pdf->setPaper('a4', 'portrait');
 

@@ -30,8 +30,23 @@ return [
     ],
 
     'document' => [
-        'tax-id'    => 'NIF',
-        'billed-to' => 'Facturar a',
+        'tax-id'                => 'NIF',
+        'billed-to'             => 'Facturar a',
+        'invoice'               => 'Factura',
+        'invoice-number'        => 'Número de factura',
+        'invoice-date'          => 'Fecha de factura',
+        'due-date'              => 'Fecha de vencimiento',
+        'description'           => 'Descripción',
+        'quantity'              => 'Cant.',
+        'unit-price'            => 'Precio unitario',
+        'taxes'                 => 'Impuestos',
+        'amount'                => 'Importe',
+        'untaxed-amount'        => 'Base imponible',
+        'tax'                   => 'Impuesto',
+        'total'                 => 'Total',
+        'payment-terms'         => 'Condiciones de pago',
+        'payment-communication' => 'Comunicación de pago',
+        'bank-account'          => 'Cuenta bancaria',
     ],
 
     'form' => [
@@ -70,7 +85,6 @@ return [
             'show-logo-helper'            => 'El logo proviene de la configuración de la empresa.',
             'show-company-details'        => 'Mostrar dirección',
             'font'                        => 'Fuente',
-            'font-size'                   => 'Tamaño de fuente base',
             'paper-format'                => 'Tamaño de papel',
             'company-tagline'             => 'Lema',
             'company-tagline-placeholder' => 'ej. Soluciones Empresariales Globales',

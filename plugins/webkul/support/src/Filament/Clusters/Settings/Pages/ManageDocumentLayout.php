@@ -147,12 +147,6 @@ class ManageDocumentLayout extends SettingsPage
                                     ->description(__('support::filament/clusters/manage-document-layout.form.sections.typography.description'))
                                     ->columns(2)
                                     ->schema([
-                                        Select::make('font_size')
-                                            ->label(__('support::filament/clusters/manage-document-layout.form.fields.font-size'))
-                                            ->options(array_combine(range(10, 16), range(10, 16)))
-                                            ->native(false)
-                                            ->live(),
-
                                         Select::make('paper_format')
                                             ->label(__('support::filament/clusters/manage-document-layout.form.fields.paper-format'))
                                             ->options([
@@ -214,7 +208,6 @@ class ManageDocumentLayout extends SettingsPage
             'primary_color'        => $this->data['primary_color'] ?? '#5a3d7a',
             'secondary_color'      => $this->data['secondary_color'] ?? '#111827',
             'font'                 => 'DejaVu Sans',
-            'font_size'            => (int) ($this->data['font_size'] ?? 13),
             'paper_format'         => $this->data['paper_format'] ?? 'A4',
             'show_logo'            => (bool) ($this->data['show_logo'] ?? true),
             'show_company_details' => (bool) ($this->data['show_company_details'] ?? true),

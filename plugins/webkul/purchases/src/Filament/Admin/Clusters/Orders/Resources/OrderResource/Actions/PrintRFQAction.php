@@ -8,6 +8,7 @@ use Livewire\Component;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Facades\PurchaseOrder;
 use Webkul\Purchase\Models\Order;
+use Webkul\Support\SupportServiceProvider;
 
 class PrintRFQAction extends Action
 {
@@ -23,9 +24,15 @@ class PrintRFQAction extends Action
         $this
             ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/print-rfq.label'))
             ->action(function (Order $record, Component $livewire) {
-                $pdf = Pdf::loadView('purchases::filament.admin.clusters.orders.orders.actions.print-quotation', [
+                $html = view('purchases::filament.admin.clusters.orders.orders.actions.print-quotation', [
                     'records'  => [$record],
-                ]);
+                ])->render();
+
+                if (SupportServiceProvider::isRtl()) {
+                    $html = prepare_rtl_html($html);
+                }
+
+                $pdf = Pdf::loadHTML($html);
 
                 $pdf->setPaper('a4', 'portrait');
 

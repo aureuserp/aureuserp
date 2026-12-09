@@ -30,8 +30,23 @@ return [
     ],
 
     'document' => [
-        'tax-id'    => 'CNPJ/CPF',
-        'billed-to' => 'Faturado para',
+        'tax-id'                => 'CNPJ/CPF',
+        'billed-to'             => 'Faturado para',
+        'invoice'               => 'Fatura',
+        'invoice-number'        => 'Número da fatura',
+        'invoice-date'          => 'Data da fatura',
+        'due-date'              => 'Data de vencimento',
+        'description'           => 'Descrição',
+        'quantity'              => 'Qtd.',
+        'unit-price'            => 'Preço unitário',
+        'taxes'                 => 'Impostos',
+        'amount'                => 'Valor',
+        'untaxed-amount'        => 'Valor sem impostos',
+        'tax'                   => 'Imposto',
+        'total'                 => 'Total',
+        'payment-terms'         => 'Condições de pagamento',
+        'payment-communication' => 'Comunicação de pagamento',
+        'bank-account'          => 'Conta bancária',
     ],
 
     'form' => [
@@ -70,7 +85,6 @@ return [
             'show-logo-helper'            => 'O logo vem das configurações da empresa.',
             'show-company-details'        => 'Mostrar endereço',
             'font'                        => 'Fonte',
-            'font-size'                   => 'Tamanho de fonte base',
             'paper-format'                => 'Tamanho do papel',
             'company-tagline'             => 'Slogan',
             'company-tagline-placeholder' => 'ex. Soluções Empresariais Globais',

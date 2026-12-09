@@ -1,7 +1,7 @@
 @php
     $isRtl = $isRtl ?? \Webkul\Support\SupportServiceProvider::isRtl();
 
-    $company = \Webkul\Support\Models\Company::query()->first() ?? [
+    $company = (current_company() ?: \Webkul\Support\Models\Company::query()->first()) ?? [
         'name'    => 'My Company (San Francisco)',
         'street1' => '8000 Marina Blvd, Suite 300',
         'city'    => 'Brisbane',
@@ -67,20 +67,20 @@
     <div class="doc-content">
     @include('support::pdf.header', ['design' => $design, 'company' => $company, 'logoPlaceholder' => true, 'party' => $party, 'partyLabel' => __('support::filament/clusters/manage-document-layout.document.billed-to')])
 
-    <div class="doc-title">Invoice INV/2026/0007</div>
+    <div class="doc-title">{{ __('support::filament/clusters/manage-document-layout.document.invoice') }} INV/2026/0007</div>
 
     <table class="doc-meta">
         <tr>
             <td style="width: 33%;">
-                <div class="doc-label">Invoice number</div>
+                <div class="doc-label">{{ __('support::filament/clusters/manage-document-layout.document.invoice-number') }}</div>
                 INV/2026/0007
             </td>
             <td style="width: 33%;">
-                <div class="doc-label">Invoice date</div>
+                <div class="doc-label">{{ __('support::filament/clusters/manage-document-layout.document.invoice-date') }}</div>
                 08 Dec 2026
             </td>
             <td style="width: 34%;">
-                <div class="doc-label">Due date</div>
+                <div class="doc-label">{{ __('support::filament/clusters/manage-document-layout.document.due-date') }}</div>
                 22 Dec 2026
             </td>
         </tr>
@@ -89,11 +89,11 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th>Description</th>
-                <th class="num">Qty</th>
-                <th class="num">Unit Price</th>
-                <th class="num">Taxes</th>
-                <th class="num">Amount</th>
+                <th>{{ __('support::filament/clusters/manage-document-layout.document.description') }}</th>
+                <th class="num">{{ __('support::filament/clusters/manage-document-layout.document.quantity') }}</th>
+                <th class="num">{{ __('support::filament/clusters/manage-document-layout.document.unit-price') }}</th>
+                <th class="num">{{ __('support::filament/clusters/manage-document-layout.document.taxes') }}</th>
+                <th class="num">{{ __('support::filament/clusters/manage-document-layout.document.amount') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -114,15 +114,15 @@
 
     <table class="doc-totals">
         <tr class="doc-sub">
-            <td>Untaxed Amount</td>
+            <td>{{ __('support::filament/clusters/manage-document-layout.document.untaxed-amount') }}</td>
             <td>19,250.00</td>
         </tr>
         <tr>
-            <td>Tax 15%</td>
+            <td>{{ __('support::filament/clusters/manage-document-layout.document.tax') }} 15%</td>
             <td>2,887.50</td>
         </tr>
         <tr class="doc-grand">
-            <td>Total</td>
+            <td>{{ __('support::filament/clusters/manage-document-layout.document.total') }}</td>
             <td>22,137.50</td>
         </tr>
     </table>
@@ -134,10 +134,10 @@
             <table style="width: 100%; border-collapse: collapse;">
                 <tr>
                     <td style="vertical-align: middle;">
-                        <strong>Payment terms:</strong> 30 Days<br>
-                        <strong>Payment Communication:</strong> INV/2026/0007
+                        <strong>{{ __('support::filament/clusters/manage-document-layout.document.payment-terms') }}:</strong> 30 Days<br>
+                        <strong>{{ __('support::filament/clusters/manage-document-layout.document.payment-communication') }}:</strong> INV/2026/0007
                         @if ($showBank)
-                            <br><strong>Bank account:</strong> BANK134567890
+                            <br><strong>{{ __('support::filament/clusters/manage-document-layout.document.bank-account') }}:</strong> BANK134567890
                         @endif
                     </td>
                     @if ($qr)
