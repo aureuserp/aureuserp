@@ -28,6 +28,7 @@ use Webkul\Maintenance\Enums\MaintenanceRepeatUnit;
 use Webkul\Maintenance\Enums\MaintenanceRequestType;
 use Webkul\Maintenance\Models\Equipment;
 use Webkul\Maintenance\Models\EquipmentCategory;
+use Webkul\Maintenance\Models\MaintenanceRequest;
 use Webkul\Maintenance\Models\Stage;
 use Webkul\Maintenance\Models\Team;
 
@@ -109,6 +110,12 @@ class MaintenanceRequestForm
                                     ->disabled()
                                     ->dehydrated()
                                     ->default(now()),
+
+                                DatePicker::make('closed_at')
+                                    ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.form.sections.request.fields.closed-at'))
+                                    ->native(false)
+                                    ->disabled()
+                                    ->visible(fn (?MaintenanceRequest $record): bool => filled($record?->closed_at)),
 
                                 Radio::make('maintenance_type')
                                     ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.form.sections.request.fields.maintenance-type'))

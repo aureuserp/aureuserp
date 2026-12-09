@@ -15,6 +15,11 @@ class EditMaintenanceRequest extends EditRecord
 
     protected static string $resource = MaintenanceRequestResource::class;
 
+    protected function afterSave(): void
+    {
+        $this->refreshFormData(['closed_at']);
+    }
+
     protected function getSavedNotification(): Notification
     {
         return Notification::make()
