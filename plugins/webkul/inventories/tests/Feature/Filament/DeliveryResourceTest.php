@@ -172,7 +172,7 @@ it('does not warn about insufficient stock on an outgoing delivery that has left
 });
 
 it('offers the todo action on a draft delivery', function () {
-    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
+    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
@@ -182,8 +182,30 @@ it('offers the todo action on a draft delivery', function () {
         ->assertActionHidden(OperationActions\CheckAvailabilityAction::class);
 });
 
-it('offers the check availability action once the delivery is confirmed', function () {
+it('hides the todo action from a user who can only view the delivery', function () {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
+
+    Livewire::test(ViewDelivery::class, ['record' => $delivery->id])
+        ->assertOk()
+        ->assertActionHidden(OperationActions\TodoAction::class);
+});
+
+it('refuses the todo action when a view only user forces the call', function () {
+    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
+
+    Livewire::test(ViewDelivery::class, ['record' => $delivery->id])
+        ->call('mountAction', 'inventories.operations.todo')
+        ->call('callMountedAction');
+
+    expect($delivery->refresh()->state)->toBe(OperationState::DRAFT);
+});
+
+it('offers the check availability action once the delivery is confirmed', function () {
+    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
@@ -198,7 +220,7 @@ it('offers the check availability action once the delivery is confirmed', functi
 });
 
 it('offers the return action only once the delivery is done', function () {
-    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
+    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
@@ -221,7 +243,7 @@ it('offers the return action only once the delivery is done', function () {
 });
 
 it('cancels a delivery through the cancel action', function () {
-    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
+    FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
