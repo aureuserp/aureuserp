@@ -104,7 +104,7 @@ class PrintAndSendAction extends Action
     private function prepareInvoice(Move $record): ?string
     {
         return $this->savePDF(
-            view('accounts::invoice/actions/preview.index', compact('record'))->render(),
+            view('accounts::invoice/actions/preview.index', ['record' => $record, 'isPdf' => true])->render(),
             'invoice-'.$record->created_at->format('d-m-Y')
         );
     }

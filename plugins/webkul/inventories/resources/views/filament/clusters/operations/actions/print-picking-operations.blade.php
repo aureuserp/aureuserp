@@ -1,189 +1,50 @@
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+@php
+    $records = collect($records);
+    $design = \Webkul\Support\Support\DocumentLayout::for($records->first()?->company);
+    $showLots = settings(\Webkul\Inventory\Settings\TraceabilitySettings::class)->enable_lots_serial_numbers;
+@endphp
+<x-support::document-shell :design="$design" :is-pdf="true" :is-rtl="$isRtl ?? null">
     <style type="text/css">
-        html,
-        body,
-        table,
-        th,
-        td,
-        div,
-        span,
-        p,
-        b,
-        strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
-        }
-
-        body {
-            font-family: 'Helvetica', 'Arial', sans-serif;
-            font-size: 14px;
-            color: #333333;
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .packing-slip {
-            margin-bottom: 50px;
-            page-break-after: always;
-        }
-
-        .packing-slip:last-child {
-            page-break-after: auto;
-        }
-
-        .header {
-            width: 100%;
-            margin-bottom: 20px;
-        }
-
-        .left-info {
-            width: 50%;
-            float: left;
-        }
-
-        .right-info {
-            width: 45%;
-            float: right;
-            text-align: right;
-            border-left: 2px solid #f0f0f0;
-            padding-left: 20px;
-        }
-
-        .clearfix {
-            clear: both;
-        }
-
-        .slip-title {
-            font-size: 22px;
-            color: #1a4587;
-            margin: 15px 0;
-            padding: 8px 0;
-            border-bottom: 2px solid #1a4587;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-        }
-
         .barcode-container {
             display: inline-block;
             text-align: center;
-            margin: 10px 0;
+            margin: 6px 0;
         }
 
         .barcode-text {
             font-size: 12px;
             margin-top: 5px;
         }
-
-        .details-table {
-            width: 100%;
-            margin: 10px 0;
-            border-collapse: collapse;
-        }
-
-        .details-table td {
-            padding: 6px 8px;
-            vertical-align: top;
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-        }
-
-        .items-table th {
-            background: #1a4587;
-            color: white;
-            padding: 8px 10px;
-            text-align: left;
-        }
-
-        .items-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        .items-table tr:nth-child(even) {
-            background: #f8f9fa;
-        }
-
-        .note {
-            color: #666;
-            font-size: 0.9em;
-            margin-top: 15px;
-            text-align: center;
-        }
     </style>
-</head>
 
-<body>
     @foreach ($records as $record)
-        <div class="packing-slip">
-            <!-- Header Section -->
-            @php
-                $address = $record->destinationLocation->warehouse?->partnerAddress ?? $record->sourceLocation->warehouse?->partnerAddress;
-            @endphp
+        @php
+            $address = $record->destinationLocation->warehouse?->partnerAddress ?? $record->sourceLocation->warehouse?->partnerAddress;
+        @endphp
 
-            <div class="header">
-                <div class="left-info">
-                    <div style="font-size: 22px; color: #1a4587; margin-bottom: 6px;">{{ $record->company->name }}</div>
+        <x-support::document-page
+            :company="$record->company"
+            :party="$record->partner"
+            :party-label="__('inventories::app.documents.vendor-address')"
+            :title="__('inventories::app.documents.packing-slip-title', ['name' => $record->name])"
+            :is-pdf="true"
+        >
+            <div class="barcode-container">
+                {!! DNS1D::getBarcodeHTML($record->name, 'C128', 2, 44) !!}
+            </div>
 
-                    @if ($record->company->partner)
-                        <div>
-                            {{ $record->company->partner->street1 }}
-
-                            @if ($record->company->partner->street2)
-                                ,{{ $record->company->partner->street2 }}
-                            @endif
-                        </div>
-
-                        <div>
-                            {{ $record->company->partner->city }},
-
-                            @if ($record->company->partner->state)
-                                {{ $record->company->partner->state->name }},
-                            @endif
-
-                            {{ $record->company->partner->zip }}
-                        </div>
-
-                        @if ($record->company->partner->country)
-                            <div>{{ $record->company->partner->country->name }}</div>
-                        @endif
-
-                        @if ($record->company->email)
-                            <div>Email: {{ $record->company->email }}</div>
-                        @endif
-
-                        @if ($record->company->phone)
-                            <div>Phone: {{ $record->company->phone }}</div>
-                        @endif
-                    @endif
-
+            <table class="doc-meta">
+                <tr>
                     @if ($address)
-                        <div style="margin-top: 15px;">
-                            <div style="font-weight: bold; margin-bottom: 6px;">{{ __('inventories::app.documents.warehouse-address') }}</div>
+                        <td style="width: 34%;">
+                            <div class="doc-label">{{ __('inventories::app.documents.warehouse-address') }}</div>
+
+                            @if ($address->street1)
+                                <div>{{ $address->street1 }}@if ($address->street2), {{ $address->street2 }}@endif</div>
+                            @endif
 
                             <div>
-                                {{ $address->street1 }}
-
-                                @if ($address->street2)
-                                    ,{{ $address->street2 }}
-                                @endif
-                            </div>
-
-                            <div>
-                                {{ $address->city }},
-
-                                @if ($address->state)
-                                    {{ $address->state->name }},
-                                @endif
-
-                                {{ $address->zip }}
+                                {{ $address->city }}@if ($address->state), {{ $address->state->name }}@endif {{ $address->zip }}
                             </div>
 
                             @if ($address->country)
@@ -197,90 +58,33 @@
                             @if ($address->phone)
                                 <div>Phone: {{ $address->phone }}</div>
                             @endif
-                        </div>
+                        </td>
                     @endif
-                </div>
 
-                @if ($record->partner)
-                    <div class="right-info">
-                        <div style="font-weight: bold; margin-bottom: 15px;">{{ __('inventories::app.documents.vendor-address') }}</div>
-
-                        <div style="margin-top: 15px;">
-                            <div style="font-size: 22px; margin-bottom: 6px;">{{ $record->partner->name }}</div>
-
-                            <div>
-                                {{ $record->partner->street1 }}
-
-                                @if ($record->partner->street2)
-                                    ,{{ $record->partner->street2 }}
-                                @endif
-                            </div>
-
-                            <div>
-                                {{ $record->partner->city }},
-
-                                @if ($record->partner->state)
-                                    {{ $record->partner->state->name }},
-                                @endif
-
-                                {{ $record->partner->zip }}
-                            </div>
-
-                            @if ($record->partner->country)
-                                <div>{{ $record->partner->country->name }}</div>
-                            @endif
-
-                            @if ($record->partner->email)
-                                <div>Email: {{ $record->partner->email }}</div>
-                            @endif
-
-                            @if ($record->partner->phone)
-                                <div>Phone: {{ $record->partner->phone }}</div>
-                            @endif
-                        </div>
-                    </div>
-                @endif
-
-                <div class="clearfix"></div>
-            </div>
-
-            <!-- Slip Title -->
-            <div class="slip-title">
-                <span>{{ __('inventories::app.documents.packing-slip-title', ['name' => $record->name]) }}</span>
-                
-                <div class="barcode-container">
-                    {!! DNS1D::getBarcodeHTML($record->name, 'C128', 2, 44) !!}
-                </div>
-            </div>
-
-            <!-- Details Table -->
-            <table class="details-table">
-                <tr>
-                    <td width="50%">
-                        <strong>{{ __('inventories::app.documents.status') }}</strong><br>
+                    <td style="width: 33%;">
+                        <div class="doc-label">{{ __('inventories::app.documents.status') }}</div>
                         {{ $record->state->name }}
                     </td>
-                    
-                    <td width="50%" style="text-align: right;">
-                        <strong>{{ __('inventories::app.documents.scheduled-at') }}</strong><br>
+
+                    <td style="width: 33%;">
+                        <div class="doc-label">{{ __('inventories::app.documents.scheduled-at') }}</div>
                         {{ $record->scheduled_at }}
                     </td>
                 </tr>
             </table>
 
-            <!-- Items Table -->
             @if (! $record->moveLines->isEmpty())
                 <table class="items-table">
                     <thead>
                         <tr>
                             <th>{{ __('inventories::app.documents.product') }}</th>
-                            <th>{{ __('inventories::app.documents.quantity') }}</th>
+                            <th class="num">{{ __('inventories::app.documents.quantity') }}</th>
                             <th>{{ __('inventories::app.documents.to') }}</th>
-                            
-                            @if (settings(\Webkul\Inventory\Settings\TraceabilitySettings::class)->enable_lots_serial_numbers)
+
+                            @if ($showLots)
                                 <th>{{ __('inventories::app.documents.lot-serial-number') }}</th>
                             @endif
-                            
+
                             <th>{{ __('inventories::app.documents.product-barcode') }}</th>
                         </tr>
                     </thead>
@@ -289,22 +93,22 @@
                         @foreach ($record->moveLines as $item)
                             <tr>
                                 <td>{{ $item->product->name }}</td>
-                                <td>{{ number_format($item->qty) }} {{ $item->uom->name }}</td>
+                                <td class="num">{{ number_format($item->qty) }} {{ $item->uom->name }}</td>
                                 <td>
                                     {{ $item->destinationLocation->full_name }}
-                                    
+
                                     @if ($item->result_package_id)
                                         - {{ $item->resultPackage->name }}
                                     @endif
                                 </td>
 
-                                @if (settings(\Webkul\Inventory\Settings\TraceabilitySettings::class)->enable_lots_serial_numbers)
+                                @if ($showLots)
                                     <td>
                                         @if ($item->lot)
-                                        <div class="barcode-container">
-                                            {!! DNS1D::getBarcodeHTML($item->lot->name, 'C128', 1.5, 33) !!}
-                                            <div class="barcode-text">{{ $item->lot->name }}</div>
-                                        </div>
+                                            <div class="barcode-container">
+                                                {!! DNS1D::getBarcodeHTML($item->lot->name, 'C128', 1.5, 33) !!}
+                                                <div class="barcode-text">{{ $item->lot->name }}</div>
+                                            </div>
                                         @endif
                                     </td>
                                 @endif
@@ -323,10 +127,9 @@
                 </table>
             @endif
 
-            <div class="note">
+            <div class="doc-note" style="text-align: center; border: 0;">
                 All items have been checked and packed according to quality standards.
             </div>
-        </div>
+        </x-support::document-page>
     @endforeach
-</body>
-</html>
+</x-support::document-shell>
