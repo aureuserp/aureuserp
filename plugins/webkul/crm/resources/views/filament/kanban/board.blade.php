@@ -492,6 +492,7 @@
                     class="w-full"
                     wire:click="loadMoreKanbanRecords({{ Js::from($column->value) }})"
                     wire:loading.attr="disabled"
+                    wire:target="loadMoreKanbanRecords({{ Js::from($column->value) }})"
                 >
                     {{ __('crm::filament/kanban.load-more', ['count' => $column->count - $column->records->count()]) }}
                 </x-filament::button>
@@ -553,7 +554,7 @@
 
         @if($hasLoading)
             <div class="crm-kanban-shimmer" aria-busy="true">
-                @include('crm::filament.kanban.shimmer')
+                @include('crm::filament.kanban.shimmer', ['shimmerColumnCount' => count($columns)])
             </div>
         @endif
 

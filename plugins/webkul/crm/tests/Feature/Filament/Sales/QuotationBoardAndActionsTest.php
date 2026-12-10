@@ -232,28 +232,41 @@ it('limits the quotations to one sales team from the team card links', function 
 });
 
 it('limits the cards in each kanban column and loads more on request', function () {
-    CRMHelper::actingAsCRMUser(['quotation']);
+    $user = CRMHelper::actingAsCRMUser(['quotation']);
 
     $total = ListQuotations::KANBAN_RECORDS_PER_COLUMN + 5;
 
-    foreach (range(1, $total) as $index) {
-        SaleHelper::order(['user_id' => auth()->id()]);
-    }
+    $recordIds = collect(range(1, $total))
+        ->map(fn () => SaleHelper::order(['user_id' => $user->id, 'date_order' => '2026-12-01 12:00:00'])->id)
+        ->reverse()
+        ->values()
+        ->all();
 
-    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)->set('tableGrouping', null);
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)->set('tableGrouping', 'user.name');
 
-    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', OrderState::DRAFT->value);
+    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    $firstPageIds = $draft->records->modelKeys();
 
     expect($draft->count)->toBe($total)
         ->and($draft->records)->toHaveCount(ListQuotations::KANBAN_RECORDS_PER_COLUMN);
 
     $component->assertSee('Load more (5 remaining)')
-        ->call('loadMoreKanbanRecords', OrderState::DRAFT->value)
-        ->assertDontSee('Load more (5 remaining)');
+        ->call('loadMoreKanbanRecords', (string) $user->id)
+        ->assertOk();
 
-    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', OrderState::DRAFT->value);
+    $partials = $component->effects['partials'] ?? [];
+    $partialKey = 'kanban-column-'.$user->id;
 
-    expect($draft->records)->toHaveCount($total);
+    expect($component->effects)->not->toHaveKey('html')
+        ->and(array_keys($partials))->toBe([$partialKey])
+        ->and($partials[$partialKey])->toContain('data-kanban-count="'.$total.'"')
+        ->not->toContain('Load more (5 remaining)');
+
+    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($draft->records->modelKeys())->toBe($recordIds)
+        ->and(array_slice($draft->records->modelKeys(), 0, ListQuotations::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
 });
 
 it('keeps a card dropped into a full kanban column on the board', function () {

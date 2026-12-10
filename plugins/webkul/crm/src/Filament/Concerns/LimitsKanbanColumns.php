@@ -2,6 +2,7 @@
 
 namespace Webkul\Crm\Filament\Concerns;
 
+use Filament\Support\Livewire\Partials\PartialsComponentHook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
@@ -16,6 +17,16 @@ trait LimitsKanbanColumns
     public function loadMoreKanbanRecords(string $value): void
     {
         $this->kanbanColumnLimits[$value] = ($this->kanbanColumnLimits[$value] ?? static::KANBAN_RECORDS_PER_COLUMN) + static::KANBAN_RECORDS_PER_COLUMN;
+
+        $column = collect($this->getKanbanColumns())->firstWhere('value', '===', $value);
+
+        if (! $column) {
+            return;
+        }
+
+        app(PartialsComponentHook::class)->renderPartial($this, fn (): array => [
+            "kanban-column-{$value}" => view($this->getKanbanBoard()->getBoardView(), ['kanbanColumn' => $column]),
+        ]);
     }
 
     protected function kanbanColumnCounts(Builder $query, string $field): SupportCollection
@@ -36,6 +47,7 @@ trait LimitsKanbanColumns
     protected function kanbanColumnRecords(Builder $query, string $field, SupportCollection $counts): SupportCollection
     {
         $field = $query->getModel()->qualifyColumn($field);
+        $query = (clone $query)->orderByDesc($query->getModel()->getQualifiedKeyName());
 
         return $counts->map(function (int $count, string $value) use ($query, $field): Collection {
             $columnQuery = (clone $query)->when(

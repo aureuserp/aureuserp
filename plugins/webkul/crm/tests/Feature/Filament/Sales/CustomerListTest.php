@@ -141,24 +141,37 @@ it('limits the cards in each customer kanban column and loads more on request', 
 
     $total = ListCustomers::KANBAN_RECORDS_PER_COLUMN + 5;
 
-    foreach (range(1, $total) as $index) {
-        listedContact(['user_id' => $salesperson->id]);
-    }
+    $recordIds = collect(range(1, $total))
+        ->map(fn () => listedContact(['user_id' => $salesperson->id, 'name' => 'Same customer name'])->id)
+        ->reverse()
+        ->values()
+        ->all();
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListCustomers::class)->set('tableGrouping', 'user.name');
 
     $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $salesperson->id);
+
+    $firstPageIds = $column->records->modelKeys();
 
     expect($column->count)->toBe($total)
         ->and($column->records)->toHaveCount(ListCustomers::KANBAN_RECORDS_PER_COLUMN);
 
     $component->assertSee('Load more (5 remaining)')
         ->call('loadMoreKanbanRecords', (string) $salesperson->id)
-        ->assertDontSee('Load more (5 remaining)');
+        ->assertOk();
+
+    $partials = $component->effects['partials'] ?? [];
+    $partialKey = 'kanban-column-'.$salesperson->id;
+
+    expect($component->effects)->not->toHaveKey('html')
+        ->and(array_keys($partials))->toBe([$partialKey])
+        ->and($partials[$partialKey])->toContain('data-kanban-count="'.$total.'"')
+        ->not->toContain('Load more (5 remaining)');
 
     $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $salesperson->id);
 
-    expect($column->records)->toHaveCount($total);
+    expect($column->records->modelKeys())->toBe($recordIds)
+        ->and(array_slice($column->records->modelKeys(), 0, ListCustomers::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
 });
 
 it('moves a contact to another salesperson on the board but not between company types', function () {

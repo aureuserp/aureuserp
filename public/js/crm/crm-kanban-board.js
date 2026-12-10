@@ -74,13 +74,16 @@
         list.insertBefore(card, before ?? null);
     };
 
-    const cardOnlyCalls = ['moveRecord', 'moveKanbanRecords', 'setKanbanCardPriority', 'mountAction', 'unmountAction', 'callMountedAction'];
+    const boardLoadingExemptCalls = [
+        'moveRecord', 'moveKanbanRecords', 'loadMoreKanbanRecords',
+        'setKanbanCardPriority', 'mountAction', 'unmountAction', 'callMountedAction',
+    ];
 
     const layoutNeutralCalls = ['moveRecord', 'moveKanbanRecords', 'setKanbanCardPriority', 'mountAction', 'unmountAction'];
 
     const reloadsBoard = (commit) => ! (commit.calls ?? []).some((call) => ['switchViewLayout', 'moveRecord', 'moveKanbanRecords'].includes(call.method))
         && (Object.keys(commit.updates ?? {}).length > 0
-            || (commit.calls ?? []).some((call) => ! cardOnlyCalls.includes(call.method)));
+            || (commit.calls ?? []).some((call) => ! boardLoadingExemptCalls.includes(call.method)));
 
     const columnSelector = (value) => `[data-kanban-column][data-column-value="${CSS.escape(String(value))}"]`;
 
