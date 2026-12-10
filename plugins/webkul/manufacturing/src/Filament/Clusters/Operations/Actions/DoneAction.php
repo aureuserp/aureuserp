@@ -10,6 +10,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Component;
 use Throwable;
+use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing as ManufacturingFacade;
 use Webkul\Manufacturing\Models\Order;
@@ -73,8 +74,19 @@ class DoneAction extends Action
                 $form->fill($this->buildFormData($record));
             })
             ->form($this->buildForm())
+            ->modalSubmitAction(fn (Order $record) => $this->isConsumptionBlocked($record) ? false : null)
             ->extraModalFooterActions(fn (Order $record) => $this->getExtraFooterActions($record))
             ->action(function (Order $record, Component $livewire): void {
+                if ($this->isConsumptionBlocked($record)) {
+                    Notification::make()
+                        ->danger()
+                        ->title(__('manufacturing::filament/clusters/operations/actions/done.notification.blocked.title'))
+                        ->body(__('manufacturing::filament/clusters/operations/actions/done.notification.blocked.body'))
+                        ->send();
+
+                    $this->halt();
+                }
+
                 $this->executeDone($record, $livewire);
             })
             ->hidden(fn () => ! in_array($this->getRecord()->state, [
@@ -108,6 +120,10 @@ class DoneAction extends Action
     public function getModalDescription(): string|Htmlable|null
     {
         $record = $this->getRecord();
+
+        if ($record instanceof Order && $this->isConsumptionBlocked($record)) {
+            return __('manufacturing::filament/clusters/operations/actions/done.modal.consumption-warning.blocked-description');
+        }
 
         if ($record instanceof Order && $this->hasConsumptionIssues($record)) {
             return __('manufacturing::filament/clusters/operations/actions/done.modal.consumption-warning.description');
@@ -173,6 +189,12 @@ class DoneAction extends Action
     private function hasConsumptionIssues(Order $record): bool
     {
         return ! empty($record->getConsumptionIssues());
+    }
+
+    private function isConsumptionBlocked(Order $record): bool
+    {
+        return $record->consumption === BillOfMaterialConsumption::STRICT
+            && $this->hasConsumptionIssues($record);
     }
 
     private function hasQuantityIssues(Order $record): bool

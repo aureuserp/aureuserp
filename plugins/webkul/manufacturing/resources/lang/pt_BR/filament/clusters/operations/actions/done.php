@@ -6,8 +6,9 @@ return [
 
     'modal' => [
         'consumption-warning' => [
-            'heading'     => 'Aviso de consumo',
-            'description' => 'Alguns produtos consumiram quantidade diferente da esperada. Deseja validar a ordem de produção com as quantidades atuais?',
+            'heading'             => 'Aviso de consumo',
+            'description'         => 'Alguns produtos consumiram quantidade diferente da esperada. Deseja validar a ordem de produção com as quantidades atuais?',
+            'blocked-description' => 'Alguns produtos consumiram uma quantidade diferente da esperada. Esta lista de materiais impede encerrar a ordem de fabricação com quantidades diferentes. Defina as quantidades esperadas ou cancele.',
 
             'form' => [
                 'product'    => 'Produto',
@@ -34,6 +35,11 @@ return [
     ],
 
     'notification' => [
+        'blocked' => [
+            'title' => 'Consumo bloqueado',
+            'body'  => 'A ordem de fabricação não pode ser encerrada porque as quantidades consumidas diferem da lista de materiais.',
+        ],
+
         'success' => [
             'title' => 'Ordem de produção concluída',
             'body'  => 'A ordem de produção foi concluída com sucesso.',
