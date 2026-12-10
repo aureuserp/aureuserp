@@ -12,6 +12,8 @@ return [
             'title' => 'Enviar y cancelar',
 
             'notification' => [
+                'missing-email' => 'No hay una dirección de correo electrónico para :partner. Añada una dirección, quite a este destinatario o cancele sin enviar un correo electrónico.',
+
                 'cancelled' => [
                     'title' => 'Presupuesto cancelado',
                     'body'  => 'El presupuesto se ha cancelado y el correo se ha enviado correctamente.',

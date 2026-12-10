@@ -12,6 +12,8 @@ return [
             'title' => 'Envoyer et annuler',
 
             'notification' => [
+                'missing-email' => 'Aucune adresse e-mail n’est renseignée pour :partner. Ajoutez une adresse, retirez ce destinataire ou annulez sans envoyer d’e-mail.',
+
                 'cancelled' => [
                     'title' => 'Devis annulé',
                     'body'  => 'Le devis a été annulé et l\'e-mail a été envoyé avec succès.',

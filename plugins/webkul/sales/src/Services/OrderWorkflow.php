@@ -74,13 +74,16 @@ class OrderWorkflow
 
     public function cancel(Order $record, array $data = []): Order
     {
+        $mailer = app(OrderMailer::class);
+        $recipients = $data === [] ? null : $mailer->cancellationRecipients($data);
+
         $record->update([
             'state'          => OrderState::CANCEL,
             'invoice_status' => InvoiceStatus::NO,
         ]);
 
-        if ($data !== []) {
-            app(OrderMailer::class)->sendCancellation($record, $data);
+        if ($recipients !== null) {
+            $mailer->sendCancellation($record, $data, $recipients);
         }
 
         $record = app(OrderCalculator::class)->recompute($record);
