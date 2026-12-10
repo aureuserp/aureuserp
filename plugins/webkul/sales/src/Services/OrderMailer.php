@@ -82,6 +82,18 @@ class OrderMailer
             ]);
         }
 
+        if (blank($data['subject'] ?? null)) {
+            throw ValidationException::withMessages([
+                'subject' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-subject'),
+            ]);
+        }
+
+        if (blank(trim(strip_tags((string) ($data['description'] ?? ''))))) {
+            throw ValidationException::withMessages([
+                'description' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-description'),
+            ]);
+        }
+
         $recipientWithoutEmail = $recipients->first(fn (Partner $partner): bool => blank($partner->email));
 
         if ($recipientWithoutEmail) {

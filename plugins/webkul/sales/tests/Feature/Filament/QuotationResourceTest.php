@@ -224,6 +224,30 @@ it('requires a recipient for send and cancel but allows cancellation without ema
     Mail::assertNotSent(SaleOrderCancelQuotation::class);
 });
 
+it('requires a subject and a message for send and cancel but allows cancellation without them', function (string $field, array $data) {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $customer = Partner::factory()->create(['email' => 'recipient@example.com']);
+    $quotation = quotationRecord($user->id);
+    $quotation->update(['partner_id' => $customer->id]);
+
+    $component = Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class, data: ['partners' => [$customer->id], 'subject' => 'Cancelled', 'description' => '<p>Hello</p>', ...$data])
+        ->assertNotified(Notification::make()->danger()->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-'.$field)));
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+
+    $component->callMountedAction(['cancel' => true]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+})->with([
+    'empty subject' => ['subject', ['subject' => '']],
+    'empty message' => ['description', ['description' => '<p></p>']],
+]);
+
 it('sends the cancellation email when the recipient has an address', function (bool $archived) {
     Mail::fake();
 

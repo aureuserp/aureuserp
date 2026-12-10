@@ -12,8 +12,10 @@ return [
             'title' => 'Enviar y cancelar',
 
             'notification' => [
-                'missing-email'     => 'No hay una dirección de correo electrónico para :partner. Añada una dirección, quite a este destinatario o cancele sin enviar un correo electrónico.',
-                'missing-recipient' => 'Seleccione al menos un destinatario para enviar el correo de cancelación.',
+                'missing-email'       => 'No hay una dirección de correo electrónico para :partner. Añada una dirección, quite a este destinatario o cancele sin enviar un correo electrónico.',
+                'missing-recipient'   => 'Seleccione al menos un destinatario para enviar el correo de cancelación.',
+                'missing-subject'     => 'Introduce un asunto para enviar el correo de cancelación.',
+                'missing-description' => 'Introduce un mensaje para enviar el correo de cancelación.',
 
                 'cancelled' => [
                     'title' => 'Presupuesto cancelado',
