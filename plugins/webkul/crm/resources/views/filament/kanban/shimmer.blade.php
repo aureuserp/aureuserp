@@ -3,7 +3,7 @@
 @endisset
 
 <div class="crm-board-shimmer-columns">
-    @foreach (array_slice([3, 2, 4, 2], 0, max(1, $shimmerColumnCount ?? 1)) as $cards)
+    @foreach (array_slice([3, 2, 4, 2], 0, max(1, $shimmerColumnCount ?? 4)) as $cards)
         <div class="crm-board-shimmer-column">
             <div class="crm-board-shimmer-line crm-board-shimmer-title"></div>
             <div class="crm-board-shimmer-line crm-board-shimmer-bar"></div>

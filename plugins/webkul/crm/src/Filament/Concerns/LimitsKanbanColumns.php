@@ -5,7 +5,9 @@ namespace Webkul\Crm\Filament\Concerns;
 use Filament\Support\Livewire\Partials\PartialsComponentHook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Str;
 use Webkul\Crm\Filament\Support\Reports\Sql;
 
 trait LimitsKanbanColumns
@@ -49,16 +51,35 @@ trait LimitsKanbanColumns
         $field = $query->getModel()->qualifyColumn($field);
         $query = (clone $query)->orderByDesc($query->getModel()->getQualifiedKeyName());
 
-        return $counts->map(function (int $count, string $value) use ($query, $field): Collection {
-            $columnQuery = (clone $query)->when(
-                $value === 'none',
-                fn (Builder $query) => $query->where(fn (Builder $query) => $query->whereNull($field)->orWhereRaw(Sql::text($field)." = ''")),
-                fn (Builder $query) => $query->where($field, $value),
-            );
+        $scopeToColumn = fn (Builder $query, string $value): Builder => $value === 'none'
+            ? $query->where(fn (Builder $query) => $query->whereNull($field)->orWhereRaw(Sql::text($field)." = ''"))
+            : $query->where($field, $value);
 
-            $records = (clone $columnQuery)
-                ->limit($this->kanbanColumnLimits[$value] ?? static::KANBAN_RECORDS_PER_COLUMN)
-                ->get();
+        $limitFor = fn (string $value): int => $this->kanbanColumnLimits[$value] ?? static::KANBAN_RECORDS_PER_COLUMN;
+
+        $small = $counts->filter(fn (int $count, string $value): bool => $count <= $limitFor($value));
+
+        $attribute = Str::afterLast($field, '.');
+
+        $smallRecords = $small->isEmpty()
+            ? collect()
+            : (clone $query)
+                ->where(function (Builder $query) use ($small, $scopeToColumn): void {
+                    foreach ($small->keys() as $value) {
+                        $query->orWhere(fn (Builder $query) => $scopeToColumn($query, (string) $value));
+                    }
+                })
+                ->get()
+                ->groupBy(fn (Model $record): string => filled($record->getRawOriginal($attribute)) ? (string) $record->getRawOriginal($attribute) : 'none');
+
+        return $counts->map(function (int $count, string $value) use ($query, $scopeToColumn, $limitFor, $small, $smallRecords): Collection {
+            if ($small->has($value)) {
+                return new Collection($smallRecords->get($value, collect())->all());
+            }
+
+            $columnQuery = $scopeToColumn(clone $query, $value);
+
+            $records = (clone $columnQuery)->limit($limitFor($value))->get();
 
             $dropped = array_diff($this->kanbanDropOrders[$value] ?? [], array_map('strval', $records->modelKeys()));
 
