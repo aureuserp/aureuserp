@@ -89,7 +89,9 @@ class CancelQuotationAction extends Action
                 function (Schema $schema, $record) {
                     return $schema->components([
                         Select::make('partners')
-                            ->options(Partner::all()->pluck('name', 'id'))
+                            ->options(fn (Order $record) => Partner::withTrashed()
+                                ->where(hide_deleted_unless_selected($record->partner_id))
+                                ->pluck('name', 'id'))
                             ->multiple()
                             ->default([$record->partner_id])
                             ->searchable()
@@ -107,7 +109,7 @@ class CancelQuotationAction extends Action
                             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.form.fields.description'))
                             ->default(function () use ($record) {
                                 return __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.form.fields.description-default', [
-                                    'partner_name' => $record?->partner?->name,
+                                    'partner_name' => $record->partner()->withTrashed()->value('name'),
                                     'name'         => $record?->name,
                                 ]);
                             })

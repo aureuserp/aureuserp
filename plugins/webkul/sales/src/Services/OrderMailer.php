@@ -74,7 +74,14 @@ class OrderMailer
      */
     public function cancellationRecipients(array $data): Collection
     {
-        $recipients = Partner::whereIn('id', $data['partners'])->get();
+        $recipients = Partner::withTrashed()->whereIn('id', $data['partners'] ?? [])->get();
+
+        if ($recipients->isEmpty()) {
+            throw ValidationException::withMessages([
+                'partners' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-recipient'),
+            ]);
+        }
+
         $recipientWithoutEmail = $recipients->first(fn (Partner $partner): bool => blank($partner->email));
 
         if ($recipientWithoutEmail) {

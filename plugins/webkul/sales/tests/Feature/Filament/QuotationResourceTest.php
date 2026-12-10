@@ -202,7 +202,29 @@ it('keeps a quotation open when a cancellation email recipient has no address', 
     'a mix of recipients with and without email' => [true],
 ]);
 
-it('sends the cancellation email when the recipient has an address', function () {
+it('requires a recipient for send and cancel but allows cancellation without email', function () {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $quotation = quotationRecord($user->id);
+
+    $component = Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class, data: ['partners' => []]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
+
+    $component->assertNotified(Notification::make()->danger()->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-recipient')));
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+
+    $component->callMountedAction(['cancel' => true]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+});
+
+it('sends the cancellation email when the recipient has an address', function (bool $archived) {
     Mail::fake();
 
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
@@ -210,13 +232,20 @@ it('sends the cancellation email when the recipient has an address', function ()
     $quotation = quotationRecord($user->id);
     $quotation->update(['partner_id' => $customer->id]);
 
+    if ($archived) {
+        $customer->delete();
+    }
+
     Livewire::test(EditQuotation::class, ['record' => $quotation->id])
         ->callAction(CancelQuotationAction::class);
 
     expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
 
     Mail::assertSent(SaleOrderCancelQuotation::class, $customer->email);
-});
+})->with([
+    'active customer'   => [false],
+    'archived customer' => [true],
+]);
 
 it('offers the back to quotation action only on a cancelled quotation', function () {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);

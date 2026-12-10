@@ -12,7 +12,8 @@ return [
             'title' => 'Send & Cancel',
 
             'notification' => [
-                'missing-email' => 'No email address is set for :partner. Add an email address, remove this recipient, or cancel without sending an email.',
+                'missing-email'     => 'No email address is set for :partner. Add an email address, remove this recipient, or cancel without sending an email.',
+                'missing-recipient' => 'Select at least one recipient to send the cancellation email.',
 
                 'cancelled' => [
                     'title' => 'Quotation cancelled',

@@ -12,7 +12,8 @@ return [
             'title' => 'Envoyer et annuler',
 
             'notification' => [
-                'missing-email' => 'Aucune adresse e-mail n’est renseignée pour :partner. Ajoutez une adresse, retirez ce destinataire ou annulez sans envoyer d’e-mail.',
+                'missing-email'     => 'Aucune adresse e-mail n’est renseignée pour :partner. Ajoutez une adresse, retirez ce destinataire ou annulez sans envoyer d’e-mail.',
+                'missing-recipient' => 'Sélectionnez au moins un destinataire pour envoyer l’e-mail d’annulation.',
 
                 'cancelled' => [
                     'title' => 'Devis annulé',
