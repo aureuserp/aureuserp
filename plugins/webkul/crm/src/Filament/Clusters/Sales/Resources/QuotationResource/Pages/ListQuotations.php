@@ -28,6 +28,7 @@ use Webkul\Crm\Filament\Concerns\HasCRMTableViews;
 use Webkul\Crm\Filament\Concerns\HasGroupBoardLayout;
 use Webkul\Crm\Filament\Concerns\HasViewLayouts;
 use Webkul\Crm\Filament\Concerns\KeepsKanbanMoves;
+use Webkul\Crm\Filament\Concerns\LimitsKanbanColumns;
 use Webkul\Crm\Filament\Exports\QuotationExporter;
 use Webkul\Crm\Filament\Support\KanbanCard;
 use Webkul\Crm\Filament\Support\Reports\Dimension;
@@ -42,7 +43,7 @@ use Wezlo\FilamentKanban\KanbanColumn;
 
 class ListQuotations extends BaseListQuotations
 {
-    use HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves, StylesCRMDashboardCharts;
+    use HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves, LimitsKanbanColumns, StylesCRMDashboardCharts;
 
     protected static string $resource = QuotationResource::class;
 
@@ -226,20 +227,21 @@ class ListQuotations extends BaseListQuotations
             return [];
         }
 
-        $records = $this->getKanbanQuery($this->getKanbanBoard())
+        $query = $this->getKanbanQuery($this->getKanbanBoard())
             ->with($group->relation() ? [$group->relation()] : [])
             ->reorder()
-            ->orderByDesc('date_order')
-            ->get();
+            ->orderByDesc('date_order');
 
-        $groups = $records->groupBy(fn (Order $record): string => $this->boardValue($record, $group));
+        $counts = $this->kanbanColumnCounts($query, $group->field());
+
+        $groups = $this->kanbanColumnRecords($query, $group->field(), $counts);
 
         return $this->boardLabels($groups, $group)
-            ->map(function (string $label, string|int $value) use ($groups): KanbanColumn {
+            ->map(function (string $label, string|int $value) use ($groups, $counts): KanbanColumn {
                 $column = new KanbanColumn(value: (string) $value, label: $label, color: 'gray');
 
                 $column->records = $groups->get((string) $value, new Collection)->values();
-                $column->count = $column->records->count();
+                $column->count = $counts->get((string) $value, 0);
 
                 return $column;
             })

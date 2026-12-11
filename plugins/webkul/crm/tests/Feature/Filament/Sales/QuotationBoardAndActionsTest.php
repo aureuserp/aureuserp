@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Webkul\Crm\Enums\QuotationBoardGroup;
@@ -10,6 +11,7 @@ use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource\Pages\ListQuotations;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource\Pages\ManageOpportunity;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource\Pages\ViewQuotation;
+use Webkul\Partner\Models\Partner;
 use Webkul\Product\Models\Product;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Models\Order;
@@ -229,4 +231,82 @@ it('limits the quotations to one sales team from the team card links', function 
         ->assertCanNotSeeTableRecords([$otherQuotation])
         ->call('removeTableFilters')
         ->assertCanSeeTableRecords([$teamQuotation, $teamOrder, $otherQuotation]);
+});
+
+it('limits the cards in each kanban column and loads more on request', function () {
+    $user = CRMHelper::actingAsCRMUser(['quotation']);
+
+    $total = ListQuotations::KANBAN_RECORDS_PER_COLUMN + 5;
+
+    $recordIds = collect(range(1, $total))
+        ->map(fn () => SaleHelper::order(['user_id' => $user->id, 'date_order' => '2026-12-01 12:00:00'])->id)
+        ->reverse()
+        ->values()
+        ->all();
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)->set('tableGrouping', 'user.name');
+
+    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    $firstPageIds = $draft->records->modelKeys();
+
+    expect($draft->count)->toBe($total)
+        ->and($draft->records)->toHaveCount(ListQuotations::KANBAN_RECORDS_PER_COLUMN);
+
+    $component->assertSee('Load more (5 remaining)')
+        ->call('loadMoreKanbanRecords', (string) $user->id)
+        ->assertOk();
+
+    $partials = $component->effects['partials'] ?? [];
+    $partialKey = 'kanban-column-'.$user->id;
+
+    expect($component->effects)->not->toHaveKey('html')
+        ->and(array_keys($partials))->toBe([$partialKey])
+        ->and($partials[$partialKey])->toContain('data-kanban-count="'.$total.'"')
+        ->not->toContain('Load more (5 remaining)');
+
+    $draft = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($draft->records->modelKeys())->toBe($recordIds)
+        ->and(array_slice($draft->records->modelKeys(), 0, ListQuotations::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
+});
+
+it('keeps a card dropped into a full kanban column on the board', function () {
+    $user = CRMHelper::actingAsCRMUser(['quotation']);
+
+    $newer = collect(range(1, ListQuotations::KANBAN_RECORDS_PER_COLUMN + 1))
+        ->map(fn () => SaleHelper::order(['user_id' => $user->id, 'date_order' => now()]));
+
+    $old = SaleHelper::order(['user_id' => User::factory()->create()->id, 'date_order' => now()->subYear()]);
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)
+        ->set('tableGrouping', 'user.name')
+        ->call('moveKanbanRecords', [[(string) $old->id, (string) $user->id, [(string) $old->id, ...$newer->map(fn (Order $order): string => (string) $order->id)]]]);
+
+    expect($old->refresh()->user_id)->toBe($user->id);
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($column->records->modelKeys())->toContain($old->id);
+});
+
+it('loads the cards of small kanban columns together instead of one query per column', function () {
+    $actor = CRMHelper::actingAsCRMUser(['quotation']);
+
+    $partners = collect(range(1, 6))->map(fn () => Partner::factory()->create());
+
+    $partners->each(fn (Partner $partner) => SaleHelper::order(['user_id' => $actor->id, 'partner_id' => $partner->id, 'date_order' => now()]));
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)->set('tableGrouping', 'partner.name');
+
+    DB::enableQueryLog();
+
+    $columns = collect($component->instance()->getKanbanColumns());
+
+    $queries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'sales_orders') && str_starts_with($query['query'], 'select *') && str_contains($query['query'], 'order by'));
+
+    DB::disableQueryLog();
+
+    expect($queries)->toHaveCount(1)
+        ->and($columns->firstWhere('value', (string) $partners->first()->id)->records)->toHaveCount(1);
 });
