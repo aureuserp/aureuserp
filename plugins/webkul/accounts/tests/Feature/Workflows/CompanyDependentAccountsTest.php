@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Webkul\Account\Enums\JournalType;
 use Webkul\Account\Models\Category;
+use Webkul\Account\Models\Journal;
 use Webkul\Account\Models\Partner;
 use Webkul\Account\Models\Product;
 use Webkul\Support\Models\Company;
@@ -101,6 +103,26 @@ it('does not leak a company account into a company that has none', function () {
     CompanyHelper::setActive([$this->companyB->id]);
 
     expect(Product::query()->findOrFail($product->id)->property_account_income_id)->toBeNull();
+});
+
+it('does not give a journal the suspense account of another company', function () {
+    $this->accountA->companies()->sync([$this->companyA->id]);
+
+    DB::table('settings')->updateOrInsert(
+        ['group' => 'accounts_accounts', 'name' => 'account_journal_suspense_account_id', 'company_id' => $this->companyA->id],
+        ['payload' => json_encode($this->accountA->id), 'locked' => false],
+    );
+
+    CompanyHelper::setActive([$this->companyB->id]);
+
+    $journal = Journal::query()->create([
+        'name'       => 'Cash',
+        'code'       => 'CSH',
+        'type'       => JournalType::CASH,
+        'company_id' => $this->companyB->id,
+    ]);
+
+    expect($journal->suspense_account_id)->toBeNull();
 });
 
 it('reads the same product account from the base and the accounts model class', function () {
