@@ -90,6 +90,17 @@ it('leaves the counterpart quantity at the adjustment location', function () {
         ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBeLessThan(0.0);
 });
 
+it('adjusts the adjustment location balance by each counted difference', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 4);
+
+    InventoryHelper::applyInventoryAdjustment($quant, 10);
+
+    InventoryHelper::applyInventoryAdjustment($quant->refresh(), 7);
+
+    expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(7.0)
+        ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBe(-3.0);
+});
+
 it('records a history move when inventory is added from the product', function () {
     $quant = InventoryHelper::addProductQuantity($this->product, $this->stock, 10);
 
@@ -136,4 +147,18 @@ it('records a reverse adjustment move when the on hand quantity is reduced from 
         ->and($move->destination_location_id)->toBe($this->adjustment->id);
 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(4.0);
+});
+
+it('refreshes the pending difference when on hand changes after the count', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 20);
+
+    $quant->update([
+        'counted_quantity'        => 18,
+        'inventory_quantity_set'  => true,
+        'inventory_diff_quantity' => -2,
+    ]);
+
+    $quant->update(['quantity' => 15]);
+
+    expect((float) $quant->refresh()->inventory_diff_quantity)->toBe(3.0);
 });

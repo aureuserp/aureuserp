@@ -4,6 +4,7 @@ use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Models\Location;
 use Webkul\Inventory\Models\Lot;
+use Webkul\Inventory\Models\Move;
 use Webkul\Inventory\Models\Package;
 use Webkul\Inventory\Models\Product;
 use Webkul\Inventory\Models\ProductQuantity;
@@ -12,6 +13,7 @@ use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
+require_once __DIR__.'/../../../Helpers/InventoryHelper.php';
 
 beforeEach(function () {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
@@ -264,4 +266,35 @@ it('rejects counted_quantity greater than one for serial tracked products', func
     ]))
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['counted_quantity']);
+});
+
+it('records the adjustment from the on hand at apply time when stock moved after the count', function () {
+    actingAsInventoryQuantityApiUser(['create_inventory_quantity']);
+
+    $warehouse = InventoryHelper::warehouse();
+    $product = InventoryHelper::product();
+    $stock = $warehouse->lotStockLocation;
+
+    $quant = InventoryHelper::stockUp($product, $stock, 20);
+
+    $quant->update([
+        'counted_quantity'        => 18,
+        'inventory_quantity_set'  => true,
+        'inventory_diff_quantity' => -2,
+    ]);
+
+    $quant->updateQuietly(['quantity' => 15]);
+
+    $this->postJson(inventoryQuantityRoute('apply', $quant->id))->assertOk();
+
+    $move = Move::query()
+        ->where('is_inventory', true)
+        ->where('product_id', $product->id)
+        ->latest('id')
+        ->first();
+
+    expect((float) $quant->refresh()->quantity)->toBe(18.0)
+        ->and((float) $move->quantity)->toBe(3.0)
+        ->and($move->source_location_id)->toBe(InventoryHelper::inventoryAdjustmentLocation()->id)
+        ->and($move->destination_location_id)->toBe($stock->id);
 });

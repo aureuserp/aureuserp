@@ -144,6 +144,10 @@ class ProductQuantity extends Model
             $stock->refreshCountSchedule();
 
             $stock->company_id = $stock->location?->company_id ?? $stock->company_id;
+
+            if ($stock->inventory_quantity_set && $stock->isDirty('quantity') && ! $stock->isDirty('inventory_diff_quantity')) {
+                $stock->inventory_diff_quantity = $stock->counted_quantity - $stock->quantity;
+            }
         });
 
         static::created(function (ProductQuantity $stock) {
@@ -224,16 +228,7 @@ class ProductQuantity extends Model
             $isIncrease ? $this->package : null,
         );
 
-        static::updateOrCreate([
-            'location_id' => $adjustmentLocation->id,
-            'product_id'  => $this->product_id,
-            'lot_id'      => $this->lot_id,
-        ], [
-            'quantity'    => -$this->product->available_qty,
-            'company_id'  => $this->company_id,
-            'creator_id'  => Auth::id(),
-            'incoming_at' => now(),
-        ]);
+        static::applyQuantityDelta($this->product, $adjustmentLocation, -$difference, lot: $this->lot);
 
         $this->updateQuietly([
             'inventory_diff_quantity' => 0.0,
