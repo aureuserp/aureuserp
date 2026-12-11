@@ -10,7 +10,9 @@ use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Inventory\Enums\LocationType;
+use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Filament\Clusters\Reporting\Resources\MoveResource;
+use Webkul\Inventory\Models\MoveLine;
 use Webkul\Inventory\Models\PackageType;
 use Webkul\Product\Models\Category;
 
@@ -133,6 +135,7 @@ class MovesTable
             ])
             ->recordActions([
                 DeleteAction::make()
+                    ->hidden(fn (MoveLine $record): bool => $record->state == MoveState::DONE)
                     ->successNotification(
                         Notification::make()
                             ->success()

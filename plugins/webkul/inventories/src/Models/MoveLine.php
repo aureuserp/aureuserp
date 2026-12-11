@@ -191,6 +191,12 @@ class MoveLine extends Model
             }
         });
 
+        static::deleting(function (MoveLine $line) {
+            if ($line->state === MoveState::DONE) {
+                return false;
+            }
+        });
+
         static::deleted(function (MoveLine $line) {
             if (
                 ! float_is_zero($line->uom_qty, precisionRounding: $line->product->uom->rounding)

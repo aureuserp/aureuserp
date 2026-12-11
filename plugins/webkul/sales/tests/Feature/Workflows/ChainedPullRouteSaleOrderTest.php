@@ -218,3 +218,20 @@ it('auto-readies each downstream leg as the upstream leg is validated', function
 
     expect($moveFor($this->deliverType->id)->state)->toBe(MoveState::ASSIGNED);
 });
+
+it('moves every open leg of the chain when the delivery date changes', function () {
+    Rule::query()->where('route_id', $this->route->id)->where('operation_type_id', $this->deliverType->id)
+        ->update(['procure_method' => ProcureMethod::MAKE_TO_ORDER]);
+
+    $order = SaleHelper::order(['warehouse_id' => $this->warehouse->id]);
+    SaleHelper::line($order, $this->routedProduct, 10, 100);
+    $order = SaleOrderFacade::confirmSaleOrder($order->refresh());
+
+    $order->update(['commitment_date' => '2026-12-20']);
+
+    $moves = chainMoves($order->refresh()->load('operations.moves'), $this->routedProduct->id);
+
+    expect($moves)->toHaveCount(3)
+        ->and($moves->map(fn (Move $move) => $move->deadline?->toDateString())->unique()->all())->toBe(['2026-12-20'])
+        ->and($moves->map(fn (Move $move) => $move->operation->scheduled_at->toDateString())->unique()->all())->toBe(['2026-12-20']);
+});

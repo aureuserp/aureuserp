@@ -25,9 +25,15 @@ return [
                 'body'  => 'La facture a été envoyée avec succès.',
             ],
 
-            'no-recipient-email' => [
+            'invoice-not-sent' => [
                 'title' => 'Facture non envoyée',
-                'body'  => 'Aucun des destinataires sélectionnés n’a d’adresse e-mail. Ajoutez une adresse e-mail ou sélectionnez un autre destinataire.',
+                'body'  => 'Aucun des destinataires sélectionnés n\'a d\'adresse e-mail.',
+            ],
+
+            'invoice-failed' => [
+                'title' => 'Impossible d\'envoyer la facture',
+                'body'  => 'Impossible de remettre la facture à : :failures',
+                'item'  => ':partner (:reason)',
             ],
         ],
     ],

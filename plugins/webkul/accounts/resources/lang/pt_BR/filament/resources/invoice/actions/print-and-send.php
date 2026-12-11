@@ -25,9 +25,15 @@ return [
                 'body'  => 'A fatura foi enviada com sucesso.',
             ],
 
-            'no-recipient-email' => [
+            'invoice-not-sent' => [
                 'title' => 'Fatura não enviada',
-                'body'  => 'Nenhum dos destinatários selecionados tem endereço de e-mail. Adicione um endereço de e-mail ou selecione outro destinatário.',
+                'body'  => 'Nenhum dos destinatários selecionados possui um endereço de e-mail.',
+            ],
+
+            'invoice-failed' => [
+                'title' => 'Não foi possível enviar a fatura',
+                'body'  => 'Não foi possível entregar a fatura para: :failures',
+                'item'  => ':partner (:reason)',
             ],
         ],
     ],

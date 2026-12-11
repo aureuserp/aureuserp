@@ -241,6 +241,21 @@ it('releases the reservation and removes the stock when the delivery is validate
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
+it('keeps the done move lines and the reserved quantity when a done line is deleted', function () {
+    $operation = validatedOneStepDelivery($this->warehouse, $this->product, 17, 5);
+
+    $move = $operation->moves->first();
+
+    $line = $move->lines()->first();
+
+    expect($line->delete())->toBeFalse();
+
+    expect($move->lines()->count())->toBe(1)
+        ->and((float) $move->refresh()->quantity)->toBe(5.0)
+        ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(12.0)
+        ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
+});
+
 it('credits the customer location when the delivery is validated', function () {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 

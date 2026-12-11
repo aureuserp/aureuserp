@@ -25,7 +25,7 @@ class SupportPlugin implements Plugin
     {
         $panel
             ->when($panel->getId() == 'admin', function (Panel $panel) {
-                $panel->passwordReset()
+                $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Resources',
                         for: 'Webkul\\Support\\Filament\\Resources'

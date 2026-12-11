@@ -25,9 +25,15 @@ return [
                 'body'  => 'La factura se ha enviado correctamente.',
             ],
 
-            'no-recipient-email' => [
+            'invoice-not-sent' => [
                 'title' => 'Factura no enviada',
-                'body'  => 'Ninguno de los destinatarios seleccionados tiene una dirección de correo electrónico. Añade una dirección de correo o selecciona otro destinatario.',
+                'body'  => 'Ninguno de los destinatarios seleccionados tiene una dirección de correo electrónico.',
+            ],
+
+            'invoice-failed' => [
+                'title' => 'No se pudo enviar la factura',
+                'body'  => 'No se pudo entregar la factura a: :failures',
+                'item'  => ':partner (:reason)',
             ],
         ],
     ],
