@@ -36,12 +36,24 @@ class EditManufacturingOrder extends EditRecord
 
     protected function beforeSave(): void
     {
-        $this->getRecord()->keepComponentQuantities = true;
+        $this->getRecord()->keepQuantityMoveIds = collect($this->data['rawMaterialMoves'] ?? [])
+            ->filter(fn ($row) => ! empty($row['quantity_edited']))
+            ->keys()
+            ->map(fn ($key) => (int) str_replace('record-', '', $key))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     protected function afterSave(): void
     {
-        $this->getRecord()->keepComponentQuantities = false;
+        $record = $this->getRecord();
+
+        $record->rawMaterialMoves()->whereIn('id', $record->keepQuantityMoveIds)->get()->each->update(['is_picked' => true]);
+
+        $record->keepQuantityMoveIds = [];
+
+        $this->refreshRecordState();
     }
 
     protected function mutateFormDataBeforeSave(array $data): array

@@ -384,3 +384,148 @@ it('keeps a component quantity typed in the same save that changes the producing
     expect((float) $move->refresh()->quantity)->toBe(12.0)
         ->and($move->is_picked)->toBeTrue();
 });
+
+it('keeps a component quantity typed before the producing quantity in the same save', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $key = collect($page->get('data.rawMaterialMoves'))
+        ->search(fn ($row) => (int) $row['product_id'] === $this->componentA->id);
+
+    $page->set("data.rawMaterialMoves.{$key}.quantity", 12)
+        ->set('data.quantity_producing', 4)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $move->refresh()->quantity)->toBe(12.0);
+});
+
+it('consumes the to consume quantity of a component that is not on the bill of materials', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    $extra = ManufacturingHelper::product();
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    $extraMove = ManufacturingHelper::addComponent($order, $extra, 10);
+
+    ManufacturingHelper::confirm($order);
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $page->set('data.quantity_producing', 5)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $extraMove->refresh()->quantity)->toBe(10.0);
+});
+
+it('consumes a changed to consume quantity instead of the bill of materials quantity', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 40);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    $move = $order->rawMaterialMoves->first();
+
+    $move->update(['product_uom_qty' => 20]);
+
+    ManufacturingHelper::confirm($order);
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $page->set('data.quantity_producing', 5)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $move->refresh()->quantity)->toBe(20.0);
+});
+
+it('keeps a typed component quantity when Produce All fills the producing quantity', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 3]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 40);
+    InventoryHelper::stockUp($this->componentB, $this->stock, 40);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh();
+
+    $typed = $order->rawMaterialMoves->firstWhere('product_id', $this->componentA->id);
+    $other = $order->rawMaterialMoves->firstWhere('product_id', $this->componentB->id);
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $key = collect($page->get('data.rawMaterialMoves'))
+        ->search(fn ($row) => (int) $row['product_id'] === $this->componentA->id);
+
+    $page->set("data.rawMaterialMoves.{$key}.quantity", 14)
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->mountAction('manufacturing.order.done');
+
+    expect((float) $typed->refresh()->quantity)->toBe(14.0)
+        ->and((float) $other->refresh()->quantity)->toBe(15.0);
+});
+
+it('keeps a component quantity typed as zero in the same save that changes the producing quantity', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $key = collect($page->get('data.rawMaterialMoves'))
+        ->search(fn ($row) => (int) $row['product_id'] === $this->componentA->id);
+
+    $page->set('data.quantity_producing', 5)
+        ->set("data.rawMaterialMoves.{$key}.quantity", 0)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $move->refresh()->quantity)->toBe(0.0);
+});
+
+it('refills a component typed as zero when Produce All fills the producing quantity', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $key = collect($page->get('data.rawMaterialMoves'))
+        ->search(fn ($row) => (int) $row['product_id'] === $this->componentA->id);
+
+    $page->set("data.rawMaterialMoves.{$key}.quantity", 0)
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->mountAction('manufacturing.order.done');
+
+    expect((float) $move->refresh()->quantity)->toBe(10.0);
+});

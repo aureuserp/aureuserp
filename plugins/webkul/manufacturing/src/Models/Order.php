@@ -45,7 +45,7 @@ class Order extends Model
 
     protected $table = 'manufacturing_orders';
 
-    public bool $keepComponentQuantities = false;
+    public array $keepQuantityMoveIds = [];
 
     protected $fillable = [
         'name',
@@ -1012,7 +1012,7 @@ class Order extends Model
                 precisionRounding: $move->uom->rounding
             );
 
-            if (! ($this->keepComponentQuantities && $move->raw_material_order_id)) {
+            if (! in_array($move->id, $this->keepQuantityMoveIds)) {
                 $move->distributeQuantityAcrossLines($newQty);
             }
 
