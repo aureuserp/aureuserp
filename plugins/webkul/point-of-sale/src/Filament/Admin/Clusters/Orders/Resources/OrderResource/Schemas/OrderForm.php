@@ -63,7 +63,7 @@ class OrderForm
                                     ->disabled(),
                                 Select::make('partner_id')
                                     ->label(__($prefix.'section.general.fields.customer'))
-                                    ->relationship('partner', 'name')
+                                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                     ->searchable()
                                     ->preload()
                                     ->disabled(fn ($record): bool => $record?->state === OrderState::INVOICED
