@@ -20,7 +20,7 @@ class OrderMailer
 
         $failed = [];
 
-        foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
+        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
                 $failed[$partner->name] = 'No email address';
 
