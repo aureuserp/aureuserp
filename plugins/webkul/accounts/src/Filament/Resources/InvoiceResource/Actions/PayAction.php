@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use Livewire\Component;
 use Throwable;
@@ -24,6 +25,7 @@ use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Models\Move;
+use Webkul\Account\Models\Payment;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
@@ -340,6 +342,7 @@ class PayAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize(fn (): bool => Gate::allows('create', Payment::class))
             ->hidden(function (Move $record) {
                 return $record->state != MoveState::POSTED
                     || ! in_array($record->payment_state, [
