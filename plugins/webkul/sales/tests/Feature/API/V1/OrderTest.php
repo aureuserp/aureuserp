@@ -1,10 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+use Webkul\Partner\Models\Partner;
 use Webkul\Product\Enums\PriceRuleApplyTo;
 use Webkul\Product\Enums\PriceRuleType;
 use Webkul\Product\Models\PriceList;
 use Webkul\Sale\Enums\OrderState;
+use Webkul\Sale\Mail\SaleOrderCancelQuotation;
 use Webkul\Sale\Models\Order;
 use Webkul\Sale\Models\OrderLine;
 use Webkul\Security\Enums\PermissionType;
@@ -233,6 +236,26 @@ it('rejects confirming orders that are not draft or sent', function (OrderState 
     'cancelled order' => [OrderState::CANCEL],
     'sale order'      => [OrderState::SALE],
 ]);
+
+it('rejects cancellation by email without changing the order when a recipient has no address', function () {
+    Mail::fake();
+
+    actingAsSalesOrderApiUser(['update_sale_order']);
+
+    $customer = Partner::factory()->create(['email' => null]);
+    $order = Order::factory()->create(['partner_id' => $customer->id, 'state' => OrderState::DRAFT]);
+
+    $this->postJson(salesOrderRoute('cancel', $order->id), [
+        'partners'    => [$customer->id],
+        'subject'     => 'Quotation cancellation',
+        'description' => 'Your quotation has been cancelled.',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('partners');
+
+    expect($order->refresh()->state)->toBe(OrderState::DRAFT);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+});
 
 it('soft deletes an order for authorized users', function () {
     actingAsSalesOrderApiUser(['delete_sale_order']);
