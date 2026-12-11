@@ -38,6 +38,7 @@
         "wikimedia/composer-merge-plugin": "^2.1"
     },
     "require-dev": {
+        "baer-software/larabeacon": "^3.6",
         "fakerphp/faker": "^1.23",
         "filament/upgrade": "^5.0",
         "laravel/boost": "^2.1",

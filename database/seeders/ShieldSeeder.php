@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use BezhanSalleh\FilamentShield\Support\Utils;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 class ShieldSeeder extends Seeder
@@ -24,9 +26,9 @@ class ShieldSeeder extends Seeder
     protected static function makeRolesWithPermissions(string $rolesWithPermissions): void
     {
         if (! blank($rolePlusPermissions = json_decode($rolesWithPermissions, true))) {
-            /** @var Model $roleModel */
+            /** @var class-string<Role> $roleModel */
             $roleModel = Utils::getRoleModel();
-            /** @var Model $permissionModel */
+            /** @var class-string<Permission> $permissionModel */
             $permissionModel = Utils::getPermissionModel();
 
             foreach ($rolePlusPermissions as $rolePlusPermission) {
@@ -52,11 +54,11 @@ class ShieldSeeder extends Seeder
     public static function makeDirectPermissions(string $directPermissions): void
     {
         if (! blank($permissions = json_decode($directPermissions, true))) {
-            /** @var Model $permissionModel */
+            /** @var class-string<Permission> $permissionModel */
             $permissionModel = Utils::getPermissionModel();
 
             foreach ($permissions as $permission) {
-                if ($permissionModel::whereName($permission)->doesntExist()) {
+                if ($permissionModel::whereName($permission['name'])->doesntExist()) {
                     $permissionModel::create([
                         'name'       => $permission['name'],
                         'guard_name' => $permission['guard_name'],
