@@ -12,6 +12,7 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\CancelAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ConfirmAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PayAction;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PrintAndSendAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ResetToDraftAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ReverseAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\SetAsCheckedAction;
@@ -117,6 +118,20 @@ it('reverses a posted invoice into a credit note through the action', function (
             ->where('move_type', MoveType::OUT_REFUND)
             ->exists()
     )->toBeTrue();
+});
+
+it('offers print and send on a posted invoice but not on a cancelled one', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+
+    $invoice = postedInvoiceRecord();
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->assertActionVisible(PrintAndSendAction::class);
+
+    $invoice->update(['state' => MoveState::CANCEL]);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->assertActionHidden(PrintAndSendAction::class);
 });
 
 it('resets a posted invoice to draft through the action', function () {
