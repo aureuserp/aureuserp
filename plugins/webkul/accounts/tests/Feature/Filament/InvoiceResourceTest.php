@@ -18,6 +18,7 @@ use Webkul\Account\Filament\Resources\InvoiceResource\Actions\SetAsCheckedAction
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\CreateInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\EditInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\ListInvoices;
+use Webkul\Account\Filament\Resources\InvoiceResource\Pages\ViewInvoice;
 use Webkul\Account\Models\Move;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -99,7 +100,7 @@ function postedInvoiceRecord(): Move
 }
 
 it('reverses a posted invoice into a credit note through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_credit::note']);
 
     $invoice = postedInvoiceRecord();
 
@@ -117,6 +118,53 @@ it('reverses a posted invoice into a credit note through the action', function (
             ->where('move_type', MoveType::OUT_REFUND)
             ->exists()
     )->toBeTrue();
+});
+
+it('hides the draft invoice actions from a view-only user and refuses a crafted confirm', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice']);
+
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE);
+    AccountHelper::productLine($invoice, AccountHelper::account('income'), qty: 2, priceUnit: 100);
+    AccountHelper::compute($invoice);
+
+    Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
+        ->assertActionHidden(ConfirmAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', ConfirmAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($invoice->refresh()->state)->toBe(MoveState::DRAFT);
+});
+
+it('hides the posted invoice actions from a view-only user and refuses a crafted reset', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice']);
+
+    AccountHelper::bankJournal();
+
+    $invoice = postedInvoiceRecord();
+
+    Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
+        ->assertActionHidden(PayAction::class)
+        ->assertActionHidden(ReverseAction::class)
+        ->assertActionHidden(ResetToDraftAction::class)
+        ->assertActionHidden(SetAsCheckedAction::class)
+        ->call('mountAction', ResetToDraftAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($invoice->refresh()->state)->toBe(MoveState::POSTED);
+});
+
+it('offers pay and credit note only to a user who may create payments and credit notes', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice', 'update_account_invoice']);
+
+    AccountHelper::bankJournal();
+
+    $invoice = postedInvoiceRecord();
+
+    Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
+        ->assertActionVisible(ResetToDraftAction::class)
+        ->assertActionHidden(PayAction::class)
+        ->assertActionHidden(ReverseAction::class);
 });
 
 it('resets a posted invoice to draft through the action', function () {
@@ -144,7 +192,7 @@ it('marks a posted invoice as checked through the action', function () {
 });
 
 it('registers a full payment and marks the invoice paid through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
@@ -164,7 +212,7 @@ it('registers a full payment and marks the invoice paid through the action', fun
 });
 
 it('marks all payments paid once the invoice is fully paid in installments', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
