@@ -247,6 +247,16 @@ class MoveWorkflow
             );
         }
 
+        if (! $lastPartner) {
+            Notification::make()
+                ->danger()
+                ->title(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.no-recipient-email.title'))
+                ->body(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.no-recipient-email.body'))
+                ->send();
+
+            return $move;
+        }
+
         $move->addMessage([
             'body' => view($view, ['payload' => $this->buildEmailPayload($move, $lastPartner, $data)])->render(),
             'type' => 'comment',

@@ -1,12 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Partner as AccountPartner;
 use Webkul\Account\Models\PaymentTerm;
+use Webkul\Account\Services\MoveWorkflow;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Enums\AddressType;
 use Webkul\Partner\Models\Partner;
@@ -14,6 +16,7 @@ use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\CreateQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\SaleCustomerInvoiceResource;
 use Webkul\Sale\Models\Order;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
@@ -208,4 +211,70 @@ it('moves the delivery address with the customer of a draft invoice', function (
     $invoice->update(['partner_id' => $otherCustomer->id]);
 
     expect($invoice->refresh()->partner_shipping_id)->toBe($otherCustomer->id);
+});
+
+it('opens an invoice issued to an address from the invoices of its customer', function () {
+    SaleHelper::actingAsAdmin();
+
+    [$customer, $invoiceAddress] = customerWithAddresses();
+
+    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_invoice_id' => $invoiceAddress->id]);
+    SaleHelper::line($order, SaleHelper::product(['invoice_policy' => 'order']), qty: 1, priceUnit: 100);
+    SaleHelper::confirm($order);
+
+    $invoice = SaleHelper::postInvoice(SaleHelper::createInvoice($order));
+
+    $this->get(SaleCustomerInvoiceResource::getUrl('view', ['record' => $invoice, 'commercial_partner' => $customer->id]))->assertOk();
+});
+
+it('does not report an invoice as sent when no recipient has an email address', function () {
+    Mail::fake();
+
+    SaleHelper::actingAsAdmin();
+
+    $customer = Partner::factory()->create(['email' => null]);
+
+    $order = SaleHelper::order(['partner_id' => $customer->id]);
+    SaleHelper::line($order, SaleHelper::product(['invoice_policy' => 'order']), qty: 1, priceUnit: 100);
+    SaleHelper::confirm($order);
+
+    $invoice = SaleHelper::postInvoice(SaleHelper::createInvoice($order));
+    $messages = $invoice->messages()->count();
+
+    app(MoveWorkflow::class)->sendByEmail($invoice, ['partners' => [$customer->id], 'files' => [], 'subject' => 'Invoice', 'description' => 'Invoice']);
+
+    Mail::assertNothingSent();
+
+    expect($invoice->messages()->count())->toBe($messages);
+});
+
+it('saves a quotation whose selected address was archived', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+
+    [$customer, , $deliveryAddress] = customerWithAddresses();
+
+    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_shipping_id' => $deliveryAddress->id]);
+    SaleHelper::line($order, SaleHelper::product(), qty: 1, priceUnit: 100);
+
+    $deliveryAddress->delete();
+
+    Livewire::test(EditQuotation::class, ['record' => $order->id])
+        ->fillForm(['payment_term_id' => PaymentTerm::query()->value('id')])
+        ->call('save')
+        ->assertHasNoFormErrors();
+});
+
+it('prints the selected invoice address on the quotation', function () {
+    SaleHelper::actingAsAdmin();
+
+    [$customer, $firstAddress] = customerWithAddresses();
+    $secondAddress = addressOf($customer, AddressType::INVOICE);
+    $firstAddress->update(['street1' => 'First Street']);
+    $secondAddress->update(['street1' => 'Second Street']);
+
+    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_invoice_id' => $secondAddress->id]);
+
+    $html = view('sales::sales.quotation', ['record' => $order->refresh(), 'isPdf' => true])->render();
+
+    expect($html)->toContain('Second Street')->not->toContain('First Street');
 });

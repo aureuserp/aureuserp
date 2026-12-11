@@ -24,6 +24,11 @@ return [
                 'title' => 'Fatura enviada',
                 'body'  => 'A fatura foi enviada com sucesso.',
             ],
+
+            'no-recipient-email' => [
+                'title' => 'Fatura não enviada',
+                'body'  => 'Nenhum dos destinatários selecionados tem endereço de e-mail. Adicione um endereço de e-mail ou selecione outro destinatário.',
+            ],
         ],
     ],
 ];

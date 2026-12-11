@@ -1355,6 +1355,7 @@ class QuotationForm
                 modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->orderBy('id')->withTrashed()
                     ->where(hide_deleted_unless_selected($state))
                     ->where(fn (Builder $query) => $query->whereKey($get('partner_id'))
+                        ->orWhereKey($state)
                         ->orWhereIn('id', Partner::find($get('partner_id'))?->addresses()->pluck('id') ?? [])),
             )
             ->searchable()
@@ -1363,7 +1364,7 @@ class QuotationForm
             ->visible(fn (Get $get): bool => filled($get('partner_id')))
             ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
             ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name.trashed_label_suffix($record))
-            ->disableOptionWhen(fn ($component, $value): bool => is_trashed_option($component, $value));
+            ->disableOptionWhen(fn ($component, $value, $record): bool => (string) $value !== (string) $record?->getAttribute($name) && is_trashed_option($component, $value));
     }
 
     private static function applyPartnerPriceList(?Partner $partner, Set $set, Get $get): void
