@@ -160,7 +160,7 @@ it('does not warn about insufficient stock for a non storable product', function
 });
 
 it('offers the todo action on a draft internal transfer', function () {
-    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal']);
+    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
 
@@ -170,7 +170,7 @@ it('offers the todo action on a draft internal transfer', function () {
 });
 
 it('offers the check availability action once the internal transfer is confirmed', function () {
-    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal']);
+    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
 
@@ -182,7 +182,7 @@ it('offers the check availability action once the internal transfer is confirmed
 });
 
 it('cancels an internal transfer through the cancel action', function () {
-    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal']);
+    FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
 

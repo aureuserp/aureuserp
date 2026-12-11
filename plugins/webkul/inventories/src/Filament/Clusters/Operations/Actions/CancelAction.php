@@ -31,6 +31,7 @@ class CancelAction extends Action
 
         $this
             ->label(__('inventories::filament/clusters/operations/actions/cancel.label'))
+            ->authorize('update')
             ->color('gray')
             ->requiresConfirmation()
             ->action(function (Operation $record, Component $livewire): void {

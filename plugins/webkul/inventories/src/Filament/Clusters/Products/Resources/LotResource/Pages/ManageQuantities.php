@@ -72,6 +72,7 @@ class ManageQuantities extends ManageRelatedRecords
                     ->label(__('inventories::filament/clusters/products/resources/lot/pages/manage-quantities.table.columns.on-hand'))
                     ->searchable()
                     ->sortable()
+                    ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules([
                         'numeric',
                         'min:1',

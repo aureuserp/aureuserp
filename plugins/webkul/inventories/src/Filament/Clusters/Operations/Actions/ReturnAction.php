@@ -40,6 +40,7 @@ class ReturnAction extends Action
 
         $this
             ->label(__('inventories::filament/clusters/operations/actions/return.label'))
+            ->authorize('update')
             ->color('gray')
             ->mountUsing(function (Operation $record, Schema $form): void {
                 $returnableMoves = $this->getReturnableMoves($record);

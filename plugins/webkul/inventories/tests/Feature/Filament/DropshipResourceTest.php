@@ -102,7 +102,7 @@ it('does not warn about insufficient stock on a dropship because it ships from t
 });
 
 it('offers the todo action on a draft dropship', function () {
-    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship']);
+    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 
@@ -112,7 +112,7 @@ it('offers the todo action on a draft dropship', function () {
 });
 
 it('hides the todo action once the dropship is assigned on confirm', function () {
-    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship']);
+    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 
@@ -143,7 +143,7 @@ it('hides the validate and cancel actions on a done dropship', function () {
 });
 
 it('cancels a dropship through the cancel action', function () {
-    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship']);
+    FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 

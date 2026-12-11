@@ -31,6 +31,7 @@ class ValidateAction extends Action
         parent::setUp();
 
         $this->label(__('inventories::filament/clusters/operations/actions/validate.label'))
+            ->authorize('update')
             ->color(function (Operation $record) {
                 if (in_array($record->state, [OperationState::DRAFT, OperationState::CONFIRMED])) {
                     return 'gray';
