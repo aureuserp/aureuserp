@@ -5,6 +5,8 @@ namespace Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\Co
 use Filament\Notifications\Notification;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Resources\Pages\CreateRecord;
+use Webkul\Account\Services\AccountingSetupService;
+use Webkul\Inventory\Models\Warehouse;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource;
 
 class CreateConfig extends CreateRecord
@@ -23,6 +25,30 @@ class CreateConfig extends CreateRecord
         }
 
         return [];
+    }
+
+    protected function beforeCreate(): void
+    {
+        $company = current_company();
+
+        if (! $company || ! app(AccountingSetupService::class)->isSetUp($company)) {
+            $this->haltWithNotice('accounting-not-set-up');
+        }
+
+        if (! Warehouse::where('company_id', $company->id)->exists()) {
+            $this->haltWithNotice('no-warehouse');
+        }
+    }
+
+    protected function haltWithNotice(string $key): void
+    {
+        Notification::make()
+            ->danger()
+            ->title(__("point-of-sale::filament/admin/clusters/configurations/resources/config/pages/create-config.{$key}.title"))
+            ->body(__("point-of-sale::filament/admin/clusters/configurations/resources/config/pages/create-config.{$key}.body"))
+            ->send();
+
+        $this->halt();
     }
 
     protected function afterCreate(): void

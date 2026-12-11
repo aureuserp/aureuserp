@@ -15,6 +15,7 @@ use Webkul\Inventory\Models\Route;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\Inventory\Services\CompanyWarehouseProvisioner;
 use Webkul\Inventory\Settings\WarehouseSettings;
+use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\Support\Services\CompanyContext;
@@ -610,4 +611,28 @@ it('does not create a warehouse for a company created without a signed in user',
     $company = Company::factory()->create();
 
     expect(Warehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->exists())->toBeFalse();
+});
+
+it('links the default warehouse records when a company is created by a user without company bypass', function () {
+    $current = Company::factory()->create();
+
+    $user = User::factory()->create(['default_company_id' => $current->id]);
+
+    $user->allowedCompanies()->sync([$current->id]);
+
+    expect($user->hasRole('super_admin'))->toBeFalse();
+
+    Auth::login($user);
+
+    session([CompanyContext::SESSION_KEY => [$current->id]]);
+
+    app()->forgetInstance(CompanyContext::class);
+
+    $company = Company::factory()->create();
+
+    $warehouse = Warehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->firstOrFail();
+
+    expect(Location::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->whereNull('warehouse_id')->where('type', LocationType::INTERNAL)->count())->toBe(0)
+        ->and(OperationType::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->whereNull('warehouse_id')->count())->toBe(0)
+        ->and(Location::withoutGlobalScope(CompanyScope::class)->find($warehouse->lot_stock_location_id)->warehouse_id)->toBe($warehouse->id);
 });

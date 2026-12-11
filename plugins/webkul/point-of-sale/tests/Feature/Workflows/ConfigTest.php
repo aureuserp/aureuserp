@@ -305,3 +305,24 @@ it('refuses to delete a payment method while a register using it has an open ses
 
     expect(PaymentMethod::withTrashed()->whereKey($method->id)->firstOrFail()->trashed())->toBeTrue();
 });
+
+it('creates a fresh warehouse for a terminal when the only warehouse of the company is archived', function () {
+    $company = Company::factory()->create();
+
+    $archived = InventoryWarehouse::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->firstOrFail();
+
+    $archived->delete();
+
+    $config = Config::create([
+        'name'       => 'After Archive',
+        'code'       => 'AFA',
+        'company_id' => $company->id,
+    ]);
+
+    $warehouse = InventoryWarehouse::withoutGlobalScope(CompanyScope::class)->find($config->warehouse_id);
+
+    expect($config->warehouse_id)->not->toBe($archived->id)
+        ->and($warehouse->code)->toBe('WH2')
+        ->and($warehouse->company_id)->toBe($company->id)
+        ->and($archived->fresh()->trashed())->toBeTrue();
+});
