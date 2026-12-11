@@ -260,7 +260,7 @@
                     @if ($record->partner->addresses->count())
                         <div>
                             @php
-                                $partnerAddress = $record->partner->addresses->first();
+                                $partnerAddress = $record->partner->addresses->firstWhere('id', $record->partner_invoice_id) ?? $record->partner->addresses->first();
                             @endphp
 
                             {{ $partnerAddress->street1 }}

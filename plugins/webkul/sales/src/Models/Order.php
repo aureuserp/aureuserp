@@ -22,6 +22,7 @@ use Webkul\Inventory\Models\Move as InventoryMove;
 use Webkul\Inventory\Models\Operation;
 use Webkul\Inventory\Models\ProcurementGroup;
 use Webkul\Inventory\Models\Warehouse;
+use Webkul\Partner\Enums\AddressType;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Models\PriceList;
 use Webkul\Sale\Database\Factories\OrderFactory;
@@ -284,12 +285,15 @@ class Order extends Model
         $this->state ??= OrderState::DRAFT;
 
         if ($this->partner_id) {
-            $partner = Partner::find($this->partner_id);
-
-            $this->partner_shipping_id ??= $partner->id;
-            $this->partner_invoice_id ??= $partner->id;
-            $this->partner_id ??= $partner->id;
+            $this->partner_shipping_id ??= $this->partnerAddressId(AddressType::DELIVERY);
+            $this->partner_invoice_id ??= $this->partnerAddressId(AddressType::INVOICE);
         }
+    }
+
+    public function partnerAddressId(AddressType $type): int
+    {
+        return Partner::find($this->partner_id)->addresses()->where('sub_type', $type)->orderBy('id')->value('id')
+            ?? $this->partner_id;
     }
 
     protected static function boot()
@@ -300,6 +304,18 @@ class Order extends Model
             $order->handleOrderCreation();
 
             $order->computeWarehouseId();
+        });
+
+        static::updating(function ($order) {
+            if ($order->getOriginal('partner_id') && $order->isDirty('partner_id')) {
+                if (! $order->isDirty('partner_shipping_id')) {
+                    $order->partner_shipping_id = $order->partnerAddressId(AddressType::DELIVERY);
+                }
+
+                if (! $order->isDirty('partner_invoice_id')) {
+                    $order->partner_invoice_id = $order->partnerAddressId(AddressType::INVOICE);
+                }
+            }
         });
 
         static::saving(function ($order) {

@@ -414,7 +414,7 @@ class MoveLine extends Model implements Sortable
                     : null;
 
                 $account = Account::withoutGlobalScope(CompaniesScope::class)->find(
-                    $this->move->partner?->companyPropertyValue($propertyField, $companyId)
+                    $this->move->commercialPartner?->companyPropertyValue($propertyField, $companyId)
                         ?: $companyPartner?->companyPropertyValue($propertyField, $companyId)
                 )
                     ?? Account::query()

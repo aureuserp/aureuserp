@@ -282,7 +282,7 @@ class AccountServiceProvider extends PackageServiceProvider
         Partner::resolveRelationUsing('propertyOutboundPaymentMethodLine', fn (Partner $partner) => $partner->belongsTo(PaymentMethodLine::class, 'property_outbound_payment_method_line_id'));
         Partner::resolveRelationUsing('propertyInboundPaymentMethodLine', fn (Partner $partner) => $partner->belongsTo(PaymentMethodLine::class, 'property_inbound_payment_method_line_id'));
 
-        Partner::resolveRelationUsing('invoices', fn (Partner $partner) => $partner->hasMany(Move::class, 'partner_id')
+        Partner::resolveRelationUsing('invoices', fn (Partner $partner) => $partner->hasMany(Move::class, 'commercial_partner_id')
             ->whereIn('move_type', [MoveType::OUT_INVOICE, MoveType::OUT_REFUND]));
 
         Partner::resolveRelationUsing('bills', fn (Partner $partner) => $partner->hasMany(Move::class, 'partner_id')

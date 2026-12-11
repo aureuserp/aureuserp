@@ -39,6 +39,10 @@ class Invoicer
 
     public function createInvoice(Order $record): AccountMove
     {
+        $hasInvoiceAddress = $record->partner?->addresses()->whereKey($record->partner_invoice_id)->exists();
+
+        $hasDeliveryAddress = $record->partner?->addresses()->whereKey($record->partner_shipping_id)->exists();
+
         $accountMove = AccountMove::create([
             'move_type'               => AccountEnums\MoveType::OUT_INVOICE,
             'invoice_origin'          => $record->name,
@@ -46,7 +50,8 @@ class Invoicer
             'company_id'              => $record->company_id,
             'currency_id'             => $record->currency_id,
             'invoice_payment_term_id' => $record->payment_term_id,
-            'partner_id'              => $record->partner_id,
+            'partner_id'              => $hasInvoiceAddress ? $record->partner_invoice_id : $record->partner_id,
+            'partner_shipping_id'     => $hasDeliveryAddress ? $record->partner_shipping_id : $record->partner_id,
             'fiscal_position_id'      => $record->fiscal_position_id,
         ]);
 
