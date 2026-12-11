@@ -602,6 +602,8 @@ class ManufacturingOrderForm
                 Hidden::make('operation_type_id')
                     ->default(fn (Get $get): mixed => $get('../../operation_type_id')),
                 Hidden::make('bom_line_id'),
+                Hidden::make('quantity_edited')
+                    ->dehydrated(false),
                 Hidden::make('source_location_id')
                     ->default(fn (Get $get): mixed => $get('../../source_location_id')),
                 Hidden::make('display_from')
@@ -711,6 +713,8 @@ class ManufacturingOrderForm
                     ->maxValue(99999999999)
                     ->default(0)
                     ->required()
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (Set $set) => $set('quantity_edited', true))
                     ->visible(fn (Get $get): bool => $get('../../state') !== ManufacturingOrderState::DRAFT->value)
                     ->disabled(fn ($record): bool => ! ($record instanceof Move && $record->id) || in_array($record->state, [MoveState::DONE, MoveState::CANCELED])),
                 // ->suffixAction(fn (Move $record) => static::getMoveLinesAction($record)),
@@ -1110,7 +1114,7 @@ class ManufacturingOrderForm
         foreach ($rawMaterialMoves as $key => $move) {
             $bomLineId = $move['bom_line_id'] ?? null;
 
-            if ($bomLineId && $bomLinesById->has($bomLineId)) {
+            if ($bomLineId && $bomLinesById->has($bomLineId) && empty($move['quantity_edited'])) {
                 $move['quantity'] = round((float) $bomLinesById->get($bomLineId)->quantity * $quantityMultiplier, 4);
             }
 
