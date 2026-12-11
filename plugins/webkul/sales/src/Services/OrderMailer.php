@@ -18,7 +18,7 @@ class OrderMailer
 
         $failed = [];
 
-        foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
+        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
                 $failed[$partner->name] = 'No email address';
 
@@ -60,7 +60,6 @@ class OrderMailer
         );
 
         $message = $record->addMessage([
-            'from' => ['company' => current_company()->toArray()],
             'body' => view($view, compact('payload'))->render(),
             'type' => 'comment',
         ]);
@@ -72,7 +71,7 @@ class OrderMailer
     {
         $view = 'sales::mails.sale-order-cancel-quotation';
 
-        foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
+        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
             $payload = $this->payload($record, $partner, $data, 'Quotation');
 
             app(EmailService::class)->send(
@@ -82,7 +81,6 @@ class OrderMailer
             );
 
             $record->addMessage([
-                'from' => ['company' => current_company()->toArray()],
                 'body' => view($view, compact('payload'))->render(),
                 'type' => 'comment',
             ]);
