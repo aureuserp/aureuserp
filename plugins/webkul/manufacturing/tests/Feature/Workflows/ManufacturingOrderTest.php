@@ -3,12 +3,14 @@
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\BillOfMaterialType;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing;
+use Webkul\Manufacturing\Filament\Clusters\Operations\Resources\ManufacturingOrderResource\Pages\EditManufacturingOrder;
 use Webkul\Manufacturing\Models\BillOfMaterialLine;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -356,4 +358,45 @@ it('expands a kit component into its parts in the kit line unit with strict mode
         ->and($part->uom_id)->toBe($dozens->id)
         ->and((float) $part->product_uom_qty)->toBe(6.0)
         ->and($part->raw_material_order_id)->toBe($order->id);
+});
+
+it('refuses to close the order from Produce All when a blocked bill of materials is over-consumed', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]], ['consumption' => BillOfMaterialConsumption::STRICT]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->update(['quantity_producing' => 5]);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $move->update(['quantity' => 12, 'is_picked' => true]);
+
+    Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()])
+        ->callAction('done');
+
+    expect($order->refresh()->state)->not->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $move->refresh()->quantity)->toBe(12.0);
+});
+
+it('still closes the order from Produce All when an allowed-with-warning bill of materials is over-consumed', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]], ['consumption' => BillOfMaterialConsumption::WARNING]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->update(['quantity_producing' => 5]);
+
+    $order->refresh()->rawMaterialMoves->first()->update(['quantity' => 12, 'is_picked' => true]);
+
+    Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()])
+        ->callAction('done');
+
+    expect($order->refresh()->state)->toBe(ManufacturingOrderState::DONE);
 });

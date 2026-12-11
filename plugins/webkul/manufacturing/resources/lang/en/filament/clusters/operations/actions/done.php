@@ -6,8 +6,9 @@ return [
 
     'modal' => [
         'consumption-warning' => [
-            'heading'     => 'Consumption Warning',
-            'description' => 'Some products consumed different quantity than expected. Do you want to validate the manufacturing order with the current quantities?',
+            'heading'             => 'Consumption Warning',
+            'description'         => 'Some products consumed different quantity than expected. Do you want to validate the manufacturing order with the current quantities?',
+            'blocked-description' => 'Some products consumed different quantity than expected. This bill of materials blocks closing the manufacturing order with different quantities. Set the expected quantities or cancel.',
 
             'form' => [
                 'product'    => 'Product',
@@ -34,6 +35,11 @@ return [
     ],
 
     'notification' => [
+        'blocked' => [
+            'title' => 'Consumption blocked',
+            'body'  => 'The manufacturing order cannot be closed because consumed quantities differ from the bill of materials.',
+        ],
+
         'success' => [
             'title' => 'Manufacturing order completed',
             'body'  => 'The manufacturing order has been completed successfully.',
