@@ -258,9 +258,10 @@ class JournalEntryForm
                     ->relationship(
                         'account',
                         'name',
-                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id')))->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->required()
                     ->preload()
                     ->live()

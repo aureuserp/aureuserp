@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\JournalType;
+use Webkul\Account\Models\Account;
 use Webkul\Inventory\Enums\OperationType as OperationTypeEnum;
 use Webkul\Inventory\Models\Warehouse;
 use Webkul\PointOfSale\Enums\PickingPolicy;
@@ -341,9 +342,11 @@ class ConfigForm
                         'name',
                         fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record)
                             ->where('account_type', AccountType::ASSET_RECEIVABLE)
-                            ->where('reconcile', true),
+                            ->where('reconcile', true)
+                            ->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->preload()
                     ->native(false),
 
@@ -352,9 +355,10 @@ class ConfigForm
                     ->relationship(
                         'cashMovementAccount',
                         'name',
-                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record),
+                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record)->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->preload()
                     ->native(false),
 
@@ -363,9 +367,10 @@ class ConfigForm
                     ->relationship(
                         'balancingAccount',
                         'name',
-                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record),
+                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record)->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->preload()
                     ->native(false),
 
@@ -392,9 +397,10 @@ class ConfigForm
                     ->relationship(
                         'stockOutputAccount',
                         'name',
-                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record),
+                        fn (Builder $query, ?Config $record): Builder => static::accounts($query, $record)->orderBy('code'),
                     )
-                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                    ->searchable(['code', 'name'])
                     ->preload()
                     ->native(false)
                     ->visible(fn (Get $get): bool => (bool) $get('enable_cogs')),

@@ -25,6 +25,7 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Exceptions\InvalidTaxFormulaException;
 use Webkul\Account\Filament\Resources\TaxGroupResource;
 use Webkul\Account\Filament\Resources\TaxResource;
+use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Tax;
 use Webkul\Account\Services\TaxFormulaEvaluator;
 use Webkul\Support\Filament\Forms\Components\Repeater;
@@ -232,10 +233,15 @@ class TaxForm
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
-                                                            ->relationship('account', 'name')
+                                                            ->relationship(
+                                                                'account',
+                                                                'name',
+                                                                modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                                                            )
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                             ->required(fn (callable $get) => $get('repartition_type') !== 'base')
                                                             ->preload()
-                                                            ->searchable()
+                                                            ->searchable(['code', 'name'])
                                                             ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)
@@ -291,10 +297,15 @@ class TaxForm
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
-                                                            ->relationship('account', 'name')
+                                                            ->relationship(
+                                                                'account',
+                                                                'name',
+                                                                modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                                                            )
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                             ->required(fn (callable $get) => $get('repartition_type') !== 'base')
                                                             ->preload()
-                                                            ->searchable()
+                                                            ->searchable(['code', 'name'])
                                                             ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)

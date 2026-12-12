@@ -70,21 +70,21 @@ class ManageAccounts extends SettingsPage
             ->components([
                 Select::make('receivable_account_id')
                     ->label(__('point-of-sale::filament/admin/clusters/settings/pages/manage-accounts.form.fields.receivable-account'))
-                    ->options(fn (): array => Account::query()->pluck('name', 'id')->all())
+                    ->options(fn (): array => Account::query()->orderBy('code')->get()->pluck('display_name', 'id')->all())
                     ->searchable()
                     ->preload()
                     ->native(false),
 
                 Select::make('stock_output_account_id')
                     ->label(__('point-of-sale::filament/admin/clusters/settings/pages/manage-accounts.form.fields.stock-output-account'))
-                    ->options(fn (): array => Account::query()->pluck('name', 'id')->all())
+                    ->options(fn (): array => Account::query()->orderBy('code')->get()->pluck('display_name', 'id')->all())
                     ->searchable()
                     ->preload()
                     ->native(false),
 
                 Select::make('balancing_account_id')
                     ->label(__('point-of-sale::filament/admin/clusters/settings/pages/manage-accounts.form.fields.balancing-account'))
-                    ->options(fn (): array => Account::query()->pluck('name', 'id')->all())
+                    ->options(fn (): array => Account::query()->orderBy('code')->get()->pluck('display_name', 'id')->all())
                     ->searchable()
                     ->preload()
                     ->native(false),
