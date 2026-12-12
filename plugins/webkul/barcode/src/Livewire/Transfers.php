@@ -5,6 +5,7 @@ namespace Webkul\Barcode\Livewire;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Webkul\Barcode\Support\Barcode;
 use Webkul\Barcode\Support\OperationTypes;
@@ -36,6 +37,8 @@ class Transfers extends Component
 
     public function mount(OperationType $operationType): void
     {
+        Gate::authorize('viewAny', OperationTypes::model($operationType));
+
         $this->operationType = $operationType;
     }
 
@@ -96,6 +99,7 @@ class Transfers extends Component
             $transfers = Operation::query()
                 ->with(['operationType', 'partner'])
                 ->whereIn('id', $this->matchingOperationIds)
+                ->whereIn('operation_type_id', $this->operationTypeIds())
                 ->latest('scheduled_at')
                 ->latest('id')
                 ->get();

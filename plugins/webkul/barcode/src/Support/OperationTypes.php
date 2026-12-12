@@ -3,7 +3,12 @@
 namespace Webkul\Barcode\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Webkul\Inventory\Enums\OperationType as OperationTypeEnum;
+use Webkul\Inventory\Models\Delivery;
+use Webkul\Inventory\Models\Dropship;
+use Webkul\Inventory\Models\InternalTransfer;
 use Webkul\Inventory\Models\OperationType;
+use Webkul\Inventory\Models\Receipt;
 
 class OperationTypes
 {
@@ -23,6 +28,16 @@ class OperationTypes
             ->pluck('id')
             ->map(fn ($id): int => (int) $id)
             ->all();
+    }
+
+    public static function model(OperationType $operationType): string
+    {
+        return match ($operationType->type) {
+            OperationTypeEnum::INCOMING => Receipt::class,
+            OperationTypeEnum::OUTGOING => Delivery::class,
+            OperationTypeEnum::DROPSHIP => Dropship::class,
+            default                     => InternalTransfer::class,
+        };
     }
 
     public static function groupKey(OperationType $operationType): string
