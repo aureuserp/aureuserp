@@ -220,9 +220,6 @@ class CompaniesTable
                         ),
                 ]),
             ])
-            ->checkIfRecordIsSelectableUsing(
-                fn (Model $record): bool => true
-            )
             ->reorderable('sort');
     }
 

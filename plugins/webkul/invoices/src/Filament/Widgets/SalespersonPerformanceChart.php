@@ -16,6 +16,8 @@ class SalespersonPerformanceChart extends ChartWidget
 
     protected static bool $isLazy = true;
 
+    protected ?string $pollingInterval = null;
+
     protected ?string $maxHeight = '300px';
 
     public function getHeading(): string|Htmlable|null

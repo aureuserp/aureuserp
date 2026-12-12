@@ -17,6 +17,8 @@ class InvoiceStatusChart extends ChartWidget
 
     protected static bool $isLazy = false;
 
+    protected ?string $pollingInterval = null;
+
     protected int|string|array $columnSpan = 1;
 
     protected ?string $maxHeight = '300px';

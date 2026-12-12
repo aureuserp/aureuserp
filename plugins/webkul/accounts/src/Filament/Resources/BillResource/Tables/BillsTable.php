@@ -353,6 +353,7 @@ class BillsTable
                     ->icon('heroicon-o-arrow-up-tray')
                     ->exporter(BillExporter::class),
             ])
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== MoveState::POSTED,
             )
