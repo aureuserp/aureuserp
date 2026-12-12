@@ -215,13 +215,13 @@ class ProfitLoss extends Page implements HasForms
         $incomeAccounts = $this->getAccountsByTypes($accounts, $balances, [
             AccountType::INCOME->value,
             AccountType::INCOME_OTHER->value,
-        ]);
+        ], true);
 
         $totalRevenue = collect($incomeAccounts)->sum('balance');
 
         return [
             'accounts' => $incomeAccounts,
-            'total'    => abs($totalRevenue),
+            'total'    => $totalRevenue,
         ];
     }
 
@@ -237,11 +237,11 @@ class ProfitLoss extends Page implements HasForms
 
         return [
             'accounts' => $expenseAccounts,
-            'total'    => abs($totalExpenses),
+            'total'    => $totalExpenses,
         ];
     }
 
-    protected function getAccountsByTypes($accounts, $balances, array $types): array
+    protected function getAccountsByTypes($accounts, $balances, array $types, bool $flipSign = false): array
     {
         return $accounts->filter(function ($account) use ($types, $balances) {
             $accountType = $account->account_type instanceof AccountType
@@ -253,14 +253,14 @@ class ProfitLoss extends Page implements HasForms
             }
 
             return isset($balances[$account->id]);
-        })->map(function ($account) use ($balances) {
+        })->map(function ($account) use ($balances, $flipSign) {
             $balance = $balances[$account->id]->balance ?? 0;
 
             return [
                 'id'      => $account->id,
                 'code'    => $account->code,
                 'name'    => $account->name,
-                'balance' => abs($balance),
+                'balance' => $flipSign ? -1 * $balance : $balance,
             ];
         })->sortBy('code')->values()->all();
     }
