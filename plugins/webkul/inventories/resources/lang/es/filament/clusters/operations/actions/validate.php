@@ -41,6 +41,11 @@ return [
                 'title' => 'No se puede mover el mismo contenido de paquete',
                 'body'  => 'No es posible mover el mismo contenido de paquete más de una vez dentro de una sola transferencia ni dividir el paquete entre dos ubicaciones.',
             ],
+
+            'insufficient-stock' => [
+                'title' => 'No hay suficiente stock',
+                'body'  => 'No puede enviar :quantity :unit de :product porque solo hay :available :unit disponibles en :location. Reduzca la cantidad o añada stock antes de validar.',
+            ],
         ],
     ],
 ];
