@@ -7,6 +7,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Webkul\Account\Filament\Resources\PaymentResource;
 use Webkul\Account\Filament\Resources\PaymentResource\Actions as BaseActions;
+use Webkul\Account\Models\Payment;
 use Webkul\Chatter\Filament\Actions\ChatterAction;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 
@@ -28,6 +29,7 @@ class ViewPayment extends ViewRecord
             BaseActions\CancelAction::make(),
             BaseActions\RejectAction::make(),
             DeleteAction::make()
+                ->hidden(fn (Payment $record): bool => ! $record->isDeletable())
                 ->successNotification(
                     Notification::make()
                         ->success()
