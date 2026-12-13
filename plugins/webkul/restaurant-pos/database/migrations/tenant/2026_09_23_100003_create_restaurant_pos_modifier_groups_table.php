@@ -36,10 +36,18 @@ return new class extends Migration
         });
 
         Schema::create('restaurant_pos_menu_item_modifier_groups', function (Blueprint $table): void {
-            $table->foreignId('menu_item_id')->constrained('restaurant_pos_menu_items')->cascadeOnDelete();
-            $table->foreignId('modifier_group_id')->constrained('restaurant_pos_modifier_groups')->restrictOnDelete();
+            $table->foreignId('menu_item_id');
+            $table->foreignId('modifier_group_id');
             $table->unsignedInteger('sort')->default(0);
             $table->primary(['menu_item_id', 'modifier_group_id']);
+            $table->foreign('menu_item_id', 'pos_item_modifier_group_item_fk')
+                ->references('id')
+                ->on('restaurant_pos_menu_items')
+                ->cascadeOnDelete();
+            $table->foreign('modifier_group_id', 'pos_item_modifier_group_group_fk')
+                ->references('id')
+                ->on('restaurant_pos_modifier_groups')
+                ->restrictOnDelete();
         });
     }
 

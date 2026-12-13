@@ -2,6 +2,8 @@
 
 namespace Webkul\Website\Filament\Admin\Resources\PageResource\Schemas;
 
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\TextColor;
 use Filament\Forms\Components\Textarea;
@@ -53,6 +55,34 @@ class PageForm
                                         ['table', 'grid', 'gridDelete', 'attachFiles'],
                                         ['undo', 'redo'],
                                     ]),
+                                FileUpload::make('hero_image')
+                                    ->label('Homepage hero image')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('website/homepage')
+                                    ->visibility('public'),
+                                FileUpload::make('story_image')
+                                    ->label('Restaurant story image')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('website/homepage')
+                                    ->visibility('public'),
+                                TextInput::make('settings.primary_cta_label')->label('Primary action label'),
+                                TextInput::make('settings.primary_cta_url')->label('Primary action URL')->url(),
+                                TextInput::make('settings.reservation_label')->label('Reservation action label'),
+                                TextInput::make('settings.reservation_url')->label('Reservation URL'),
+                                TextInput::make('settings.story_title')->label('Story title'),
+                                TextInput::make('settings.reservation_title')->label('Reservation section title'),
+                                Textarea::make('settings.reservation_description')->label('Reservation section description'),
+                                TextInput::make('settings.opening_hours')->label('Opening hours'),
+                                Repeater::make('settings.testimonials')
+                                    ->label('Customer testimonials')
+                                    ->schema([
+                                        TextInput::make('name')->required(),
+                                        Textarea::make('quote')->required(),
+                                    ])
+                                    ->columns(2)
+                                    ->defaultItems(0),
                             ]),
 
                         Section::make(__('website::filament/admin/resources/page.form.sections.seo.title'))

@@ -544,7 +544,7 @@ trait HasChatter
             return false;
         }
 
-        return $message->delete();
+        return $message->getConnection()->transaction(fn (): bool => $message->delete());
     }
 
     public function pinMessage(Message $message): bool
@@ -605,26 +605,43 @@ trait HasChatter
         return $owner->morphMany(Attachment::class, 'messageable')->orderBy('created_at', 'desc');
     }
 
-    public function addAttachments(array $files, array $additionalData = []): Collection
+    public function chatterDirectory(string $category): string
     {
-        if (empty($files)) {
-            return collect();
+        $document = hash('sha256', $this->getChatterMorphClass().'|'.$this->getKey());
+
+        return 'chatter-private/'.$document.'/'.(Filament::auth()->id() ?? Auth::id() ?? 0).'/'.$category;
+    }
+
+    public function addAttachments(array $files, array $additionalData = [], array $originalNames = []): Collection
+    {
+        $messageId = $additionalData['message_id'] ?? null;
+        if ($messageId !== null && ! $this->messages()->whereKey($messageId)->exists()) {
+            throw new \InvalidArgumentException('Invalid attachment owner.');
         }
 
-        return $this->attachments()
-            ->createMany(
-                collect($files)
-                    ->map(fn ($filePath) => [
-                        'file_path'          => $filePath,
-                        'original_file_name' => basename($filePath),
-                        'mime_type'          => mime_content_type($storagePath = storage_path('app/public/'.$filePath)) ?: 'application/octet-stream',
-                        'file_size'          => filesize($storagePath) ?: 0,
-                        'creator_id'         => Filament::auth()->id() ?? Auth::id(),
-                        ...$additionalData,
-                    ])
-                    ->filter()
-                    ->toArray()
-            );
+        $disk = Storage::disk('local');
+        $prefix = $this->chatterDirectory('');
+        $rows = [];
+        foreach (array_unique($files) as $path) {
+            if (! is_string($path) || ! str_starts_with($path, $prefix)
+                || ! preg_match('~^(files|messages|notes|sales|purchases)/[^/\\\\\x00-\x1f]+$~D', substr($path, strlen($prefix)))
+                || in_array(basename($path), ['.', '..'], true) || ! $disk->exists($path)) {
+                throw new \InvalidArgumentException('Invalid attachment path.');
+            }
+
+            $name = basename(str_replace('\\', '/', $originalNames[$path] ?? $path));
+            $rows[] = [
+                'message_id'         => $messageId,
+                'company_id'         => $this->company_id ?? current_company()?->id,
+                'file_path'          => $path,
+                'original_file_name' => mb_substr(preg_replace('/[[:cntrl:]]/', '', $name), 0, 255),
+                'mime_type'          => $disk->mimeType($path) ?: 'application/octet-stream',
+                'file_size'          => $disk->size($path),
+                'creator_id'         => Filament::auth()->id() ?? Auth::id(),
+            ];
+        }
+
+        return $this->attachments()->createMany($rows);
     }
 
     public function removeAttachment($attachmentId): bool
@@ -633,10 +650,6 @@ trait HasChatter
 
         if (! $attachment || ! $this->ownsChatterRecord($attachment)) {
             return false;
-        }
-
-        if (Storage::exists('public/'.$attachment->file_path)) {
-            Storage::delete('public/'.$attachment->file_path);
         }
 
         return $attachment->delete();
@@ -672,7 +685,7 @@ trait HasChatter
     {
         $attachment = $this->attachments()->find($attachmentId);
 
-        return $attachment && Storage::exists('public/'.$attachment->file_path);
+        return $attachment && Storage::disk($attachment->storageDisk())->exists($attachment->file_path);
     }
 
     public function followers(): MorphMany

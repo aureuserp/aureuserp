@@ -36,10 +36,10 @@ class ViewCategory extends ViewRecord
     {
         $query = Post::with(['category', 'creator', 'tags'])
             ->where('category_id', $this->getRecord()->id)
-            ->where('is_published', true);
+            ->publishedFor(app()->getLocale());
 
         if (request()->has('search') && $search = request()->input('search')) {
-            $locales = array_unique([app()->getLocale(), config('app.fallback_locale', 'en')]);
+            $locales = [app()->getLocale()];
 
             $query->where(function (Builder $query) use ($search, $locales) {
                 foreach ($locales as $locale) {

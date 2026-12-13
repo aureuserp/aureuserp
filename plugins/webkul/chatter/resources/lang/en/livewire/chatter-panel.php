@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'remove-file' => 'Remove attachment',
+    'history'     => 'Latest 50 conversation events',
+    'actor'       => 'User #:id',
+    'alert'       => 'An overdue activity needs review',
+    'events'      => [
+        'opened'    => 'Opened conversation',
+        'uploaded'  => 'Uploaded attachment',
+        'download'  => 'Requested download',
+        'removed'   => 'Removed attachment',
+        'escalated' => 'Escalated overdue activity',
+        'migrated'  => 'Moved to private storage',
+    ],
     'heading' => 'Chatter',
 
     'placeholders' => [

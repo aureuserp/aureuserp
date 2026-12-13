@@ -13,10 +13,15 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
         'accounts_taxes',
     ];
 
-    protected static ?bool $hasCompanyColumn = null;
+    /** @var array<string, bool> */
+    protected static array $hasCompanyColumnByDatabase = [];
 
     public function getPropertiesInGroup(string $group): array
     {
+        if (! Schema::hasTable('settings')) {
+            return [];
+        }
+
         if (! $this->isCompanyScoped($group)) {
             return parent::getPropertiesInGroup($group);
         }
@@ -172,11 +177,14 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 
     protected function hasCompanyColumn(): bool
     {
-        if (self::$hasCompanyColumn) {
-            return true;
+        $connection = DB::connection();
+        $cacheKey = $connection->getName().':'.$connection->getDatabaseName();
+
+        if (! array_key_exists($cacheKey, self::$hasCompanyColumnByDatabase)) {
+            self::$hasCompanyColumnByDatabase[$cacheKey] = Schema::hasColumn('settings', 'company_id');
         }
 
-        return self::$hasCompanyColumn = Schema::hasColumn('settings', 'company_id');
+        return self::$hasCompanyColumnByDatabase[$cacheKey];
     }
 
     protected function currentCompanyId(): ?int

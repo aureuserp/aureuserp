@@ -33,6 +33,7 @@ class Company extends Model implements Sortable
     protected $fillable = [
         'sort',
         'name',
+        'business_type',
         'company_id',
         'parent_id',
         'tax_id',

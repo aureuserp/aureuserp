@@ -19,6 +19,8 @@ class RenewTenantSubscription
 
         $tenant->update([
             'subscription' => [
+                ...array_intersect_key($tenant->subscription ?? [], ['allowed_plugins' => true]),
+                ...array_intersect_key($attributes, ['allowed_plugins' => true]),
                 'plan_key'          => $attributes['plan_key'],
                 'billing_cycle'     => $attributes['billing_cycle'],
                 'starts_at'         => $attributes['starts_at'],

@@ -6,6 +6,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Filament\Clusters\Management\Resources\TimeOffResource;
 use Webkul\TimeOff\Filament\Clusters\MyTime;
@@ -37,6 +38,11 @@ class MyTimeOffResource extends Resource
     public static function getNavigationLabel(): string
     {
         return __('time-off::filament/clusters/my-time/resources/my-time-off.navigation.title');
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('user_id', auth()->id())->where('company_id', current_company_id());
     }
 
     public static function form(Schema $schema): Schema

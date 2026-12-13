@@ -69,16 +69,17 @@ class LogAction extends Action
                         ->mentions([ChatterMentions::provider()])
                         ->placeholder(__('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.write-message-here'))
                         ->required()
-                        ->fileAttachmentsDirectory('log-attachments')
+                        ->disableToolbarButtons(['attachFiles'])
                         ->columnSpanFull(),
                     FileUpload::make('attachments')
                         ->hiddenLabel()
                         ->multiple()
-                        ->directory('log-attachments')
-                        ->disk('public')
-                        ->visibility('public')
-                        ->preserveFilenames()
-                        ->previewable(true)
+                        ->directory(fn (Model $record): string => $record->chatterDirectory('notes'))
+                        ->storeFileNamesIn('originalNames')
+                        ->disk('local')
+                        ->visibility('private')
+                        ->preventFilePathTampering()
+                        ->previewable(false)
                         ->panelLayout('grid')
                         ->imagePreviewHeight('100')
                         ->acceptedFileTypes([
@@ -98,6 +99,7 @@ class LogAction extends Action
                 ])
                     ->columns(1)
             )
+            ->databaseTransaction()
             ->action(function (array $data, ?Model $record = null) {
                 try {
                     $user = Filament::auth()->user() ?? Auth::user();
@@ -107,12 +109,14 @@ class LogAction extends Action
                     $data['causer_id'] = $user->id;
                     $data['is_internal'] = true;
 
-                    $message = $record->addMessage($data, $user->id);
+                    $data['type'] = 'note';
+                    $message = $record->addMessage($data);
 
                     if (! empty($data['attachments'])) {
                         $record->addAttachments(
                             $data['attachments'],
                             ['message_id' => $message->id],
+                            $data['originalNames'] ?? [],
                         );
                     }
 
@@ -128,6 +132,8 @@ class LogAction extends Action
                         ->title(__('chatter::filament/resources/actions/chatter/log-action.setup.actions.notification.error.title'))
                         ->body(__('chatter::filament/resources/actions/chatter/log-action.setup.actions.notification.error.body'))
                         ->send();
+
+                    $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
             ->label(__('chatter::filament/resources/actions/chatter/log-action.setup.title'))

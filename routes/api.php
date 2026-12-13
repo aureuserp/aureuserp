@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Platform\CreateTenantController;
+use App\Http\Controllers\Api\Platform\DeleteTenantController;
 use App\Http\Controllers\Api\Platform\RecordPluginPurchaseController;
 use App\Http\Controllers\Api\Platform\RenewTenantSubscriptionController;
 use App\Http\Controllers\Api\Platform\ShowTenantProvisioningController;
@@ -22,6 +23,9 @@ Route::prefix('platform/v1')->middleware('platform.signature')->group(function (
     Route::post('tenants/{tenant}/plugin-purchases', RecordPluginPurchaseController::class)
         ->middleware('platform.idempotency')
         ->name('platform.tenants.plugin-purchases.store');
+
+    Route::delete('tenants/{tenant}', DeleteTenantController::class)
+        ->name('platform.tenants.destroy');
 });
 
 Route::post('platform/v1/tenants/{tenant}/plugins', SyncTenantPluginsController::class)

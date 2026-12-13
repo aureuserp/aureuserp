@@ -630,6 +630,8 @@ class EmployeeForm
                                                         Toggle::make('work_permit_scheduled_activity')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.settings.fields.work-permit-scheduled-activity')),
                                                         Select::make('user_id')
+                                                            ->disabled(fn ($record): bool => $record && ! $record->hasLoginApproval())
+                                                            ->helperText(fn ($record): ?string => $record && ! $record->hasLoginApproval() ? __('recruitments::handoff.pending') : null)
                                                             ->relationship(name: 'user', titleAttribute: 'name', modifyQueryUsing: fn ($query) => $query->withTrashed())
                                                             ->getOptionLabelFromRecordUsing(function ($record, $livewire) {
                                                                 $label = $record->name;
@@ -661,6 +663,7 @@ class EmployeeForm
                                                             ->createOptionForm(fn (Schema $schema) => UserResource::form($schema))
                                                             ->createOptionAction(
                                                                 fn (Action $action, Get $get) => $action
+                                                                    ->authorize(fn ($livewire): bool => UserResource::canCreate() && ($livewire->record?->hasLoginApproval() ?? true))
                                                                     ->fillForm(fn () => [
                                                                         'name'  => $get('name'),
                                                                         'email' => $get('work_email'),

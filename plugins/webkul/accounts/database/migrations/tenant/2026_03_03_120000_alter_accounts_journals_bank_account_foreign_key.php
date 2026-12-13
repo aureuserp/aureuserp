@@ -46,7 +46,11 @@ return new class extends Migration
     {
         foreach ($this->foreignKeysOnBankAccountId() as $foreignKey) {
             Schema::table('accounts_journals', function (Blueprint $table) use ($foreignKey) {
-                $table->dropForeign($foreignKey['name']);
+                $table->dropForeign(
+                    Schema::getConnection()->getDriverName() === 'sqlite'
+                        ? $foreignKey['columns']
+                        : $foreignKey['name']
+                );
             });
         }
     }

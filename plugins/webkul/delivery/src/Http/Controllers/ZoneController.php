@@ -13,21 +13,29 @@ class ZoneController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Zone::class);
+
         return ZoneResource::collection(Zone::query()->orderBy('name')->paginate());
     }
 
     public function store(SaveZoneRequest $request): ZoneResource
     {
+        $this->authorize('create', Zone::class);
+
         return new ZoneResource(Zone::query()->create($request->validated()));
     }
 
     public function show(Zone $zone): ZoneResource
     {
+        $this->authorize('view', $zone);
+
         return new ZoneResource($zone);
     }
 
     public function update(SaveZoneRequest $request, Zone $zone): ZoneResource
     {
+        $this->authorize('update', $zone);
+
         $zone->update($request->validated());
 
         return new ZoneResource($zone->refresh());
@@ -35,6 +43,8 @@ class ZoneController extends Controller
 
     public function destroy(Zone $zone): Response
     {
+        $this->authorize('delete', $zone);
+
         $zone->delete();
 
         return response()->noContent();

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Inventory\Enums\DeliveryStep;
 use Webkul\Inventory\Enums\ReceptionStep;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 
 class WarehouseSeeder extends Seeder
 {
@@ -15,7 +16,8 @@ class WarehouseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::first();
+        $user = User::query()->firstOrNew();
+        $user->default_company_id ??= Company::query()->value('id');
 
         DB::table('inventories_warehouses')->delete();
 

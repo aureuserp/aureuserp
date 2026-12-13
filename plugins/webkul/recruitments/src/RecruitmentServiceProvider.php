@@ -37,6 +37,7 @@ class RecruitmentServiceProvider extends PackageServiceProvider
                 '2025_01_14_080159_add_is_default_column_stages_table',
                 '2025_01_14_143102_add_columns_to_employees_job_positions_table',
                 '2025_01_16_081327_create_recruitments_job_position_interviewers_table',
+                '2026_12_13_080155_add_hiring_source_to_recruitments_candidates_table',
             ])
             ->runsMigrations()
             ->hasDependencies([

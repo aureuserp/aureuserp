@@ -7,7 +7,6 @@ use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Route;
 use Webkul\PluginManager\Console\Commands\InstallCommand;
 use Webkul\PluginManager\Console\Commands\UninstallCommand;
 use Webkul\PluginManager\Package;
@@ -52,10 +51,6 @@ class WebsiteServiceProvider extends PackageServiceProvider
         $this->registerCustomCss();
 
         if (! Package::isPluginInstalled(self::$name)) {
-            Route::get('/', function () {
-                return redirect()->route('filament.admin.auth.login');
-            });
-
             return;
         }
 

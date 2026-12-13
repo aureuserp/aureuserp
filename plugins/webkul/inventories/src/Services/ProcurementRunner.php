@@ -3,6 +3,7 @@
 namespace Webkul\Inventory\Services;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Webkul\Inventory\Enums\GroupPropagation;
 use Webkul\Inventory\Enums\ProcureMethod;
 use Webkul\Inventory\Enums\RuleAction;
@@ -193,7 +194,18 @@ class ProcurementRunner
 
     protected function runBuyRules(Collection $pairs): void {}
 
-    protected function runManufactureRules(Collection $pairs): void {}
+    protected function runManufactureRules(Collection $pairs): void
+    {
+        foreach ($pairs as [$request, $rule]) {
+            if (! Event::hasListeners('inventory.procurement.manufacture')) {
+                throw new \DomainException(__('inventories::system.inventory-manager.run-procurement.no-rule-found', [
+                    'product'  => $request->product->name,
+                    'location' => $request->location->full_name,
+                ]));
+            }
+            Event::dispatch('inventory.procurement.manufacture', [$request, $rule]);
+        }
+    }
 
     public function buildMoveAttributes(Rule $rule, ProcurementRequest $request): array
     {

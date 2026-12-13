@@ -3,16 +3,39 @@
 declare(strict_types=1);
 
 use App\Models\Tenant;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Stancl\Tenancy\Jobs\CreateDatabase;
 use Tests\TenancyTestCase;
 use Webkul\PluginManager\Models\Plugin;
 
 uses(TenancyTestCase::class);
 
+function setupTenantWithPluginsTable(Tenant $tenant): void
+{
+    app()->call([new CreateDatabase($tenant), 'handle']);
+    $tenant->run(function (): void {
+        Schema::create('plugins', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('author')->nullable();
+            $table->text('summary')->nullable();
+            $table->text('description')->nullable();
+            $table->string('latest_version')->nullable();
+            $table->string('license')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->boolean('is_installed')->default(0);
+            $table->integer('sort')->nullable();
+            $table->timestamps();
+        });
+    });
+}
+
 it('syncs purchased plugins into only the requested tenant database', function () {
     config(['services.platform_api.secret' => 'platform-test-secret']);
 
     $tenant = Tenant::create(['id' => 'restaurant']);
+    setupTenantWithPluginsTable($tenant);
     $uri = '/api/platform/v1/tenants/restaurant/plugins';
     $payload = [
         'plugins' => [
@@ -77,6 +100,7 @@ it('rejects plugin sync requests with an invalid platform signature', function (
     config(['services.platform_api.secret' => 'platform-test-secret']);
 
     $tenant = Tenant::create(['id' => 'restaurant']);
+    setupTenantWithPluginsTable($tenant);
 
     $this->withHeaders([
         'X-Platform-Timestamp' => (string) now()->timestamp,

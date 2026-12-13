@@ -40,6 +40,16 @@ class CompanyForm
                                                 'unique' => 'Company name already exists. Please use a unique name.',
                                             ])
                                             ->live(onBlur: true),
+                                        Select::make('business_type')
+                                            ->label(__('tenant-site.business_type'))
+                                            ->options([
+                                                'restaurant' => __('tenant-site.business_types.restaurant'),
+                                                'cafe'       => __('tenant-site.business_types.cafe'),
+                                                'retail'     => __('tenant-site.business_types.retail'),
+                                            ])
+                                            ->required(fn (Get $get): bool => blank($get('parent_id')))
+                                            ->visible(fn (Get $get): bool => blank($get('parent_id')))
+                                            ->native(false),
                                         TextInput::make('registration_number')
                                             ->label(__('support::filament/resources/company.form.sections.company-information.fields.registration-number'))
                                             ->maxLength(255),

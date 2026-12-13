@@ -27,6 +27,9 @@ class MaintenanceServiceProvider extends PackageServiceProvider
                 '2026_05_18_000003_create_maintenance_teams_table',
                 '2026_05_18_000004_create_maintenance_equipments_table',
                 '2026_05_18_000005_create_maintenance_requests_table',
+                '2026_12_12_202401_create_maintenance_edge_outages_table',
+                '2026_12_12_202501_add_service_cost_to_maintenance_requests_table',
+                '2026_12_12_202653_add_device_context_to_maintenance_edge_outages_table',
                 '2026_05_18_000006_create_maintenance_team_users_table',
             ])
             ->runsMigrations()

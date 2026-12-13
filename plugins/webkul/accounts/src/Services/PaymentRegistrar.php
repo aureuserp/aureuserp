@@ -4,12 +4,14 @@ namespace Webkul\Account\Services;
 
 use Exception;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentStatus;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Events\MovePaid;
+use Webkul\Account\Events\MovePaymentRegistering;
 use Webkul\Account\Models\Move as AccountMove;
 use Webkul\Account\Models\Payment;
 use Webkul\Account\Models\PaymentRegister;
@@ -17,6 +19,11 @@ use Webkul\Account\Models\PaymentRegister;
 class PaymentRegistrar
 {
     public function register(PaymentRegister $register): void
+    {
+        $register->getConnection()->transaction(fn () => $this->registerAtomically($register));
+    }
+
+    private function registerAtomically(PaymentRegister $register): void
     {
         $batches = $this->payableBatches($register);
 
@@ -28,6 +35,12 @@ class PaymentRegistrar
         $pending = $editMode
             ? [$this->singleBatchJob($register, $singleBatch)]
             : $this->perBatchJobs($register, $batches);
+
+        $moveIds = collect($pending)->flatMap(fn (array $job) => $job['to_reconcile'] instanceof Collection
+            ? $job['to_reconcile']->pluck('move_id')
+            : [$job['to_reconcile']->move_id]);
+        $moves = AccountMove::query()->whereKey($moveIds->unique()->all())->orderBy('id')->lockForUpdate()->get();
+        MovePaymentRegistering::dispatch($moves);
 
         $this->createPayments($register, $pending, $editMode);
 

@@ -96,5 +96,21 @@ it('protects reservations and external orders and aggregates available restauran
             ->and($overview['qr_orders']['by_status']['accepted'])->toBe(1)
             ->and($overview['kds_tickets']['available'])->toBeFalse()
             ->and($daily['rows'][0]['accepted_total'])->toBe(230.0);
+
+        $management = $report->managementSummary(now()->subDay(), now()->addDay());
+        expect($management)->toHaveKeys(['sales_kpi', 'order_types', 'cash_control', 'food_cost_waste'])
+            ->and($management['sales_kpi'])->toHaveKeys(['total_orders', 'gross_revenue', 'net_revenue', 'average_ticket'])
+            ->and($management['cash_control'])->toHaveKey('total_shifts');
+
+        $operational = $report->operationalPerformance(now()->subDay(), now()->addDay());
+        expect($operational)->toHaveKeys(['pos', 'shifts', 'kds', 'delivery', 'tables', 'qr_ordering', 'edge_sync'])
+            ->and($operational['qr_ordering']['submitted'])->toBe(2)
+            ->and($operational['qr_ordering']['accepted'])->toBe(1)
+            ->and($operational['qr_ordering']['conversion_rate'])->toBe(50.0);
+
+        $comprehensive = $report->comprehensiveReports(now()->subDay(), now()->addDay());
+        expect($comprehensive)->toHaveKeys(['sales', 'inventory', 'kds', 'delivery', 'tables', 'qr_ordering', 'shifts', 'edge_sync'])
+            ->and($comprehensive['qr_ordering'])->toHaveKeys(['by_channel', 'by_payment_method', 'items'])
+            ->and($comprehensive['edge_sync'])->toHaveKeys(['received_events', 'failed_events', 'average_ingestion_delay_seconds', 'offline_duration_seconds']);
     });
 });

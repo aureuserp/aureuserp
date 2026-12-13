@@ -77,7 +77,8 @@ class CustomFilters extends Component
 
     protected function getFields(): Collection
     {
-        $query = Field::query()
+        $query = Field::query()->where('is_visible', true)
+            ->where(fn ($query) => $query->whereNull('input_type')->orWhere('input_type', '!=', 'password'))
             ->whereIn('customizable_type', Field::customizableTypes($this->getResourceClass()::getModel()))
             ->where('use_in_table', true);
 

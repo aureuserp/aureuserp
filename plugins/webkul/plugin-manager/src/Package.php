@@ -2,7 +2,6 @@
 
 namespace Webkul\PluginManager;
 
-use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -17,6 +16,17 @@ use Webkul\PluginManager\Models\Plugin;
 class Package extends BasePackage
 {
     public static $plugins = [];
+
+    protected static ?string $loadedTenantId = null;
+
+    protected static bool $isLoaded = false;
+
+    public static function resetPluginsCache(): void
+    {
+        static::$plugins = [];
+        static::$loadedTenantId = null;
+        static::$isLoaded = false;
+    }
 
     public ?Plugin $plugin = null;
 
@@ -183,19 +193,29 @@ class Package extends BasePackage
 
     public static function getPackagePlugin(string $name): ?Plugin
     {
-        if (count(static::$plugins) == 0) {
-            if (Schema::hasTable('plugins') === false) {
-                return null;
+        $currentTenantId = function_exists('tenant') && tenant() ? (string) tenant('id') : '__central__';
+
+        try {
+            if (! static::$isLoaded || static::$loadedTenantId !== $currentTenantId) {
+                static::$loadedTenantId = $currentTenantId;
+                static::$isLoaded = true;
+                static::$plugins = [];
+
+                DB::connection()->getPdo();
+
+                if (Schema::hasTable('plugins')) {
+                    static::$plugins = Plugin::all()->keyBy('name');
+                }
             }
 
-            static::$plugins = Plugin::all()->keyBy('name');
-        }
+            if (isset(static::$plugins[$name])) {
+                return static::$plugins[$name];
+            }
 
-        if (isset(static::$plugins[$name])) {
-            return static::$plugins[$name];
+            return static::$plugins[$name] ??= Plugin::where('name', $name)->first();
+        } catch (Throwable) {
+            return null;
         }
-
-        return static::$plugins[$name] ??= Plugin::where('name', $name)->first();
     }
 
     public static function refreshPluginCaches(): void
@@ -269,20 +289,19 @@ class Package extends BasePackage
 
     public static function isPluginInstalled(string $name): bool
     {
-        static $isLoaded = false;
+        $currentTenantId = function_exists('tenant') && tenant() ? (string) tenant('id') : '__central__';
 
         try {
-            if (! $isLoaded) {
+            if (! static::$isLoaded || static::$loadedTenantId !== $currentTenantId) {
+                static::$loadedTenantId = $currentTenantId;
+                static::$isLoaded = true;
+                static::$plugins = [];
+
                 DB::connection()->getPdo();
 
-                if (Schema::hasTable('plugins') === false) {
-                    $isLoaded = true;
-
-                    return false;
+                if (Schema::hasTable('plugins')) {
+                    static::$plugins = Plugin::all()->keyBy('name');
                 }
-
-                static::$plugins = Plugin::all()->keyBy('name');
-                $isLoaded = true;
             }
 
             if (isset(static::$plugins[$name]) && static::$plugins[$name]->is_installed) {
@@ -290,7 +309,7 @@ class Package extends BasePackage
             }
 
             return false;
-        } catch (Exception) {
+        } catch (Throwable) {
             return false;
         }
     }

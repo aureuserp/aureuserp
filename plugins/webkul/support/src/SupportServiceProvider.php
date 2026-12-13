@@ -78,6 +78,7 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_16_000001_create_quick_navigation_favorites_table',
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
+                '2026_10_15_213107_add_business_type_to_companies_table',
             ])
             ->runsMigrations()
             ->hasSettings([

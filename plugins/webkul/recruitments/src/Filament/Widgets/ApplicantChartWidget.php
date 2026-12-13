@@ -27,7 +27,8 @@ class ApplicantChartWidget extends ChartWidget
 
     protected function getData(): array
     {
-        $query = Applicant::query();
+        abort_unless(auth()->user()?->can('viewAny', Applicant::class), 403);
+        $query = Applicant::query()->withTrashed();
 
         if ($this->pageFilters['selectedJobs'] ?? null) {
             $query->whereIn('job_id', $this->pageFilters['selectedJobs']);
@@ -60,8 +61,9 @@ class ApplicantChartWidget extends ChartWidget
         $stats = $query->selectRaw('
             COUNT(*) as total,
             SUM(CASE WHEN refuse_reason_id IS NOT NULL THEN 1 ELSE 0 END) as refused,
-            SUM(CASE WHEN date_closed IS NOT NULL THEN 1 ELSE 0 END) as hired,
-            SUM(CASE WHEN is_active = false OR deleted_at IS NOT NULL THEN 1 ELSE 0 END) as archived,
+            SUM(CASE WHEN date_closed IS NOT NULL AND refuse_reason_id IS NULL AND is_active = true AND deleted_at IS NULL THEN 1 ELSE 0 END) as hired,
+            AVG(CASE WHEN date_closed >= created_at AND refuse_reason_id IS NULL AND is_active = true AND deleted_at IS NULL THEN TIMESTAMPDIFF(MINUTE, created_at, date_closed) / 1440 END) as hiring_days,
+            SUM(CASE WHEN refuse_reason_id IS NULL AND (is_active = false OR deleted_at IS NOT NULL) THEN 1 ELSE 0 END) as archived,
             SUM(CASE
                 WHEN refuse_reason_id IS NULL
                 AND date_closed IS NULL
@@ -70,6 +72,11 @@ class ApplicantChartWidget extends ChartWidget
                 ELSE 0
             END) as ongoing
         ')->first();
+
+        $this->description = __('recruitments::handoff.days', [
+            'total' => $stats->total,
+            'days'  => $stats->hiring_days === null ? '—' : number_format((float) $stats->hiring_days, 1),
+        ]);
 
         $data = match ($this->pageFilters['status'] ?? 'all') {
             'ongoing'  => ['Ongoing' => $stats->ongoing ?? 0],
@@ -109,6 +116,18 @@ class ApplicantChartWidget extends ChartWidget
             ],
             'labels' => $translatedLabels,
         ];
+    }
+
+    public function getDescription(): string|Htmlable|null
+    {
+        $this->getCachedData();
+
+        return $this->description;
+    }
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('viewAny', Applicant::class) === true;
     }
 
     protected function getType(): string

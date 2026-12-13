@@ -11,13 +11,22 @@ use Filament\Schemas\Schema;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema as DatabaseSchema;
+use Webkul\Account\Enums\DisplayType;
+use Webkul\Account\Enums\MoveState;
+use Webkul\Account\Enums\MoveType;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
+use Webkul\PluginManager\Models\Plugin;
+use Webkul\Project\Actions\CreateBranchOpeningProject;
 use Webkul\Project\Enums\ProjectVisibility;
+use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Filament\Resources\ProjectResource;
 use Webkul\Project\Filament\Resources\ProjectResource\Pages\ManageMilestones;
 use Webkul\Project\Filament\Resources\ProjectResource\Pages\ManageTasks;
 use Webkul\Project\Models\Project;
 use Webkul\Project\Models\ProjectStage;
+use Webkul\Purchase\Models\PurchaseOrder;
 
 class ProjectInfolist
 {
@@ -136,6 +145,29 @@ class ProjectInfolist
                                             ->visible(fn (Project $record) => ProjectResource::getTaskSettings()->enable_milestones && $record->allow_milestones),
                                     ]),
                             ]),
+                        Section::make(__('projects::branch-opening.status'))
+                            ->visible(fn (Project $record): bool => $record->template_key === CreateBranchOpeningProject::TEMPLATE)
+                            ->schema([
+                                TextEntry::make('cost_center_key')->label(__('projects::branch-opening.cost-center'))->placeholder('—'),
+                                TextEntry::make('opening_acceptance')->label(__('projects::branch-opening.acceptance-rate'))
+                                    ->state(function (Project $record): string {
+                                        $tasks = $record->tasks();
+                                        $count = (clone $tasks)->count();
+                                        $accepted = $tasks->whereIn('state', [TaskState::APPROVED, TaskState::DONE])->count();
+
+                                        return $count ? round($accepted * 100 / $count, 1).'%' : '—';
+                                    }),
+                                TextEntry::make('opening_blocked')->label(__('projects::branch-opening.overdue-dependencies'))
+                                    ->state(fn (Project $record): int => $record->tasks()->where('deadline', '<', now())
+                                        ->whereNotIn('state', [TaskState::APPROVED, TaskState::DONE, TaskState::CANCELLED])
+                                        ->whereHas('prerequisiteTask', fn ($query) => $query->whereNotIn('state', [TaskState::APPROVED, TaskState::DONE]))
+                                        ->count()),
+                                TextEntry::make('opening_purchase_expenses')->label(__('projects::branch-opening.posted-expenses'))
+                                    ->visible(fn (Project $record): bool => DatabaseSchema::hasTable('projects_opening_purchase_orders')
+                                        && in_array('purchases', Plugin::enabledNames(), true) && Gate::allows('viewAny', PurchaseOrder::class))
+                                    ->state(fn (Project $record): array => self::openingPurchaseExpenses($record))
+                                    ->listWithLineBreaks()->placeholder('—'),
+                            ]),
                     ])
                     ->columnSpan(['lg' => 2]),
 
@@ -181,5 +213,21 @@ class ProjectInfolist
                     ->columnSpan(['lg' => 1]),
             ])
             ->columns(3);
+    }
+
+    private static function openingPurchaseExpenses(Project $project): array
+    {
+        $orders = $project->openingPurchaseOrders()->where('purchases_orders.company_id', $project->company_id)
+            ->with(['billedLines.move', 'billedLines.currency'])->get();
+        $lines = $orders->filter(fn (PurchaseOrder $order): bool => Gate::allows('view', $order))
+            ->flatMap->billedLines->unique('id')
+            ->filter(fn ($line): bool => $line->display_type === DisplayType::PRODUCT && $line->move?->state === MoveState::POSTED
+                && (int) $line->move->company_id === (int) $project->company_id
+                && in_array($line->move->move_type, [MoveType::IN_INVOICE, MoveType::IN_REFUND], true));
+
+        return $lines->groupBy('currency_id')->map(fn ($rows): string => money(
+            (float) $rows->sum(fn ($line): float => (float) $line->price_subtotal * ($line->move->move_type === MoveType::IN_REFUND ? -1 : 1)),
+            $rows->first()->currency?->code,
+        ))->values()->all();
     }
 }

@@ -23,18 +23,32 @@ class PresetView extends Tab
 
     protected bool|Closure $isDeletable = false;
 
-    protected static mixed $cachedFavoriteTableViews;
+    private ?string $viewPage = null;
+
+    public function forPage(string $page): static
+    {
+        $this->viewPage = $page;
+
+        return $this;
+    }
 
     public function getFavoriteTableViews(): mixed
     {
         return TableViewFavorite::query()
+            ->where('filterable_type', $this->viewPage)
             ->where('user_id', Auth::id())
             ->get();
     }
 
     public function getCachedFavoriteTableViews(): mixed
     {
-        return self::$cachedFavoriteTableViews ??= $this->getFavoriteTableViews();
+        $key = implode('|', ['favorites', tenant('id'), Auth::id(), $this->viewPage]);
+        $attributes = request()->attributes;
+        if (! $attributes->has($key)) {
+            $attributes->set($key, $this->getFavoriteTableViews());
+        }
+
+        return $attributes->get($key);
     }
 
     public function color(string|Closure|null $color): static

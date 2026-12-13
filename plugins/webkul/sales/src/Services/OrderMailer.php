@@ -14,6 +14,10 @@ class OrderMailer
 {
     public function sendQuotation(Order $record, array $data): array
     {
+        if (dirname($data['file']) !== $record->chatterDirectory('sales') || str_contains($data['file'], '\\') || str_contains($data['file'], '..')) {
+            throw new \InvalidArgumentException('Invalid quotation file.');
+        }
+
         $sent = [];
 
         $failed = [];

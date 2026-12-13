@@ -20,7 +20,7 @@ class OrderCalculator
         $record->tax_amount = 0;
         $record->total_amount = 0;
         $record->total_cc_amount = 0;
-        $record->invoice_count = 0;
+        $record->invoice_count = $record->accountMoves()->count();
 
         foreach ($record->lines as $line) {
             $line->state = $record->state;

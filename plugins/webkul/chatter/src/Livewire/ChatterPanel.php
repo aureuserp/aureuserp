@@ -26,6 +26,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Throwable;
@@ -41,6 +42,8 @@ use Webkul\Chatter\Filament\Infolists\Components\Activities\TitleTextEntry as Ac
 use Webkul\Chatter\Filament\Infolists\Components\Messages\ContentTextEntry as MessageContentTextEntry;
 use Webkul\Chatter\Filament\Infolists\Components\Messages\MessageRepeatableEntry;
 use Webkul\Chatter\Filament\Infolists\Components\Messages\TitleTextEntry as MessageTitleTextEntry;
+use Webkul\Chatter\Models\Attachment;
+use Webkul\Chatter\Services\ChatterNotificationService;
 use Webkul\Chatter\Support\ChatterMentions;
 use Webkul\Partner\Models\Partner;
 use Webkul\Security\Models\User;
@@ -51,24 +54,34 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 {
     use InteractsWithActions, InteractsWithForms, InteractsWithInfolists, WithFileUploads;
 
+    #[Locked]
     public Model $record;
 
+    #[Locked]
     public string $resourceClass = '';
 
+    #[Locked]
     public Collection $activityPlans;
 
+    #[Locked]
     public mixed $messageMailViewPath = null;
 
+    #[Locked]
     public mixed $followerMailViewPath = null;
 
+    #[Locked]
     public bool $isMessageActionVisible;
 
+    #[Locked]
     public bool $isLogActionVisible;
 
+    #[Locked]
     public bool $isActivityActionVisible;
 
+    #[Locked]
     public bool $isFileActionVisible;
 
+    #[Locked]
     public bool $isFollowerActionVisible;
 
     public bool $inModal;
@@ -132,11 +145,54 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
         $this->isFollowerActionVisible = $isFollowerActionVisible;
 
         $this->inModal = $inModal;
+        $this->hydrate();
+        Attachment::audit($this->record, 'opened');
+    }
+
+    public function hydrate(): void
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User && app(ChatterNotificationService::class)->mayRead($user, $this->record)
+            && $this->record->newQuery()->whereKey($this->record->getKey())->exists(), 403);
+    }
+
+    private function canWrite(): bool
+    {
+        return auth()->user()?->can('update', $this->record) === true;
+    }
+
+    protected function accessHistory(): Collection
+    {
+        if (! $this->canWrite()) {
+            return collect();
+        }
+
+        return $this->record->getConnection()->table('chatter_access_events')
+            ->where('document_type', $this->record->getChatterMorphClass())
+            ->where('document_id', $this->record->getKey())
+            ->where('company_id', $this->record->company_id ?? current_company()?->id)
+            ->latest('id')->limit(50)->get();
+    }
+
+    public function deleteAttachmentAction(): Action
+    {
+        return Action::make('deleteAttachment')
+            ->label(__('chatter::livewire/chatter-panel.remove-file'))
+            ->color('danger')
+            ->requiresConfirmation()
+            ->authorize(fn (): bool => $this->isFileActionVisible && $this->canWrite())
+            ->action(function (array $arguments): void {
+                $this->record->getConnection()->transaction(function () use ($arguments): void {
+                    $file = $this->record->attachments()->whereNull('message_id')->lockForUpdate()->findOrFail($arguments['id']);
+                    $this->record->removeAttachment($file->id);
+                });
+            });
     }
 
     public function messageAction(): MessageAction
     {
         return MessageAction::make('message')
+            ->authorize(fn (): bool => $this->isMessageActionVisible && $this->canWrite())
             ->visible($this->isMessageActionVisible)
             ->setMessageMailView($this->messageMailViewPath)
             ->setResource($this->resourceClass)
@@ -148,6 +204,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function logAction(): LogAction
     {
         return LogAction::make('log')
+            ->authorize(fn (): bool => $this->isLogActionVisible && $this->canWrite())
             ->visible($this->isLogActionVisible)
             ->record($this->record)
             ->size('sm')
@@ -157,6 +214,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function activityAction(): ActivityAction
     {
         return ActivityAction::make('activity')
+            ->authorize(fn (): bool => $this->isActivityActionVisible && $this->canWrite())
             ->visible($this->isActivityActionVisible)
             ->setActivityPlans($this->activityPlans)
             ->record($this->record)
@@ -167,6 +225,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function fileAction(): FileAction
     {
         return FileAction::make('file')
+            ->authorize(fn (): bool => $this->isFileActionVisible && $this->canWrite())
             ->visible($this->isFileActionVisible)
             ->hiddenLabel()
             ->record($this->record);
@@ -175,6 +234,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function followerAction(): FollowerAction
     {
         return FollowerAction::make('follower')
+            ->authorize(fn (): bool => $this->isFollowerActionVisible && $this->canWrite())
             ->visible($this->isFollowerActionVisible)
             ->setFollowerMailView($this->followerMailViewPath)
             ->setResource($this->resourceClass)
@@ -183,6 +243,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     public function removeFollower($partnerId)
     {
+        abort_unless($this->canWrite() && $this->isFollowerActionVisible, 403);
         $partner = Partner::findOrFail($partnerId);
 
         $this->record->removeFollower($partner);
@@ -443,6 +504,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function markAsDoneAction(): Action
     {
         return Action::make('markAsDone')
+            ->authorize(fn (): bool => $this->canWrite())
             ->icon('heroicon-o-check-circle')
             ->color('success')
             ->modalIcon('heroicon-o-check-circle')
@@ -499,6 +561,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     protected function processMessage(int $messageId, ?string $feedback): void
     {
+        abort_unless($this->canWrite(), 403);
         $message = $this->record->activities()->find($messageId);
 
         if (! $message) {
@@ -521,6 +584,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function editActivityAction(): Action
     {
         return Action::make('editActivity')
+            ->authorize(fn (): bool => $this->canWrite())
             ->icon('heroicon-o-pencil-square')
             ->modalIcon('heroicon-o-pencil-square')
             ->color('primary')
@@ -647,6 +711,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function deleteMessageAction(): Action
     {
         return Action::make('deleteMessage')
+            ->authorize(fn (): bool => $this->canWrite())
             ->requiresConfirmation()
             ->action(function (array $arguments) {
                 $this->record->removeMessage($arguments['id']);
@@ -657,6 +722,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function cancelActivityAction(): Action
     {
         return Action::make('cancelActivity')
+            ->authorize(fn (): bool => $this->canWrite())
             ->icon('heroicon-o-trash')
             ->label(__('chatter::livewire/chatter-panel.cancel-activity-plan-action.title'))
             ->color('danger')
@@ -690,6 +756,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     public function pinMessage(int $id): void
     {
+        abort_unless($this->canWrite(), 403);
         $message = $this->record->messages()->find($id);
 
         if (! $message) {
@@ -744,6 +811,6 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     public function render(): View
     {
-        return view('chatter::livewire.chatter-panel');
+        return view('chatter::livewire.chatter-panel', ['history' => $this->accessHistory()]);
     }
 }

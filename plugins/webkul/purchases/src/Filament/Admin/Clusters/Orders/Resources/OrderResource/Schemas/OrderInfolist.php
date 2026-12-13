@@ -15,6 +15,7 @@ use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgre
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource;
 use Webkul\Purchase\Livewire\OrderSummary;
+use Webkul\Purchase\Models\OrderLine;
 use Webkul\Support\Filament\Infolists\Components\RepeatableEntry;
 use Webkul\Support\Filament\Infolists\Components\Repeater\TableColumn as InfolistTableColumn;
 
@@ -133,6 +134,14 @@ class OrderInfolist
                                             ->toggleable()
                                             ->visible(fn (): bool => in_array($record?->state, [OrderState::PURCHASE, OrderState::DONE]))
                                             ->label(__('purchases::filament/admin/clusters/orders/resources/order.infolist.tabs.products.repeater.products.entries.billed')),
+                                        InfolistTableColumn::make('remaining_to_receive')
+                                            ->alignStart()
+                                            ->visible(fn (): bool => in_array($record?->state, [OrderState::PURCHASE, OrderState::DONE]))
+                                            ->label(__('purchases::models/order.matching.remaining-to-receive')),
+                                        InfolistTableColumn::make('billed_over_received')
+                                            ->alignStart()
+                                            ->visible(fn (): bool => in_array($record?->state, [OrderState::PURCHASE, OrderState::DONE]))
+                                            ->label(__('purchases::models/order.matching.billed-over-received')),
                                         InfolistTableColumn::make('uom')
                                             ->alignStart()
                                             ->width(100)
@@ -182,6 +191,15 @@ class OrderInfolist
                                             ->visible(fn ($record): bool => in_array($record?->order->state, [OrderState::PURCHASE, OrderState::DONE])),
                                         TextEntry::make('qty_invoiced')
                                             ->visible(fn ($record): bool => in_array($record?->order->state, [OrderState::PURCHASE, OrderState::DONE])),
+                                        TextEntry::make('remaining_to_receive')
+                                            ->state(fn (OrderLine $record): float => round(max(0, $record->product_qty - $record->qty_received), 4))
+                                            ->numeric(4)
+                                            ->visible(fn (OrderLine $record): bool => in_array($record->order->state, [OrderState::PURCHASE, OrderState::DONE])),
+                                        TextEntry::make('billed_over_received')
+                                            ->state(fn (OrderLine $record): float => round(max(0, $record->qty_invoiced - $record->qty_received), 4))
+                                            ->numeric(4)
+                                            ->color(fn (float $state): string => $state > 0 ? 'warning' : 'gray')
+                                            ->visible(fn (OrderLine $record): bool => in_array($record->order->state, [OrderState::PURCHASE, OrderState::DONE])),
                                         TextEntry::make('uom')
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->visible(OrderResource::getProductSettings()->enable_uom),

@@ -97,7 +97,7 @@ class Route extends Model implements Sortable
         static::creating(function ($route) {
             $authUser = Auth::user();
 
-            $route->creator_id ??= $authUser->id;
+            $route->creator_id ??= $authUser?->id;
 
             $route->company_id ??= current_company_id();
         });

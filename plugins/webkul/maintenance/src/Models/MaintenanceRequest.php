@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
@@ -19,6 +20,7 @@ use Webkul\Security\Models\User;
 use Webkul\Security\Traits\HasOwnershipScope;
 use Webkul\Support\Models\ActivityType;
 use Webkul\Support\Models\Company;
+use Webkul\Support\Models\Currency;
 use Webkul\Support\Traits\BelongsToCompany;
 
 class MaintenanceRequest extends Model
@@ -44,6 +46,7 @@ class MaintenanceRequest extends Model
         'closed_at',
         'repeat_until',
         'duration',
+        'service_cost',
         'description',
         'instruction_text',
         'recurring_maintenance',
@@ -64,6 +67,7 @@ class MaintenanceRequest extends Model
         'closed_at'             => 'date',
         'repeat_until'          => 'date',
         'duration'              => 'float',
+        'service_cost'          => 'decimal:4',
         'recurring_maintenance' => 'boolean',
         'scheduled_at'          => 'datetime',
         'maintenance_type'      => MaintenanceRequestType::class,
@@ -122,6 +126,16 @@ class MaintenanceRequest extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    public function edgeOutages(): Builder
+    {
+        return $this->getConnection()->table('maintenance_edge_outages')->where('maintenance_request_id', $this->getKey());
+    }
+
+    public function serviceCurrency(): BelongsTo
+    {
+        return $this->belongsTo(Currency::class, 'service_currency_id');
+    }
+
     protected static function newFactory(): MaintenanceRequestFactory
     {
         return MaintenanceRequestFactory::new();
@@ -130,6 +144,12 @@ class MaintenanceRequest extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::saving(function (self $request): void {
+            if ($request->isDirty('service_cost') || ($request->isDirty('company_id') && $request->service_cost !== null)) {
+                $request->service_currency_id = $request->service_cost === null ? null : $request->company()->value('currency_id');
+            }
+        });
 
         static::creating(function (self $request): void {
             $authUser = Auth::user();
@@ -164,7 +184,7 @@ class MaintenanceRequest extends Model
                         return;
                     }
 
-                    $nextRequest = $request->replicate()->fill([
+                    $nextRequest = $request->replicate(['service_cost', 'service_currency_id'])->fill([
                         'scheduled_at'  => $scheduledAt,
                         'closed_at'     => null,
                         'stage_id'      => $stageId,

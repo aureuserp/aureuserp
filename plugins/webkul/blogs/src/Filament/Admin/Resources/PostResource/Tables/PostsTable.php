@@ -25,6 +25,7 @@ class PostsTable
     public static function configure(Table $table, array $customColumns = [], array $customFilters = []): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('category'))
             ->reorderableColumns()
             ->columns(array_merge([
                 TextColumn::make('title')
@@ -46,6 +47,14 @@ class PostsTable
                     ->label(__('blogs::filament/admin/resources/post.table.columns.creator'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('publication_health')
+                    ->label(__('blogs::publication.health'))->badge()
+                    ->state(fn ($record): string => $record->publicationStatus())
+                    ->formatStateUsing(fn (string $state): string => __('blogs::publication.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
+                        'live' => 'success', 'scheduled' => 'info', 'draft' => 'gray', default => 'danger',
+                    }),
+                TextColumn::make('published_at')->label(__('blogs::publication.date'))->dateTime()->sortable(),
                 IconColumn::make('is_published')
                     ->label(__('blogs::filament/admin/resources/post.table.columns.is-published'))
                     ->boolean()

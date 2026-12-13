@@ -37,6 +37,18 @@ enum NavigationGroup: string implements HasIcon, HasLabel
 
     case Barcode = 'barcode';
 
+    case RestaurantPos = 'restaurant-pos';
+
+    case RestaurantKds = 'restaurant-kds';
+
+    case RestaurantTables = 'restaurant-tables';
+
+    case Shifts = 'shifts';
+
+    case Delivery = 'delivery';
+
+    case QrOrdering = 'qr-ordering';
+
     case Plugin = 'plugin';
 
     case Setting = 'setting';
@@ -45,30 +57,43 @@ enum NavigationGroup: string implements HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return __('admin.navigation.'.$this->value);
+        $key = 'admin.navigation.'.$this->value;
+        $translated = __($key);
+
+        if ($translated !== $key) {
+            return $translated;
+        }
+
+        return ucfirst(str_replace('-', ' ', $this->value));
     }
 
     public function getIcon(): string
     {
         return match ($this) {
-            self::Dashboard     => 'icon-dashboard',
-            self::Contact       => 'icon-contacts',
-            self::Sale          => 'icon-sales',
-            self::Purchase      => 'icon-purchases',
-            self::Maintenance   => 'icon-maintenance',
-            self::Manufacturing => 'icon-manufacturing',
-            self::Inventory     => 'icon-inventories',
-            self::Invoice       => 'icon-invoices',
-            self::Accounting    => 'icon-accounting',
-            self::Project       => 'icon-projects',
-            self::Employee      => 'icon-employees',
-            self::TimeOff       => 'icon-time-offs',
-            self::Recruitment   => 'icon-recruitments',
-            self::Website       => 'icon-website',
-            self::Barcode       => 'icon-barcode',
-            self::Plugin        => 'icon-plugin',
-            self::Setting       => 'icon-settings',
-            self::Help          => 'icon-help',
+            self::Dashboard        => 'icon-dashboard',
+            self::Contact          => 'icon-contacts',
+            self::Sale             => 'icon-sales',
+            self::Purchase         => 'icon-purchases',
+            self::Maintenance      => 'icon-maintenance',
+            self::Manufacturing    => 'icon-manufacturing',
+            self::Inventory        => 'icon-inventories',
+            self::Invoice          => 'icon-invoices',
+            self::Accounting       => 'icon-accounting',
+            self::Project          => 'icon-projects',
+            self::Employee         => 'icon-employees',
+            self::TimeOff          => 'icon-time-offs',
+            self::Recruitment      => 'icon-recruitments',
+            self::Website          => 'icon-website',
+            self::Barcode          => 'icon-barcode',
+            self::RestaurantPos    => 'icon-pos',
+            self::RestaurantKds    => 'icon-kds',
+            self::RestaurantTables => 'icon-tables',
+            self::Shifts           => 'icon-shifts',
+            self::Delivery         => 'icon-delivery',
+            self::QrOrdering       => 'icon-qr-ordering',
+            self::Plugin           => 'icon-plugin',
+            self::Setting          => 'icon-settings',
+            self::Help             => 'icon-help',
         };
     }
 }

@@ -3,7 +3,10 @@
 namespace Webkul\QrOrdering\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Webkul\QrOrdering\Actions\QuoteOrderIntent;
+use Webkul\QrOrdering\Actions\ResolveBranchPreOrderAvailability;
 use Webkul\QrOrdering\Actions\ResolveGuestSession;
 use Webkul\QrOrdering\Actions\SubmitOrderIntent;
 use Webkul\QrOrdering\Http\Requests\CreateOrderIntentRequest;
@@ -13,6 +16,30 @@ use Webkul\QrOrdering\Models\OrderIntent;
 
 class PublicOrderIntentController extends Controller
 {
+    public function quote(
+        CreateOrderIntentRequest $request,
+        Channel $channel,
+        ResolveGuestSession $resolveGuestSession,
+        ResolveBranchPreOrderAvailability $availability,
+        QuoteOrderIntent $quoteOrderIntent,
+    ): JsonResponse {
+        abort_unless($channel->is_active && $channel->mode === 'browse_and_order', 404);
+        $resolveGuestSession->execute($request, $channel);
+        $policy = $availability->execute($channel);
+        abort_unless($policy['enabled'], 422, $policy['message']);
+        $attributes = $request->validated();
+        $quote = $quoteOrderIntent->execute($channel, $attributes);
+
+        return response()->json(['data' => [
+            'subtotal'          => $quote['subtotal'],
+            'tax'               => $quote['tax'],
+            'delivery_fee'      => $quote['delivery_fee'],
+            'total'             => $quote['total'],
+            'currency'          => $quote['currency'],
+            'quote_fingerprint' => $quoteOrderIntent->fingerprint($quote, $attributes['scheduled_at'] ?? null),
+        ]])->header('Cache-Control', 'no-store');
+    }
+
     public function store(
         CreateOrderIntentRequest $request,
         Channel $channel,

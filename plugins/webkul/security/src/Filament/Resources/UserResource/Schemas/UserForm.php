@@ -47,6 +47,22 @@ class UserForm
                                             ->required()
                                             ->unique(ignoreRecord: true)
                                             ->maxLength(255),
+                                        TextInput::make('user_id')
+                                            ->label(__('security::filament/resources/user.form.sections.general-information.fields.user-id'))
+                                            ->required()
+                                            ->alphaDash()
+                                            ->unique(ignoreRecord: true)
+                                            ->maxLength(50),
+                                        TextInput::make('edge_pin')
+                                            ->label(__('security::filament/resources/user.form.sections.general-information.fields.edge-pin'))
+                                            ->helperText(__('security::filament/resources/user.form.sections.general-information.fields.edge-pin-help'))
+                                            ->password()
+                                            ->revealable(filament()->arePasswordsRevealable())
+                                            ->requiredOn('create')
+                                            ->dehydrated(fn (?string $state): bool => filled($state))
+                                            ->numeric()
+                                            ->minLength(4)
+                                            ->maxLength(12),
                                         TextInput::make('password')
                                             ->label(__('security::filament/resources/user.form.sections.general-information.fields.password'))
                                             ->password()

@@ -12,11 +12,16 @@ class TableSessionProjectionController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', TableSessionProjection::class);
+
         return response()->json(TableSessionProjection::query()->with('table')->orderByDesc('source_updated_at')->paginate());
     }
 
     public function store(SyncTableSessionsRequest $request, SyncTableSessionProjections $sync): JsonResponse
     {
-        return response()->json(['data'=>$sync->execute($request->validated('sessions'))]);
+        return response()->json(['data' => $sync->execute(
+            $request->validated('sessions'),
+            $request->user()?->company_id,
+        )]);
     }
 }

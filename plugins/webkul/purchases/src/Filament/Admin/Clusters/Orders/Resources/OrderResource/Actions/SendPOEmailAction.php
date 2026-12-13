@@ -71,7 +71,10 @@ MD;
 
                 FileUpload::make('attachment')
                     ->hiddenLabel()
-                    ->disk('public')
+                    ->disk('local')
+                    ->visibility('private')
+                    ->disabled()
+                    ->dehydrated(false)
                     ->default(fn () => PurchaseOrder::generatePurchaseOrderPdf($record))
                     ->acceptedFileTypes([
                         'image/*',

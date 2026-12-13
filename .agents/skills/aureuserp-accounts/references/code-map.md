@@ -1,0 +1,583 @@
+# accounts code map
+
+> Generated from the current repository by `aureuserp-plugin-builder/scripts/refresh_plugin_maps.php`. Regenerate after structural changes; add business invariants to `SKILL.md`, not here.
+
+## Package wiring
+
+- Root: `plugins/webkul/accounts`
+- Namespace mappings: `Webkul\Account\ => src/`, `Webkul\Account\Database\Factories\ => database/factories/`, `Webkul\Account\Database\Seeders\ => database/seeders/`
+- Laravel providers: `Webkul\Account\AccountServiceProvider`
+- Declared plugin dependencies: `products`
+- Route files: `routes/api.php`
+
+## Persistence
+
+### Tables created
+
+- `accounts_account_account_tags`
+- `accounts_account_companies`
+- `accounts_account_journals`
+- `accounts_account_move_lines`
+- `accounts_account_moves`
+- `accounts_account_payment_register_move_lines`
+- `accounts_account_payments`
+- `accounts_account_tags`
+- `accounts_account_taxes`
+- `accounts_accounts`
+- `accounts_accounts_move_line_taxes`
+- `accounts_accounts_move_payment`
+- `accounts_accounts_move_reversal_move`
+- `accounts_accounts_move_reversal_new_move`
+- `accounts_accounts_move_reversals`
+- `accounts_bank_statement_lines`
+- `accounts_bank_statements`
+- `accounts_cash_roundings`
+- `accounts_fiscal_position_accounts`
+- `accounts_fiscal_position_taxes`
+- `accounts_fiscal_positions`
+- `accounts_full_reconciles`
+- `accounts_incoterms`
+- `accounts_journal_accounts`
+- `accounts_journals`
+- `accounts_partial_reconciles`
+- `accounts_payment_due_terms`
+- `accounts_payment_method_lines`
+- `accounts_payment_methods`
+- `accounts_payment_registers`
+- `accounts_payment_terms`
+- `accounts_product_supplier_taxes`
+- `accounts_product_taxes`
+- `accounts_reconciles`
+- `accounts_tax_groups`
+- `accounts_tax_partition_lines`
+- `accounts_tax_taxes`
+- `accounts_taxes`
+- `partners_partner_company_properties`
+- `products_category_company_accounts`
+- `products_product_company_accounts`
+
+### Existing tables altered
+
+- `accounts_account_move_lines`
+- `accounts_account_moves`
+- `accounts_account_payments`
+- `accounts_accounts`
+- `accounts_accounts_move_reversals`
+- `accounts_bank_statement_lines`
+- `accounts_bank_statements`
+- `accounts_full_reconciles`
+- `accounts_journals`
+- `accounts_partial_reconciles`
+- `accounts_payment_method_lines`
+- `accounts_payment_methods`
+- `accounts_payment_terms`
+- `accounts_reconciles`
+- `accounts_taxes`
+- `partners_partners`
+- `products_categories`
+- `products_products`
+
+### Models
+
+- `src/Models/Account.php`
+- `src/Models/AccountAccountTag.php`
+- `src/Models/AccountJournal.php`
+- `src/Models/AccountPaymentRegisterMoveLine.php`
+- `src/Models/AccountTax.php`
+- `src/Models/BankStatement.php`
+- `src/Models/BankStatementLine.php`
+- `src/Models/Bill.php`
+- `src/Models/CashRounding.php`
+- `src/Models/Category.php`
+- `src/Models/CategoryCompanyAccount.php`
+- `src/Models/CreditNote.php`
+- `src/Models/Customer.php`
+- `src/Models/FiscalPosition.php`
+- `src/Models/FiscalPositionAccount.php`
+- `src/Models/FiscalPositionTax.php`
+- `src/Models/FullReconcile.php`
+- `src/Models/Incoterm.php`
+- `src/Models/Invoice.php`
+- `src/Models/Journal.php`
+- `src/Models/JournalAccount.php`
+- `src/Models/Move.php`
+- `src/Models/MoveLine.php`
+- `src/Models/MoveReversal.php`
+- `src/Models/PartialReconcile.php`
+- `src/Models/Partner.php`
+- `src/Models/PartnerCompanyProperty.php`
+- `src/Models/Payment.php`
+- `src/Models/PaymentDueTerm.php`
+- `src/Models/PaymentMethod.php`
+- `src/Models/PaymentMethodLine.php`
+- `src/Models/PaymentRegister.php`
+- `src/Models/PaymentTerm.php`
+- `src/Models/Product.php`
+- `src/Models/ProductCompanyAccount.php`
+- `src/Models/ProductSupplierTaxes.php`
+- `src/Models/ProductTaxes.php`
+- `src/Models/Reconcile.php`
+- `src/Models/Refund.php`
+- `src/Models/Tag.php`
+- `src/Models/Tax.php`
+- `src/Models/TaxGroup.php`
+- `src/Models/TaxPartition.php`
+- `src/Models/TaxTaxes.php`
+- `src/Models/Vendor.php`
+
+### Model relationship methods
+
+- `Account::children() -> HasMany`
+- `Account::companies() -> BelongsTo`
+- `Account::creator() -> BelongsTo`
+- `Account::currency() -> BelongsTo`
+- `Account::descendants() -> HasMany`
+- `Account::journals() -> BelongsTo`
+- `Account::moveLines() -> HasMany`
+- `Account::parent() -> BelongsTo`
+- `Account::tags() -> BelongsTo`
+- `Account::taxes() -> BelongsTo`
+- `BankStatement::creator() -> BelongsTo`
+- `CashRounding::creator() -> BelongsTo`
+- `Category::parent() -> BelongsTo`
+- `Category::products() -> HasMany`
+- `Category::propertyAccountDownPayment() -> BelongsTo`
+- `Category::propertyAccountExpense() -> BelongsTo`
+- `Category::propertyAccountIncome() -> BelongsTo`
+- `CategoryCompanyAccount::category() -> BelongsTo`
+- `CategoryCompanyAccount::company() -> BelongsTo`
+- `CategoryCompanyAccount::propertyAccountDownPayment() -> BelongsTo`
+- `CategoryCompanyAccount::propertyAccountExpense() -> BelongsTo`
+- `CategoryCompanyAccount::propertyAccountIncome() -> BelongsTo`
+- `FiscalPosition::creator() -> BelongsTo`
+- `FiscalPositionAccount::creator() -> BelongsTo`
+- `FiscalPositionTax::creator() -> BelongsTo`
+- `FullReconcile::creator() -> BelongsTo`
+- `Incoterm::creator() -> BelongsTo`
+- `Journal::creator() -> BelongsTo`
+- `Journal::inboundPaymentMethodLines() -> HasMany`
+- `Journal::outboundPaymentMethodLines() -> HasMany`
+- `Move::creator() -> BelongsTo`
+- `MoveLine::creator() -> BelongsTo`
+- `MoveReversal::creator() -> BelongsTo`
+- `PartialReconcile::creator() -> BelongsTo`
+- `PartnerCompanyProperty::company() -> BelongsTo`
+- `PartnerCompanyProperty::partner() -> BelongsTo`
+- `PartnerCompanyProperty::propertyAccountPayable() -> BelongsTo`
+- `PartnerCompanyProperty::propertyAccountPosition() -> BelongsTo`
+- `PartnerCompanyProperty::propertyAccountReceivable() -> BelongsTo`
+- `PartnerCompanyProperty::propertyInboundPaymentMethodLine() -> BelongsTo`
+- `PartnerCompanyProperty::propertyOutboundPaymentMethodLine() -> BelongsTo`
+- `PartnerCompanyProperty::propertyPaymentTerm() -> BelongsTo`
+- `PartnerCompanyProperty::propertySupplierPaymentTerm() -> BelongsTo`
+- `Payment::creator() -> BelongsTo`
+- `PaymentDueTerm::creator() -> BelongsTo`
+- `PaymentMethod::creator() -> BelongsTo`
+- `PaymentMethodLine::creator() -> BelongsTo`
+- `PaymentRegister::creator() -> BelongsTo`
+- `PaymentTerm::creator() -> BelongsTo`
+- `Product::category() -> BelongsTo`
+- `Product::parent() -> BelongsTo`
+- `Product::propertyAccountExpense() -> BelongsTo`
+- `Product::propertyAccountIncome() -> BelongsTo`
+- `ProductCompanyAccount::company() -> BelongsTo`
+- `ProductCompanyAccount::product() -> BelongsTo`
+- `ProductCompanyAccount::propertyAccountExpense() -> BelongsTo`
+- `ProductCompanyAccount::propertyAccountIncome() -> BelongsTo`
+- `Reconcile::creator() -> BelongsTo`
+- `Tag::creator() -> BelongsTo`
+- `Tax::creator() -> BelongsTo`
+- `TaxGroup::creator() -> BelongsTo`
+- `TaxPartition::creator() -> BelongsTo`
+
+## Application entry points
+
+### Actions
+
+- None found
+
+### Services
+
+- `src/Services/AccountingSetupService.php`
+- `src/Services/DynamicLineSynchronizer.php`
+- `src/Services/ExchangeDifferenceRecorder.php`
+- `src/Services/MoveCalculator.php`
+- `src/Services/MoveWorkflow.php`
+- `src/Services/PaymentRegistrar.php`
+- `src/Services/Reconciler.php`
+- `src/Services/TaxAccountingMapper.php`
+- `src/Services/TaxComputer.php`
+- `src/Services/TaxDetailRounder.php`
+- `src/Services/TaxFormulaEvaluator.php`
+- `src/Services/TaxLineFactory.php`
+
+### Enums
+
+- `src/Enums/AccountType.php`
+- `src/Enums/AmountType.php`
+- `src/Enums/Applicability.php`
+- `src/Enums/AutoPost.php`
+- `src/Enums/AutoPostBills.php`
+- `src/Enums/CommunicationStandard.php`
+- `src/Enums/CommunicationType.php`
+- `src/Enums/DelayType.php`
+- `src/Enums/DisplayType.php`
+- `src/Enums/DocumentType.php`
+- `src/Enums/DueTermValue.php`
+- `src/Enums/EarlyPayDiscount.php`
+- `src/Enums/InstallmentMode.php`
+- `src/Enums/InvoiceFormat.php`
+- `src/Enums/InvoicePolicy.php`
+- `src/Enums/InvoiceSendingMethod.php`
+- `src/Enums/JournalType.php`
+- `src/Enums/MoveState.php`
+- `src/Enums/MoveType.php`
+- `src/Enums/PartyIdentificationScheme.php`
+- `src/Enums/PaymentState.php`
+- `src/Enums/PaymentStatus.php`
+- `src/Enums/PaymentType.php`
+- `src/Enums/PriceIncludeOverride.php`
+- `src/Enums/RepartitionType.php`
+- `src/Enums/RoundingMethod.php`
+- `src/Enums/RoundingStrategy.php`
+- `src/Enums/TaxIncludeOverride.php`
+- `src/Enums/TaxScope.php`
+- `src/Enums/TypeTaxUse.php`
+
+### Jobs
+
+- None found
+
+### Events and listeners
+
+- `src/Events/MoveCancelled.php`
+- `src/Events/MoveConfirmed.php`
+- `src/Events/MoveCreated.php`
+- `src/Events/MoveDrafted.php`
+- `src/Events/MovePaid.php`
+- `src/Events/MoveReversed.php`
+- `src/Events/MoveUpdated.php`
+
+### Controllers
+
+- `src/Http/Controllers/API/V1/AccountController.php`
+- `src/Http/Controllers/API/V1/BillController.php`
+- `src/Http/Controllers/API/V1/CashRoundingController.php`
+- `src/Http/Controllers/API/V1/CategoryController.php`
+- `src/Http/Controllers/API/V1/Controller.php`
+- `src/Http/Controllers/API/V1/CreditNoteController.php`
+- `src/Http/Controllers/API/V1/CustomerController.php`
+- `src/Http/Controllers/API/V1/FiscalPositionController.php`
+- `src/Http/Controllers/API/V1/IncotermController.php`
+- `src/Http/Controllers/API/V1/InvoiceController.php`
+- `src/Http/Controllers/API/V1/JournalController.php`
+- `src/Http/Controllers/API/V1/PaymentDueTermController.php`
+- `src/Http/Controllers/API/V1/PaymentTermController.php`
+- `src/Http/Controllers/API/V1/ProductController.php`
+- `src/Http/Controllers/API/V1/ProductVariantController.php`
+- `src/Http/Controllers/API/V1/RefundController.php`
+- `src/Http/Controllers/API/V1/TaxController.php`
+- `src/Http/Controllers/API/V1/TaxGroupController.php`
+- `src/Http/Controllers/API/V1/VendorController.php`
+
+### Form requests
+
+- `src/Http/Requests/AccountRequest.php`
+- `src/Http/Requests/BillRequest.php`
+- `src/Http/Requests/CashRoundingRequest.php`
+- `src/Http/Requests/CategoryRequest.php`
+- `src/Http/Requests/CustomerRequest.php`
+- `src/Http/Requests/FiscalPositionRequest.php`
+- `src/Http/Requests/IncotermRequest.php`
+- `src/Http/Requests/InvoiceRequest.php`
+- `src/Http/Requests/JournalRequest.php`
+- `src/Http/Requests/MovePaymentRequest.php`
+- `src/Http/Requests/PaymentDueTermRequest.php`
+- `src/Http/Requests/PaymentTermRequest.php`
+- `src/Http/Requests/ProductRequest.php`
+- `src/Http/Requests/TaxGroupRequest.php`
+- `src/Http/Requests/TaxRequest.php`
+- `src/Http/Requests/VendorRequest.php`
+
+### API resources
+
+- `src/Http/Resources/V1/AccountResource.php`
+- `src/Http/Resources/V1/BankStatementLineResource.php`
+- `src/Http/Resources/V1/BankStatementResource.php`
+- `src/Http/Resources/V1/CashRoundingResource.php`
+- `src/Http/Resources/V1/CategoryResource.php`
+- `src/Http/Resources/V1/FiscalPositionAccountResource.php`
+- `src/Http/Resources/V1/FiscalPositionResource.php`
+- `src/Http/Resources/V1/FiscalPositionTaxResource.php`
+- `src/Http/Resources/V1/FullReconcileResource.php`
+- `src/Http/Resources/V1/IncotermResource.php`
+- `src/Http/Resources/V1/InvoiceResource.php`
+- `src/Http/Resources/V1/JournalResource.php`
+- `src/Http/Resources/V1/MoveLineResource.php`
+- `src/Http/Resources/V1/MoveResource.php`
+- `src/Http/Resources/V1/PartialReconcileResource.php`
+- `src/Http/Resources/V1/PartnerResource.php`
+- `src/Http/Resources/V1/PaymentDueTermResource.php`
+- `src/Http/Resources/V1/PaymentMethodLineResource.php`
+- `src/Http/Resources/V1/PaymentMethodResource.php`
+- `src/Http/Resources/V1/PaymentResource.php`
+- `src/Http/Resources/V1/PaymentTermResource.php`
+- `src/Http/Resources/V1/ProductResource.php`
+- `src/Http/Resources/V1/RefundResource.php`
+- `src/Http/Resources/V1/TagResource.php`
+- `src/Http/Resources/V1/TaxGroupResource.php`
+- `src/Http/Resources/V1/TaxPartitionResource.php`
+- `src/Http/Resources/V1/TaxResource.php`
+
+### Policies
+
+- `src/Policies/AccountPolicy.php`
+- `src/Policies/BillPolicy.php`
+- `src/Policies/CashRoundingPolicy.php`
+- `src/Policies/CategoryPolicy.php`
+- `src/Policies/CreditNotePolicy.php`
+- `src/Policies/CustomerPolicy.php`
+- `src/Policies/FiscalPositionPolicy.php`
+- `src/Policies/IncotermPolicy.php`
+- `src/Policies/InvoicePolicy.php`
+- `src/Policies/JournalPolicy.php`
+- `src/Policies/PartnerPolicy.php`
+- `src/Policies/PaymentPolicy.php`
+- `src/Policies/PaymentTermPolicy.php`
+- `src/Policies/ProductPolicy.php`
+- `src/Policies/RefundPolicy.php`
+- `src/Policies/TaxGroupPolicy.php`
+- `src/Policies/TaxPolicy.php`
+- `src/Policies/VendorPolicy.php`
+
+## Filament surface
+
+- `src/Filament/Exports/BillExporter.php`
+- `src/Filament/Exports/InvoiceExporter.php`
+- `src/Filament/Exports/PaymentExporter.php`
+- `src/Filament/Resources/AccountResource.php`
+- `src/Filament/Resources/AccountResource/Pages/ManageAccounts.php`
+- `src/Filament/Resources/AccountResource/Schemas/AccountForm.php`
+- `src/Filament/Resources/AccountResource/Schemas/AccountInfolist.php`
+- `src/Filament/Resources/AccountResource/Tables/AccountsTable.php`
+- `src/Filament/Resources/AccountTagResource.php`
+- `src/Filament/Resources/AccountTagResource/Pages/ListAccountTags.php`
+- `src/Filament/Resources/AccountTagResource/Schemas/AccountTagForm.php`
+- `src/Filament/Resources/AccountTagResource/Schemas/AccountTagInfolist.php`
+- `src/Filament/Resources/AccountTagResource/Tables/AccountTagsTable.php`
+- `src/Filament/Resources/BankAccountResource.php`
+- `src/Filament/Resources/BankAccountResource/Pages/ListBankAccounts.php`
+- `src/Filament/Resources/BillResource.php`
+- `src/Filament/Resources/BillResource/Pages/CreateBill.php`
+- `src/Filament/Resources/BillResource/Pages/EditBill.php`
+- `src/Filament/Resources/BillResource/Pages/ListBills.php`
+- `src/Filament/Resources/BillResource/Pages/ManagePayments.php`
+- `src/Filament/Resources/BillResource/Pages/ViewBill.php`
+- `src/Filament/Resources/BillResource/Schemas/BillForm.php`
+- `src/Filament/Resources/BillResource/Schemas/BillInfolist.php`
+- `src/Filament/Resources/BillResource/Tables/BillsTable.php`
+- `src/Filament/Resources/CashRoundingResource.php`
+- `src/Filament/Resources/CashRoundingResource/Pages/CreateCashRounding.php`
+- `src/Filament/Resources/CashRoundingResource/Pages/EditCashRounding.php`
+- `src/Filament/Resources/CashRoundingResource/Pages/ListCashRoundings.php`
+- `src/Filament/Resources/CashRoundingResource/Pages/ViewCashRounding.php`
+- `src/Filament/Resources/CashRoundingResource/Schemas/CashRoundingForm.php`
+- `src/Filament/Resources/CashRoundingResource/Schemas/CashRoundingInfolist.php`
+- `src/Filament/Resources/CashRoundingResource/Tables/CashRoundingsTable.php`
+- `src/Filament/Resources/CreditNoteResource.php`
+- `src/Filament/Resources/CreditNoteResource/Pages/CreateCreditNote.php`
+- `src/Filament/Resources/CreditNoteResource/Pages/EditCreditNote.php`
+- `src/Filament/Resources/CreditNoteResource/Pages/ListCreditNotes.php`
+- `src/Filament/Resources/CreditNoteResource/Pages/ManagePayments.php`
+- `src/Filament/Resources/CreditNoteResource/Pages/ViewCreditNote.php`
+- `src/Filament/Resources/CustomerResource.php`
+- `src/Filament/Resources/CustomerResource/Pages/CreateCustomer.php`
+- `src/Filament/Resources/CustomerResource/Pages/EditCustomer.php`
+- `src/Filament/Resources/CustomerResource/Pages/ListCustomers.php`
+- `src/Filament/Resources/CustomerResource/Pages/ManageAddresses.php`
+- `src/Filament/Resources/CustomerResource/Pages/ManageBankAccounts.php`
+- `src/Filament/Resources/CustomerResource/Pages/ManageContacts.php`
+- `src/Filament/Resources/CustomerResource/Pages/ViewCustomer.php`
+- `src/Filament/Resources/CustomerResource/RelationManagers/BankAccountsRelationManager.php`
+- `src/Filament/Resources/FiscalPositionResource.php`
+- `src/Filament/Resources/FiscalPositionResource/Pages/CreateFiscalPosition.php`
+- `src/Filament/Resources/FiscalPositionResource/Pages/EditFiscalPosition.php`
+- `src/Filament/Resources/FiscalPositionResource/Pages/ListFiscalPositions.php`
+- `src/Filament/Resources/FiscalPositionResource/Pages/ManageFiscalPositionTax.php`
+- `src/Filament/Resources/FiscalPositionResource/Pages/ViewFiscalPosition.php`
+- `src/Filament/Resources/FiscalPositionResource/Schemas/FiscalPositionForm.php`
+- `src/Filament/Resources/FiscalPositionResource/Schemas/FiscalPositionInfolist.php`
+- `src/Filament/Resources/FiscalPositionResource/Tables/FiscalPositionsTable.php`
+- `src/Filament/Resources/IncotermResource.php`
+- `src/Filament/Resources/IncotermResource/Pages/ManageIncoterms.php`
+- `src/Filament/Resources/IncotermResource/Schemas/IncotermForm.php`
+- `src/Filament/Resources/IncotermResource/Schemas/IncotermInfolist.php`
+- `src/Filament/Resources/IncotermResource/Tables/IncotermsTable.php`
+- `src/Filament/Resources/InvoiceResource.php`
+- `src/Filament/Resources/InvoiceResource/Actions/CancelAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/ConfirmAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/PayAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/PreviewAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/PrintAndSendAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/ResetToDraftAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/ReverseAction.php`
+- `src/Filament/Resources/InvoiceResource/Actions/SetAsCheckedAction.php`
+- `src/Filament/Resources/InvoiceResource/Pages/CreateInvoice.php`
+- `src/Filament/Resources/InvoiceResource/Pages/EditInvoice.php`
+- `src/Filament/Resources/InvoiceResource/Pages/ListInvoices.php`
+- `src/Filament/Resources/InvoiceResource/Pages/ManagePayments.php`
+- `src/Filament/Resources/InvoiceResource/Pages/ViewInvoice.php`
+- `src/Filament/Resources/InvoiceResource/Schemas/InvoiceForm.php`
+- `src/Filament/Resources/InvoiceResource/Schemas/InvoiceInfolist.php`
+- `src/Filament/Resources/InvoiceResource/Tables/InvoicesTable.php`
+- `src/Filament/Resources/JournalResource.php`
+- `src/Filament/Resources/JournalResource/Pages/CreateJournal.php`
+- `src/Filament/Resources/JournalResource/Pages/EditJournal.php`
+- `src/Filament/Resources/JournalResource/Pages/ListJournals.php`
+- `src/Filament/Resources/JournalResource/Pages/ViewJournal.php`
+- `src/Filament/Resources/JournalResource/Schemas/JournalForm.php`
+- `src/Filament/Resources/JournalResource/Schemas/JournalInfolist.php`
+- `src/Filament/Resources/JournalResource/Tables/JournalsTable.php`
+- `src/Filament/Resources/PartnerResource.php`
+- `src/Filament/Resources/PartnerResource/Pages/CreatePartner.php`
+- `src/Filament/Resources/PartnerResource/Pages/EditPartner.php`
+- `src/Filament/Resources/PartnerResource/Pages/ListPartners.php`
+- `src/Filament/Resources/PartnerResource/Pages/ManageAddresses.php`
+- `src/Filament/Resources/PartnerResource/Pages/ManageBankAccounts.php`
+- `src/Filament/Resources/PartnerResource/Pages/ManageContacts.php`
+- `src/Filament/Resources/PartnerResource/Pages/ViewPartner.php`
+- `src/Filament/Resources/PartnerResource/RelationManagers/BankAccountsRelationManager.php`
+- `src/Filament/Resources/PartnerResource/Schemas/AccountPartnerSchema.php`
+- `src/Filament/Resources/PaymentResource.php`
+- `src/Filament/Resources/PaymentResource/Actions/CancelAction.php`
+- `src/Filament/Resources/PaymentResource/Actions/ConfirmAction.php`
+- `src/Filament/Resources/PaymentResource/Actions/MarkAsSendAdnUnsentAction.php`
+- `src/Filament/Resources/PaymentResource/Actions/RejectAction.php`
+- `src/Filament/Resources/PaymentResource/Actions/ResetToDraftAction.php`
+- `src/Filament/Resources/PaymentResource/Pages/CreatePayment.php`
+- `src/Filament/Resources/PaymentResource/Pages/EditPayment.php`
+- `src/Filament/Resources/PaymentResource/Pages/ListPayments.php`
+- `src/Filament/Resources/PaymentResource/Pages/ViewPayment.php`
+- `src/Filament/Resources/PaymentResource/Schemas/PaymentForm.php`
+- `src/Filament/Resources/PaymentResource/Schemas/PaymentInfolist.php`
+- `src/Filament/Resources/PaymentResource/Tables/PaymentsTable.php`
+- `src/Filament/Resources/PaymentTermResource.php`
+- `src/Filament/Resources/PaymentTermResource/Pages/CreatePaymentTerm.php`
+- `src/Filament/Resources/PaymentTermResource/Pages/EditPaymentTerm.php`
+- `src/Filament/Resources/PaymentTermResource/Pages/ListPaymentTerms.php`
+- `src/Filament/Resources/PaymentTermResource/Pages/ManagePaymentDueTerm.php`
+- `src/Filament/Resources/PaymentTermResource/Pages/ViewPaymentTerm.php`
+- `src/Filament/Resources/PaymentTermResource/RelationManagers/PaymentDueTermRelationManager.php`
+- `src/Filament/Resources/PaymentTermResource/Schemas/PaymentTermForm.php`
+- `src/Filament/Resources/PaymentTermResource/Schemas/PaymentTermInfolist.php`
+- `src/Filament/Resources/PaymentTermResource/Tables/PaymentTermsTable.php`
+- `src/Filament/Resources/ProductCategoryResource.php`
+- `src/Filament/Resources/ProductCategoryResource/Pages/CreateProductCategory.php`
+- `src/Filament/Resources/ProductCategoryResource/Pages/EditProductCategory.php`
+- `src/Filament/Resources/ProductCategoryResource/Pages/ListProductCategories.php`
+- `src/Filament/Resources/ProductCategoryResource/Pages/ManageProducts.php`
+- `src/Filament/Resources/ProductCategoryResource/Pages/ViewProductCategory.php`
+- `src/Filament/Resources/ProductCategoryResource/Schemas/ProductCategoryForm.php`
+- `src/Filament/Resources/ProductResource.php`
+- `src/Filament/Resources/ProductResource/Pages/CreateProduct.php`
+- `src/Filament/Resources/ProductResource/Pages/EditProduct.php`
+- `src/Filament/Resources/ProductResource/Pages/ListProducts.php`
+- `src/Filament/Resources/ProductResource/Pages/ManageAttributes.php`
+- `src/Filament/Resources/ProductResource/Pages/ManageVariants.php`
+- `src/Filament/Resources/ProductResource/Pages/ViewProduct.php`
+- `src/Filament/Resources/ProductResource/Schemas/AccountProductSchema.php`
+- `src/Filament/Resources/RefundResource.php`
+- `src/Filament/Resources/RefundResource/Pages/CreateRefund.php`
+- `src/Filament/Resources/RefundResource/Pages/EditRefund.php`
+- `src/Filament/Resources/RefundResource/Pages/ListRefunds.php`
+- `src/Filament/Resources/RefundResource/Pages/ManagePayments.php`
+- `src/Filament/Resources/RefundResource/Pages/ViewRefund.php`
+- `src/Filament/Resources/TaxGroupResource.php`
+- `src/Filament/Resources/TaxGroupResource/Pages/CreateTaxGroup.php`
+- `src/Filament/Resources/TaxGroupResource/Pages/EditTaxGroup.php`
+- `src/Filament/Resources/TaxGroupResource/Pages/ListTaxGroups.php`
+- `src/Filament/Resources/TaxGroupResource/Pages/ViewTaxGroup.php`
+- `src/Filament/Resources/TaxGroupResource/Schemas/TaxGroupForm.php`
+- `src/Filament/Resources/TaxGroupResource/Schemas/TaxGroupInfolist.php`
+- `src/Filament/Resources/TaxGroupResource/Tables/TaxGroupsTable.php`
+- `src/Filament/Resources/TaxResource.php`
+- `src/Filament/Resources/TaxResource/Pages/CreateTax.php`
+- `src/Filament/Resources/TaxResource/Pages/EditTax.php`
+- `src/Filament/Resources/TaxResource/Pages/ListTaxes.php`
+- `src/Filament/Resources/TaxResource/Pages/ManageDistributionForInvoice.php`
+- `src/Filament/Resources/TaxResource/Pages/ManageDistributionForRefund.php`
+- `src/Filament/Resources/TaxResource/Pages/ViewTax.php`
+- `src/Filament/Resources/TaxResource/RelationManagers/DistributionForInvoiceRelationManager.php`
+- `src/Filament/Resources/TaxResource/RelationManagers/DistributionForRefundRelationManager.php`
+- `src/Filament/Resources/TaxResource/Schemas/TaxForm.php`
+- `src/Filament/Resources/TaxResource/Schemas/TaxInfolist.php`
+- `src/Filament/Resources/TaxResource/Tables/TaxesTable.php`
+- `src/Filament/Resources/VendorResource.php`
+- `src/Filament/Resources/VendorResource/Pages/CreateVendor.php`
+- `src/Filament/Resources/VendorResource/Pages/EditVendor.php`
+- `src/Filament/Resources/VendorResource/Pages/ListVendors.php`
+- `src/Filament/Resources/VendorResource/Pages/ManageAddresses.php`
+- `src/Filament/Resources/VendorResource/Pages/ManageBankAccounts.php`
+- `src/Filament/Resources/VendorResource/Pages/ManageContacts.php`
+- `src/Filament/Resources/VendorResource/Pages/ViewVendor.php`
+- `src/Filament/Resources/VendorResource/RelationManagers/BankAccountsRelationManager.php`
+
+## Cross-plugin namespaces imported
+
+- `Accounting`
+- `Chatter`
+- `Field`
+- `Partner`
+- `Payment`
+- `PluginManager`
+- `Product`
+- `Security`
+- `Support`
+- `TableViews`
+
+## Existing tests
+
+- `tests/Feature/API/V1/AccountTest.php`
+- `tests/Feature/API/V1/BillTest.php`
+- `tests/Feature/API/V1/CashRoundingTest.php`
+- `tests/Feature/API/V1/CategoryTest.php`
+- `tests/Feature/API/V1/CreditNoteTest.php`
+- `tests/Feature/API/V1/CustomerTest.php`
+- `tests/Feature/API/V1/FiscalPositionTest.php`
+- `tests/Feature/API/V1/IncotermTest.php`
+- `tests/Feature/API/V1/InvoiceTest.php`
+- `tests/Feature/API/V1/JournalTest.php`
+- `tests/Feature/API/V1/PaymentDueTermTest.php`
+- `tests/Feature/API/V1/PaymentTermTest.php`
+- `tests/Feature/API/V1/ProductTest.php`
+- `tests/Feature/API/V1/ProductVariantTest.php`
+- `tests/Feature/API/V1/RefundTest.php`
+- `tests/Feature/API/V1/TaxGroupTest.php`
+- `tests/Feature/API/V1/TaxTest.php`
+- `tests/Feature/API/V1/VendorTest.php`
+- `tests/Feature/Filament/BillResourceTest.php`
+- `tests/Feature/Filament/CreditNoteResourceTest.php`
+- `tests/Feature/Filament/InvoiceResourceTest.php`
+- `tests/Feature/Filament/RefundResourceTest.php`
+- `tests/Feature/Filament/ResourceGlobalSearchSmokeTest.php`
+- `tests/Feature/Filament/TaxFormTest.php`
+- `tests/Feature/Workflows/CashRoundingTest.php`
+- `tests/Feature/Workflows/CompanyCurrencyGuardTest.php`
+- `tests/Feature/Workflows/CompanyDependentAccountsTest.php`
+- `tests/Feature/Workflows/CompanyIsolationTest.php`
+- `tests/Feature/Workflows/CompanyScopingInvariantsTest.php`
+- `tests/Feature/Workflows/CreditNoteTest.php`
+- `tests/Feature/Workflows/CurrencyTest.php`
+- `tests/Feature/Workflows/DocumentCompanyResolutionTest.php`
+- `tests/Feature/Workflows/FiscalPositionTest.php`
+- `tests/Feature/Workflows/InvoiceTest.php`
+- `tests/Feature/Workflows/JournalEntryTest.php`
+- `tests/Feature/Workflows/MoveLifecycleTest.php`
+- `tests/Feature/Workflows/PaymentRegisterBankAccountTest.php`
+- `tests/Feature/Workflows/PaymentTermTest.php`
+- `tests/Feature/Workflows/RefundTest.php`
+- `tests/Feature/Workflows/TaxBatchingTest.php`
+- `tests/Feature/Workflows/TaxFormulaEvaluatorTest.php`
+- `tests/Feature/Workflows/TaxGroupTest.php`
+- `tests/Feature/Workflows/VendorBillTest.php`
+- `tests/Helpers/AccountHelper.php`

@@ -10,12 +10,16 @@ use Webkul\PluginManager\PackageServiceProvider;
 
 class TimesheetServiceProvider extends PackageServiceProvider
 {
+    public static string $viewNamespace = 'timesheets';
+
     public static string $name = 'timesheets';
 
     public function configureCustomPackage(Package $package): void
     {
         $package->name(static::$name)
             ->hasTranslations()
+            ->hasViews()
+            ->hasMigrations(['2026_12_13_081224_create_timesheet_attendances_table'])
             ->hasDependencies([
                 'projects',
             ])

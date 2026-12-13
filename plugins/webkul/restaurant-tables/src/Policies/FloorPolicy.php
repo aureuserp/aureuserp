@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webkul\RestaurantTables\Policies;
+
+use Webkul\RestaurantTables\Models\Floor;
+use Webkul\Security\Models\User;
+
+class FloorPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $this->allowed($user, 'view_any');
+    }
+
+    public function view(User $user, Floor $floor): bool
+    {
+        return $this->allowed($user, 'view');
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->allowed($user, 'create');
+    }
+
+    public function update(User $user, Floor $floor): bool
+    {
+        return $this->allowed($user, 'update');
+    }
+
+    public function delete(User $user, Floor $floor): bool
+    {
+        return $this->allowed($user, 'delete') && ! $floor->tables()->exists();
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return false;
+    }
+
+    private function allowed(User $user, string $ability): bool
+    {
+        return $user->is_default || $user->can("{$ability}_restaurant_tables_floor");
+    }
+}

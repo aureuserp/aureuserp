@@ -49,26 +49,6 @@ class FieldsColumnManager
     }
 
     /**
-     * Delete a column
-     */
-    public static function deleteColumn(Field $field): void
-    {
-        $table = static::getTableName($field);
-
-        if (! Schema::hasTable($table)) {
-            return;
-        }
-
-        Schema::table($table, function (Blueprint $table) use ($field) {
-            if (! Schema::hasColumn($table->getTable(), $field->code)) {
-                return;
-            }
-
-            $table->dropColumn($field->code);
-        });
-    }
-
-    /**
      * Add column to table based on field type
      */
     protected static function addColumn(Blueprint $table, Field $field): void
@@ -138,7 +118,7 @@ class FieldsColumnManager
      */
     protected static function getTableName(Field $field): string
     {
-        $model = app($field->customizable_type);
+        $model = $field->targetModel();
 
         return $model->getTable();
     }

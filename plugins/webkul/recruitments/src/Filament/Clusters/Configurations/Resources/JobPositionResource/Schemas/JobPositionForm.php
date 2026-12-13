@@ -85,6 +85,7 @@ class JobPositionForm
                                             ->reactive()
                                             ->live(),
                                         Select::make('company_id')
+                                            ->required()
                                             ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.employment-information.fields.company'))
                                             ->relationship(name: 'company', titleAttribute: 'name')
                                             ->searchable()

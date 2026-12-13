@@ -4,14 +4,10 @@ namespace Webkul\Chatter\Notifications;
 
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ChatterDatabaseNotification extends Notification implements ShouldQueue
+class ChatterDatabaseNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(
         public string $title,
         public ?string $body = null,

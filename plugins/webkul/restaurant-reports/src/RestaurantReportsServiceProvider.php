@@ -11,9 +11,16 @@ class RestaurantReportsServiceProvider extends PackageServiceProvider
 {
     public static string $name = 'restaurant-reports';
 
+    public static string $viewNamespace = 'restaurant-reports';
+
     public function configureCustomPackage(Package $package): void
     {
-        $package->name(static::$name)->hasDependencies(['restaurant-pos'])->hasInstallCommand(fn (InstallCommand $command) => $command->installDependencies())->icon('restaurant-reports');
+        $package->name(static::$name)
+            ->hasViews()
+            ->hasTranslations()
+            ->hasDependencies(['restaurant-pos'])
+            ->hasInstallCommand(fn (InstallCommand $command) => $command->installDependencies())
+            ->icon('restaurant-reports');
     }
 
     public function packageRegistered(): void
@@ -24,5 +31,6 @@ class RestaurantReportsServiceProvider extends PackageServiceProvider
     public function packageBooted(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'restaurant-reports');
     }
 }

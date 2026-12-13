@@ -33,6 +33,7 @@ use Webkul\RestaurantReports\RestaurantReportsServiceProvider;
 use Webkul\RestaurantTables\RestaurantTablesServiceProvider;
 use Webkul\Sale\SaleServiceProvider;
 use Webkul\Security\SecurityServiceProvider;
+use Webkul\Shifts\ShiftsServiceProvider;
 use Webkul\Support\SupportServiceProvider;
 use Webkul\TableViews\TableViewsServiceProvider;
 use Webkul\TimeOff\TimeOffServiceProvider;
@@ -69,6 +70,7 @@ return [
     RestaurantPosServiceProvider::class,
     RestaurantReportsServiceProvider::class,
     RestaurantTablesServiceProvider::class,
+    ShiftsServiceProvider::class,
     SaleServiceProvider::class,
     SecurityServiceProvider::class,
     SupportServiceProvider::class,

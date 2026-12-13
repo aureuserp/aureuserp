@@ -4,6 +4,7 @@ namespace Webkul\Purchase\Services;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DocumentGenerator
 {
@@ -27,8 +28,9 @@ class DocumentGenerator
 
     protected function render(string $path, string $view, $record): string
     {
-        if (! Storage::exists($path)) {
-            Storage::disk('public')->put($path, Pdf::loadView($view, ['records' => [$record]])->output());
+        $path = $record->chatterDirectory('purchases').'/'.Str::ulid().'-'.basename(str_replace('\\', '_', $path));
+        if (! Storage::disk('local')->put($path, Pdf::loadView($view, ['records' => [$record]])->output())) {
+            throw new \RuntimeException('Purchase document storage failed.');
         }
 
         return $path;

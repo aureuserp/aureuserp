@@ -9,7 +9,6 @@ use Filament\Notifications\Notification;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Enums\Width;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class FileAction extends Action
 {
@@ -31,45 +30,12 @@ class FileAction extends Action
                 FileUpload::make('files')
                     ->hiddenLabel()
                     ->multiple()
-                    ->directory('chats-attachments')
-                    ->disk('public')
-                    ->visibility('public')
-                    ->preserveFilenames()
-                    ->downloadable()
-                    ->openable()
-                    ->reorderable()
-                    ->previewable(true)
-                    ->deletable()
-                    ->imagePreviewHeight('100')
-                    ->deleteUploadedFileUsing(function ($file, ?Model $record) {
-                        if (! $record) {
-                            return;
-                        }
-
-                        if (method_exists($record, 'removeAttachment')) {
-                            $attachment = $record->attachments()->where('file_path', $file)->first();
-
-                            if ($attachment) {
-                                $record->removeAttachment($attachment->id);
-                            } else {
-                                Storage::disk('public')->delete($file);
-                            }
-                        } else {
-                            $attachment = $record->attachments()->where('file_path', $file)->first();
-
-                            if ($attachment) {
-                                $attachment->delete();
-                            }
-
-                            Storage::disk('public')->delete($file);
-                        }
-
-                        Notification::make()
-                            ->success()
-                            ->title(__('chatter::filament/resources/actions/chatter/file-action.setup.form.fields.actions.delete.title'))
-                            ->body(__('chatter::filament/resources/actions/chatter/file-action.setup.form.fields.actions.delete.body'))
-                            ->send();
-                    })
+                    ->directory(fn (Model $record): string => $record->chatterDirectory('files'))
+                    ->storeFileNamesIn('originalNames')
+                    ->disk('local')
+                    ->visibility('private')
+                    ->preventFilePathTampering()
+                    ->previewable(false)
                     ->acceptedFileTypes([
                         'image/*',
                         'application/pdf',
@@ -82,46 +48,17 @@ class FileAction extends Action
                     ->maxSize(10240)
                     ->helperText(__('chatter::filament/resources/actions/chatter/file-action.setup.form.fields.attachment-helper-text'))
                     ->columnSpanFull()
-                    ->required()
-                    ->default(function (?Model $record) {
-                        if (! $record) {
-                            return [];
-                        }
-
-                        return $record->attachments()
-                            ->latest()
-                            ->get()
-                            ->pluck('file_path')
-                            ->toArray() ?? [];
-                    }),
+                    ->required(),
             ])
-            ->action(function (FileAction $action, array $data, ?Model $record): void {
+            ->authorize(fn (?Model $record): bool => $record !== null && auth()->user()?->can('update', $record))
+            ->action(function (FileAction $action, array $data, Model $record): void {
                 try {
-                    $existingFiles = $record->attachments()
-                        ->latest()
-                        ->get()
-                        ->pluck('file_path')
-                        ->toArray();
-
-                    $newFiles = array_filter($data['files'] ?? [], function ($file) use ($existingFiles) {
-                        return ! in_array($file, $existingFiles);
-                    });
-
-                    if (! empty($newFiles)) {
-                        $record->addAttachments($newFiles);
-
-                        Notification::make()
-                            ->success()
-                            ->title(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.success.title'))
-                            ->body(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.success.body'))
-                            ->send();
-                    } else {
-                        Notification::make()
-                            ->info()
-                            ->title(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.warning.title'))
-                            ->body(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.warning.body'))
-                            ->send();
-                    }
+                    $record->getConnection()->transaction(fn () => $record->addAttachments($data['files'], [], $data['originalNames'] ?? []));
+                    Notification::make()
+                        ->success()
+                        ->title(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.success.title'))
+                        ->body(__('chatter::filament/resources/actions/chatter/file-action.setup.actions.notification.success.body'))
+                        ->send();
                 } catch (Exception $e) {
                     Notification::make()
                         ->danger()
@@ -130,6 +67,7 @@ class FileAction extends Action
                         ->send();
 
                     report($e);
+                    $action->halt();
                 }
 
                 $action->resetFormData();

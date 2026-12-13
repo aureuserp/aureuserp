@@ -23,6 +23,7 @@
         "knuckleswtf/scribe": "^5.6",
         "lara-zeus/spatie-translatable": "^2.0",
         "laravel/framework": "^13.0",
+        "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "league/glide": "^2.3",
@@ -35,6 +36,7 @@
         "spatie/laravel-query-builder": "^7.0",
         "spatie/laravel-translatable": "^6.14",
         "stancl/tenancy": "^3.10",
+        "wallacemartinss/filament-whatsapp-conector": "^2.1",
         "wikimedia/composer-merge-plugin": "^2.1"
     },
     "require-dev": {
@@ -58,7 +60,8 @@
             "Webkul\\RestaurantKds\\": "plugins/webkul/restaurant-kds/src/",
             "Webkul\\RestaurantReports\\": "plugins/webkul/restaurant-reports/src/",
             "Webkul\\RestaurantTables\\": "plugins/webkul/restaurant-tables/src/",
-            "Webkul\\Delivery\\": "plugins/webkul/delivery/src/"
+            "Webkul\\Delivery\\": "plugins/webkul/delivery/src/",
+            "Webkul\\Shifts\\": "plugins/webkul/shifts/src/"
         }
     },
     "autoload-dev": {

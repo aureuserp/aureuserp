@@ -14,6 +14,44 @@ use Stancl\Tenancy\TenantDatabaseManagers\SQLiteDatabaseManager;
 use Stancl\Tenancy\UUIDGenerator;
 
 return [
+    /*
+    |--------------------------------------------------------------------------
+    | Essential tenant plugins
+    |--------------------------------------------------------------------------
+    |
+    | These operational plugins and their dependency trees are installed for
+    | every newly provisioned restaurant tenant.
+    |
+    */
+    'essential_plugins' => [
+        'accounting',
+        'accounts',
+        'barcode',
+        'blogs',
+        'contacts',
+        'employees',
+        'delivery',
+        'inventories',
+        'invoices',
+        'maintenance',
+        'manufacturing',
+        'payments',
+        'products',
+        'projects',
+        'purchases',
+        'qr-ordering',
+        'recruitments',
+        'restaurant-kds',
+        'restaurant-pos',
+        'restaurant-reports',
+        'restaurant-tables',
+        'shifts',
+        'sales',
+        'time-off',
+        'timesheets',
+        'website',
+    ],
+
     'tenant_model' => Tenant::class,
     'id_generator' => UUIDGenerator::class,
 
@@ -144,7 +182,7 @@ return [
          * disable asset() helper tenancy and explicitly use tenant_asset() calls in places
          * where you want to use tenant-specific assets (product images, avatars, etc).
          */
-        'asset_helper_tenancy' => true,
+        'asset_helper_tenancy' => false,
     ],
 
     /**
@@ -206,6 +244,7 @@ return [
             base_path('plugins/webkul/support/database/migrations/tenant'),
             base_path('plugins/webkul/support/database/settings'),
             base_path('plugins/webkul/table-views/database/migrations/tenant'),
+            base_path('plugins/webkul/shifts/database/migrations/tenant'),
         ],
         '--realpath' => true,
     ],

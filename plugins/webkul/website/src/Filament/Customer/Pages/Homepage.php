@@ -9,7 +9,7 @@ use Webkul\Website\Models\Page as PageModel;
 
 class Homepage extends Page
 {
-    protected static string $routePath = '/';
+    protected static string $routePath = '/portal';
 
     protected static ?int $navigationSort = -2;
 

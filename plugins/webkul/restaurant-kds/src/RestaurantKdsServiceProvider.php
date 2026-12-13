@@ -14,6 +14,7 @@ class RestaurantKdsServiceProvider extends PackageServiceProvider
     public function configureCustomPackage(Package $package): void
     {
         $package->name(static::$name)
+            ->hasTranslations()
             ->hasMigrations([
                 '2026_09_23_130000_create_restaurant_kds_stations_table',
                 '2026_09_23_130001_create_restaurant_kds_routing_rules_table',

@@ -15,6 +15,10 @@ class SyncEventController extends Controller
         /** @var EdgeDevice $device */
         $device = $request->user();
 
-        return response()->json($receiver->execute($device, $request->validated('events')), 202);
+        return response()->json($receiver->execute(
+            $device,
+            $request->validated('events'),
+            $request->header('X-Edge-Sync-Partial') === '1',
+        ), 202);
     }
 }

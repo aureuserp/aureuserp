@@ -44,7 +44,7 @@ class TopAssigneesWidget extends BaseWidget
         }
 
         if (! empty($this->pageFilters['selectedAssignees'])) {
-            $query->whereIn('user_id', $this->pageFilters['selectedAssignees']);
+            $query->whereIn('analytic_records.user_id', $this->pageFilters['selectedAssignees']);
         }
 
         if (! empty($this->pageFilters['selectedPartners'])) {
@@ -62,14 +62,14 @@ class TopAssigneesWidget extends BaseWidget
         $query = $query
             ->join('users', 'users.id', '=', 'analytic_records.user_id')
             ->selectRaw('
-                user_id,
+                analytic_records.user_id,
                 users.name as user_name,
-                SUM(unit_amount) as total_hours,
-                COUNT(DISTINCT task_id) as total_tasks
+                SUM(analytic_records.unit_amount) as total_hours,
+                COUNT(DISTINCT analytic_records.task_id) as total_tasks
             ')
             ->whereBetween('analytic_records.created_at', [$startDate, $endDate])
-            ->groupBy('user_id', 'users.name')
-            ->orderByRaw('SUM(unit_amount) DESC')
+            ->groupBy('analytic_records.user_id', 'users.name')
+            ->orderByRaw('SUM(analytic_records.unit_amount) DESC')
             ->limit(10);
 
         return $table

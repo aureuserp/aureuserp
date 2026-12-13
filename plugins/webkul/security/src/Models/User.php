@@ -40,6 +40,8 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
     public function __construct(array $attributes = [])
     {
         $this->mergeFillable([
+            'user_id',
+            'edge_pin',
             'partner_id',
             'language',
             'creator_id',
@@ -50,13 +52,28 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
         ]);
 
         $this->mergeCasts([
-            'default_company_id'  => 'integer',
-            'resource_permission' => PermissionType::class,
-            'is_default'          => 'boolean',
-            'is_active'           => 'boolean',
+            'edge_credentials_updated_at' => 'datetime',
+            'default_company_id'          => 'integer',
+            'resource_permission'         => PermissionType::class,
+            'is_default'                  => 'boolean',
+            'is_active'                   => 'boolean',
         ]);
 
         parent::__construct($attributes);
+    }
+
+    public function setEdgePinAttribute(?string $pin): void
+    {
+        if (blank($pin)) {
+            return;
+        }
+
+        $salt = bin2hex(random_bytes(16));
+        $iterations = 210000;
+        $hash = hash_pbkdf2('sha256', $pin, $salt, $iterations, 64, false);
+
+        $this->attributes['edge_password_hash'] = implode('$', ['pbkdf2-sha256', $iterations, $salt, $hash]);
+        $this->attributes['edge_credentials_updated_at'] = now();
     }
 
     protected static function ownershipScopeIsGlobal(): bool

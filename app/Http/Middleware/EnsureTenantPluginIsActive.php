@@ -16,11 +16,7 @@ class EnsureTenantPluginIsActive
             abort(404);
         }
 
-        $isAvailable = Plugin::query()
-            ->where('name', $pluginName)
-            ->where('is_installed', true)
-            ->where('is_active', true)
-            ->exists();
+        $isAvailable = in_array($pluginName, Plugin::enabledNames(), true);
 
         abort_unless($isAvailable, 404);
 

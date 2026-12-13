@@ -43,7 +43,7 @@ class EditPost extends EditRecord
                 ->action(function (Post $record) {
                     $record->update([
                         'last_editor_id' => Auth::id(),
-                        'published_at'   => now(),
+                        'published_at'   => $record->published_at?->isFuture() ? $record->published_at : now(),
                         'is_published'   => true,
                     ]);
 

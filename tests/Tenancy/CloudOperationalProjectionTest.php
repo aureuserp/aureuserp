@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Tenant;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Stancl\Tenancy\Jobs\CreateDatabase;
 use Tests\TenancyTestCase;
 use Webkul\Delivery\Actions\SyncTaskProjections;
@@ -21,8 +22,13 @@ it('keeps the newest edge version in table delivery and kds cloud projections', 
     app()->call([new CreateDatabase($tenant), 'handle']);
 
     $tenant->run(function (): void {
+        Schema::create('restaurant_floors', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('company_id');
+        });
         Schema::create('restaurant_tables', function (Blueprint $table): void {
             $table->id();
+            $table->unsignedBigInteger('floor_id');
         });
         Schema::create('restaurant_table_session_projections', function (Blueprint $table): void {
             $table->id();
@@ -74,7 +80,8 @@ it('keeps the newest edge version in table delivery and kds cloud projections', 
             $table->timestamps();
         });
 
-        $tableId = Schema::getConnection()->table('restaurant_tables')->insertGetId([]);
+        $floorId = Schema::getConnection()->table('restaurant_floors')->insertGetId(['company_id' => 1]);
+        $tableId = Schema::getConnection()->table('restaurant_tables')->insertGetId(['floor_id' => $floorId]);
         $profileId = Schema::getConnection()->table('restaurant_pos_profiles')->insertGetId([]);
         $stationId = Schema::getConnection()->table('restaurant_kds_stations')->insertGetId(['profile_id' => $profileId]);
         $sessionId = '018f47f0-92a2-7bc1-b37a-57dc00f72c11';
@@ -125,5 +132,14 @@ it('keeps the newest edge version in table delivery and kds cloud projections', 
             ->and($staleDelivery['stale'])->toBe(1)
             ->and(TicketProjection::query()->first()->status)->toBe('ready')
             ->and($staleKds['stale'])->toBe(1);
+
+        expect(fn () => app(SyncTableSessionProjections::class)->execute([[
+            'edge_session_id'   => '018f47f0-92a2-7bc1-b37a-57dc00f72c15',
+            'table_id'          => $tableId,
+            'guest_count'       => 2,
+            'status'            => 'seated',
+            'version'           => 1,
+            'source_updated_at' => now(),
+        ]], 2))->toThrow(ValidationException::class);
     });
 });

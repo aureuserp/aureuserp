@@ -38,9 +38,9 @@ class CompanySeeder extends Seeder
                 throw new Exception('Required tables are missing.');
             }
 
-            DB::table('partners_partners')->delete();
-            DB::table('companies')->delete();
-            DB::table('users')->delete();
+            if (Company::query()->exists()) {
+                return;
+            }
 
             $currency = Currency::resolveDefault();
 

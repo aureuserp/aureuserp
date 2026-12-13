@@ -33,6 +33,10 @@ class UserInfolist
                                             ->icon('heroicon-o-envelope')
                                             ->placeholder('—')
                                             ->label(__('security::filament/resources/user.infolist.sections.general-information.entries.email')),
+                                        TextEntry::make('user_id')
+                                            ->icon('heroicon-o-identification')
+                                            ->placeholder('—')
+                                            ->label(__('security::filament/resources/user.infolist.sections.general-information.entries.user-id')),
                                         TextEntry::make('language')
                                             ->icon('heroicon-o-language')
                                             ->placeholder('—')

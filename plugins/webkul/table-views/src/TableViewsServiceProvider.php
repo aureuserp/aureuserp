@@ -25,6 +25,7 @@ class TableViewsServiceProvider extends PackageServiceProvider
             ->hasMigrations([
                 '2024_11_19_142134_create_table_views_table',
                 '2024_11_21_142134_create_table_view_favorites_table',
+                '2026_12_13_075403_add_role_sharing_to_table_views_table',
             ])
             ->runsMigrations();
     }

@@ -4,7 +4,6 @@ namespace Webkul\Account;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use Webkul\PluginManager\Package;
 
 class AccountPlugin implements Plugin
 {
@@ -20,10 +19,6 @@ class AccountPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
-
         $panel
             ->when($panel->getId() == 'admin', function (Panel $panel) {
                 $panel

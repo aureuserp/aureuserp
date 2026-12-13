@@ -75,7 +75,7 @@ class PurchaseOrder
     {
         $this->biller->createBill($record);
 
-        return $this->calculator->recompute($record);
+        return $record;
     }
 
     public function computePurchaseOrder(Order $record): Order

@@ -15,16 +15,21 @@ class RestaurantTableController extends Controller
 {
     public function index(Floor $floor): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', RestaurantTable::class);
+
         return TableResource::collection($floor->tables()->orderBy('name')->paginate());
     }
 
     public function store(SaveTableRequest $request, Floor $floor): TableResource
     {
+        $this->authorize('create', RestaurantTable::class);
+
         return new TableResource($floor->tables()->create($request->validated() + ['locator' => (string) Str::uuid()]));
     }
 
     public function show(Floor $floor, RestaurantTable $table): TableResource
     {
+        $this->authorize('view', $table);
         $this->ensureFloor($floor, $table);
 
         return new TableResource($table);
@@ -32,6 +37,7 @@ class RestaurantTableController extends Controller
 
     public function update(SaveTableRequest $request, Floor $floor, RestaurantTable $table): TableResource
     {
+        $this->authorize('update', $table);
         $this->ensureFloor($floor, $table);
         $table->update($request->validated());
 
@@ -40,6 +46,7 @@ class RestaurantTableController extends Controller
 
     public function destroy(Floor $floor, RestaurantTable $table): Response
     {
+        $this->authorize('delete', $table);
         $this->ensureFloor($floor, $table);
         abort_if($table->reservations()->exists(), 409, 'A table with reservation history cannot be deleted.');
         $table->delete();

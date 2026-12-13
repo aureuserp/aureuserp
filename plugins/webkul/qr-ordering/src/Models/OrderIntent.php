@@ -13,7 +13,13 @@ class OrderIntent extends Model
 
     protected function casts(): array
     {
-        return ['total' => 'decimal:4', 'payload' => 'array', 'submitted_at' => 'datetime', 'acknowledged_at' => 'datetime'];
+        return [
+            'total'           => 'decimal:4',
+            'payload'         => 'array',
+            'submitted_at'    => 'datetime',
+            'acknowledged_at' => 'datetime',
+            'paid_at'         => 'datetime',
+        ];
     }
 
     public function channel(): BelongsTo

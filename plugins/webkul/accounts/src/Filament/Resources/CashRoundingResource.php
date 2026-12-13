@@ -23,11 +23,15 @@ class CashRoundingResource extends Resource
 
     public static function isDiscovered(): bool
     {
-        if (app()->runningInConsole()) {
+        if (app()->runningInConsole() || ! function_exists('tenancy') || ! tenancy()->initialized) {
             return true;
         }
 
-        return settings(CustomerInvoiceSettings::class)->group_cash_rounding;
+        try {
+            return (bool) (settings(CustomerInvoiceSettings::class)->group_cash_rounding ?? false);
+        } catch (\Throwable) {
+            return true;
+        }
     }
 
     public static function form(Schema $schema): Schema

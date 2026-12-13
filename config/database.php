@@ -97,6 +97,18 @@ return [
             'sslmode'        => 'prefer',
         ],
 
+        'cashier_legacy' => [
+            'driver'=>'sqlsrv',
+            'host'=>env('CASHIER_LEGACY_HOST','localhost'),
+            'database'=>env('CASHIER_LEGACY_DATABASE','cashier'),
+            'username'=>env('CASHIER_LEGACY_USERNAME'),
+            'password'=>env('CASHIER_LEGACY_PASSWORD'),
+            'charset'=>'utf8',
+            'prefix'=>'',
+            'encrypt'=>env('CASHIER_LEGACY_ENCRYPT','yes'),
+            'trust_server_certificate'=>env('CASHIER_LEGACY_TRUST_CERTIFICATE','false'),
+        ],
+
         'sqlsrv' => [
             'driver'         => 'sqlsrv',
             'url'            => env('DB_URL'),

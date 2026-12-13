@@ -4,7 +4,6 @@ namespace Webkul\RestaurantReports;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use Webkul\PluginManager\Package;
 
 class RestaurantReportsPlugin implements Plugin
 {
@@ -20,9 +19,18 @@ class RestaurantReportsPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
+        $panel
+            ->when($panel->getId() === 'admin', function (Panel $panel) {
+                $panel
+                    ->discoverPages(
+                        in: __DIR__.'/Filament/Pages',
+                        for: 'Webkul\\RestaurantReports\\Filament\\Pages'
+                    )
+                    ->discoverWidgets(
+                        in: __DIR__.'/Filament/Widgets',
+                        for: 'Webkul\\RestaurantReports\\Filament\\Widgets'
+                    );
+            });
     }
 
     public function boot(Panel $panel): void {}

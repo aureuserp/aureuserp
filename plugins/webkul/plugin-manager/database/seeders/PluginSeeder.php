@@ -18,19 +18,25 @@ class PluginSeeder extends Seeder
                 $composerData = json_decode(file_get_contents($composerPath), true);
             }
 
-            Plugin::updateOrCreate(
-                ['name' => $pluginName],
-                [
-                    'author'         => $composerData['authors'][0]['name'] ?? 'Webkul',
-                    'summary'        => $composerData['description'] ?? $package->description ?? '',
-                    'description'    => $composerData['description'] ?? $package->description ?? '',
-                    'latest_version' => $composerData['version'] ?? '1.0.0',
-                    'license'        => $composerData['license'] ?? 'MIT',
-                    'is_active'      => true,
-                    'is_installed'   => false,
-                    'sort'           => 1,
-                ]
-            );
+            $plugin = Plugin::query()->firstOrNew(['name' => $pluginName]);
+
+            $plugin->fill([
+                'author'         => $composerData['authors'][0]['name'] ?? 'Webkul',
+                'summary'        => $composerData['description'] ?? $package->description ?? '',
+                'description'    => $composerData['description'] ?? $package->description ?? '',
+                'latest_version' => $composerData['version'] ?? '1.0.0',
+                'license'        => $composerData['license'] ?? 'MIT',
+            ]);
+
+            if (! $plugin->exists) {
+                $plugin->fill([
+                    'is_active'    => true,
+                    'is_installed' => false,
+                    'sort'         => 1,
+                ]);
+            }
+
+            $plugin->save();
         }
     }
 }

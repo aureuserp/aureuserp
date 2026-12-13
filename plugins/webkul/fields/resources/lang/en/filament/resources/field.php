@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'version'     => 'Definition version',
+    'visible'     => 'Visible',
+    'export'      => 'Allow export',
+    'usage'       => 'Usage',
+    'usage-count' => 'Records with a value in your scope: :count',
+    'reserved'    => 'Reserved code or unsupported resource.',
+    'locked'      => 'Changing the storage type requires a data conversion.',
+
     'navigation' => [
         'title' => 'Custom Fields',
     ],

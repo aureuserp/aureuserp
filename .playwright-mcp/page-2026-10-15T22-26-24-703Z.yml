@@ -1,0 +1,360 @@
+- generic [active] [ref=f10e1]:
+  - dialog [ref=f10e297]:
+    - iframe [ref=f10e298]:
+      - generic [ref=f11e2]:
+        - generic [ref=f11e4]:
+          - generic [ref=f11e5]: Internal Server Error
+          - button "Copy as Markdown" [ref=f11e11] [cursor=pointer]
+        - generic [ref=f11e18]:
+          - generic [ref=f11e19]:
+            - heading "Illuminate\\Database\\QueryException" [level=1] [ref=f11e20]
+            - generic [ref=f11e21]: vendor\laravel\framework\src\Illuminate\Database\Connection.php:857
+            - paragraph [ref=f11e23]: "SQLSTATE[42S02]: Base table or view not found: 1146 Table 'tenanttest.accounts_account_move_lines' doesn't exist (Connection: tenant, Host: 127.0.0.1, Port: 3306, Database: tenanttest, SQL: select * from `accounts_account_move_lines` where 1 = 0 and (0 = 1 or `accounts_account_move_lines`.`company_id` is null) order by `accounts_account_move_lines`.`id` asc limit 6 offset 0)"
+          - generic [ref=f11e24]:
+            - generic [ref=f11e25]:
+              - generic [ref=f11e26]:
+                - generic [ref=f11e27]: LARAVEL
+                - generic [ref=f11e28]: 13.21.1
+              - generic [ref=f11e29]:
+                - generic [ref=f11e30]: PHP
+                - generic [ref=f11e31]: 8.3.33
+            - generic [ref=f11e32]: UNHANDLED
+            - generic [ref=f11e36]: CODE 42S02
+          - generic [ref=f11e38]:
+            - generic [ref=f11e39]: "500"
+            - generic [ref=f11e43]: POST
+            - generic [ref=f11e47]: http://test.cashier.test/livewire-da9c2220/update
+            - button [ref=f11e48] [cursor=pointer]
+        - generic [ref=f11e53]:
+          - generic [ref=f11e54]:
+            - generic [ref=f11e55]:
+              - heading "Exception trace" [level=3] [ref=f11e60]
+              - link "1 previous exception" [ref=f11e61] [cursor=pointer]:
+                - /url: "#previous-exceptions"
+            - generic [ref=f11e62]:
+              - generic [ref=f11e64] [cursor=pointer]:
+                - generic [ref=f11e69]: 44 vendor frames
+                - button [ref=f11e70]
+              - generic [ref=f11e75]:
+                - generic [ref=f11e76] [cursor=pointer]:
+                  - generic [ref=f11e79]:
+                    - code [ref=f11e83]:
+                      - generic [ref=f11e84]: "Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(object(Illuminate\\Http\\Request))"
+                    - generic [ref=f11e85]: app\Http\Middleware\SetLocale.php:43
+                  - button [ref=f11e88]
+                - code [ref=f11e97]:
+                  - generic [ref=f11e98]: "38"
+                  - generic [ref=f11e99]: "39 if (App::getLocale() !== $locale) {"
+                  - generic [ref=f11e100]: 40 App::setLocale($locale);
+                  - generic [ref=f11e101]: "41 }"
+                  - generic [ref=f11e102]: "42"
+                  - generic [ref=f11e103]: 43 return $next($request);
+                  - generic [ref=f11e104]: "44 }"
+                  - generic [ref=f11e105]: "45"
+                  - generic [ref=f11e106]: "46 protected function pick(mixed $candidate, array $supported): ?string"
+                  - generic [ref=f11e107]: "47 {"
+                  - generic [ref=f11e108]: 48 return is_string($candidate) && in_array($candidate, $supported, true)
+                  - generic [ref=f11e109]: 49 ? $candidate
+                  - generic [ref=f11e110]: "50 : null;"
+                  - generic [ref=f11e111]: "51 }"
+                  - generic [ref=f11e112]: "52}"
+                  - generic [ref=f11e113]: "53"
+              - generic [ref=f11e115] [cursor=pointer]:
+                - generic [ref=f11e120]: 14 vendor frames
+                - button [ref=f11e121]
+              - generic [ref=f11e127] [cursor=pointer]:
+                - generic [ref=f11e130]:
+                  - code [ref=f11e134]:
+                    - generic [ref=f11e135]: "Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(object(Illuminate\\Http\\Request))"
+                  - generic [ref=f11e136]: app\Http\Middleware\InitializeTenancyForLivewireRequest.php:25
+                - button [ref=f11e139]
+              - generic [ref=f11e145] [cursor=pointer]:
+                - generic [ref=f11e150]: 32 vendor frames
+                - button [ref=f11e151]
+              - generic [ref=f11e157] [cursor=pointer]:
+                - generic [ref=f11e160]:
+                  - code [ref=f11e164]:
+                    - generic [ref=f11e165]: Illuminate\Foundation\Application->handleRequest(object(Illuminate\Http\Request))
+                  - generic [ref=f11e166]: public\index.php:17
+                - button [ref=f11e169]
+              - generic [ref=f11e175] [cursor=pointer]:
+                - generic [ref=f11e180]: 1 vendor frame
+                - button [ref=f11e181]
+          - generic [ref=f11e186]:
+            - heading "Previous exception" [level=3] [ref=f11e192]
+            - generic [ref=f11e196] [cursor=pointer]:
+              - generic [ref=f11e197]:
+                - heading "PDOException" [level=4] [ref=f11e198]
+                - paragraph [ref=f11e199]: "SQLSTATE[42S02]: Base table or view not found: 1146 Table 'tenanttest.accounts_account_move_lines' doesn't exist"
+              - button [ref=f11e200]
+          - generic [ref=f11e205]:
+            - generic [ref=f11e206]:
+              - heading "Queries" [level=3] [ref=f11e211]
+              - generic [ref=f11e212]: 1-10 of 17
+            - generic [ref=f11e214]:
+              - generic [ref=f11e215]:
+                - generic [ref=f11e216]:
+                  - generic [ref=f11e217]: mysql
+                  - code [ref=f11e224]:
+                    - generic [ref=f11e225]: "select exists (select 1 from information_schema.tables where table_schema = schema() and table_name = 'plugins' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED')) as `exists`"
+                - generic [ref=f11e226]: 1.5ms
+              - generic [ref=f11e227]:
+                - generic [ref=f11e228]:
+                  - generic [ref=f11e229]: mysql
+                  - code [ref=f11e236]:
+                    - generic [ref=f11e237]: "select exists (select 1 from information_schema.tables where table_schema = schema() and table_name = 'settings' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED')) as `exists`"
+                - generic [ref=f11e238]: 1.44ms
+              - generic [ref=f11e239]:
+                - generic [ref=f11e240]:
+                  - generic [ref=f11e241]: mysql
+                  - code [ref=f11e248]:
+                    - generic [ref=f11e249]: "select exists (select 1 from information_schema.tables where table_schema = schema() and table_name = 'settings' and table_type in ('BASE TABLE', 'SYSTEM VERSIONED')) as `exists`"
+                - generic [ref=f11e250]: 1.51ms
+              - generic [ref=f11e251]:
+                - generic [ref=f11e252]:
+                  - generic [ref=f11e253]: mysql
+                  - code [ref=f11e260]:
+                    - generic [ref=f11e261]: "select * from `domains` where `domain` = 'test.cashier.test' limit 1"
+                - generic [ref=f11e262]: 0.87ms
+              - generic [ref=f11e263]:
+                - generic [ref=f11e264]:
+                  - generic [ref=f11e265]: mysql
+                  - code [ref=f11e272]:
+                    - generic [ref=f11e273]: "select * from `tenants` where `tenants`.`id` = 'test' limit 1"
+                - generic [ref=f11e274]: 0.7ms
+              - generic [ref=f11e275]:
+                - generic [ref=f11e276]:
+                  - generic [ref=f11e277]: mysql
+                  - code [ref=f11e284]:
+                    - generic [ref=f11e285]: SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = 'tenanttest'
+                - generic [ref=f11e286]: 1.09ms
+              - generic [ref=f11e287]:
+                - generic [ref=f11e288]:
+                  - generic [ref=f11e289]: mysql
+                  - code [ref=f11e296]:
+                    - generic [ref=f11e297]: "select * from `sessions` where `id` = 'qJ0bS1bo8L4izo3TSZ3JxqEUt1KPaqheBB1p0Bnr' limit 1"
+                - generic [ref=f11e298]: 0.74ms
+              - generic [ref=f11e299]:
+                - generic [ref=f11e300]:
+                  - generic [ref=f11e301]: tenant
+                  - code [ref=f11e308]:
+                    - generic [ref=f11e309]: "select * from `users` where `id` = 1 and `users`.`deleted_at` is null limit 1"
+                - generic [ref=f11e310]: 5.89ms
+              - generic [ref=f11e311]:
+                - generic [ref=f11e312]:
+                  - generic [ref=f11e313]: tenant
+                  - code [ref=f11e320]:
+                    - generic [ref=f11e321]: "select * from `cache` where `key` in ('livewire-checksum-failures:127.0.0.1')"
+                - generic [ref=f11e322]: 0.9ms
+              - generic [ref=f11e323]:
+                - generic [ref=f11e324]:
+                  - generic [ref=f11e325]: mysql
+                  - code [ref=f11e332]:
+                    - generic [ref=f11e333]: "select * from `tenants` where exists (select * from `domains` where `tenants`.`id` = `domains`.`tenant_id` and `domain` = 'test.cashier.test') limit 1"
+                - generic [ref=f11e334]: 0.9ms
+            - generic [ref=f11e335]:
+              - button [disabled] [ref=f11e336]
+              - button [disabled] [ref=f11e340]
+              - button "1" [ref=f11e344] [cursor=pointer]
+              - button "2" [ref=f11e346] [cursor=pointer]
+              - button [ref=f11e347] [cursor=pointer]
+              - button [ref=f11e350] [cursor=pointer]
+        - generic [ref=f11e355]:
+          - generic [ref=f11e356]:
+            - heading "Headers" [level=2] [ref=f11e357]
+            - generic [ref=f11e358]:
+              - generic [ref=f11e359]:
+                - generic [ref=f11e360]: cookie
+                - generic [ref=f11e362]: XSRF-TOKEN=eyJpdiI6IitHUUg2b1ZES0h3YXRtcEtKNUFxNFE9PSIsInZhbHVlIjoid1RGeEFoWjZ4YVNOK29WU1ZycTZRbWxKNzB3M0U3elBta25KVmdjdVVEcm9ZUzNORzJNd3Frd2xmSzhjdU5vWmVEdFFDV2RtUzBBZTNzTVZ1bFVVTXJJcWpCNEs3cWRvZFU3WGNqeHF2cEprbVdqRFJiQlU1NzNtWU5rOFU2UGciLCJtYWMiOiJkZmZlMTkyZDc3YjBmMmYwN2NkMDRlZTNhZjVjZmI3OWJiZGI1ZjdhODQxMDE2MWEyMGY4OWE5NDM4YTQwOTRmIiwidGFnIjoiIn0%3D; cashier_session=eyJpdiI6Ild0WEU5NW51c1VBRXIrVkFOalRZVkE9PSIsInZhbHVlIjoiQ0FaTE40TmFiRVRzNVBnNDZsbTh0TWNLV3lsc1FaSEFiTWgzNThaM0JqYThRK0ZYYlVpMEZTUHVtc2hZbmNTQThtaWNYTXA5WXVYNnBjUm9pQm0zdFgzQ3h0cGZRUVEwSklCM3RLME5sbytoaEx0Vi9xNDdXeUZyUGFweVQ5SUoiLCJtYWMiOiJhOTZiZDU1NTVlMGUxNmM1Nzg2YTg0YjgwMWY5MzkyMjVkOGZjMjhlOWJhNGI5M2M0YWI5ZjZhMzU4NDUxZTgxIiwidGFnIjoiIn0%3D; PHPDEBUGBAR_STACK_DATA=%5B%5D
+              - generic [ref=f11e363]:
+                - generic [ref=f11e364]: accept-language
+                - generic [ref=f11e366]: en-US,en;q=0.9
+              - generic [ref=f11e367]:
+                - generic [ref=f11e368]: accept-encoding
+                - generic [ref=f11e370]: gzip, deflate
+              - generic [ref=f11e371]:
+                - generic [ref=f11e372]: referer
+                - generic [ref=f11e374]: http://test.cashier.test/admin/restaurant/dashboard
+              - generic [ref=f11e375]:
+                - generic [ref=f11e376]: origin
+                - generic [ref=f11e378]: http://test.cashier.test
+              - generic [ref=f11e379]:
+                - generic [ref=f11e380]: accept
+                - generic [ref=f11e382]: "*/*"
+              - generic [ref=f11e383]:
+                - generic [ref=f11e384]: x-livewire
+                - generic [ref=f11e386]: "1"
+              - generic [ref=f11e387]:
+                - generic [ref=f11e388]: content-type
+                - generic [ref=f11e390]: application/json
+              - generic [ref=f11e391]:
+                - generic [ref=f11e392]: user-agent
+                - generic [ref=f11e394]: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36
+              - generic [ref=f11e395]:
+                - generic [ref=f11e396]: content-length
+                - generic [ref=f11e398]: "1810"
+              - generic [ref=f11e399]:
+                - generic [ref=f11e400]: connection
+                - generic [ref=f11e402]: keep-alive
+              - generic [ref=f11e403]:
+                - generic [ref=f11e404]: host
+                - generic [ref=f11e406]: test.cashier.test
+          - generic [ref=f11e407]:
+            - heading "Body" [level=2] [ref=f11e408]
+            - code [ref=f11e413]:
+              - generic [ref=f11e414]: "{"
+              - generic [ref=f11e415]: "\"_token\": \"ZKPelZWjuGxFgi8MgYR4VFDXP49l6WJFrZhBAsPZ\","
+              - generic [ref=f11e416]: "\"components\": ["
+              - generic [ref=f11e417]: "{"
+              - generic [ref=f11e418]: "\"snapshot\": \"{\"data\":{\"mountedActions\":[[],{\"s\":\"arr\"}],\"defaultAction\":null,\"defaultActionArguments\":null,\"defaultActionContext\":null,\"defaultTableAction\":null,\"defaultTableActionRecord\":null,\"defaultTableActionArguments\":null,\"componentFileAttachments\":[[],{\"s\":\"arr\"}],\"areSchemaStateUpdateHooksDisabledForTesting\":false,\"discoveredSchemaNames\":[[],{\"s\":\"arr\"}],\"isTableLoaded\":false,\"tableGrouping\":null,\"tableRecordsPerPage\":null,\"isTableReordering\":false,\"tableColumnSearches\":[[],{\"s\":\"arr\"}],\"tableSearch\":\"\",\"tableSort\":null,\"selectedTableRecords\":[[],{\"s\":\"arr\"}],\"deselectedTableRecords\":[[],{\"s\":\"arr\"}],\"isTrackingDeselectedTableRecords\":false,\"tableColumns\":[[],{\"s\":\"arr\"}],\"tableFilters\":null,\"tableDeferredFilters\":null,\"paginators\":[[],{\"s\":\"arr\"}]},\"memo\":{\"id\":\"TNIj3T6kVThxYlihapm3\",\"name\":\"WebkulRestaurantReportsFilamentWidgetsTopSellingDishesWidget\",\"path\":\"admin/restaurant/dashboard\",\"method\":\"GET\",\"release\":\"a-a-a\",\"attributes\":{\"record\":null},\"children\":[],\"scripts\":[],\"assets\":[],\"lazyLoaded\":false,\"lazyIsolated\":true,\"errors\":[],\"locale\":\"en\",\"islands\":[]},\"checksum\":\"4e7719585486906b25769f264fd378a4246602c251aeaca3e0e456c73e33ccdb\"}\","
+              - generic [ref=f11e419]: "\"updates\": [],"
+              - generic [ref=f11e420]: "\"calls\": ["
+              - generic [ref=f11e421]: "{"
+              - generic [ref=f11e422]: "\"method\": \"__lazyLoad\","
+              - generic [ref=f11e423]: "\"params\": ["
+              - generic [ref=f11e424]: "\"eyJkYXRhIjp7ImZvck1vdW50IjpbW10seyJzIjoiYXJyIn1dfSwibWVtbyI6eyJpZCI6ImIwOGtFYmtDQVYyaUlxR29SckxJIiwibmFtZSI6Il9fbW91bnRQYXJhbXNDb250YWluZXIiLCJwYXRoIjoiYWRtaW5cL3Jlc3RhdXJhbnRcL2Rhc2hib2FyZCIsIm1ldGhvZCI6IkdFVCIsInJlbGVhc2UiOiJhLWEtYSJ9LCJjaGVja3N1bSI6Ijg3OTM0ZTlhYzZkZDNhNTAyNTI4MjkwMWM3YzcwZGY3MDM3YmEzNTE2ZjliNWEyYTllNWIwYzM5ZjQ0M2RiMmEifQ==\""
+              - generic [ref=f11e425]: "],"
+              - generic [ref=f11e426]: "\"metadata\": []"
+              - generic [ref=f11e427]: "}"
+              - generic [ref=f11e428]: "]"
+              - generic [ref=f11e429]: "}"
+              - generic [ref=f11e430]: "]"
+              - generic [ref=f11e431]: "}"
+          - generic [ref=f11e432]:
+            - heading "Routing" [level=2] [ref=f11e433]
+            - generic [ref=f11e434]:
+              - generic [ref=f11e435]:
+                - generic [ref=f11e436]: controller
+                - generic [ref=f11e438]: Livewire\Mechanisms\HandleRequests\HandleRequests@handleUpdate
+              - generic [ref=f11e439]:
+                - generic [ref=f11e440]: route name
+                - generic [ref=f11e442]: default-livewire.update
+              - generic [ref=f11e443]:
+                - generic [ref=f11e444]: middleware
+                - generic [ref=f11e446]: web, Livewire\Mechanisms\HandleRequests\RequireLivewireHeaders
+          - generic [ref=f11e447]:
+            - heading "Routing parameters" [level=2] [ref=f11e448]
+            - generic [ref=f11e449]: // No routing parameters
+  - link "Skip to content" [ref=f10e2] [cursor=pointer]:
+    - /url: "#fi-main-content"
+  - navigation [ref=f10e4]:
+    - button [ref=f10e7] [cursor=pointer]
+    - link [ref=f10e19] [cursor=pointer]:
+      - /url: http://test.cashier.test/admin
+      - img "Cashier logo" [ref=f10e20]
+    - list [ref=f10e21]:
+      - listitem [ref=f10e22]:
+        - link "Dashboard" [ref=f10e24] [cursor=pointer]:
+          - /url: http://test.cashier.test/admin/restaurant/dashboard
+      - listitem [ref=f10e25]:
+        - link "لوحة تحكم المطعم / Restaurant Dashboard" [ref=f10e26] [cursor=pointer]:
+          - /url: http://test.cashier.test/admin/restaurant/dashboard
+    - generic [ref=f10e30]:
+      - button "Notifications" [ref=f10e110] [cursor=pointer]
+      - button "User menu" [ref=f10e37] [cursor=pointer]:
+        - img "Avatar of Ahmed Nabil" [ref=f10e38]
+  - generic [ref=f10e39]:
+    - complementary [ref=f10e40]:
+      - navigation [ref=f10e41]:
+        - list [ref=f10e42]:
+          - list [ref=f10e43]:
+            - listitem [ref=f10e44]:
+              - link "لوحة تحكم المطعم / Restaurant Dashboard" [ref=f10e45] [cursor=pointer]:
+                - /url: http://test.cashier.test/admin/restaurant/dashboard
+    - main [ref=f10e50]:
+      - generic [ref=f10e52]:
+        - heading "لوحة تحكم المطعم المركزية (بيانات التينت السحابية)" [level=1] [ref=f10e55]
+        - generic [ref=f10e62]:
+          - generic [ref=f10e120]:
+            - generic [ref=f10e124]:
+              - generic [ref=f10e125]: إجمالي المبيعات (Gross Sales)
+              - generic [ref=f10e127]: 0.00 SAR
+              - generic [ref=f10e128]: "عدد الطلبات المنفذة: 0"
+            - generic [ref=f10e137]:
+              - generic [ref=f10e138]: صافي الإيرادات (Net Revenue)
+              - generic [ref=f10e140]: 0.00 SAR
+              - generic [ref=f10e141]: المبيعات قبل احتساب الضريبة
+            - generic [ref=f10e148]:
+              - generic [ref=f10e149]: ضريبة القيمة المضافة (VAT)
+              - generic [ref=f10e151]: 0.00 SAR
+              - generic [ref=f10e152]: إجمالي الضريبة المحصلة
+            - generic [ref=f10e159]:
+              - generic [ref=f10e160]: متوسط قيمة الفاتورة (Average Ticket)
+              - generic [ref=f10e162]: 0.00 SAR
+              - generic [ref=f10e163]: متوسط إنفاق العميل بالطلب
+            - generic [ref=f10e170]:
+              - generic [ref=f10e171]: المرتجعات (Refunds)
+              - generic [ref=f10e173]: 0.00 SAR
+              - generic [ref=f10e174]: "عدد العمليات المسترجعة: 0"
+            - generic [ref=f10e181]:
+              - generic [ref=f10e182]: فوارق الخزينة (Cash Variance)
+              - generic [ref=f10e184]: 0.00 SAR
+              - generic [ref=f10e185]: "إجمالي الورديات المقفلة: 0"
+            - generic [ref=f10e192]:
+              - generic [ref=f10e193]: تكلفة المواد المستهلكة (Food COGS)
+              - generic [ref=f10e195]: 0.00 SAR
+              - generic [ref=f10e196]: استهلاك الوصفات المسحوبة تلقائياً
+            - generic [ref=f10e203]:
+              - generic [ref=f10e204]: خسائر الهدر والتالف (Food Waste)
+              - generic [ref=f10e206]: 0.00 SAR
+              - generic [ref=f10e207]: إجمالي تكلفة الأصناف التالفة
+          - generic [ref=f10e212]:
+            - heading "توزيع الطلبات حسب النوع (Order Types Distribution)" [level=2] [ref=f10e215]
+            - img "توزيع الطلبات حسب النوع (Order Types Distribution)" [ref=f10e220]
+          - generic [ref=f10e222]:
+            - heading "حركة المبيعات اليومية (Daily Sales Trend)" [level=2] [ref=f10e225]
+            - img "حركة المبيعات اليومية (Daily Sales Trend)" [ref=f10e230]
+          - generic [ref=f10e234]:
+            - generic [ref=f10e235]:
+              - heading "مراقبة الخزينة وفوارق الورديات (Cash Control & Shift Variances Audit)" [level=2] [ref=f10e238]
+              - generic [ref=f10e241]:
+                - generic [ref=f10e242]: Search
+                - searchbox "Search" [ref=f10e248]
+            - generic [ref=f10e249]:
+              - status [ref=f10e250]: No results
+              - table "مراقبة الخزينة وفوارق الورديات (Cash Control & Shift Variances Audit)" [ref=f10e251]:
+                - rowgroup [ref=f10e252]:
+                  - row [ref=f10e253]:
+                    - columnheader [ref=f10e254]:
+                      - 'button "رقم الوردية (Shift #)" [ref=f10e255] [cursor=pointer]'
+                    - columnheader "الكاشير (Cashier)" [ref=f10e258]
+                    - columnheader [ref=f10e259]:
+                      - button "تاريخ الإغلاق (Closed At)" [ref=f10e260] [cursor=pointer]
+                    - columnheader [ref=f10e263]:
+                      - button "عهدة الافتتاح (Float)" [ref=f10e264] [cursor=pointer]
+                    - columnheader [ref=f10e267]:
+                      - button "المتوقع بالدرج (Expected)" [ref=f10e268] [cursor=pointer]
+                    - columnheader [ref=f10e271]:
+                      - button "المعدود فعلياً (Counted)" [ref=f10e272] [cursor=pointer]
+                    - columnheader [ref=f10e275]:
+                      - button "الفارق (Variance)" [ref=f10e276] [cursor=pointer]
+                    - columnheader "المشرف المعتمد" [ref=f10e279]
+                    - columnheader "ملاحظات وسندات الفارق" [ref=f10e280]
+            - status [ref=f10e281]:
+              - heading "No shift reconciliations" [level=3] [ref=f10e286]
+          - status [ref=f10e71]:
+            - generic [ref=f10e72]: Loading...
+          - generic [ref=f10e288]:
+            - heading "تحليل أسباب هدر وتلف الأطعمة (Waste Cost by Reason)" [level=2] [ref=f10e291]
+            - img "تحليل أسباب هدر وتلف الأطعمة (Waste Cost by Reason)" [ref=f10e296]
+  - generic:
+    - status
+  - generic [ref=f10e77]:
+    - generic [ref=f10e78] [cursor=pointer]
+    - generic [ref=f10e79]:
+      - generic [ref=f10e80] [cursor=pointer]
+      - generic [ref=f10e81] [cursor=pointer]
+      - generic [ref=f10e84] [cursor=pointer]: "15"
+      - generic [ref=f10e86] [cursor=pointer]: "5"
+      - generic [ref=f10e88] [cursor=pointer]: "3"
+    - generic [ref=f10e92]:
+      - generic [ref=f10e93] [cursor=pointer]
+      - generic [ref=f10e94] [cursor=pointer]
+      - generic [ref=f10e95] [cursor=pointer]
+      - generic [ref=f10e97] [cursor=pointer]
+      - generic [ref=f10e99] [cursor=pointer]:
+        - generic [ref=f10e100]: "13"
+        - generic [ref=f10e101]: POST /livewire-da9c2220/update
+      - generic [ref=f10e102] [cursor=pointer]: 278ms
+      - generic [ref=f10e104] [cursor=pointer]: 6MB
+      - generic [ref=f10e106] [cursor=pointer]: 13.x

@@ -42,6 +42,16 @@
                             <td class="px-4 py-4">
                                 {{ number_format((float) $record->quantity, 2) }}
                                 <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">{{ $uomName }}</span>
+                                @if ($showActualUsage)
+                                    <div>{{ __('manufacturing::production-results.actual', ['quantity' => number_format($this->getActualOutputQuantity(), 4), 'unit' => $uomName]) }}</div>
+                                    <div>{{ __('manufacturing::production-results.variance', ['quantity' => number_format($this->getOutputVariance(), 4), 'unit' => $uomName]) }}</div>
+                                @endif
+                                @if ($record->producingLot)
+                                    <div>{{ __('manufacturing::production-results.lot', ['lot' => $record->producingLot->name]) }}</div>
+                                    @if ($record->producingLot->expiration_date)
+                                        <div>{{ __('manufacturing::production-results.expiration', ['date' => $record->producingLot->expiration_date->toDateString()]) }}</div>
+                                    @endif
+                                @endif
                             </td>
                             @if ($showInventoryColumns)
                                 <td class="px-4 py-4">
@@ -55,7 +65,7 @@
                             <td class="px-4 py-4 text-right">${{ number_format((float) ($record->product?->cost ?? 0), 2) }}</td>
                             <td class="px-4 py-4 text-right">${{ number_format($this->getTotalMoCost(), 2) }}</td>
                             <td class="px-4 py-4 text-right">${{ number_format($this->getTotalBomCost(), 2) }}</td>
-                            <td class="px-4 py-4 text-right">${{ number_format($this->getTotalRealCost(), 2) }}</td>
+                            <td class="px-4 py-4 text-right">{{ number_format($this->getTotalRealCost(), 2) }} {{ $record->production_cost_snapshot['currency'] ?? $record->company?->currency?->code }}</td>
                         </tr>
 
                         @foreach ($componentRows as $move)

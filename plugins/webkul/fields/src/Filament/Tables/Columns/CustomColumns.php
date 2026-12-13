@@ -10,6 +10,7 @@ use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\Collection;
+use Webkul\Field\Filament\Resources\FieldResource\Schemas\FieldForm;
 use Webkul\Field\Models\Field;
 
 class CustomColumns extends Component
@@ -59,7 +60,8 @@ class CustomColumns extends Component
 
     protected function getFields(): Collection
     {
-        $query = Field::query()
+        $query = Field::query()->where('is_visible', true)
+            ->where(fn ($query) => $query->whereNull('input_type')->orWhere('input_type', '!=', 'password'))
             ->whereIn('customizable_type', Field::customizableTypes($this->getResourceClass()::getModel()))
             ->where('use_in_table', true);
 
@@ -96,7 +98,9 @@ class CustomColumns extends Component
 
         if (! empty($field->table_settings)) {
             foreach ($field->table_settings as $setting) {
-                $this->applySetting($column, $setting);
+                if (isset(FieldForm::getTypeTableSettings($field->type)[$setting['setting'] ?? ''])) {
+                    $this->applySetting($column, $setting);
+                }
             }
         }
 

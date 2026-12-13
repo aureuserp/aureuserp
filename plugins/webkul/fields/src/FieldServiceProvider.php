@@ -25,6 +25,7 @@ class FieldServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasMigrations([
                 '2024_11_13_052541_create_custom_fields_table',
+                '2026_12_13_074412_add_visibility_and_version_to_custom_fields_table',
             ])
             ->runsMigrations();
     }

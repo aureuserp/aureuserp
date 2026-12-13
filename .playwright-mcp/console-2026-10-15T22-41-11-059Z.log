@@ -1,0 +1,2 @@
+[     654ms] TypeError: Cannot read properties of null (reading 'offsetTop')
+    at http://test.cashier.test/admin/restaurant/dashboard:967:70

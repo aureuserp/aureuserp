@@ -10,6 +10,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
+use Webkul\Chatter\Services\ChatterNotificationService;
+use Webkul\Security\Models\User;
 
 class ChatterAction extends Action
 {
@@ -296,6 +298,8 @@ class ChatterAction extends Action
             ->modalCancelAction(false)
             ->closeModalByEscaping()
             ->modalHeading(__('chatter::filament/resources/actions/chatter-action.title'))
+            ->authorize(fn (Model $record): bool => auth()->user() instanceof User
+                && app(ChatterNotificationService::class)->mayRead(auth()->user(), $record))
             ->badge(fn (Model $record): int => $record->unRead()->count())
             ->modalContent(fn (Model $record): View => $this->renderModalContent($record));
     }

@@ -1,0 +1,736 @@
+# inventories code map
+
+> Generated from the current repository by `aureuserp-plugin-builder/scripts/refresh_plugin_maps.php`. Regenerate after structural changes; add business invariants to `SKILL.md`, not here.
+
+## Package wiring
+
+- Root: `plugins/webkul/inventories`
+- Namespace mappings: `Webkul\Inventory\ => src/`, `Webkul\Inventory\Database\Factories\ => database/factories/`, `Webkul\Inventory\Database\Seeders\ => database/seeders/`
+- Laravel providers: `Webkul\Inventory\InventoryServiceProvider`
+- Declared plugin dependencies: `products`
+- Route files: `routes/api.php`
+
+## Persistence
+
+### Tables created
+
+- `inventories_category_routes`
+- `inventories_locations`
+- `inventories_lots`
+- `inventories_move_destinations`
+- `inventories_move_lines`
+- `inventories_moves`
+- `inventories_operation_types`
+- `inventories_operations`
+- `inventories_order_points`
+- `inventories_package_destinations`
+- `inventories_package_levels`
+- `inventories_package_types`
+- `inventories_packages`
+- `inventories_procurement_groups`
+- `inventories_product_quantities`
+- `inventories_product_quantity_relocations`
+- `inventories_product_routes`
+- `inventories_putaway_rule_package_types`
+- `inventories_putaway_rules`
+- `inventories_route_moves`
+- `inventories_route_packagings`
+- `inventories_route_warehouses`
+- `inventories_routes`
+- `inventories_rules`
+- `inventories_scrap_tags`
+- `inventories_scraps`
+- `inventories_storage_categories`
+- `inventories_storage_category_capacities`
+- `inventories_tags`
+- `inventories_warehouse_resupplies`
+- `inventories_warehouses`
+- `purchases_order_line_moves`
+- `purchases_order_operations`
+
+### Existing tables altered
+
+- `inventories_locations`
+- `inventories_moves`
+- `inventories_operations`
+- `inventories_procurement_groups`
+- `inventories_rules`
+- `inventories_warehouses`
+- `products_packagings`
+- `products_products`
+- `purchases_order_lines`
+- `purchases_orders`
+- `sales_order_lines`
+- `sales_orders`
+
+### Models
+
+- `src/Models/Attribute.php`
+- `src/Models/Category.php`
+- `src/Models/Concerns/ChecksCrossCompanyTransfer.php`
+- `src/Models/Delivery.php`
+- `src/Models/Dropship.php`
+- `src/Models/InternalTransfer.php`
+- `src/Models/Location.php`
+- `src/Models/Lot.php`
+- `src/Models/Move.php`
+- `src/Models/MoveLine.php`
+- `src/Models/Operation.php`
+- `src/Models/OperationType.php`
+- `src/Models/OrderPoint.php`
+- `src/Models/Package.php`
+- `src/Models/PackageDestination.php`
+- `src/Models/PackageLevel.php`
+- `src/Models/PackageType.php`
+- `src/Models/Packaging.php`
+- `src/Models/ProcurementGroup.php`
+- `src/Models/Product.php`
+- `src/Models/ProductQuantity.php`
+- `src/Models/ProductQuantityRelocation.php`
+- `src/Models/PutawayRule.php`
+- `src/Models/Receipt.php`
+- `src/Models/Route.php`
+- `src/Models/Rule.php`
+- `src/Models/Scrap.php`
+- `src/Models/StorageCategory.php`
+- `src/Models/StorageCategoryCapacity.php`
+- `src/Models/Tag.php`
+- `src/Models/UOMCategory.php`
+- `src/Models/Warehouse.php`
+
+### Model relationship methods
+
+- `Category::products() -> HasMany`
+- `Category::routes() -> BelongsTo`
+- `Location::children() -> HasMany`
+- `Location::company() -> BelongsTo`
+- `Location::creator() -> BelongsTo`
+- `Location::parent() -> BelongsTo`
+- `Location::putawayRules() -> HasMany`
+- `Location::quantities() -> HasMany`
+- `Location::storageCategory() -> BelongsTo`
+- `Location::warehouse() -> BelongsTo`
+- `Lot::company() -> BelongsTo`
+- `Lot::creator() -> BelongsTo`
+- `Lot::location() -> BelongsTo`
+- `Lot::product() -> BelongsTo`
+- `Lot::quantities() -> HasMany`
+- `Lot::uom() -> BelongsTo`
+- `Move::company() -> BelongsTo`
+- `Move::creator() -> BelongsTo`
+- `Move::destinationLocation() -> BelongsTo`
+- `Move::finalLocation() -> BelongsTo`
+- `Move::lines() -> HasMany`
+- `Move::moveDestinations() -> BelongsTo`
+- `Move::moveOrigins() -> BelongsTo`
+- `Move::operation() -> BelongsTo`
+- `Move::operationType() -> BelongsTo`
+- `Move::originReturnedMove() -> BelongsTo`
+- `Move::packageLevel() -> BelongsTo`
+- `Move::partner() -> BelongsTo`
+- `Move::procurementGroup() -> BelongsTo`
+- `Move::product() -> BelongsTo`
+- `Move::productPackaging() -> BelongsTo`
+- `Move::purchaseOrderLine() -> BelongsTo`
+- `Move::purchaseOrderLines() -> BelongsTo`
+- `Move::restrictPartner() -> BelongsTo`
+- `Move::returnedMoves() -> HasMany`
+- `Move::routes() -> BelongsTo`
+- `Move::rule() -> BelongsTo`
+- `Move::saleOrderLine() -> BelongsTo`
+- `Move::scrap() -> BelongsTo`
+- `Move::sourceLocation() -> BelongsTo`
+- `Move::uom() -> BelongsTo`
+- `Move::warehouse() -> BelongsTo`
+- `MoveLine::company() -> BelongsTo`
+- `MoveLine::creator() -> BelongsTo`
+- `MoveLine::destinationLocation() -> BelongsTo`
+- `MoveLine::lot() -> BelongsTo`
+- `MoveLine::move() -> BelongsTo`
+- `MoveLine::operation() -> BelongsTo`
+- `MoveLine::package() -> BelongsTo`
+- `MoveLine::packageLevel() -> BelongsTo`
+- `MoveLine::partner() -> BelongsTo`
+- `MoveLine::product() -> BelongsTo`
+- `MoveLine::resultPackage() -> BelongsTo`
+- `MoveLine::sourceLocation() -> BelongsTo`
+- `MoveLine::uom() -> BelongsTo`
+- `Operation::backOrderOf() -> BelongsTo`
+- `Operation::company() -> BelongsTo`
+- `Operation::creator() -> BelongsTo`
+- `Operation::destinationLocation() -> BelongsTo`
+- `Operation::moveLines() -> HasMany`
+- `Operation::moves() -> HasMany`
+- `Operation::operationType() -> BelongsTo`
+- `Operation::owner() -> BelongsTo`
+- `Operation::packageLevels() -> HasMany`
+- `Operation::packages() -> HasMany`
+- `Operation::partner() -> BelongsTo`
+- `Operation::procurementGroup() -> BelongsTo`
+- `Operation::purchaseOrders() -> BelongsTo`
+- `Operation::return() -> BelongsTo`
+- `Operation::returnOf() -> BelongsTo`
+- `Operation::returns() -> HasMany`
+- `Operation::saleOrder() -> BelongsTo`
+- `Operation::sourceLocation() -> BelongsTo`
+- `Operation::user() -> BelongsTo`
+- `OperationType::company() -> BelongsTo`
+- `OperationType::creator() -> BelongsTo`
+- `OperationType::destinationLocation() -> BelongsTo`
+- `OperationType::moves() -> HasMany`
+- `OperationType::returnOperationType() -> BelongsTo`
+- `OperationType::sourceLocation() -> BelongsTo`
+- `OperationType::storageCategory() -> BelongsTo`
+- `OperationType::storageCategoryCapacities() -> BelongsTo`
+- `OperationType::warehouse() -> BelongsTo`
+- `OrderPoint::company() -> BelongsTo`
+- `OrderPoint::creator() -> BelongsTo`
+- `OrderPoint::product() -> BelongsTo`
+- `OrderPoint::productCategory() -> BelongsTo`
+- `OrderPoint::route() -> BelongsTo`
+- `OrderPoint::warehouse() -> BelongsTo`
+- `Package::company() -> BelongsTo`
+- `Package::creator() -> BelongsTo`
+- `Package::location() -> BelongsTo`
+- `Package::moveLines() -> HasMany`
+- `Package::moves() -> HasMany`
+- `Package::operations() -> HasMany`
+- `Package::packageType() -> BelongsTo`
+- `Package::quantities() -> HasMany`
+- `PackageDestination::creator() -> BelongsTo`
+- `PackageDestination::destinationLocation() -> BelongsTo`
+- `PackageDestination::operation() -> BelongsTo`
+- `PackageLevel::company() -> BelongsTo`
+- `PackageLevel::creator() -> BelongsTo`
+- `PackageLevel::destinationLocation() -> BelongsTo`
+- `PackageLevel::moveLines() -> HasMany`
+- `PackageLevel::operation() -> BelongsTo`
+- `PackageLevel::package() -> BelongsTo`
+- `PackageType::company() -> BelongsTo`
+- `PackageType::creator() -> BelongsTo`
+- `Packaging::packageType() -> BelongsTo`
+- `Packaging::routes() -> BelongsTo`
+- `ProcurementGroup::creator() -> BelongsTo`
+- `ProcurementGroup::partner() -> BelongsTo`
+- `ProcurementGroup::saleOrder() -> BelongsTo`
+- `Product::category() -> BelongsTo`
+- `Product::moveLines() -> HasMany`
+- `Product::moves() -> HasMany`
+- `Product::orderPoints() -> HasMany`
+- `Product::quantities() -> HasMany`
+- `Product::responsible() -> BelongsTo`
+- `Product::routes() -> BelongsTo`
+- `Product::storageCategoryCapacities() -> BelongsTo`
+- `Product::variants() -> HasMany`
+- `ProductQuantity::company() -> BelongsTo`
+- `ProductQuantity::creator() -> BelongsTo`
+- `ProductQuantity::location() -> BelongsTo`
+- `ProductQuantity::lot() -> BelongsTo`
+- `ProductQuantity::package() -> BelongsTo`
+- `ProductQuantity::partner() -> BelongsTo`
+- `ProductQuantity::product() -> BelongsTo`
+- `ProductQuantity::storageCategory() -> BelongsTo`
+- `ProductQuantity::user() -> BelongsTo`
+- `ProductQuantityRelocation::creator() -> BelongsTo`
+- `ProductQuantityRelocation::destinationLocation() -> BelongsTo`
+- `ProductQuantityRelocation::destinationPackage() -> BelongsTo`
+- `PutawayRule::category() -> BelongsTo`
+- `PutawayRule::company() -> BelongsTo`
+- `PutawayRule::creator() -> BelongsTo`
+- `PutawayRule::inLocation() -> BelongsTo`
+- `PutawayRule::outLocation() -> BelongsTo`
+- `PutawayRule::packageTypes() -> BelongsTo`
+- `PutawayRule::product() -> BelongsTo`
+- `PutawayRule::storageCategory() -> BelongsTo`
+- `Route::company() -> BelongsTo`
+- `Route::creator() -> BelongsTo`
+- `Route::packagings() -> BelongsTo`
+- `Route::rules() -> HasMany`
+- `Route::suppliedWarehouse() -> BelongsTo`
+- `Route::supplierWarehouse() -> BelongsTo`
+- `Route::warehouses() -> BelongsTo`
+- `Rule::company() -> BelongsTo`
+- `Rule::creator() -> BelongsTo`
+- `Rule::destinationLocation() -> BelongsTo`
+- `Rule::operationType() -> BelongsTo`
+- `Rule::partnerAddress() -> BelongsTo`
+- `Rule::procurementGroup() -> BelongsTo`
+- `Rule::propagateWarehouse() -> BelongsTo`
+- `Rule::route() -> BelongsTo`
+- `Rule::sourceLocation() -> BelongsTo`
+- `Rule::warehouse() -> BelongsTo`
+- `Scrap::company() -> BelongsTo`
+- `Scrap::creator() -> BelongsTo`
+- `Scrap::destinationLocation() -> BelongsTo`
+- `Scrap::lot() -> BelongsTo`
+- `Scrap::moveLines() -> HasMany`
+- `Scrap::moves() -> HasMany`
+- `Scrap::operation() -> BelongsTo`
+- `Scrap::package() -> BelongsTo`
+- `Scrap::partner() -> BelongsTo`
+- `Scrap::product() -> BelongsTo`
+- `Scrap::sourceLocation() -> BelongsTo`
+- `Scrap::tags() -> BelongsTo`
+- `Scrap::uom() -> BelongsTo`
+- `StorageCategory::company() -> BelongsTo`
+- `StorageCategory::creator() -> BelongsTo`
+- `StorageCategory::locations() -> HasMany`
+- `StorageCategory::storageCategoryCapacities() -> HasMany`
+- `StorageCategory::storageCategoryCapacitiesByPackageType() -> HasMany`
+- `StorageCategory::storageCategoryCapacitiesByProduct() -> HasMany`
+- `StorageCategoryCapacity::creator() -> BelongsTo`
+- `StorageCategoryCapacity::packageType() -> BelongsTo`
+- `StorageCategoryCapacity::product() -> BelongsTo`
+- `StorageCategoryCapacity::storageCategory() -> BelongsTo`
+- `Tag::creator() -> BelongsTo`
+- `Warehouse::buyPull() -> BelongsTo`
+- `Warehouse::company() -> BelongsTo`
+- `Warehouse::creator() -> BelongsTo`
+- `Warehouse::crossdockRoute() -> BelongsTo`
+- `Warehouse::deliveryRoute() -> BelongsTo`
+- `Warehouse::inType() -> BelongsTo`
+- `Warehouse::inputStockLocation() -> BelongsTo`
+- `Warehouse::internalType() -> BelongsTo`
+- `Warehouse::locations() -> HasMany`
+- `Warehouse::lotStockLocation() -> BelongsTo`
+- `Warehouse::mtoPull() -> BelongsTo`
+- `Warehouse::operationTypes() -> HasMany`
+- `Warehouse::outType() -> BelongsTo`
+- `Warehouse::outputStockLocation() -> BelongsTo`
+- `Warehouse::packStockLocation() -> BelongsTo`
+- `Warehouse::packType() -> BelongsTo`
+- `Warehouse::partnerAddress() -> BelongsTo`
+- `Warehouse::pickType() -> BelongsTo`
+- `Warehouse::qcStockLocation() -> BelongsTo`
+- `Warehouse::qcType() -> BelongsTo`
+- `Warehouse::receptionRoute() -> BelongsTo`
+- `Warehouse::routes() -> BelongsTo`
+- `Warehouse::storeType() -> BelongsTo`
+- `Warehouse::suppliedWarehouses() -> BelongsTo`
+- `Warehouse::supplierWarehouses() -> BelongsTo`
+- `Warehouse::viewLocation() -> BelongsTo`
+- `Warehouse::xdockType() -> BelongsTo`
+
+## Application entry points
+
+### Actions
+
+- None found
+
+### Services
+
+- `src/Services/BackorderCreator.php`
+- `src/Services/CompanyLocationProvisioner.php`
+- `src/Services/MoveCanceller.php`
+- `src/Services/MoveCompleter.php`
+- `src/Services/MoveConfirmer.php`
+- `src/Services/MoveMerger.php`
+- `src/Services/MoveReserver.php`
+- `src/Services/MoveStateResolver.php`
+- `src/Services/OperationAssembler.php`
+- `src/Services/PackageLevelSynchronizer.php`
+- `src/Services/ProcurementRunner.php`
+- `src/Services/PushRuleRunner.php`
+- `src/Services/PutawayPlanner.php`
+- `src/Services/RuleResolver.php`
+- `src/Services/TransferValidator.php`
+- `src/Services/TransferWorkflow.php`
+
+### Enums
+
+- `src/Enums/AllowNewProduct.php`
+- `src/Enums/CreateBackorder.php`
+- `src/Enums/DeliveryStep.php`
+- `src/Enums/GroupPropagation.php`
+- `src/Enums/LocationType.php`
+- `src/Enums/ManufactureStep.php`
+- `src/Enums/MoveState.php`
+- `src/Enums/MoveType.php`
+- `src/Enums/OperationState.php`
+- `src/Enums/OperationType.php`
+- `src/Enums/OrderPointTrigger.php`
+- `src/Enums/PackageUse.php`
+- `src/Enums/ProcureMethod.php`
+- `src/Enums/ProductTracking.php`
+- `src/Enums/ReceptionStep.php`
+- `src/Enums/ReservationMethod.php`
+- `src/Enums/RuleAction.php`
+- `src/Enums/RuleAuto.php`
+- `src/Enums/ScrapState.php`
+- `src/Enums/SubLocation.php`
+
+### Jobs
+
+- None found
+
+### Events and listeners
+
+- `src/Events/OperationAssigned.php`
+- `src/Events/OperationBackOrdered.php`
+- `src/Events/OperationCanceled.php`
+- `src/Events/OperationConfirmed.php`
+- `src/Events/OperationDone.php`
+- `src/Events/OperationReturned.php`
+
+### Controllers
+
+- `src/Http/Controllers/API/V1/Controller.php`
+- `src/Http/Controllers/API/V1/DeliveryController.php`
+- `src/Http/Controllers/API/V1/DropshipController.php`
+- `src/Http/Controllers/API/V1/InternalTransferController.php`
+- `src/Http/Controllers/API/V1/LocationController.php`
+- `src/Http/Controllers/API/V1/LotController.php`
+- `src/Http/Controllers/API/V1/MoveController.php`
+- `src/Http/Controllers/API/V1/OperationController.php`
+- `src/Http/Controllers/API/V1/OperationTypeController.php`
+- `src/Http/Controllers/API/V1/PackageController.php`
+- `src/Http/Controllers/API/V1/PackageTypeController.php`
+- `src/Http/Controllers/API/V1/ProductController.php`
+- `src/Http/Controllers/API/V1/QuantityController.php`
+- `src/Http/Controllers/API/V1/ReceiptController.php`
+- `src/Http/Controllers/API/V1/RouteController.php`
+- `src/Http/Controllers/API/V1/RuleController.php`
+- `src/Http/Controllers/API/V1/ScrapController.php`
+- `src/Http/Controllers/API/V1/StorageCategoryController.php`
+- `src/Http/Controllers/API/V1/TagController.php`
+- `src/Http/Controllers/API/V1/WarehouseController.php`
+
+### Form requests
+
+- `src/Http/Requests/LocationRequest.php`
+- `src/Http/Requests/LotRequest.php`
+- `src/Http/Requests/OperationRequest.php`
+- `src/Http/Requests/OperationTypeRequest.php`
+- `src/Http/Requests/PackageRequest.php`
+- `src/Http/Requests/PackageTypeRequest.php`
+- `src/Http/Requests/ProductQuantityCountRequest.php`
+- `src/Http/Requests/ProductQuantityRequest.php`
+- `src/Http/Requests/ProductRequest.php`
+- `src/Http/Requests/RouteRequest.php`
+- `src/Http/Requests/RuleRequest.php`
+- `src/Http/Requests/ScrapRequest.php`
+- `src/Http/Requests/StorageCategoryRequest.php`
+- `src/Http/Requests/TagRequest.php`
+- `src/Http/Requests/WarehouseRequest.php`
+
+### API resources
+
+- `src/Http/Resources/V1/DeliveryResource.php`
+- `src/Http/Resources/V1/DropshipResource.php`
+- `src/Http/Resources/V1/InternalTransferResource.php`
+- `src/Http/Resources/V1/LocationResource.php`
+- `src/Http/Resources/V1/LotResource.php`
+- `src/Http/Resources/V1/MoveLineResource.php`
+- `src/Http/Resources/V1/MoveResource.php`
+- `src/Http/Resources/V1/OperationResource.php`
+- `src/Http/Resources/V1/OperationTypeResource.php`
+- `src/Http/Resources/V1/PackageResource.php`
+- `src/Http/Resources/V1/PackageTypeResource.php`
+- `src/Http/Resources/V1/ProductQuantityResource.php`
+- `src/Http/Resources/V1/ProductResource.php`
+- `src/Http/Resources/V1/ReceiptResource.php`
+- `src/Http/Resources/V1/RouteResource.php`
+- `src/Http/Resources/V1/RuleResource.php`
+- `src/Http/Resources/V1/ScrapResource.php`
+- `src/Http/Resources/V1/StorageCategoryResource.php`
+- `src/Http/Resources/V1/TagResource.php`
+- `src/Http/Resources/V1/WarehouseResource.php`
+
+### Policies
+
+- `src/Policies/AttributePolicy.php`
+- `src/Policies/CategoryPolicy.php`
+- `src/Policies/DeliveryPolicy.php`
+- `src/Policies/DropshipPolicy.php`
+- `src/Policies/InternalTransferPolicy.php`
+- `src/Policies/LocationPolicy.php`
+- `src/Policies/LotPolicy.php`
+- `src/Policies/MoveLinePolicy.php`
+- `src/Policies/OperationTypePolicy.php`
+- `src/Policies/OrderPointPolicy.php`
+- `src/Policies/PackagePolicy.php`
+- `src/Policies/PackageTypePolicy.php`
+- `src/Policies/PackagingPolicy.php`
+- `src/Policies/ProductPolicy.php`
+- `src/Policies/ProductQuantityPolicy.php`
+- `src/Policies/PutawayRulePolicy.php`
+- `src/Policies/ReceiptPolicy.php`
+- `src/Policies/RoutePolicy.php`
+- `src/Policies/RulePolicy.php`
+- `src/Policies/ScrapPolicy.php`
+- `src/Policies/StorageCategoryPolicy.php`
+- `src/Policies/TagPolicy.php`
+- `src/Policies/UOMCategoryPolicy.php`
+- `src/Policies/WarehousePolicy.php`
+
+## Filament surface
+
+- `src/Filament/Clusters/Configurations.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Pages/CreateLocation.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Pages/EditLocation.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Pages/ListLocations.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Pages/ViewLocation.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Schemas/LocationForm.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Schemas/LocationInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/LocationResource/Tables/LocationsTable.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Pages/CreateOperationType.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Pages/EditOperationType.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Pages/ListOperationTypes.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Pages/ViewOperationType.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Schemas/OperationTypeForm.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Schemas/OperationTypeInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/OperationTypeResource/Tables/OperationTypesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Pages/CreatePackageType.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Pages/EditPackageType.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Pages/ListPackageTypes.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Pages/ViewPackageType.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Schemas/PackageTypeForm.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Schemas/PackageTypeInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/PackageTypeResource/Tables/PackageTypesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/PackagingResource.php`
+- `src/Filament/Clusters/Configurations/Resources/PackagingResource/Pages/ManagePackagings.php`
+- `src/Filament/Clusters/Configurations/Resources/PackagingResource/Schemas/PackagingForm.php`
+- `src/Filament/Clusters/Configurations/Resources/PackagingResource/Schemas/PackagingInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/PackagingResource/Tables/PackagingsTable.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductAttributeResource.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductAttributeResource/Pages/CreateProductAttribute.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductAttributeResource/Pages/EditProductAttribute.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductAttributeResource/Pages/ListProductAttributes.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductAttributeResource/Pages/ViewProductAttribute.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Pages/CreateProductCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Pages/EditProductCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Pages/ListProductCategories.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Pages/ManageProducts.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Pages/ViewProductCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Schemas/ProductCategoryForm.php`
+- `src/Filament/Clusters/Configurations/Resources/ProductCategoryResource/Schemas/ProductCategoryInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/PutawayRuleResource.php`
+- `src/Filament/Clusters/Configurations/Resources/PutawayRuleResource/Pages/ManagePutawayRules.php`
+- `src/Filament/Clusters/Configurations/Resources/PutawayRuleResource/Schemas/PutawayRuleForm.php`
+- `src/Filament/Clusters/Configurations/Resources/PutawayRuleResource/Tables/PutawayRulesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Pages/CreateRoute.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Pages/EditRoute.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Pages/ListRoutes.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Pages/ManageRules.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Pages/ViewRoute.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/RelationManagers/RulesRelationManager.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Schemas/RouteForm.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Schemas/RouteInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/RouteResource/Tables/RoutesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Pages/CreateRule.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Pages/EditRule.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Pages/ListRules.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Pages/ViewRule.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Schemas/RuleForm.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Schemas/RuleInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/RuleResource/Tables/RulesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/CreateStorageCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/EditStorageCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/ListStorageCategories.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/ManageCapacityByPackages.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/ManageCapacityByProducts.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/ManageLocations.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Pages/ViewStorageCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/RelationManagers/CapacityByPackagesRelationManager.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/RelationManagers/CapacityByProductsRelationManager.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Schemas/StorageCategoryForm.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Schemas/StorageCategoryInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/StorageCategoryResource/Tables/StorageCategoriesTable.php`
+- `src/Filament/Clusters/Configurations/Resources/UOMCategoryResource.php`
+- `src/Filament/Clusters/Configurations/Resources/UOMCategoryResource/Pages/CreateUOMCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/UOMCategoryResource/Pages/EditUOMCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/UOMCategoryResource/Pages/ListUOMCategories.php`
+- `src/Filament/Clusters/Configurations/Resources/UOMCategoryResource/Pages/ViewUOMCategory.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Pages/CreateWarehouse.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Pages/EditWarehouse.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Pages/ListWarehouses.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Pages/ManageRoutes.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Pages/ViewWarehouse.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Schemas/WarehouseForm.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Schemas/WarehouseInfolist.php`
+- `src/Filament/Clusters/Configurations/Resources/WarehouseResource/Tables/WarehousesTable.php`
+- `src/Filament/Clusters/Operations.php`
+- `src/Filament/Clusters/Operations/Actions/CancelAction.php`
+- `src/Filament/Clusters/Operations/Actions/CheckAvailabilityAction.php`
+- `src/Filament/Clusters/Operations/Actions/NextTransferAction.php`
+- `src/Filament/Clusters/Operations/Actions/Print/DeliverySlipAction.php`
+- `src/Filament/Clusters/Operations/Actions/Print/LabelsAction.php`
+- `src/Filament/Clusters/Operations/Actions/Print/PackageAction.php`
+- `src/Filament/Clusters/Operations/Actions/Print/PickingOperationAction.php`
+- `src/Filament/Clusters/Operations/Actions/Print/ReturnSlipAction.php`
+- `src/Filament/Clusters/Operations/Actions/ReturnAction.php`
+- `src/Filament/Clusters/Operations/Actions/TodoAction.php`
+- `src/Filament/Clusters/Operations/Actions/ValidateAction.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Pages/CreateDelivery.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Pages/EditDelivery.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Pages/ListDeliveries.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Pages/ViewDelivery.php`
+- `src/Filament/Clusters/Operations/Resources/DeliveryResource/Tables/DeliveriesTable.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Pages/CreateDropship.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Pages/EditDropship.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Pages/ListDropships.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Pages/ViewDropship.php`
+- `src/Filament/Clusters/Operations/Resources/DropshipResource/Tables/DropshipsTable.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Pages/CreateInternal.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Pages/EditInternal.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Pages/ListInternals.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Pages/ViewInternal.php`
+- `src/Filament/Clusters/Operations/Resources/InternalResource/Tables/InternalsTable.php`
+- `src/Filament/Clusters/Operations/Resources/OperationResource.php`
+- `src/Filament/Clusters/Operations/Resources/OperationResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/OperationResource/Schemas/OperationForm.php`
+- `src/Filament/Clusters/Operations/Resources/OperationResource/Schemas/OperationInfolist.php`
+- `src/Filament/Clusters/Operations/Resources/OperationResource/Tables/OperationsTable.php`
+- `src/Filament/Clusters/Operations/Resources/QuantityResource.php`
+- `src/Filament/Clusters/Operations/Resources/QuantityResource/Pages/ManageQuantities.php`
+- `src/Filament/Clusters/Operations/Resources/QuantityResource/Schemas/QuantityForm.php`
+- `src/Filament/Clusters/Operations/Resources/QuantityResource/Tables/QuantitiesTable.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Pages/CreateReceipt.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Pages/EditReceipt.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Pages/ListReceipts.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Pages/ViewReceipt.php`
+- `src/Filament/Clusters/Operations/Resources/ReceiptResource/Tables/ReceiptsTable.php`
+- `src/Filament/Clusters/Operations/Resources/ReplenishmentResource.php`
+- `src/Filament/Clusters/Operations/Resources/ReplenishmentResource/Pages/ManageReplenishment.php`
+- `src/Filament/Clusters/Operations/Resources/ReplenishmentResource/Schemas/ReplenishmentForm.php`
+- `src/Filament/Clusters/Operations/Resources/ReplenishmentResource/Tables/ReplenishmentsTable.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Pages/CreateScrap.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Pages/EditScrap.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Pages/ListScraps.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Pages/ViewScrap.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Schemas/ScrapForm.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Schemas/ScrapInfolist.php`
+- `src/Filament/Clusters/Operations/Resources/ScrapResource/Tables/ScrapsTable.php`
+- `src/Filament/Clusters/PluginSettings.php`
+- `src/Filament/Clusters/Products.php`
+- `src/Filament/Clusters/Products/Resources/LotResource.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Pages/CreateLot.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Pages/EditLot.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Pages/ListLots.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Pages/ManageQuantities.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Pages/ViewLot.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Schemas/LotForm.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Schemas/LotInfolist.php`
+- `src/Filament/Clusters/Products/Resources/LotResource/Tables/LotsTable.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/CreatePackage.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/EditPackage.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/ListPackages.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/ManageOperations.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/ManageProducts.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Pages/ViewPackage.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/RelationManagers/ProductsRelationManager.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Schemas/PackageForm.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Schemas/PackageInfolist.php`
+- `src/Filament/Clusters/Products/Resources/PackageResource/Tables/PackagesTable.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Actions/UpdateQuantityAction.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/CreateProduct.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/EditProduct.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ListProducts.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageAttributes.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageBillsOfMaterials.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageQuantities.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageVariants.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ManageVendors.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Pages/ViewProduct.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Schemas/InventoryProductSchema.php`
+- `src/Filament/Clusters/Products/Resources/ProductResource/Support/QuantityResolver.php`
+- `src/Filament/Clusters/Reporting.php`
+- `src/Filament/Clusters/Reporting/Resources/MoveResource.php`
+- `src/Filament/Clusters/Reporting/Resources/MoveResource/Pages/ManageMoves.php`
+- `src/Filament/Clusters/Reporting/Resources/MoveResource/Tables/MovesTable.php`
+- `src/Filament/Clusters/Reporting/Resources/QuantityResource.php`
+- `src/Filament/Clusters/Reporting/Resources/QuantityResource/Pages/ManageQuantities.php`
+- `src/Filament/Clusters/Reporting/Resources/QuantityResource/Schemas/QuantityForm.php`
+- `src/Filament/Clusters/Reporting/Resources/QuantityResource/Tables/QuantitiesTable.php`
+- `src/Filament/Clusters/Settings/Pages/ManageLogistics.php`
+- `src/Filament/Clusters/Settings/Pages/ManageOperations.php`
+- `src/Filament/Clusters/Settings/Pages/ManageProducts.php`
+- `src/Filament/Clusters/Settings/Pages/ManageTraceability.php`
+- `src/Filament/Clusters/Settings/Pages/ManageWarehouses.php`
+- `src/Filament/Pages/Overview.php`
+- `src/Filament/Pages/Settings/ManageLogistics.php`
+- `src/Filament/Pages/Settings/ManageOperations.php`
+- `src/Filament/Pages/Settings/ManageProducts.php`
+- `src/Filament/Pages/Settings/ManageTraceability.php`
+- `src/Filament/Pages/Settings/ManageWarehouses.php`
+- `src/Filament/Widgets/OperationTypeCardWidget.php`
+- `src/Filament/Widgets/OperationTypeOverviewWidget.php`
+
+## Cross-plugin namespaces imported
+
+- `Chatter`
+- `Field`
+- `Manufacturing`
+- `Partner`
+- `PluginManager`
+- `Product`
+- `Purchase`
+- `Sale`
+- `Security`
+- `Support`
+- `TableViews`
+
+## Existing tests
+
+- `tests/Feature/API/V1/DeliveryTest.php`
+- `tests/Feature/API/V1/DropshipTest.php`
+- `tests/Feature/API/V1/InternalTransferTest.php`
+- `tests/Feature/API/V1/LocationTest.php`
+- `tests/Feature/API/V1/LotTest.php`
+- `tests/Feature/API/V1/MoveTest.php`
+- `tests/Feature/API/V1/OperationTypeTest.php`
+- `tests/Feature/API/V1/PackageTest.php`
+- `tests/Feature/API/V1/PackageTypeTest.php`
+- `tests/Feature/API/V1/ProductTest.php`
+- `tests/Feature/API/V1/QuantityTest.php`
+- `tests/Feature/API/V1/ReceiptTest.php`
+- `tests/Feature/API/V1/RouteTest.php`
+- `tests/Feature/API/V1/RuleTest.php`
+- `tests/Feature/API/V1/ScrapTest.php`
+- `tests/Feature/API/V1/StorageCategoryTest.php`
+- `tests/Feature/API/V1/TagTest.php`
+- `tests/Feature/API/V1/WarehouseTest.php`
+- `tests/Feature/Filament/DeliveryResourceTest.php`
+- `tests/Feature/Filament/DropshipResourceTest.php`
+- `tests/Feature/Filament/InternalResourceTest.php`
+- `tests/Feature/Filament/QuantityResourceTest.php`
+- `tests/Feature/Filament/ReceiptResourceTest.php`
+- `tests/Feature/Filament/ResourceGlobalSearchSmokeTest.php`
+- `tests/Feature/Workflows/CompanyIsolationTest.php`
+- `tests/Feature/Workflows/CompanyScopingInvariantsTest.php`
+- `tests/Feature/Workflows/DropshipTest.php`
+- `tests/Feature/Workflows/ForecastAvailabilityTest.php`
+- `tests/Feature/Workflows/InternalTransferTest.php`
+- `tests/Feature/Workflows/OneStepDeliveryTest.php`
+- `tests/Feature/Workflows/OneStepReceiptTest.php`
+- `tests/Feature/Workflows/OperationChangeTest.php`
+- `tests/Feature/Workflows/QuantityTest.php`
+- `tests/Feature/Workflows/ReplicationTest.php`
+- `tests/Feature/Workflows/ScrapTest.php`
+- `tests/Feature/Workflows/ThreeStepDeliveryTest.php`
+- `tests/Feature/Workflows/ThreeStepReceiptTest.php`
+- `tests/Feature/Workflows/TwoStepDeliveryTest.php`
+- `tests/Feature/Workflows/TwoStepReceiptTest.php`
+- `tests/Feature/Workflows/WarehouseTest.php`
+- `tests/Helpers/InventoryHelper.php`

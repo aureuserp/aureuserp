@@ -15,6 +15,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Illuminate\Support\Collection;
+use Webkul\Field\Filament\Resources\FieldResource\Schemas\FieldForm;
 use Webkul\Field\Models\Field;
 
 class CustomFields extends Component
@@ -69,7 +70,7 @@ class CustomFields extends Component
 
     protected function getFields(): Collection
     {
-        $query = Field::query()
+        $query = Field::query()->where('is_visible', true)
             ->whereIn('customizable_type', Field::customizableTypes($this->getResourceClass()::getModel()));
 
         if (! empty($this->include)) {
@@ -105,17 +106,21 @@ class CustomFields extends Component
 
         if (! empty($field->form_settings['validations'])) {
             foreach ($field->form_settings['validations'] as $validation) {
-                $this->applyValidation($component, $validation);
+                if (isset(FieldForm::getTypeFormValidations($field->type)[$validation['validation'] ?? ''])) {
+                    $this->applyValidation($component, $validation);
+                }
             }
         }
 
         if (! empty($field->form_settings['settings'])) {
             foreach ($field->form_settings['settings'] as $setting) {
-                $this->applySetting($component, $setting);
+                if (isset(FieldForm::getTypeFormSettings($field->type)[$setting['setting'] ?? ''])) {
+                    $this->applySetting($component, $setting);
+                }
             }
         }
 
-        if ($field->type == 'text' && $field->input_type != 'text') {
+        if ($field->type === 'text' && in_array($field->input_type, ['numeric', 'integer', 'email', 'url', 'password', 'tel'], true)) {
             $component->{$field->input_type}();
         }
 

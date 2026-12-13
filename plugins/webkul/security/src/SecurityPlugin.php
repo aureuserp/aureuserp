@@ -4,6 +4,7 @@ namespace Webkul\Security;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Illuminate\Support\Facades\Schema;
 use Webkul\Security\Settings\UserSettings;
 
 class SecurityPlugin implements Plugin
@@ -41,11 +42,16 @@ class SecurityPlugin implements Plugin
                     );
             });
 
-        if (
-            ! app()->runningInConsole() &&
-            ! settings(UserSettings::class)?->enable_reset_password
-        ) {
-            $panel->passwordReset(false);
+        try {
+            if (
+                ! app()->runningInConsole() &&
+                Schema::hasTable('settings') &&
+                ! settings(UserSettings::class)?->enable_reset_password
+            ) {
+                $panel->passwordReset(false);
+            }
+        } catch (\Throwable) {
+            //
         }
     }
 

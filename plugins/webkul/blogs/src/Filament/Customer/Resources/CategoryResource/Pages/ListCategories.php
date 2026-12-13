@@ -35,10 +35,10 @@ class ListCategories extends ListRecords
     protected function getPosts(): Paginator
     {
         $query = Post::with(['category', 'creator', 'tags'])
-            ->where('is_published', true);
+            ->publishedFor(app()->getLocale());
 
         if (request()->has('search') && $search = request()->input('search')) {
-            $locales = array_unique([app()->getLocale(), config('app.fallback_locale', 'en')]);
+            $locales = [app()->getLocale()];
 
             $query->where(function (Builder $query) use ($search, $locales) {
                 foreach ($locales as $locale) {

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Employee\Models\Department;
@@ -209,34 +210,79 @@ class Applicant extends Model
         }
     }
 
-    public function createEmployee(): ?Employee
+    public function createEmployee(): Employee
     {
-        if (! $this->candidate?->partner_id) {
-            return null;
-        }
+        return $this->getConnection()->transaction(function (): Employee {
+            $application = static::query()->lockForUpdate()->findOrFail($this->getKey());
+            $actor = Auth::user();
+            abort_unless($actor instanceof User && $actor->can('update', $application), 403);
+            $candidate = $application->candidate()->lockForUpdate()->firstOrFail();
+            abort_unless($actor->can('view', $candidate), 403);
 
-        if ($this->candidate->employee_id) {
-            return $this->candidate->employee;
-        }
+            if ($candidate->employee_id) {
+                $employee = $candidate->employee()->firstOrFail();
+                abort_unless($actor->can('view', $employee) && (int) $employee->company_id === (int) $application->company_id, 403);
 
-        $employee = Employee::create([
-            'name'          => $this->candidate->name,
-            'user_id'       => $this->candidate->user_id,
-            'job_id'        => $this->job_id,
-            'department_id' => $this->department_id,
-            'company_id'    => $this->company_id,
-            'partner_id'    => $this->candidate->partner_id,
-            'company_id'    => $this->candidate->company_id,
-            'work_email'    => $this->candidate->email_from,
-            'mobile_phone'  => $this->candidate->phone,
-            'is_active'     => true,
-        ]);
+                return $employee;
+            }
 
-        $this->candidate()->update([
-            'employee_id' => $employee->id,
-        ]);
+            abort_unless($actor->can('create', Employee::class), 403);
+            $job = $application->job()->lockForUpdate()->first();
+            if (! $job?->is_active || ! $application->company_id || ! $candidate->partner_id || ! $candidate->is_active
+                || $candidate->hired_applicant_id || $application->application_status !== ApplicationStatus::HIRED
+                || ! $application->stage?->hired_stage
+                || (int) $candidate->company_id !== (int) $application->company_id
+                || (int) $job->company_id !== (int) $application->company_id
+                || ($application->department_id && $job->department_id && $application->department_id !== $job->department_id)) {
+                throw ValidationException::withMessages(['job_id' => __('recruitments::handoff.invalid')]);
+            }
 
-        return $employee;
+            $partner = $candidate->partner()->lockForUpdate()->firstOrFail();
+            if ($partner->user_id || Employee::withoutGlobalScopes()->where('partner_id', $partner->id)->exists()) {
+                throw ValidationException::withMessages(['candidate_id' => __('recruitments::handoff.linked')]);
+            }
+
+            $employee = Employee::create([
+                'name'          => $candidate->name,
+                'job_id'        => $job->id,
+                'department_id' => $job->department_id ?? $application->department_id,
+                'company_id'    => $application->company_id,
+                'partner_id'    => $candidate->partner_id,
+                'work_email'    => $candidate->email_from,
+                'mobile_phone'  => $candidate->phone,
+                'is_active'     => true,
+                'creator_id'    => $actor->id,
+            ]);
+
+            $candidate->forceFill([
+                'employee_id'        => $employee->id,
+                'hired_applicant_id' => $application->id,
+                'hired_by'           => $actor->id,
+                'converted_at'       => now(),
+            ])->saveQuietly();
+
+            return $employee;
+        }, 3);
+    }
+
+    public function approveLogin(): void
+    {
+        $this->getConnection()->transaction(function (): void {
+            $application = static::query()->lockForUpdate()->findOrFail($this->getKey());
+            $candidate = $application->candidate()->lockForUpdate()->firstOrFail();
+            $employee = $candidate->employee()->lockForUpdate()->firstOrFail();
+            $actor = Auth::user();
+            abort_unless($actor instanceof User && $actor->can('update', $application)
+                && $actor->can('update', $employee) && $actor->can('create', User::class)
+                && (int) $candidate->hired_applicant_id === (int) $application->id
+                && (int) $candidate->hired_by !== (int) $actor->id
+                && (int) $application->company_id === (int) $employee->company_id
+                && $application->application_status === ApplicationStatus::HIRED && $employee->is_active, 403);
+
+            if (! $candidate->login_approved_at) {
+                $candidate->forceFill(['login_approved_by' => $actor->id, 'login_approved_at' => now()])->saveQuietly();
+            }
+        }, 3);
     }
 
     public function handleApplicationCreation(): void
@@ -290,6 +336,21 @@ class Applicant extends Model
     protected static function boot()
     {
         parent::boot();
+
+        static::saving(function (self $application): void {
+            if ($application->exists && $application->isDirty(['job_id', 'company_id', 'candidate_id', 'date_closed', 'refuse_reason_id', 'is_active', 'stage_id'])
+                && Candidate::withoutGlobalScopes()->where('hired_applicant_id', $application->id)->exists()) {
+                throw ValidationException::withMessages(['stage_id' => __('recruitments::handoff.converted')]);
+            }
+
+            if ($application->job_id && $application->isDirty(['job_id', 'company_id', 'candidate_id'])) {
+                $application->company_id ??= current_company_id();
+                if (! $application->job()->where('company_id', $application->company_id)->exists()
+                    || ! $application->candidate()->where('company_id', $application->company_id)->exists()) {
+                    throw ValidationException::withMessages(['job_id' => __('recruitments::handoff.invalid')]);
+                }
+            }
+        });
 
         static::creating(function ($applicant) {
             $applicant->handleApplicationCreation();

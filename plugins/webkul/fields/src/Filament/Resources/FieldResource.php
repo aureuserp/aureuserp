@@ -65,9 +65,9 @@ class FieldResource extends Resource
 
     public static function customizableResources(): array
     {
-        static $resources = null;
+        static $resources = [];
 
-        return $resources ??= collect(static::adminPanelResources())
+        return $resources[tenant('id') ?? 'central'] ??= collect(static::adminPanelResources())
             ->filter(fn ($resource) => static::isCustomizableResource($resource))
             ->values()
             ->all();
@@ -88,9 +88,9 @@ class FieldResource extends Resource
 
     protected static function disabledPluginDirectories(): array
     {
-        static $directories = null;
+        static $directories = [];
 
-        return $directories ??= DB::table('plugins')
+        return $directories[tenant('id') ?? 'central'] ??= DB::table('plugins')
             ->where(fn ($query) => $query->where('is_installed', false)->orWhere('is_active', false))
             ->pluck('name')
             ->all();
@@ -103,7 +103,7 @@ class FieldResource extends Resource
         if (! array_key_exists($resource, $cache)) {
             $file = (string) (new \ReflectionClass($resource))->getFileName();
 
-            $cache[$resource] = preg_match('#/plugins/webkul/([^/]+)/#', $file, $matches) ? $matches[1] : '';
+            $cache[$resource] = preg_match('#/plugins/webkul/([^/]+)/#', str_replace('\\', '/', $file), $matches) ? $matches[1] : '';
         }
 
         return $cache[$resource];

@@ -4,7 +4,7 @@ namespace Webkul\RestaurantKds;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use Webkul\PluginManager\Package;
+use Webkul\RestaurantKds\Filament\Resources\StationResource;
 
 class RestaurantKdsPlugin implements Plugin
 {
@@ -20,9 +20,11 @@ class RestaurantKdsPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
+        $panel->when($panel->getId() === 'admin', function (Panel $panel): void {
+            $panel->resources([
+                StationResource::class,
+            ]);
+        });
     }
 
     public function boot(Panel $panel): void {}

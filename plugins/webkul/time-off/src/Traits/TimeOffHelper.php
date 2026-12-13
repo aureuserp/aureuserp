@@ -9,7 +9,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -17,12 +16,8 @@ use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Employee\Models\Employee;
-use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\TimeOff\Enums\RequestDateFromPeriod;
 use Webkul\TimeOff\Enums\State;
-use Webkul\TimeOff\Models\Leave;
-use Webkul\TimeOff\Models\LeaveAllocation;
-use Webkul\TimeOff\Models\LeaveType;
 
 trait TimeOffHelper
 {
@@ -31,10 +26,6 @@ trait TimeOffHelper
         $this->updateEmployeeAndCompanyData($data);
 
         $this->calculateBusinessDaysAndNumbers($data);
-
-        $this->handleLeaveOverlap($data, $excludeRecordId, $action);
-
-        $this->handleLeaveAllocation($data, $action);
 
         $data['state'] = State::CONFIRM->value;
         $data['date_from'] = $data['request_date_from'] ?? null;
@@ -81,11 +72,7 @@ trait TimeOffHelper
                             'holidayStatus',
                             'name',
                             modifyQueryUsing: function (Get $get, Builder $query) {
-                                $employeeCompanyId = $get('employee_id')
-                                    ? Employee::withoutGlobalScope(CompanyScope::class)->find($get('employee_id'))?->company_id
-                                    : null;
-
-                                return $query->where(owned_by_company($employeeCompanyId));
+                                return $query->where('company_id', current_company_id())->where('is_active', true);
                             },
                         )
                         ->required()
@@ -229,120 +216,6 @@ trait TimeOffHelper
         ];
     }
 
-    private function handleLeaveOverlap(array &$data, ?int $excludeRecordId = null, ?Action $action = null): void
-    {
-        $employee = Employee::find($data['employee_id'] ?? null);
-
-        if (! $employee) {
-            Notification::make()
-                ->danger()
-                ->title(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.employee-not-found.notification.title'))
-                ->body(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.employee-not-found.notification.body'))
-                ->send();
-
-            if ($action) {
-                $action->halt();
-            } else {
-                $this->halt();
-            }
-
-            return;
-        }
-
-        $overlap = $this->checkForOverlappingLeave(
-            $employee->id,
-            $data['request_date_from'],
-            $data['request_date_to'] ?? $data['request_date_from'],
-            $excludeRecordId
-        );
-
-        if ($overlap) {
-            Notification::make()
-                ->danger()
-                ->title(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.overlap.title'))
-                ->body(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.overlap.body'))
-                ->send();
-
-            if ($action) {
-                $action->halt();
-            } else {
-                $this->halt();
-            }
-        }
-    }
-
-    private function handleLeaveAllocation(array &$data, ?Action $action = null): void
-    {
-        $employee = Employee::find($data['employee_id'] ?? null);
-
-        if (! $employee) {
-            return;
-        }
-
-        $leaveTypeId = $data['holiday_status_id'] ?? null;
-
-        if (! $leaveTypeId) {
-            return;
-        }
-
-        $leaveType = LeaveType::find($leaveTypeId);
-
-        if (! $leaveType || ! $leaveType->requires_allocation) {
-            return;
-        }
-
-        $requestedDays = $data['number_of_days'];
-        $endOfYear = Carbon::now()->endOfYear();
-
-        $totalAllocated = LeaveAllocation::where('employee_id', $employee->id)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where('state', State::VALIDATE_TWO->value)
-            ->where(function ($q) use ($endOfYear) {
-                $q->where('date_to', '<=', $endOfYear)
-                    ->orWhereNull('date_to');
-            })
-            ->sum('number_of_days');
-
-        $totalTaken = Leave::where('employee_id', $employee->id)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where('state', '!=', State::REFUSE->value)
-            ->where(fn ($q) => true)
-            ->sum('number_of_days');
-
-        $availableBalance = round($totalAllocated - $totalTaken, 1);
-
-        if ($totalAllocated <= 0) {
-            Notification::make()
-                ->danger()
-                ->title(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.leave_request_denied_no_allocation.title'))
-                ->body(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.leave_request_denied_no_allocation.body', ['leaveType' => $leaveType->name]))
-                ->send();
-
-            if ($action) {
-                $action->halt();
-            } else {
-                $this->halt();
-            }
-        }
-
-        if ($requestedDays > $availableBalance) {
-            Notification::make()
-                ->danger()
-                ->title(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.leave_request_denied_insufficient_balance.title'))
-                ->body(__('time-off::filament/clusters/my-time/resources/my-time-off/pages/create-time-off.notification.leave_request_denied_insufficient_balance.body', [
-                    'available_balance' => $availableBalance,
-                    'requested_days'    => $requestedDays,
-                ]))
-                ->send();
-
-            if ($action) {
-                $action->halt();
-            } else {
-                $this->halt();
-            }
-        }
-    }
-
     private function calculateBusinessDays(Carbon $start, Carbon $end): int
     {
         $days = 0;
@@ -363,29 +236,6 @@ trait TimeOffHelper
     private function calculateTotalDays(Carbon $start, Carbon $end): int
     {
         return $start->diffInDays($end) + 1;
-    }
-
-    private function checkForOverlappingLeave(int $employeeId, string $startDate, ?string $endDate, ?int $excludeRecordId = null): bool
-    {
-        $start = Carbon::parse($startDate);
-
-        $end = $endDate ? Carbon::parse($endDate) : $start;
-
-        $query = Leave::where('employee_id', $employeeId)
-            ->where(function ($q) use ($start, $end) {
-                $q->whereBetween('date_from', [$start, $end])
-                    ->orWhereBetween('date_to', [$start, $end])
-                    ->orWhere(function ($q2) use ($start, $end) {
-                        $q2->where('date_from', '<=', $start)
-                            ->where('date_to', '>=', $end);
-                    });
-            });
-
-        if ($excludeRecordId) {
-            $query->where('id', '!=', $excludeRecordId);
-        }
-
-        return $query->exists();
     }
 
     private function updateDurationCalculation(Set $set, Get $get): void
@@ -430,7 +280,7 @@ trait TimeOffHelper
     {
 
         if (! empty($data['employee_id'])) {
-            $employee = Employee::find($data['employee_id']);
+            $employee = Employee::findOrFail($data['employee_id']);
             $user = $employee->user;
         } else {
             $user = Auth::user();

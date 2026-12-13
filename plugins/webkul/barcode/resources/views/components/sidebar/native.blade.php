@@ -2,8 +2,8 @@
     $items = \Webkul\Barcode\Support\Navigation::items();
 @endphp
 
-<native:side-nav>
-    <native:side-nav-header
+<native-side-nav>
+    <native-side-nav-header
         title="{{ __('barcode::app.title') }}"
         subtitle="Navigation"
         icon="apps"
@@ -13,7 +13,7 @@
     @foreach ($items as $item)
         @continue($item['disabled'] || blank($item['href']))
 
-        <native:side-nav-item
+        <native-side-nav-item
             id="{{ $item['id'] }}"
             label="{{ $item['label'] }}"
             icon="{{ $item['native_icon'] }}"
@@ -21,4 +21,4 @@
             :active="$item['active']"
         />
     @endforeach
-</native:side-nav>
+</native-side-nav>

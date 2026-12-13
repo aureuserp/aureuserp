@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\InitializeReadyTenantByDomain;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Listeners;
 use Stancl\Tenancy\Middleware;
+use Webkul\PluginManager\Package;
+use Webkul\Security\PermissionRegistrar;
+use Webkul\Support\SettingsRegistry;
 
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -83,6 +88,49 @@ class TenancyServiceProvider extends ServiceProvider
     {
         $this->bootEvents();
         $this->mapRoutes();
+        Livewire::addPersistentMiddleware([
+            Middleware\PreventAccessFromCentralDomains::class,
+            InitializeReadyTenantByDomain::class,
+        ]);
+
+        Event::listen(Events\TenancyBootstrapped::class, static function (): void {
+            Package::resetPluginsCache();
+
+            if (app()->bound(PermissionRegistrar::class)) {
+                $registrar = app(PermissionRegistrar::class);
+                $registrar->clearPermissionsCollection();
+
+                try {
+                    $registrar->forgetCachedPermissions();
+                } catch (\Throwable) {
+                    // cache store might be unavailable
+                }
+            }
+
+            if (app()->bound(\Spatie\Permission\PermissionRegistrar::class)) {
+                try {
+                    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+                } catch (\Throwable) {
+                    // cache store might be unavailable
+                }
+            }
+
+            if (app()->bound(SettingsRegistry::class)) {
+                app(SettingsRegistry::class)->reset();
+            }
+        });
+
+        Event::listen(Events\TenancyEnded::class, static function (): void {
+            Package::resetPluginsCache();
+
+            if (app()->bound(PermissionRegistrar::class)) {
+                app(PermissionRegistrar::class)->clearPermissionsCollection();
+            }
+
+            if (app()->bound(SettingsRegistry::class)) {
+                app(SettingsRegistry::class)->reset();
+            }
+        });
 
         $this->makeTenancyMiddlewareHighestPriority();
     }
@@ -112,7 +160,7 @@ class TenancyServiceProvider extends ServiceProvider
             // Even higher priority than the initialization middleware
             Middleware\PreventAccessFromCentralDomains::class,
 
-            Middleware\InitializeTenancyByDomain::class,
+            InitializeReadyTenantByDomain::class,
             Middleware\InitializeTenancyBySubdomain::class,
             Middleware\InitializeTenancyByDomainOrSubdomain::class,
             Middleware\InitializeTenancyByPath::class,

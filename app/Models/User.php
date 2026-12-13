@@ -19,6 +19,8 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'user_id',
+        'edge_pin',
         'name',
         'email',
         'password',
@@ -31,6 +33,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'edge_password_hash',
         'remember_token',
     ];
 

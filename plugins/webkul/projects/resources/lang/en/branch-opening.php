@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'link-purchase'        => 'Link purchase order',
+    'purchase-order'       => 'Purchase order',
+    'already-linked'       => 'This purchase order is linked to another opening project.',
+    'status'               => 'Branch opening progress',
+    'acceptance-rate'      => 'Approved or completed tasks',
+    'overdue-dependencies' => 'Overdue tasks with open prerequisites',
+    'posted-expenses'      => 'Posted purchase billing before tax, net of credits',
+    'action'               => 'Create branch opening project',
+    'branch'               => 'Branch',
+    'start-date'           => 'Start date',
+    'opening-date'         => 'Opening date',
+    'procurement-owner'    => 'Procurement owner',
+    'installation-owner'   => 'Installation owner',
+    'acceptance-owner'     => 'Acceptance owner',
+    'cost-center'          => 'Cost center key',
+    'project-name'         => 'Opening of :branch',
+    'pending'              => 'Awaiting work',
+    'procurement'          => 'Procurement',
+    'installation'         => 'Installation',
+    'acceptance'           => 'Acceptance and launch',
+    'invalid-owner'        => 'Choose an active owner with access to the branch.',
+    'invalid-dates'        => 'The opening date must be on or after the start date.',
+    'invalid-prerequisite' => 'The prerequisite must belong to the same project.',
+    'blocked'              => 'Approve or complete the prerequisite task first.',
+];

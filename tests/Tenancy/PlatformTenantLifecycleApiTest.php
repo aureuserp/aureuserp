@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 use App\Jobs\ProvisionTenantDatabase;
 use App\Models\Tenant;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\TenancyTestCase;
+use Webkul\PluginManager\Database\Seeders\PluginSeeder;
 use Webkul\PluginManager\Models\Plugin;
+use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 
 uses(TenancyTestCase::class);
 
@@ -72,10 +78,11 @@ it('queues tenant database provisioning and returns immediately', function () {
     $tenantId = $response->json('data.tenant_id');
 
     Queue::assertPushed(ProvisionTenantDatabase::class, fn (ProvisionTenantDatabase $job): bool => $job->tenantId === $tenantId
-        && $job->plugins === [['name' => 'restaurant-pos']]);
+        && $job->plugins === [['name' => 'restaurant-pos']]
+        && $job->queue === 'tenant-provisioning');
 });
 
-it('provisions a tenant with core only and replays the same create request safely', function () {
+it('provisions a tenant with the ERP core setup and replays the same create request safely', function () {
     $payload = [
         'platform_customer_id' => 'customer_10025',
         'subdomain'            => 'cairo-cafe',
@@ -85,7 +92,9 @@ it('provisions a tenant with core only and replays the same create request safel
             'starts_at'     => '2026-09-23T00:00:00Z',
             'ends_at'       => '2027-09-22T23:59:59Z',
         ],
-        'plugins' => [],
+        'plugins'  => [],
+        'currency' => 'egp',
+        'admin'    => ['name' => 'Cafe Owner', 'email' => 'owner@cairo-cafe.test', 'password' => 'secret-pass-1'],
     ];
 
     $response = signedPlatformRequest($this, 'POST', '/api/platform/v1/tenants', $payload, 'create-customer-10025');
@@ -101,7 +110,30 @@ it('provisions a tenant with core only and replays the same create request safel
         ->and($tenant->subscription['plan_key'])->toBe('restaurant-core')
         ->and($tenant->domains()->value('domain'))->toBe('cairo-cafe.cashier.test');
 
-    $tenant->run(fn () => expect(Plugin::query()->count())->toBe(0));
+    $tenant->run(function (): void {
+        expect(DB::table('currencies')->count())->toBeGreaterThan(0)
+            ->and(DB::table('companies')->count())->toBe(1)
+            ->and(DB::table('roles')->where('name', 'Admin')->exists())->toBeTrue()
+            ->and(DB::table('permissions')->count())->toBeGreaterThan(0)
+            ->and(Company::query()->first()->currency->name)->toBe('EGP')
+            ->and(DB::table('users')->where('email', 'owner@cairo-cafe.test')->value('password'))->not->toBe('secret-pass-1')
+            ->and(Hash::check('secret-pass-1', DB::table('users')->where('email', 'owner@cairo-cafe.test')->value('password')))->toBeTrue()
+            ->and(User::query()->where('email', 'owner@cairo-cafe.test')->first()->hasRole('Admin'))->toBeTrue()
+            ->and(Plugin::query()->count())->toBeGreaterThan(0)
+            ->and(Plugin::query()->where('name', 'restaurant-pos')->value('is_installed'))->toBeTrue()
+            ->and(Plugin::query()->where('name', 'restaurant-tables')->value('is_installed'))->toBeTrue()
+            ->and(Plugin::query()->where('name', 'restaurant-kds')->value('is_installed'))->toBeTrue()
+            ->and(Plugin::query()->where('name', 'qr-ordering')->value('is_installed'))->toBeTrue()
+            ->and(Plugin::query()->where('name', 'restaurant-reports')->value('is_installed'))->toBeTrue()
+            ->and(Plugin::query()->where('name', 'shifts')->value('is_installed'))->toBeTrue()
+            ->and(DB::table('products_categories')->exists())->toBeTrue()
+            ->and(Schema::hasTable('restaurant_tables'))->toBeTrue();
+
+        Plugin::query()->where('name', 'restaurant-pos')->update(['is_installed' => true]);
+        app(PluginSeeder::class)->run();
+
+        expect(Plugin::query()->where('name', 'restaurant-pos')->value('is_installed'))->toBeTrue();
+    });
 
     signedPlatformRequest($this, 'GET', "/api/platform/v1/tenants/{$tenantId}/provisioning")
         ->assertOk()
@@ -118,6 +150,36 @@ it('provisions a tenant with core only and replays the same create request safel
     signedPlatformRequest($this, 'POST', '/api/platform/v1/tenants', $payload, 'different-create-key-10025')
         ->assertUnprocessable()
         ->assertJsonValidationErrors('subdomain');
+});
+
+it('deletes a tenant with its database through the platform API', function () {
+    $payload = [
+        'platform_customer_id' => 'customer_20001',
+        'subdomain'            => 'to-delete',
+        'subscription'         => [
+            'plan_key'      => 'restaurant-core',
+            'billing_cycle' => 'yearly',
+            'starts_at'     => '2026-09-23T00:00:00Z',
+            'ends_at'       => '2027-09-22T23:59:59Z',
+        ],
+        'plugins' => [],
+    ];
+
+    $tenantId = signedPlatformRequest($this, 'POST', '/api/platform/v1/tenants', $payload, 'create-customer-20001')
+        ->assertStatus(202)
+        ->json('data.tenant_id');
+
+    $database = Tenant::query()->findOrFail($tenantId)->database()->getName();
+    $databasePath = database_path($database);
+
+    expect(file_exists($databasePath))->toBeTrue();
+
+    signedPlatformRequest($this, 'DELETE', "/api/platform/v1/tenants/{$tenantId}")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'deleted');
+
+    expect(Tenant::query()->find($tenantId))->toBeNull()
+        ->and(file_exists($databasePath))->toBeFalse();
 });
 
 it('renews a tenant and records a purchased plugin without installing it', function () {

@@ -4,6 +4,7 @@ namespace Webkul\Manufacturing\Filament\Clusters\Operations\Resources\Manufactur
 
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Support\Collection;
+use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Models\ProductQuantity;
 use Webkul\Manufacturing\Enums\ManufacturingOrderReservationState;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
@@ -33,11 +34,15 @@ class OverviewManufacturingOrder extends ViewRecord
             'uom',
             'billOfMaterial',
             'rawMaterialMoves.product.uom',
+            'rawMaterialMoves.uom',
             'rawMaterialMoves.product.quantities',
             'rawMaterialMoves.lines',
             'workOrders.product.uom',
             'workOrders.workCenter',
             'workOrders.operation',
+            'finishedMoves.uom',
+            'producingLot',
+            'company.currency',
         ]);
     }
 
@@ -160,18 +165,46 @@ class OverviewManufacturingOrder extends ViewRecord
 
     public function getComponentTotalCost(Move $move): float
     {
-        return round($this->getComponentUnitCost($move) * (float) $move->product_uom_qty, 2);
+        return round($this->getComponentUnitCost($move) * $this->getComponentBaseQuantity($move, (float) $move->product_uom_qty), 2);
     }
 
     public function getComponentRealCost(Move $move): float
     {
-        if ($this->getRecord()->state !== ManufacturingOrderState::DONE) {
+        if ($this->getRecord()->state !== ManufacturingOrderState::DONE || $move->state !== MoveState::DONE) {
             return 0.0;
         }
 
-        $actualQuantity = (float) ($move->quantity ?: $move->product_uom_qty);
+        $snapshot = $this->getRecord()->production_cost_snapshot;
+        if ($snapshot !== null) {
+            return (float) ($snapshot['materials'][$move->id]['cost'] ?? 0);
+        }
+
+        $actualQuantity = $this->getComponentBaseQuantity($move, (float) $move->quantity);
 
         return round($this->getComponentUnitCost($move) * $actualQuantity, 2);
+    }
+
+    private function getComponentBaseQuantity(Move $move, float $quantity): float
+    {
+        return (float) ($move->uom && $move->product?->uom
+            ? $move->uom->computeQuantity($quantity, $move->product->uom, false)
+            : $quantity);
+    }
+
+    public function getActualOutputQuantity(): float
+    {
+        $order = $this->getRecord();
+
+        return (float) $order->finishedMoves
+            ->filter(fn (Move $move): bool => $move->state === MoveState::DONE && $move->product_id === $order->product_id)
+            ->sum(fn (Move $move): float => (float) $move->uom->computeQuantity($move->quantity, $order->uom, false));
+    }
+
+    public function getOutputVariance(): ?float
+    {
+        return $this->getRecord()->state === ManufacturingOrderState::DONE
+            ? round($this->getActualOutputQuantity() - (float) $this->getRecord()->quantity, 4)
+            : null;
     }
 
     public function getWorkOrderUnitCost(WorkOrder $workOrder): float
@@ -192,6 +225,11 @@ class OverviewManufacturingOrder extends ViewRecord
     {
         if ($this->getRecord()->state !== ManufacturingOrderState::DONE) {
             return 0.0;
+        }
+
+        $snapshot = $this->getRecord()->production_cost_snapshot;
+        if ($snapshot !== null) {
+            return (float) ($snapshot['operations'][$workOrder->id]['cost'] ?? 0);
         }
 
         $costPerHour = (float) ($workOrder->costs_per_hour ?: $workOrder->workCenter?->costs_per_hour ?: 0);
@@ -246,7 +284,12 @@ class OverviewManufacturingOrder extends ViewRecord
 
     public function getRealUnitCost(): float
     {
-        $quantity = (float) ($this->getRecord()->quantity ?: 0);
+        $snapshot = $this->getRecord()->production_cost_snapshot;
+        if ($snapshot !== null) {
+            return (float) ($snapshot['unit_cost'] ?? 0);
+        }
+
+        $quantity = $this->getActualOutputQuantity();
 
         if ($quantity <= 0) {
             return 0;
@@ -270,6 +313,10 @@ class OverviewManufacturingOrder extends ViewRecord
 
     public function getTotalRealCost(): float
     {
+        if ($this->getRecord()->production_cost_snapshot !== null) {
+            return (float) $this->getRecord()->production_cost_snapshot['total'];
+        }
+
         return round($this->getTotalRealComponentCost() + $this->getTotalRealOperationCost(), 2);
     }
 

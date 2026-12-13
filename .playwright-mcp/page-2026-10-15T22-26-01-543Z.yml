@@ -1,0 +1,76 @@
+- generic [active] [ref=f10e1]:
+  - link "Skip to content" [ref=f10e2] [cursor=pointer]:
+    - /url: "#fi-main-content"
+  - navigation [ref=f10e4]:
+    - button [ref=f10e7] [cursor=pointer]
+    - link [ref=f10e19] [cursor=pointer]:
+      - /url: http://test.cashier.test/admin
+      - img "Cashier logo" [ref=f10e20]
+    - list [ref=f10e21]:
+      - listitem [ref=f10e22]:
+        - link "Dashboard" [ref=f10e24] [cursor=pointer]:
+          - /url: http://test.cashier.test/admin/restaurant/dashboard
+      - listitem [ref=f10e25]:
+        - link "لوحة تحكم المطعم / Restaurant Dashboard" [ref=f10e26] [cursor=pointer]:
+          - /url: http://test.cashier.test/admin/restaurant/dashboard
+    - generic [ref=f10e30]:
+      - button "Notifications" [ref=f10e32] [cursor=pointer]
+      - button "User menu" [ref=f10e37] [cursor=pointer]:
+        - img "Avatar of Ahmed Nabil" [ref=f10e38]
+  - generic [ref=f10e39]:
+    - complementary [ref=f10e40]:
+      - navigation [ref=f10e41]:
+        - list [ref=f10e42]:
+          - list [ref=f10e43]:
+            - listitem [ref=f10e44]:
+              - link "لوحة تحكم المطعم / Restaurant Dashboard" [ref=f10e45] [cursor=pointer]:
+                - /url: http://test.cashier.test/admin/restaurant/dashboard
+    - main [ref=f10e50]:
+      - generic [ref=f10e52]:
+        - heading "لوحة تحكم المطعم المركزية (بيانات التينت السحابية)" [level=1] [ref=f10e55]
+        - generic [ref=f10e62]:
+          - status [ref=f10e63]:
+            - generic [ref=f10e64]: Loading...
+          - status [ref=f10e65]:
+            - generic [ref=f10e66]: Loading...
+          - status [ref=f10e67]:
+            - generic [ref=f10e68]: Loading...
+          - status [ref=f10e69]:
+            - generic [ref=f10e70]: Loading...
+          - status [ref=f10e71]:
+            - generic [ref=f10e72]: Loading...
+          - status [ref=f10e73]:
+            - generic [ref=f10e74]: Loading...
+  - generic:
+    - status
+  - generic [ref=f10e77]:
+    - generic [ref=f10e78] [cursor=pointer]
+    - generic [ref=f10e79]:
+      - generic [ref=f10e80] [cursor=pointer]: Request
+      - generic [ref=f10e81] [cursor=pointer]: Timeline
+      - generic [ref=f10e82] [cursor=pointer]:
+        - generic: Views
+        - generic [ref=f10e83]: "11"
+      - generic [ref=f10e84] [cursor=pointer]:
+        - generic: Queries
+        - generic [ref=f10e85]: "23"
+      - generic [ref=f10e86] [cursor=pointer]:
+        - generic: Models
+        - generic [ref=f10e87]: "14"
+      - generic [ref=f10e88] [cursor=pointer]:
+        - generic: Livewire
+        - generic [ref=f10e89]: "5"
+      - generic [ref=f10e90] [cursor=pointer]:
+        - generic: Gate
+        - generic [ref=f10e91]: "24"
+    - generic [ref=f10e92]:
+      - generic [ref=f10e93] [cursor=pointer]
+      - generic [ref=f10e94] [cursor=pointer]
+      - generic [ref=f10e95] [cursor=pointer]
+      - generic [ref=f10e97] [cursor=pointer]
+      - generic [ref=f10e99] [cursor=pointer]:
+        - generic [ref=f10e100]: "2"
+        - generic [ref=f10e101]: GET /admin/restaurant/dashboard
+      - generic [ref=f10e102] [cursor=pointer]: 544ms
+      - generic [ref=f10e104] [cursor=pointer]: 8MB
+      - generic [ref=f10e106] [cursor=pointer]: 13.x

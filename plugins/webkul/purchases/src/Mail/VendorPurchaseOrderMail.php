@@ -56,7 +56,7 @@ class VendorPurchaseOrderMail extends Mailable
     public function attachments(): array
     {
         return [
-            Attachment::fromStorageDisk('public', $this->pdfPath),
+            Attachment::fromStorageDisk('local', $this->pdfPath)->as(substr(basename($this->pdfPath), 27)),
         ];
     }
 }

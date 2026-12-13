@@ -6,12 +6,11 @@ use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Webkul\TimeOff\Enums\State;
 use Webkul\TimeOff\Models\Leave;
-use Webkul\TimeOff\Models\LeaveAllocation;
 use Webkul\TimeOff\Models\LeaveType;
+use Webkul\TimeOff\Services\LeaveSchedule;
 
 class MyTimeOffWidget extends BaseWidget
 {
@@ -30,17 +29,19 @@ class MyTimeOffWidget extends BaseWidget
     protected function getStats(): array
     {
         $employeeId = Auth::user()?->employee?->id;
-        $endOfYear = Carbon::now()->endOfYear();
+        if (! $employeeId) {
+            return [];
+        }
 
         $leaveTypes = LeaveType::where('show_on_dashboard', '!=', 0)->get();
 
         $stats = [];
 
         foreach ($leaveTypes as $leaveType) {
-            $availableDays = $this->calculateAvailableDays($employeeId, $leaveType->id, $endOfYear);
-
-            $stats[] = Stat::make(__($leaveType->name), $availableDays['days'])
-                ->description(__('time-off::filament/widgets/my-time-off-widget.stats.valid-until', ['date' => $endOfYear->format('Y-m-d')]))
+            $record = new Leave(['company_id'=>current_company_id(), 'employee_id'=>$employeeId, 'holiday_status_id'=>$leaveType->id, 'request_date_from'=>today()]);
+            $available = $leaveType->requires_allocation === 'yes' ? LeaveSchedule::balance($record) : '—';
+            $stats[] = Stat::make($leaveType->name, $available)
+                ->description(__('time-off::schedule.remaining'))
                 ->color(Color::generateV3Palette($leaveType->color));
         }
 
@@ -53,37 +54,10 @@ class MyTimeOffWidget extends BaseWidget
         return $stats;
     }
 
-    protected function calculateAvailableDays($employeeId, $leaveTypeId, $endDate)
-    {
-        $totalAllocated = LeaveAllocation::where('employee_id', $employeeId)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where('state', State::VALIDATE_TWO->value)
-            ->where(function ($query) use ($endDate) {
-                $query->where('date_to', '<=', $endDate)
-                    ->orWhereNull('date_to');
-            })
-            ->sum('number_of_days');
-
-        $totalTaken = Leave::where('employee_id', $employeeId)
-            ->where('holiday_status_id', $leaveTypeId)
-            ->where(function ($query) use ($endDate) {
-                $query->where('request_date_to', '<=', $endDate)
-                    ->orWhereNull('request_date_to');
-            })
-            ->where('state', '!=', 'refuse')
-            ->sum('number_of_days');
-
-        $availableDays = $totalAllocated - $totalTaken;
-
-        return [
-            'days' => number_format($availableDays, 1),
-        ];
-    }
-
     protected function calculatePendingRequests($employeeId)
     {
         return Leave::where('employee_id', $employeeId)
-            ->where('state', 'confirm')
+            ->whereIn('state', [State::CONFIRM, State::VALIDATE_ONE])
             ->count();
     }
 }

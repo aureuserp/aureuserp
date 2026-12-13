@@ -22,6 +22,7 @@ return [
                     'tax-id'                => 'Tax ID',
                     'tax-id-tooltip'        => 'The Tax ID is a unique identifier for your company.',
                     'website'               => 'Website',
+                    'business-type'         => 'Business Type',
                 ],
             ],
 

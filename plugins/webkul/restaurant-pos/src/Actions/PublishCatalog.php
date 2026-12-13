@@ -2,10 +2,14 @@
 
 namespace Webkul\RestaurantPos\Actions;
 
+use App\Actions\Edge\NotifyEdgeDevices;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Webkul\Product\Models\Category;
 use Webkul\Product\Models\Product;
 use Webkul\RestaurantPos\Models\CatalogPublication;
 use Webkul\RestaurantPos\Models\Profile;
+use Webkul\RestaurantPos\Models\RestaurantRecipe;
 use Webkul\Support\Models\Scopes\CompanyScope;
 
 class PublishCatalog
@@ -55,12 +59,13 @@ class PublishCatalog
                     'channels'     => $menu->channels,
                     'availability' => $menu->availability ?? [],
                     'categories'   => $menu->categories->map(fn ($category): array => [
-                        'id'           => $category->getKey(),
-                        'name'         => $category->name,
-                        'description'  => $category->description,
-                        'image'        => $category->image,
-                        'availability' => $category->availability ?? [],
-                        'items'        => $category->items
+                        'id'                  => $category->getKey(),
+                        'product_category_id' => $category->product_category_id,
+                        'name'                => $category->name,
+                        'description'         => $category->description,
+                        'image'               => $category->image,
+                        'availability'        => $category->availability ?? [],
+                        'items'               => $category->items
                             ->filter(fn ($item): bool => $item->product?->enable_sales === true)
                             ->map(fn ($item): array => [
                                 'id'                 => $item->getKey(),
@@ -89,6 +94,26 @@ class PublishCatalog
                             ])->values()->all(),
                     ])->values()->all(),
                 ])->all();
+            $products = Product::query()
+                ->withoutGlobalScope(CompanyScope::class)
+                ->with('category:id,name')
+                ->where('enable_sales', true)
+                ->where(function ($query) use ($lockedProfile): void {
+                    $query->whereNull('company_id')->orWhere('company_id', $lockedProfile->company_id);
+                })
+                ->orderBy('id')
+                ->get();
+            $productCategories = Category::query()
+                ->whereIn('id', $products->pluck('category_id')->unique())
+                ->orderBy('name')
+                ->get(['id', 'name', 'full_name', 'parent_id'])
+                ->map(fn (Category $category): array => [
+                    'id'        => $category->getKey(),
+                    'name'      => $category->name,
+                    'full_name' => $category->full_name,
+                    'parent_id' => $category->parent_id,
+                ])
+                ->all();
             $payload = [
                 'profile' => [
                     'id'                  => $lockedProfile->getKey(),
@@ -99,17 +124,10 @@ class PublishCatalog
                     'enabled_order_types' => $lockedProfile->enabled_order_types,
                     'settings'            => $lockedProfile->settings ?? [],
                 ],
-                'modifier_groups' => $modifierGroups,
-                'menus'           => $menus,
-                'products'        => Product::query()
-                    ->withoutGlobalScope(CompanyScope::class)
-                    ->with('category:id,name')
-                    ->where('enable_sales', true)
-                    ->where(function ($query) use ($lockedProfile): void {
-                        $query->whereNull('company_id')->orWhere('company_id', $lockedProfile->company_id);
-                    })
-                    ->orderBy('id')
-                    ->get()
+                'modifier_groups'    => $modifierGroups,
+                'menus'              => $menus,
+                'product_categories' => $productCategories,
+                'products'           => $products
                     ->map(fn (Product $product): array => [
                         'id'              => $product->getKey(),
                         'name'            => $product->name,
@@ -120,8 +138,28 @@ class PublishCatalog
                         'is_configurable' => (bool) $product->is_configurable,
                         'category_id'     => $product->category_id,
                         'category'        => $product->category?->name,
+                        'description'     => $product->description_sale ?: $product->description,
                         'updated_at'      => $product->updated_at?->toIso8601String(),
                     ])->all(),
+                'recipes'         => Schema::hasTable('restaurant_pos_recipes')
+                    ? RestaurantRecipe::query()
+                        ->where('is_active', true)
+                        ->with('items')
+                        ->get()
+                        ->map(fn ($r): array => [
+                            'id'             => $r->id,
+                            'product_id'     => $r->product_id,
+                            'name'           => $r->name,
+                            'yield_quantity' => (float) $r->yield_quantity,
+                            'estimated_cost' => (float) $r->estimated_cost,
+                            'items'          => $r->items->map(fn ($i): array => [
+                                'raw_product_id' => $i->raw_product_id,
+                                'quantity'       => (float) $i->quantity,
+                                'waste_percent'  => (float) $i->waste_percent,
+                                'unit_cost'      => (float) $i->unit_cost,
+                            ])->values()->all(),
+                        ])->values()->all()
+                    : [],
                 'published_at' => $publishedAt->toIso8601String(),
                 'version'      => $nextVersion,
             ];
@@ -133,6 +171,7 @@ class PublishCatalog
                 'published_at' => $publishedAt,
             ]);
             $lockedProfile->update(['published_at' => $publishedAt]);
+            app(NotifyEdgeDevices::class)->execute((int) $lockedProfile->company_id);
 
             return $publication;
         });

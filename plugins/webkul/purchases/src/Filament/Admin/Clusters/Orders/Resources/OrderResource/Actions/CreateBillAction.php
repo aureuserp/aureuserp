@@ -24,14 +24,14 @@ class CreateBillAction extends Action
         $this
             ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/create-bill.label'))
             ->color(function (Order $record): string {
-                if ($record->qty_to_invoice == 0) {
+                if (! $record->hasPendingBilling()) {
                     return 'gray';
                 }
 
                 return 'primary';
             })
             ->action(function (Order $record, Component $livewire): void {
-                if ($record->qty_to_invoice == 0) {
+                if (! $record->hasPendingBilling()) {
                     Notification::make()
                         ->title(__('purchases::filament/admin/clusters/orders/resources/order/actions/create-bill.action.notification.warning.title'))
                         ->body(__('purchases::filament/admin/clusters/orders/resources/order/actions/create-bill.action.notification.warning.body'))

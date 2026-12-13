@@ -9,7 +9,6 @@ use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Collection;
-use Webkul\PluginManager\Package;
 use Webkul\Website\Filament\Customer\Auth\Login;
 use Webkul\Website\Filament\Customer\Auth\PasswordReset\RequestPasswordReset;
 use Webkul\Website\Filament\Customer\Auth\PasswordReset\ResetPassword;
@@ -33,10 +32,6 @@ class WebsitePlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
-
         $panel
             ->when($panel->getId() == 'customer', function (Panel $panel) {
                 $panel
@@ -125,10 +120,18 @@ class WebsitePlugin implements Plugin
     {
         $navigationItems = new Collection;
 
-        $pages = Page::where([
-            'is_header_visible' => true,
-            'is_published'      => true,
-        ])->get();
+        try {
+            if (! Schema::hasTable('website_pages')) {
+                return $navigationItems;
+            }
+
+            $pages = Page::where([
+                'is_header_visible' => true,
+                'is_published'      => true,
+            ])->get();
+        } catch (\Throwable) {
+            return $navigationItems;
+        }
 
         $pages->each(function ($page) use ($navigationItems) {
             $navigationItems->push(
@@ -156,10 +159,18 @@ class WebsitePlugin implements Plugin
                 ->url('/'),
         ]);
 
-        $pages = Page::where([
-            'is_footer_visible' => true,
-            'is_published'      => true,
-        ])->get();
+        try {
+            if (! Schema::hasTable('website_pages')) {
+                return $navigationItems;
+            }
+
+            $pages = Page::where([
+                'is_footer_visible' => true,
+                'is_published'      => true,
+            ])->get();
+        } catch (\Throwable) {
+            return $navigationItems;
+        }
 
         $pages->each(function ($page) use ($navigationItems) {
             $navigationItems->push(

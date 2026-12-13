@@ -4,6 +4,7 @@ namespace Webkul\PluginManager\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 use ReflectionClass;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
@@ -36,6 +37,47 @@ class Plugin extends Model implements Sortable
         'sort_when_creating' => true,
     ];
 
+    /** @return list<string> */
+    public static function enabledNames(): array
+    {
+        $plugins = static::query()
+            ->where('is_active', true)
+            ->where('is_installed', true)
+            ->with('dependencies:id,name')
+            ->get()
+            ->keyBy('name');
+
+        $tenant = tenant();
+        $planPlugins = $tenant?->subscription['allowed_plugins'] ?? null;
+        $purchasesByPlugin = collect($tenant?->plugin_purchases ?? [])->groupBy('plugin_name');
+        $now = now();
+
+        $plugins = $plugins->filter(function (self $plugin) use ($planPlugins, $purchasesByPlugin, $now): bool {
+            $purchases = $purchasesByPlugin->get($plugin->name);
+
+            if ($planPlugins !== null && in_array($plugin->name, $planPlugins, true)) {
+                return true;
+            }
+
+            return ($planPlugins === null && $purchases === null) || ($purchases?->contains(
+                fn (array $purchase): bool => $now->greaterThanOrEqualTo(Carbon::parse($purchase['entitlement']['starts_at']))
+                    && $now->lessThan(Carbon::parse($purchase['entitlement']['ends_at'])),
+            ) ?? false);
+        });
+
+        do {
+            $previousCount = $plugins->count();
+
+            $plugins = $plugins->filter(
+                fn (self $plugin): bool => $plugin->dependencies->every(
+                    fn (self $dependency): bool => $plugins->has($dependency->name),
+                ),
+            );
+        } while ($plugins->count() < $previousCount);
+
+        return $plugins->keys()->sort()->values()->all();
+    }
+
     public function dependencies(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -56,7 +98,7 @@ class Plugin extends Model implements Sortable
         );
     }
 
-    protected static function getAllPluginPackages(): array
+    public static function getAllPluginPackages(): array
     {
         $packages = [];
 

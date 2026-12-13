@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Component;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Illuminate\Support\Collection;
+use Webkul\Field\Filament\Resources\FieldResource\Schemas\FieldForm;
 use Webkul\Field\Models\Field;
 
 class CustomEntries extends Component
@@ -64,7 +65,8 @@ class CustomEntries extends Component
 
     protected function getFields(): Collection
     {
-        $query = Field::query()
+        $query = Field::query()->where('is_visible', true)
+            ->where(fn ($query) => $query->whereNull('input_type')->orWhere('input_type', '!=', 'password'))
             ->whereIn('customizable_type', Field::customizableTypes($this->getResourceClass()::getModel()));
 
         if (! empty($this->include)) {
@@ -95,7 +97,9 @@ class CustomEntries extends Component
 
         if (! empty($field->infolist_settings)) {
             foreach ($field->infolist_settings as $setting) {
-                $this->applySetting($entry, $setting);
+                if (isset(FieldForm::getTypeInfolistSettings($field->type)[$setting['setting'] ?? ''])) {
+                    $this->applySetting($entry, $setting);
+                }
             }
         }
 

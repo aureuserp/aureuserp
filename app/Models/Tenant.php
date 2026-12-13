@@ -13,4 +13,26 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 {
     use HasDatabase;
     use HasDomains;
+
+    public function isReadyForRequests(): bool
+    {
+        return in_array($this->provisioning_status, [null, 'ready'], true);
+    }
+
+    public function run(callable $callback): mixed
+    {
+        $originalTenant = tenant();
+
+        try {
+            tenancy()->initialize($this);
+
+            return $callback($this);
+        } finally {
+            if ($originalTenant !== null) {
+                tenancy()->initialize($originalTenant);
+            } else {
+                tenancy()->end();
+            }
+        }
+    }
 }

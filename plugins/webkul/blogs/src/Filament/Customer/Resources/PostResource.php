@@ -36,12 +36,17 @@ class PostResource extends Resource
 
     public static function getGlobalSearchResultUrl(Model $record): string
     {
-        return CategoryResource::getUrl('posts.view', ['parent' => $record->category->slug, 'record' => $record->slug]);
+        return CategoryResource::getUrl('posts.by-category', ['category' => $record->category->slug, 'record' => $record->slug]);
     }
 
     public static function getGlobalSearchEloquentQuery(): Builder
     {
-        return parent::getGlobalSearchEloquentQuery()->with(['category'])->where('is_published', true);
+        return parent::getGlobalSearchEloquentQuery()->with(['category']);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->publishedFor(app()->getLocale());
     }
 
     public static function getPages(): array

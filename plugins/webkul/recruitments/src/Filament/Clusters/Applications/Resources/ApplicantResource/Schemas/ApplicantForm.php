@@ -53,7 +53,8 @@ class ApplicantForm
                             ->afterStateUpdated(function ($state, Applicant $record) {
                                 if ($record && $state) {
                                     DB::transaction(function () use ($state, $record) {
-                                        $selectedStage = RecruitmentStage::find($state);
+                                        abort_unless(auth()->user()?->can('update', $record), 403);
+                                        $selectedStage = RecruitmentStage::findOrFail($state);
 
                                         if ($selectedStage && $selectedStage->hired_stage) {
                                             $record->setAsHired();
@@ -185,7 +186,7 @@ class ApplicantForm
                                             ->relationship(
                                                 name: 'job',
                                                 titleAttribute: 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $get('company_id') ?? current_company_id())),
+                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where('company_id', $get('company_id') ?? current_company_id()),
                                             )
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.job-position'))
                                             ->preload()

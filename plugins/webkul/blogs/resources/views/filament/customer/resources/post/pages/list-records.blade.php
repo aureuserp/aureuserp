@@ -2,7 +2,7 @@
     <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
         @foreach ($records as $record)
             <div class="max-w-md overflow-hidden bg-white shadow-md rounded-xl md:max-w-2xl">
-                <a href="{{ $record->category ? self::getResource()::getUrl('posts.view', ['category' => $record->category->slug, 'record' => $record->slug]) : self::getResource()::getUrl('index')}}">
+                <a href="{{ $record->category ? self::getResource()::getUrl('posts.by-category', ['category' => $record->category->slug, 'record' => $record->slug]) : self::getResource()::getUrl('index')}}">
                     <div class="md:shrink-0">
                         @if ($record->image_url)
                             <img class="object-cover w-full h-48 md:h-full md:w-48" src="{{$record->image_thumb_url}}" alt="Blog post featured image" loading="lazy" decoding="async" width="600" height="300" style="aspect-ratio: 2 / 1" />
@@ -24,7 +24,11 @@
                             {!! \Illuminate\Support\Str::limit(str($record->sub_title ?? $record->content)->sanitizeHtml(), 150, $end='...') !!}
                         </p>
 
-                        @if ($record->tags->count())
+                        @if ($url = $record->campaignUrl())
+        <x-filament::button tag="a" :href="$url">{{ __('blogs::publication.open') }}</x-filament::button>
+    @endif
+
+    @if ($record->tags->count())
                             <div class="flex gap-4 mt-4">
                                 @foreach ($record->tags as $tag)
                                     <x-filament::badge
@@ -48,7 +52,7 @@
                                 </p>
 
                                 <p class="text-sm text-gray-500">
-                                    {{ $record->published_at->format('F j, Y').' · '.$record->reading_time }}
+                                    {{ ($record->published_at ?? $record->created_at)->format('F j, Y').' · '.$record->reading_time }}
                                 </p>
                             </div>
                         </div>

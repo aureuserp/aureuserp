@@ -4,16 +4,20 @@ use App\Http\Middleware\EnsureAuthenticatedEdgeDevice;
 use App\Http\Middleware\EnsureCanManageEdgeDevices;
 use App\Http\Middleware\EnsurePlatformIdempotency;
 use App\Http\Middleware\EnsureTenantPluginIsActive;
+use App\Http\Middleware\InitializeTenancyForLivewireRequest;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\VerifyEdgeRequestSignature;
 use App\Http\Middleware\VerifyPlatformApiSignature;
 use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Validation\ValidationException;
+use Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Webkul\Account\Exceptions\MissingJournalException;
@@ -23,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
@@ -31,16 +36,46 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform.signature'   => VerifyPlatformApiSignature::class,
             'tenant.plugin'        => EnsureTenantPluginIsActive::class,
             'edge.device'          => EnsureAuthenticatedEdgeDevice::class,
+            'edge.signature'       => VerifyEdgeRequestSignature::class,
             'edge.admin'           => EnsureCanManageEdgeDevices::class,
         ]);
 
-        $middleware->web(append: [
-            SetLocale::class,
-        ]);
+        $middleware->prependToPriorityList(
+            AuthenticatesRequests::class,
+            EnsureTenantPluginIsActive::class,
+        );
+
+        $middleware->web(
+            prepend: [
+                InitializeTenancyForLivewireRequest::class,
+            ],
+            append: [
+                SetLocale::class,
+            ],
+        );
 
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->render(function (TenantCouldNotBeIdentifiedOnDomainException $e, $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Tenant domain not found.',
+                ], 404);
+            }
+
+            $centralHost = parse_url(config('app.url'), PHP_URL_HOST);
+            $requestedHost = $request->getHost();
+
+            if ($centralHost && str_ends_with($requestedHost, '.'.$centralHost)) {
+                return response()->view('tenant-domain-available', [
+                    'centralUrl' => config('app.url'),
+                    'domain'     => $requestedHost,
+                    'siteName'   => str($requestedHost)->before('.'.$centralHost)->replace('-', ' ')->title(),
+                ]);
+            }
+        });
+
         $exceptions->render(function (MissingJournalException $e, $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([

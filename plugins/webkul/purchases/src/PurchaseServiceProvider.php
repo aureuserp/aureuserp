@@ -5,10 +5,13 @@ namespace Webkul\Purchase;
 use Filament\Panel;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
+use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Events\MoveCancelled;
 use Webkul\Account\Events\MoveConfirmed;
 use Webkul\Account\Events\MoveDrafted;
+use Webkul\Account\Events\MovePaymentRegistering;
 use Webkul\Account\Events\MoveReversed;
 use Webkul\Chatter\Services\ChatterCleanupService;
 use Webkul\Inventory\Events\OperationBackOrdered;
@@ -26,6 +29,7 @@ use Webkul\Purchase\Listeners\ComputePurchaseOrderFromMoveListener;
 use Webkul\Purchase\Listeners\ComputePurchaseOrderListener;
 use Webkul\Purchase\Livewire\Customer\ListProducts;
 use Webkul\Purchase\Livewire\OrderSummary;
+use Webkul\Purchase\Models\Bill;
 use Webkul\Purchase\Models\Order;
 use Webkul\Purchase\Models\OrderLine;
 use Webkul\Purchase\Models\Requisition;
@@ -65,6 +69,7 @@ class PurchaseServiceProvider extends PackageServiceProvider
                 '2026_04_23_043411_add_procurement_group_id_column_in_purchases_orders_table_from_purchases',
                 '2026_04_23_043412_add_procurement_group_id_column_in_purchases_order_lines_table_from_purchases',
                 '2026_08_03_130000_seed_purchases_sequences',
+                '2026_12_12_193912_create_purchases_bill_variance_approvals_table',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -104,6 +109,19 @@ class PurchaseServiceProvider extends PackageServiceProvider
             [MoveConfirmed::class, MoveCancelled::class, MoveDrafted::class, MoveReversed::class],
             ComputePurchaseOrderFromMoveListener::class,
         );
+
+        Event::listen(MovePaymentRegistering::class, function (MovePaymentRegistering $event): void {
+            $vendorBillIds = $event->moves->where('move_type', MoveType::IN_INVOICE)->modelKeys();
+            if ($vendorBillIds === [] || ! Schema::hasColumn('accounts_account_move_lines', 'purchase_order_line_id')) {
+                return;
+            }
+
+            foreach (Bill::query()->whereKey($vendorBillIds)->get() as $bill) {
+                if ($bill->purchaseVarianceNeedsApproval()) {
+                    throw new \DomainException(__('purchases::models/order.matching.payment-held', ['bill' => $bill->name]));
+                }
+            }
+        });
 
         $this->contributeProductSchema();
 

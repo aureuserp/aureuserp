@@ -9,6 +9,7 @@ use Webkul\Inventory\Enums\MoveType;
 use Webkul\Inventory\Enums\OperationType;
 use Webkul\Inventory\Enums\ReservationMethod;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 
 class OperationTypeSeeder extends Seeder
 {
@@ -17,7 +18,8 @@ class OperationTypeSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::first();
+        $user = User::query()->firstOrNew();
+        $user->default_company_id ??= Company::query()->value('id');
 
         DB::table('inventories_operation_types')->delete();
 

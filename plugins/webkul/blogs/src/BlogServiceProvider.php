@@ -29,6 +29,7 @@ class BlogServiceProvider extends PackageServiceProvider
                 '2025_09_03_070414_alter_blogs_posts_table',
                 '2026_08_13_000002_make_blogs_posts_translatable',
                 '2026_08_19_000001_make_blogs_categories_translatable',
+                '2026_12_13_075808_add_campaign_menu_to_blogs_posts_table',
             ])
             ->runsMigrations()
             ->hasSettings([

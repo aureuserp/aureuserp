@@ -9,6 +9,7 @@ use Webkul\Inventory\Enums\ProcureMethod;
 use Webkul\Inventory\Enums\RuleAction;
 use Webkul\Inventory\Enums\RuleAuto;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 
 class RuleSeeder extends Seeder
 {
@@ -17,7 +18,8 @@ class RuleSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::first();
+        $user = User::query()->firstOrNew();
+        $user->default_company_id ??= Company::query()->value('id');
 
         DB::table('inventories_rules')->delete();
 

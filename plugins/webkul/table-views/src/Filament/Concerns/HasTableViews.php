@@ -5,8 +5,10 @@ namespace Webkul\TableViews\Filament\Concerns;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Notifications\Notification;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Filters\QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
@@ -48,6 +50,17 @@ trait HasTableViews
     protected function loadDefaultActiveTableView(): void
     {
         if (filled($this->activeTableView)) {
+            if (is_numeric($this->activeTableView) && ! isset($this->getCachedTableViews()[$this->activeTableView])) {
+                $this->activeTableView = $this->getDefaultActiveTableView();
+                $this->tableSearch = '';
+                $this->tableColumnSearches = [];
+                $this->tableSort = $this->tableGrouping = null;
+                $this->tableFilters = [];
+                $this->tableDeferredFilters = [];
+
+                return;
+            }
+
             if ($this->shouldMountInteractsWithTable) {
                 $this->applyTableViewFilters();
             }
@@ -74,6 +87,7 @@ trait HasTableViews
         $this->resetPage();
 
         $this->resetTableSearch();
+        $this->tableColumnSearches = [];
 
         $this->resetTableSort();
 
@@ -91,7 +105,6 @@ trait HasTableViews
     {
         $this->tableGrouping = null;
 
-        $this->tableGroupingDirection = null;
     }
 
     public function applyTableViewFilters(): void
@@ -106,12 +119,57 @@ trait HasTableViews
             return;
         }
 
-        foreach ($tableViews[$this->activeTableView]->getRecord()->filters as $key => $filter) {
-            if (! $filter) {
-                continue;
+        $saved = $tableViews[$this->activeTableView]->getRecord()->filters ?? [];
+        $table = $this->getTable();
+        $filters = $table->getFilters();
+        $state = $saved['tableFilters'] ?? [];
+        $sort = $saved['tableSort'] ?? null;
+        $group = $saved['tableGrouping'] ?? null;
+        $searches = $saved['tableColumnSearches'] ?? [];
+
+        $valid = is_array($state) && is_array($searches)
+            && ($sort === null || (is_string($sort) && preg_match('/^[^:]+(?::(?:asc|desc))?$/D', $sort)))
+            && ($group === null || (is_string($group) && preg_match('/^[^:]+(?::(?:asc|desc))?$/D', $group)))
+            && (! filled($sort) || (is_string($sort) && $table->getSortableVisibleColumn(explode(':', $sort)[0])))
+            && (! filled($group) || (is_string($group) && $table->getGroup(explode(':', $group)[0])));
+        if ($valid) {
+            foreach ($state as $name => $value) {
+                $filter = $filters[$name] ?? null;
+                if (! $filter || ! is_array($value)
+                    || ($filter instanceof QueryBuilder && ! $this->validSavedRules($filter, $value['rules'] ?? []))) {
+                    $valid = false;
+                    break;
+                }
             }
 
-            $this->{$key} = $filter;
+            foreach ($searches as $name => $term) {
+                $column = $table->getColumn((string) $name);
+                if (! $column || $column->isHidden() || ! $column->isIndividuallySearchable() || ! is_scalar($term)) {
+                    $valid = false;
+                    break;
+                }
+            }
+        }
+
+        if (! $valid) {
+            $this->activeTableView = $this->getDefaultActiveTableView();
+            Notification::make()->warning()
+                ->title(__('table-views::filament/concerns/has-table-views.stale'))->send();
+
+            return;
+        }
+
+        $this->tableFilters = $state;
+        $this->tableGrouping = $group ?: null;
+        $this->tableSort = $sort ?: null;
+        $this->tableSearch = is_string($saved['tableSearch'] ?? null) ? $saved['tableSearch'] : '';
+        $this->tableColumnSearches = $searches;
+        $perPage = $saved['tableRecordsPerPage'] ?? null;
+        if (is_numeric($perPage) && in_array((int) $perPage, $table->getPaginationPageOptions(), true)) {
+            $this->tableRecordsPerPage = (int) $perPage;
+        }
+        if (is_array($saved['columns'] ?? null)) {
+            $this->applyTableColumnManager($this->restoreViewColumns($this->getDefaultTableColumnState(), $saved['columns']), true);
         }
 
         $this->getTableFiltersForm()->fill($this->tableFilters);
@@ -119,6 +177,92 @@ trait HasTableViews
         if ($this->getTable()->hasDeferredFilters()) {
             $this->tableFilters = $this->tableDeferredFilters;
         }
+    }
+
+    private function validSavedRules(QueryBuilder $filter, mixed $rules, int $depth = 0): bool
+    {
+        if (! is_array($rules) || $depth > 8 || count($rules) > 100) {
+            return false;
+        }
+        foreach ($rules as $rule) {
+            if (! is_string($rule['type'] ?? null) || ! is_array($rule['data'] ?? null)) {
+                return false;
+            }
+            if ($rule['type'] === 'or') {
+                if (! is_array($rule['data']['groups'] ?? null)) {
+                    return false;
+                }
+                foreach ($rule['data']['groups'] as $group) {
+                    if (! $this->validSavedRules($filter, $group['rules'] ?? null, $depth + 1)) {
+                        return false;
+                    }
+                }
+
+                continue;
+            }
+
+            $constraint = $filter->getConstraint($rule['type']);
+            if (! $constraint) {
+                return false;
+            }
+            $operator = $rule['data'][$constraint::OPERATOR_SELECT_NAME] ?? null;
+            if (! is_string($operator) || ! $constraint->getOperator($constraint->parseOperatorString($operator)[0])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function restoreViewColumns(array $defaults, array $selection): array
+    {
+        $result = [];
+        $byName = array_column($defaults, null, 'name');
+        foreach ($selection as $name => $choice) {
+            $column = $byName[$name] ?? null;
+            if (! $column || ($column['isHidden'] ?? false)) {
+                continue;
+            }
+
+            if (isset($column['columns']) && is_array($choice)) {
+                $column['columns'] = $this->restoreViewColumns($column['columns'], $choice);
+            } elseif (($column['isToggleable'] ?? false) && is_bool($choice)) {
+                $column['isToggled'] = $choice;
+            }
+
+            $result[] = $column;
+            unset($byName[$name]);
+        }
+
+        return [...$result, ...array_values($byName)];
+    }
+
+    private function viewColumnSelection(array $columns): array
+    {
+        $selection = [];
+        foreach ($columns as $column) {
+            if (! isset($column['name']) || ($column['isHidden'] ?? false)) {
+                continue;
+            }
+            $selection[$column['name']] = isset($column['columns'])
+                ? $this->viewColumnSelection($column['columns'])
+                : (bool) ($column['isToggled'] ?? true);
+        }
+
+        return $selection;
+    }
+
+    private function savedViewState(): array
+    {
+        return [
+            'tableFilters'        => $this->tableFilters,
+            'tableGrouping'       => $this->tableGrouping,
+            'tableSearch'         => $this->tableSearch,
+            'tableColumnSearches' => $this->tableColumnSearches,
+            'tableSort'           => $this->tableSort,
+            'tableRecordsPerPage' => $this->tableRecordsPerPage,
+            'columns'             => $this->viewColumnSelection($this->tableColumns),
+        ];
     }
 
     /**
@@ -134,11 +278,8 @@ trait HasTableViews
      */
     public function getSavedTableViews(): array
     {
-        return TableViewModel::where('filterable_type', static::class)
-            ->where(function ($query) {
-                $query->where('user_id', Auth::id())
-                    ->orWhere('is_public', true);
-            })
+        return TableViewModel::query()->accessibleOn(static::class)
+            ->with(['sharedRole', 'user'])
             ->get()
             ->mapWithKeys(function (TableViewModel $tableView) {
                 return [
@@ -168,7 +309,12 @@ trait HasTableViews
      */
     public function getAllTableViews(): array
     {
-        return $this->getPresetTableViews() + $this->getCachedTableViews();
+        $views = $this->getPresetTableViews() + $this->getCachedTableViews();
+        foreach ($views as $view) {
+            $view->forPage(static::class);
+        }
+
+        return $views;
     }
 
     /**
@@ -220,14 +366,7 @@ trait HasTableViews
             return false;
         }
 
-        return [
-            'tableFilters'        => $this->tableFilters,
-            'tableGrouping'       => $this->tableGrouping,
-            'tableSearch'         => $this->tableSearch,
-            'tableColumnSearches' => $this->tableColumnSearches,
-            'tableSort'           => $this->tableSort,
-            'tableRecordsPerPage' => $this->tableRecordsPerPage,
-        ] != $tableViews[$this->activeTableView]->getRecord()->filters;
+        return $this->savedViewState() != $tableViews[$this->activeTableView]->getRecord()->filters;
     }
 
     protected function modifyQueryWithActiveTab(Builder $query, bool $isResolvingRecord = false): Builder
@@ -292,18 +431,12 @@ trait HasTableViews
 
                 $data['filterable_type'] = static::class;
 
-                $data['filters'] = [
-                    'tableFilters'        => $this->tableFilters,
-                    'tableGrouping'       => $this->tableGrouping,
-                    'tableSearch'         => $this->tableSearch,
-                    'tableColumnSearches' => $this->tableColumnSearches,
-                    'tableSort'           => $this->tableSort,
-                    'tableRecordsPerPage' => $this->tableRecordsPerPage,
-                ];
+                $data['filters'] = $this->savedViewState();
 
                 return $data;
             })
-            ->after(function (TableViewModel $saveFilter): void {
+            ->after(function (TableViewModel $record): void {
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
 
@@ -312,7 +445,7 @@ trait HasTableViews
 
                 $this->dispatch('filtered-list-updated');
 
-                $this->activeTableView = $saveFilter->id;
+                $this->activeTableView = (string) $record->id;
             });
     }
 
@@ -347,6 +480,8 @@ trait HasTableViews
             ->label(__('table-views::filament/concerns/has-table-views.add-to-favorites'))
             ->icon('heroicon-o-star')
             ->action(function (array $arguments) {
+                $view = $this->getAllTableViews()[$arguments['view_key']] ?? null;
+                abort_unless($view && $arguments['view_type'] === ($view instanceof SavedView ? 'saved' : 'preset'), 403);
                 TableViewFavoriteModel::updateOrCreate(
                     [
                         'view_type'       => $arguments['view_type'],
@@ -359,6 +494,7 @@ trait HasTableViews
                     ]
                 );
 
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
             });
@@ -370,6 +506,8 @@ trait HasTableViews
             ->label(__('table-views::filament/concerns/has-table-views.remove-from-favorites'))
             ->icon('heroicon-o-minus-circle')
             ->action(function (array $arguments) {
+                $view = $this->getAllTableViews()[$arguments['view_key']] ?? null;
+                abort_unless($view && $arguments['view_type'] === ($view instanceof SavedView ? 'saved' : 'preset'), 403);
                 TableViewFavoriteModel::updateOrCreate(
                     [
                         'view_type'       => $arguments['view_type'],
@@ -382,6 +520,7 @@ trait HasTableViews
                     ]
                 );
 
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
             });
@@ -391,6 +530,7 @@ trait HasTableViews
     {
         return EditViewAction::make('editTableView')
             ->after(function (): void {
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
 
@@ -406,13 +546,15 @@ trait HasTableViews
             ->icon('heroicon-m-trash')
             ->color('danger')
             ->requiresConfirmation()
+            ->databaseTransaction()
             ->action(function (array $arguments) {
-                TableViewModel::find($arguments['view_key'])->delete();
+                TableViewModel::query()->accessibleOn(static::class, true)->findOrFail($arguments['view_key'])->delete();
 
-                TableViewFavoriteModel::where('view_key', $arguments['view_key'])
+                TableViewFavoriteModel::where('view_type', 'saved')->where('view_key', $arguments['view_key'])
                     ->where('filterable_type', (string) static::class)
                     ->delete();
 
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
 
@@ -427,18 +569,13 @@ trait HasTableViews
             ->icon('heroicon-m-arrows-right-left')
             ->color('danger')
             ->requiresConfirmation()
+            ->databaseTransaction()
             ->action(function (array $arguments) {
-                TableViewModel::find($arguments['view_key'])->update([
-                    'filters' => [
-                        'tableFilters'        => $this->tableFilters,
-                        'tableGrouping'       => $this->tableGrouping,
-                        'tableSearch'         => $this->tableSearch,
-                        'tableColumnSearches' => $this->tableColumnSearches,
-                        'tableSort'           => $this->tableSort,
-                        'tableRecordsPerPage' => $this->tableRecordsPerPage,
-                    ],
+                TableViewModel::query()->accessibleOn(static::class, true)->findOrFail($arguments['view_key'])->update([
+                    'filters' => $this->savedViewState(),
                 ]);
 
+                request()->attributes->remove(implode('|', ['favorites', tenant('id'), Auth::id(), static::class]));
                 unset($this->cachedTableViews);
                 unset($this->cachedFavoriteTableViews);
             });
@@ -461,7 +598,7 @@ trait HasTableViews
             ($this->removeTableViewFromFavoritesAction())($args)
                 ->visible(fn () => $tableView->isFavorite($key)),
 
-            ($this->editTableViewAction(['view_model' => $tableView->getModel()]))($args)
+            ($this->editTableViewAction())($args)
                 ->visible(fn () => $tableView->isEditable()),
 
             ActionGroup::make([
@@ -469,7 +606,7 @@ trait HasTableViews
                     ->visible(fn () => $tableView->isReplaceable() && $key == $this->activeTableView && $this->isActiveTableViewModified()),
 
                 ($this->deleteTableViewAction())($args)
-                    ->visible(fn () => $key == $tableView->isDeletable()),
+                    ->visible(fn () => $tableView->isDeletable()),
             ])->dropdown(false),
         ])->dropdownPlacement('bottom-end');
     }

@@ -16,7 +16,8 @@ class LocationSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::first();
+        $user = User::query()->firstOrNew();
+        $user->default_company_id ??= Company::query()->value('id');
 
         DB::table('inventories_rules')->delete();
 

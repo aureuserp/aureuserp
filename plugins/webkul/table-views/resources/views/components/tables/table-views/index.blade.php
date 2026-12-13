@@ -18,9 +18,11 @@
     </div>
 </div>
 
+@php($shared = array_filter($savedViews, fn ($view) => $view->isPublic()))
 @foreach ([
     __('table-views::app.views.component.tables.table-views.favorite-views') => $favoriteViews,
-    __('table-views::app.views.component.tables.table-views.saved-views') => array_diff_key($savedViews, $favoriteViews),
+    __('table-views::app.views.component.tables.table-views.saved-views') => array_diff_key($savedViews, $favoriteViews, $shared),
+    __('table-views::filament/concerns/has-table-views.shared').' ('.count($shared).')' => $shared,
     __('table-views::app.views.component.tables.table-views.preset-views') => array_diff_key($presetViews, $favoriteViews),
 ] as $label => $views)
     @if (! empty($views))
@@ -48,6 +50,9 @@
                             ]) }})"
                         >
                             {{ $tableView->getLabel() }}
+                            @if ($type === 'saved' && $tableView->isPublic())
+                                <small>{{ $tableView->getRecord()->sharedRole?->name }} · {{ $tableView->getRecord()->user?->name }}</small>
+                            @endif
                         </div>
 
                         <div class="flex items-center gap-x-2">

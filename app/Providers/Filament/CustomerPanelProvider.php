@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\ApplyBrandSettings;
+use App\Http\Middleware\InitializeReadyTenantByDomain;
 use App\Http\Middleware\SetLocale;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -17,7 +18,6 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 class CustomerPanelProvider extends PanelProvider
@@ -43,7 +43,7 @@ class CustomerPanelProvider extends PanelProvider
                 fn () => view('filament.components.language-switcher'),
             )
             ->middleware([
-                InitializeTenancyByDomain::class,
+                InitializeReadyTenantByDomain::class,
                 PreventAccessFromCentralDomains::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

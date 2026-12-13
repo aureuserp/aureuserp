@@ -36,11 +36,9 @@
                             @foreach($record->attachments as $attachment)
                                 @php    
                                     $fileExtension = strtolower(pathinfo($attachment->original_file_name, PATHINFO_EXTENSION));
-                                    $isImage = in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'bmp']);
-                                    $isPreviewable = $isImage || in_array($fileExtension, ['pdf']);
                                     $icon = match($fileExtension) {
                                         'pdf' => 'heroicon-o-document-text',
-                                        'sql' => 'heroicon-o-database',
+                                        'sql' => 'heroicon-o-circle-stack',
                                         'csv', 'xlsx', 'xls' => 'heroicon-o-table-cells',
                                         'md', 'txt' => 'heroicon-o-document',
                                         'zip', 'rar', '7z' => 'heroicon-o-archive-box',
@@ -60,19 +58,10 @@
 
                                     {{-- File Preview / Icon --}}
                                     <div class="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 flex-shrink-0">
-                                        @if ($isImage)
-                                            <img
-                                                src="{{ Storage::url($attachment->file_path) }}"
-                                                alt="{{ $attachment->original_file_name }}"
-                                                class="object-cover w-10 h-10"
-                                                loading="lazy"
-                                            />
-                                        @else
                                             <x-filament::icon 
                                                 :icon="$icon" 
                                                 class="w-10 h-10 text-gray-500 dark:text-gray-400" 
                                             />
-                                        @endif
                                     </div>
 
                                     {{-- File Details --}}
@@ -86,24 +75,12 @@
                                                 {{ strtoupper($fileExtension) }}
                                             </p>
 
-                                            @if($isPreviewable)
-                                                <x-filament::icon-button
-                                                    icon="heroicon-m-eye"
-                                                    color="gray"
-                                                    size="xs"
-                                                    tag="a"
-                                                    :href="Storage::url($attachment->file_path)"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                />
-                                            @endif
-
                                             <x-filament::icon-button
                                                 icon="heroicon-m-arrow-down-tray"
                                                 color="primary"
                                                 size="xs"
                                                 tag="a"
-                                                :href="Storage::url($attachment->file_path)"
+                                                :href="$attachment->url"
                                                 download="{{ $attachment->original_file_name }}"
                                                 target="_blank"
                                                 rel="noopener noreferrer"

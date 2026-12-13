@@ -4,6 +4,7 @@ namespace Webkul\TableViews\Filament\Actions;
 
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\CanCustomizeProcess;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Support\Enums\Width;
@@ -27,9 +28,11 @@ class CreateViewAction extends Action
 
         $this
             ->model(TableView::class)
+            ->databaseTransaction()
             ->schema([
                 TextInput::make('name')
                     ->label(__('table-views::filament/actions/create-view.form.name'))
+                    ->maxLength(255)
                     ->autofocus()
                     ->required(),
                 IconPicker::make('icon')
@@ -40,9 +43,12 @@ class CreateViewAction extends Action
                 Toggle::make('is_favorite')
                     ->label(__('table-views::filament/actions/create-view.form.add-to-favorites'))
                     ->helperText(__('table-views::filament/actions/create-view.form.add-to-favorites-help')),
-                Toggle::make('is_public')
-                    ->label(__('table-views::filament/actions/create-view.form.make-public'))
-                    ->helperText(__('table-views::filament/actions/create-view.form.make-public-help')),
+                Select::make('shared_role_id')
+                    ->label(__('table-views::filament/concerns/has-table-views.share-role'))
+                    ->placeholder(__('table-views::filament/concerns/has-table-views.private'))
+                    ->helperText(__('table-views::filament/concerns/has-table-views.scope'))
+                    ->options(fn (): array => Auth::user()->roles()->pluck('roles.name', 'roles.id')->all())
+                    ->searchable(),
             ])->action(function (): void {
                 $model = $this->getModel();
 

@@ -4,12 +4,15 @@ namespace Webkul\Recruitment\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\ValidationException;
+use Webkul\Employee\Models\Department;
 use Webkul\Employee\Models\Employee;
 use Webkul\Employee\Models\EmployeeJobPosition as BaseJobPosition;
 use Webkul\Employee\Models\Skill;
 use Webkul\Partner\Models\Industry;
 use Webkul\Partner\Models\Partner;
 use Webkul\Security\Models\User;
+use Webkul\Support\Services\CompanyContext;
 
 class JobPosition extends BaseJobPosition
 {
@@ -111,6 +114,18 @@ class JobPosition extends BaseJobPosition
     protected static function boot()
     {
         parent::boot();
+
+        static::saving(function (self $job): void {
+            $job->company_id ??= current_company_id();
+            if (! $job->company_id || ($job->exists && $job->isDirty('company_id') && $job->applications()->withTrashed()->exists())
+                || ($job->department_id && ! Department::query()->whereKey($job->department_id)
+                    ->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $job->company_id))->exists())) {
+                throw ValidationException::withMessages(['company_id' => __('recruitments::handoff.invalid')]);
+            }
+            if (auth()->user() instanceof User && ! auth()->user()->can('bypass_company_scope')) {
+                abort_unless(in_array((int) $job->company_id, app(CompanyContext::class)->activeIds(), true), 403);
+            }
+        });
 
         static::updated(function ($jobPosition) {
             cache()->forget("job_position_{$jobPosition->id}_employee_count");

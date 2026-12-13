@@ -4,7 +4,11 @@ namespace Webkul\RestaurantTables;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use Webkul\PluginManager\Package;
+use Webkul\RestaurantTables\Filament\Resources\FloorResource;
+use Webkul\RestaurantTables\Filament\Resources\ReservationResource;
+use Webkul\RestaurantTables\Filament\Resources\RestaurantTableResource;
+use Webkul\RestaurantTables\Filament\Resources\TableSessionResource;
+use Webkul\RestaurantTables\Filament\Resources\WaitlistEntryResource;
 
 class RestaurantTablesPlugin implements Plugin
 {
@@ -20,9 +24,15 @@ class RestaurantTablesPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
+        $panel->when($panel->getId() === 'admin', function (Panel $panel): void {
+            $panel->resources([
+                FloorResource::class,
+                RestaurantTableResource::class,
+                TableSessionResource::class,
+                WaitlistEntryResource::class,
+                ReservationResource::class,
+            ]);
+        });
     }
 
     public function boot(Panel $panel): void {}

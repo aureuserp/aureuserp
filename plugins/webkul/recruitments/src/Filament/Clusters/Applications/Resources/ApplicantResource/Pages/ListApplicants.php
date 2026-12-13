@@ -19,7 +19,6 @@ use Webkul\Recruitment\Filament\Clusters\Applications\Resources\ApplicantResourc
 use Webkul\Recruitment\Filament\Clusters\Applications\Resources\CandidateResource;
 use Webkul\Recruitment\Filament\Widgets\JobPositionStatsWidget;
 use Webkul\Recruitment\Models\Candidate;
-use Webkul\Support\Models\Scopes\CompanyScope;
 use Webkul\TableViews\Filament\Components\PresetView;
 use Webkul\TableViews\Filament\Concerns\HasTableViews;
 
@@ -138,6 +137,7 @@ class ListApplicants extends ListRecords
     {
         return [
             CreateAction::make()
+                ->databaseTransaction()
                 ->icon('heroicon-o-plus-circle')
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/list-applicant.header-actions.create-applicant.label'))
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/list-applicant.header-actions.create-applicant.modal-title'))
@@ -145,8 +145,13 @@ class ListApplicants extends ListRecords
                 ->schema([
                     Group::make()
                         ->schema([
+                            Select::make('job_id')
+                                ->relationship('job', 'name', modifyQueryUsing: fn ($query) => $query
+                                    ->where('company_id', current_company_id())->where('is_active', true))
+                                ->label(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.job-position'))
+                                ->searchable()->preload()->required(),
                             Select::make('candidate_id')
-                                ->relationship('candidate', 'name')
+                                ->relationship('candidate', 'name', modifyQueryUsing: fn ($query) => $query->where('company_id', current_company_id())->whereNull('employee_id'))
                                 ->required()
                                 ->searchable()
                                 ->preload()
@@ -161,7 +166,7 @@ class ListApplicants extends ListRecords
                 ])
                 ->mutateDataUsing(function (array $data): array {
                     $data['creator_id'] = Auth::id();
-                    $data['company_id'] = Candidate::withoutGlobalScope(CompanyScope::class)->find($data['candidate_id'])?->company_id ?? current_company_id();
+                    $data['company_id'] = current_company_id();
                     $data['create_date'] = now();
                     $data['is_active'] = true;
 
@@ -170,20 +175,15 @@ class ListApplicants extends ListRecords
                 ->using(function (array $data): Model {
                     $model = static::$resource::getModel();
 
-                    $existingApplicant = $model::where('candidate_id', $data['candidate_id'])
-                        ->where('company_id', $data['company_id'])
-                        ->first();
+                    $candidate = Candidate::query()->where('company_id', current_company_id())->lockForUpdate()->findOrFail($data['candidate_id']);
+                    abort_if($candidate->employee_id, 409);
+                    $existing = $model::query()->where('candidate_id', $candidate->id)
+                        ->where('company_id', current_company_id())->where('job_id', $data['job_id'])
+                        ->where('is_active', true)->whereNull('date_closed')->whereNull('refuse_reason_id')->first();
+                    if ($existing) {
+                        abort_unless(ApplicantResource::canEdit($existing), 403);
 
-                    if ($existingApplicant) {
-                        $existingApplicant->update([
-                            'is_active'        => true,
-                            'deleted_at'       => null,
-                            'refuse_reason_id' => null,
-                            'date_closed'      => null,
-                            'recruiter_id'     => $data['creator_id'],
-                        ]);
-
-                        return $existingApplicant;
+                        return $existing;
                     }
 
                     return $model::create($data);

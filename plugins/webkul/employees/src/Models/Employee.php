@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Employee\Database\Factories\EmployeeFactory;
@@ -241,9 +243,28 @@ class Employee extends Model
         return $this->belongsTo(Partner::class, 'address_id');
     }
 
+    public function hasLoginApproval(): bool
+    {
+        if (! $this->exists || ! Schema::hasColumn('recruitments_candidates', 'hired_applicant_id')) {
+            return true;
+        }
+
+        return ! $this->getConnection()->table('recruitments_candidates')
+            ->where('employee_id', $this->id)->whereNotNull('hired_applicant_id')
+            ->where(fn ($query) => $query->whereNull('login_approved_at')->orWhereNull('login_approved_by')
+                ->orWhereColumn('hired_by', 'login_approved_by')->orWhere('company_id', '!=', $this->company_id))
+            ->exists();
+    }
+
     protected static function boot()
     {
         parent::boot();
+
+        static::saving(function (self $employee): void {
+            if ($employee->user_id && $employee->isDirty(['user_id', 'company_id']) && ! $employee->hasLoginApproval()) {
+                throw ValidationException::withMessages(['user_id' => __('recruitments::handoff.pending')]);
+            }
+        });
 
         static::saved(function (self $employee) {
             $employee->creator_id ??= Auth::id();

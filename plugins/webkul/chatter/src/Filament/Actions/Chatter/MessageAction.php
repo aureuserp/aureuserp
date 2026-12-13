@@ -3,7 +3,6 @@
 namespace Webkul\Chatter\Filament\Actions\Chatter;
 
 use Filament\Actions\Action;
-use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
@@ -13,7 +12,6 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 use Webkul\Chatter\Support\ChatterMentions;
 
@@ -98,16 +96,17 @@ class MessageAction extends Action
                     ->hiddenLabel()
                     ->mentions([ChatterMentions::provider()])
                     ->placeholder(__('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.write-message-here'))
-                    ->fileAttachmentsDirectory('log-attachments')
+                    ->disableToolbarButtons(['attachFiles'])
                     ->required(),
                 FileUpload::make('attachments')
                     ->hiddenLabel()
                     ->multiple()
-                    ->directory('messages-attachments')
-                    ->disk('public')
-                    ->visibility('public')
-                    ->preserveFilenames()
-                    ->previewable(true)
+                    ->directory(fn (Model $record): string => $record->chatterDirectory('messages'))
+                    ->storeFileNamesIn('originalNames')
+                    ->disk('local')
+                    ->visibility('private')
+                    ->preventFilePathTampering()
+                    ->previewable(false)
                     ->panelLayout('grid')
                     ->imagePreviewHeight('100')
                     ->acceptedFileTypes([
@@ -125,16 +124,19 @@ class MessageAction extends Action
                 Hidden::make('type')
                     ->default('comment'),
             ])
+            ->databaseTransaction()
             ->action(function (array $data, ?Model $record = null) {
                 try {
                     $data['name'] = $record->name;
 
-                    $message = $record->addMessage($data, Filament::auth()->id() ?? Auth::id());
+                    $data['type'] = 'comment';
+                    $message = $record->addMessage($data);
 
                     if (! empty($data['attachments'])) {
                         $record->addAttachments(
                             $data['attachments'],
                             ['message_id' => $message->id],
+                            $data['originalNames'] ?? [],
                         );
                     }
 
@@ -151,6 +153,8 @@ class MessageAction extends Action
                         ->title(__('chatter::filament/resources/actions/chatter/message-action.setup.actions.notification.error.title'))
                         ->body(__('chatter::filament/resources/actions/chatter/message-action.setup.actions.notification.error.body'))
                         ->send();
+
+                    $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
             ->after(function ($livewire) {

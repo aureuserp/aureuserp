@@ -139,6 +139,23 @@ class OrderWorkflow
 
     public function complete(Order $order): void
     {
+        $order->getConnection()->transaction(function () use ($order): void {
+            $current = $order->newQuery()->lockForUpdate()->findOrFail($order->getKey());
+            if ($current->state === ManufacturingOrderState::DONE) {
+                return;
+            }
+            if (! in_array($current->state, [ManufacturingOrderState::CONFIRMED, ManufacturingOrderState::PROGRESS, ManufacturingOrderState::TO_CLOSE], true)) {
+                throw new \DomainException(__('manufacturing::production-results.invalid-state'));
+            }
+
+            $this->completeProduction($current);
+        }, 3);
+
+        $order->refresh();
+    }
+
+    private function completeProduction(Order $order): void
+    {
         $order->workOrders->each->finish();
 
         app(ProductionRecorder::class)->record($order, cancelBackorder: true);
@@ -148,14 +165,48 @@ class OrderWorkflow
             ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
             ->each->update(['state' => MoveState::DONE]);
 
-        $order->update([
-            'state'       => ManufacturingOrderState::DONE,
-            'is_locked'   => true,
-            'priority'    => '0',
-            'finished_at' => now(),
-        ]);
+        $order->forceFill([
+            'state'                    => ManufacturingOrderState::DONE,
+            'is_locked'                => true,
+            'priority'                 => '0',
+            'finished_at'              => now(),
+            'production_cost_snapshot' => $this->snapshotProductionCost($order),
+        ])->save();
 
         OrderDone::dispatch($order);
+    }
+
+    private function snapshotProductionCost(Order $order): array
+    {
+        $order->load(['rawMaterialMoves.uom', 'rawMaterialMoves.product.uom', 'finishedMoves.uom', 'workOrders.workCenter', 'company.currency', 'uom']);
+        $materials = $order->rawMaterialMoves->filter(fn (Move $move): bool => $move->state === MoveState::DONE)
+            ->mapWithKeys(function (Move $move): array {
+                $product = $move->product;
+                $quantity = $product?->uom && $move->uom
+                    ? (float) $move->uom->computeQuantity($move->quantity, $product->uom, false) : (float) $move->quantity;
+                $unitCost = (float) ($product?->cost ?? 0);
+
+                return [$move->id => ['quantity' => $quantity, 'unit_cost' => $unitCost, 'cost' => round($quantity * $unitCost, 4)]];
+            });
+        $operations = $order->workOrders->filter(fn (WorkOrder $workOrder): bool => $workOrder->state === WorkOrderState::DONE)
+            ->mapWithKeys(function (WorkOrder $workOrder): array {
+                $hourlyRate = (float) ($workOrder->costs_per_hour ?? $workOrder->workCenter?->costs_per_hour ?? 0);
+                $minutes = (float) $workOrder->duration;
+
+                return [$workOrder->id => ['minutes' => $minutes, 'hourly_rate' => $hourlyRate, 'cost' => round($minutes * $hourlyRate / 60, 4)]];
+            });
+        $output = $order->finishedMoves->filter(fn (Move $move): bool => $move->state === MoveState::DONE && $move->product_id === $order->product_id)
+            ->sum(fn (Move $move): float => (float) $move->uom->computeQuantity($move->quantity, $order->uom, false));
+        $total = round((float) $materials->sum('cost') + (float) $operations->sum('cost'), 4);
+
+        return [
+            'currency'    => $order->company?->currency?->code,
+            'output'      => round($output, 4),
+            'materials'   => $materials->all(),
+            'operations'  => $operations->all(),
+            'total'       => $total,
+            'unit_cost'   => $output > 0 ? round($total / $output, 4) : null,
+        ];
     }
 
     public function cancel(Order $order): Order

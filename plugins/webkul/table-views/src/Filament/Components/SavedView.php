@@ -19,7 +19,7 @@ class SavedView extends PresetView
 
     public function getModel(): ?string
     {
-        return $this->model;
+        return $this->getRecord()::class;
     }
 
     public function isFavorite(string|int|null $id = null): bool
@@ -34,7 +34,7 @@ class SavedView extends PresetView
 
     public function isPublic(): bool
     {
-        return $this->getRecord()->is_public;
+        return $this->getRecord()->shared_role_id !== null;
     }
 
     public function isEditable(): bool

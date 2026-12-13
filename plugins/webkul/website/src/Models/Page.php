@@ -29,6 +29,9 @@ class Page extends Model
     protected $fillable = [
         'title',
         'content',
+        'hero_image',
+        'story_image',
+        'settings',
         'slug',
         'is_published',
         'published_at',
@@ -45,6 +48,7 @@ class Page extends Model
         'is_header_visible' => 'boolean',
         'is_footer_visible' => 'boolean',
         'published_at'      => 'datetime',
+        'settings'          => 'array',
     ];
 
     public function creator(): BelongsTo

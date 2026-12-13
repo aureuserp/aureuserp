@@ -2,7 +2,6 @@
 
 namespace Webkul\Chatter\Models;
 
-use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
@@ -79,24 +78,26 @@ class Message extends Model
     {
         parent::boot();
 
-        $user = Filament::auth()->user() ?? Auth::user();
+        static::creating(function (Message $message): void {
+            $user = Auth::user();
+            if ($user) {
+                $message->causer_type = $user->getMorphClass();
+                $message->causer_id = $user->id;
+            }
+        });
 
-        if ($user) {
-            static::creating(function ($data) use ($user) {
-                DB::transaction(function () use ($data, $user) {
-                    $data->causer_type = $user->getMorphClass();
-                    $data->causer_id = $user->id;
-                });
-            });
+        static::updating(function (Message $message): void {
+            if ($message->isDirty(['date_deadline', 'assigned_to'])) {
+                $message->escalated_at = null;
+            }
+        });
 
-            static::updating(function ($data) use ($user) {
-                $data->causer_type = $user->getMorphClass();
-                $data->causer_id = $user->id;
-            });
-        }
+        static::deleting(function (Message $message): void {
+            $message->attachments()->eachById(fn (Attachment $attachment): bool => $attachment->delete());
+        });
 
         static::created(function (Message $message) {
-            app()->terminating(function () use ($message) {
+            DB::afterCommit(function () use ($message): void {
                 $message->unsetRelation('messageable');
 
                 app(ChatterNotificationService::class)->notifyFollowers($message);

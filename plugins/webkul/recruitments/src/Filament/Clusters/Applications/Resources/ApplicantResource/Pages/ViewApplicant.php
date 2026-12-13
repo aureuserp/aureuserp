@@ -19,6 +19,7 @@ use Webkul\Recruitment\Filament\Clusters\Applications\Resources\ApplicantResourc
 use Webkul\Recruitment\Mail\ApplicantRefuseMail;
 use Webkul\Recruitment\Models\Applicant;
 use Webkul\Recruitment\Models\RefuseReason;
+use Webkul\Security\Models\User;
 use Webkul\Support\Services\EmailService;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 
@@ -86,24 +87,34 @@ class ViewApplicant extends ViewRecord
                 }),
             Action::make('gotoEmployee')
                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.goto-employee'))
-                ->visible(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->visible(fn ($record): bool => $record->candidate?->employee !== null && EmployeeResource::canView($record->candidate->employee))
                 ->icon('heroicon-s-arrow-top-right-on-square')
                 ->iconButton()
                 ->action(function (Applicant $record) {
-                    $employee = $record->createEmployee();
+                    $employee = $record->candidate->employee()->firstOrFail();
+                    abort_unless(EmployeeResource::canView($employee), 403);
 
                     return redirect(EmployeeResource::getUrl('view', ['record' => $employee]));
                 }),
             ChatterAction::make()
                 ->resource(static::$resource)
                 ->activityPlans($this->getRecord()->activityPlans()),
+            Action::make('approveLogin')
+                ->label(__('recruitments::handoff.approve'))
+                ->requiresConfirmation()
+                ->visible(fn (Applicant $record): bool => (int) $record->candidate?->hired_applicant_id === (int) $record->id
+                    && ! $record->candidate->login_approved_at && (int) $record->candidate->hired_by !== (int) auth()->id()
+                    && auth()->user()->can('create', User::class))
+                ->action(fn (Applicant $record) => $record->approveLogin()),
             Action::make('createEmployee')
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.create-employee'))
-                ->hidden(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->visible(fn (Applicant $record): bool => $record->application_status === ApplicationStatus::HIRED
+                    && ! $record->candidate?->employee_id && EmployeeResource::canCreate() && ApplicantResource::canEdit($record))
+                ->requiresConfirmation()
                 ->action(function (Applicant $record) {
                     $employee = $record->createEmployee();
 
-                    return redirect(EmployeeResource::getUrl('edit', ['record' => $employee]));
+                    return redirect(EmployeeResource::getUrl('view', ['record' => $employee]));
                 }),
             DeleteAction::make()
                 ->successNotification(

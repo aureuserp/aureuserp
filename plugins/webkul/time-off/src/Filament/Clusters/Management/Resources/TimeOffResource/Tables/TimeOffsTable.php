@@ -15,13 +15,20 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\TimeOff\Enums\State;
+use Webkul\TimeOff\Models\Leave;
+use Webkul\TimeOff\Services\LeaveSchedule;
 
 class TimeOffsTable
 {
     public static function configure(Table $table, array $customColumns = []): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) =>$query->with(['employee.parent', 'holidayStatus.notifiedTimeOffOfficers', 'calendar']))
             ->columns(array_merge([
+                TextColumn::make('remaining')->label(__('time-off::schedule.remaining'))
+                    ->state(fn (Leave $record): ?float =>$record->holidayStatus?->requires_allocation === 'yes' ? LeaveSchedule::balance($record) : null)->placeholder('—'),
+                Tables\Columns\IconColumn::make('shift_conflict')->label(__('time-off::schedule.shift'))
+                    ->state(fn (Leave $record): bool =>$record->state !== State::REFUSE && LeaveSchedule::conflicts($record))->boolean()->trueColor('danger')->falseColor('gray'),
                 TextColumn::make('employee.name')
                     ->label(__('time-off::filament/clusters/management/resources/time-off.table.columns.employee-name'))
                     ->sortable()
@@ -77,13 +84,10 @@ class TimeOffsTable
                     Action::make('approve')
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
-                        ->hidden(fn ($record) => $record->state === State::VALIDATE_TWO->value)
-                        ->action(function ($record) {
-                            if ($record->state === State::VALIDATE_ONE->value) {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            } else {
-                                $record->update(['state' => State::VALIDATE_TWO->value]);
-                            }
+                        ->visible(fn (Leave $record): bool =>$record->canDecide(true))
+                        ->requiresConfirmation()
+                        ->action(function (Leave $record): void {
+                            $record->decide(true);
 
                             Notification::make()
                                 ->success()
@@ -92,7 +96,7 @@ class TimeOffsTable
                                 ->send();
                         })
                         ->label(function ($record) {
-                            if ($record->state === State::VALIDATE_ONE->value) {
+                            if ($record->state === State::VALIDATE_ONE) {
                                 return __('time-off::filament/clusters/management/resources/time-off.table.actions.approve.title.validate');
                             } else {
                                 return __('time-off::filament/clusters/management/resources/time-off.table.actions.approve.title.approve');
@@ -100,10 +104,10 @@ class TimeOffsTable
                         }),
                     Action::make('refuse')
                         ->icon('heroicon-o-x-circle')
-                        ->hidden(fn ($record) => $record->state === State::REFUSE->value)
+                        ->visible(fn (Leave $record): bool =>$record->canDecide(false))->requiresConfirmation()
                         ->color('danger')
                         ->action(function ($record) {
-                            $record->update(['state' => State::REFUSE->value]);
+                            $record->decide(false);
 
                             Notification::make()
                                 ->success()

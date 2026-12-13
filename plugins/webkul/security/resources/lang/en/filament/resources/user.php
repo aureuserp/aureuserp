@@ -23,6 +23,9 @@ return [
                 'fields' => [
                     'name'                  => 'Name',
                     'email'                 => 'Email',
+                    'user-id'               => 'User ID',
+                    'edge-pin'              => 'Edge PIN',
+                    'edge-pin-help'         => 'Used only for secure offline sign-in on the branch Edge server.',
                     'password'              => 'Password',
                     'password-confirmation' => 'Password Confirmation',
                 ],
@@ -65,6 +68,7 @@ return [
             'avatar'              => 'Avatar',
             'name'                => 'Name',
             'email'               => 'Email',
+            'user-id'             => 'User ID',
             'teams'               => 'Teams',
             'role'                => 'Role',
             'resource-permission' => 'Resource Permission',
@@ -154,6 +158,7 @@ return [
                 'entries' => [
                     'name'                  => 'Name',
                     'email'                 => 'Email',
+                    'user-id'               => 'User ID',
                     'password'              => 'Password',
                     'password-confirmation' => 'Password Confirmation',
                 ],

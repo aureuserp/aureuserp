@@ -354,9 +354,8 @@ class CalendarWidget extends FullCalendarWidget
 
         return Leave::query()
             ->where('user_id', $user->id)
-            ->orWhere('employee_id', $user?->employee?->id)
-            ->where('request_date_from', '>=', $fetchInfo['start'])
-            ->where('request_date_to', '<=', $fetchInfo['end'])
+            ->where('request_date_from', '<', $fetchInfo['end'])
+            ->whereRaw('COALESCE(request_date_to, request_date_from) >= ?', [$fetchInfo['start']])
             ->with('holidayStatus', 'user')
             ->get()
             ->map(function (Leave $leave) {

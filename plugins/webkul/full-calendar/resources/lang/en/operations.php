@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'title'             => 'Operations calendar',
+    'restaurant-tables' => 'Reservation',
+    'maintenance'       => 'Maintenance',
+    'time-off'          => 'Leave',
+    'previous'          => 'Previous week',
+    'today'             => 'Today',
+    'next'              => 'Next week',
+    'start'             => 'Start date',
+    'source'            => 'Source',
+    'all'               => 'All sources',
+    'only'              => 'Conflicts only',
+    'conflict'          => 'Conflict',
+    'empty'             => 'No matching events',
+    'load'              => 'Resource workload',
+    'table'             => 'Table',
+    'employee'          => 'Employee',
+    'user'              => 'User',
+    'equipment'         => 'Equipment',
+    'summary'           => ':count events · :minutes scheduled minutes · :absence leave requests',
+    'note'              => 'Minutes include overlapping reservations and maintenance within the period. Approved leave is counted separately. Half days use noon as the boundary.',
+    'unassigned'        => 'Unassigned',
+];

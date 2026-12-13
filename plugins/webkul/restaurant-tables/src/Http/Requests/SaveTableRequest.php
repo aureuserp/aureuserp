@@ -17,7 +17,7 @@ class SaveTableRequest extends FormRequest
         $floor = $this->route('floor');
 
         return [
-            'code'      => ['required', 'string', 'max:100', Rule::unique('restaurant_tables', 'code')->where('floor_id', $floor?->getKey())->ignore($this->route('table')?->getKey())],
+            'code'      => ['sometimes', 'nullable', 'string', 'max:100', Rule::unique('restaurant_tables', 'code')->where('floor_id', $floor?->getKey())->ignore($this->route('table')?->getKey())],
             'name'      => ['required', 'string', 'max:255'],
             'capacity'  => ['required', 'integer', 'min:1', 'max:1000'],
             'shape'     => ['required', Rule::in(['square', 'rectangle', 'round', 'custom'])],

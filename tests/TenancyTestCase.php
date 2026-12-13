@@ -7,8 +7,10 @@ namespace Tests;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
+use Stancl\Tenancy\Events\TenancyBootstrapped;
 use Webkul\Support\Database\Dialects\DatabaseDialect;
 use Webkul\Support\Database\Dialects\MySqlDialect;
 
@@ -45,9 +47,27 @@ abstract class TenancyTestCase extends BaseTestCase
             'tenancy.database.prefix'              => $this->tenantDatabasePrefix,
             'tenancy.database.suffix'              => '.sqlite',
             'tenancy.bootstrappers'                => [DatabaseTenancyBootstrapper::class],
+            'session.connection'                   => 'sqlite',
+            'edge.require_request_signatures'      => false,
+            'edge.require_tls'                     => false,
+            'broadcasting.default'                 => 'null',
         ]);
 
         DB::purge('sqlite');
+
+        try {
+            DB::connection('sqlite')->statement('PRAGMA synchronous = OFF');
+            DB::connection('sqlite')->statement('PRAGMA journal_mode = MEMORY');
+        } catch (\Throwable) {
+        }
+
+        Event::listen(TenancyBootstrapped::class, function () {
+            try {
+                DB::connection('tenant')->statement('PRAGMA synchronous = OFF');
+                DB::connection('tenant')->statement('PRAGMA journal_mode = MEMORY');
+            } catch (\Throwable) {
+            }
+        });
 
         $this->app->instance(DatabaseDialect::class, new MySqlDialect);
 

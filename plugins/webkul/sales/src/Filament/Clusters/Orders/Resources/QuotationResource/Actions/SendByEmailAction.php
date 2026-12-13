@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
@@ -35,10 +36,11 @@ class SendByEmailAction extends Action
                     ->setPaper('A4', 'portrait')
                     ->setOption('defaultFont', 'Arial');
 
-                $fileName = "$record->name-".time().'.pdf';
-                $filePath = 'sales-orders/'.$fileName;
+                $filePath = $record->chatterDirectory('sales').'/'.Str::ulid().'.pdf';
 
-                Storage::disk('public')->put($filePath, $pdf->output());
+                if (! Storage::disk('local')->put($filePath, $pdf->output())) {
+                    throw new \RuntimeException('Quotation storage failed.');
+                }
 
                 $action->fillForm([
                     'file'        => $filePath,
@@ -69,9 +71,11 @@ class SendByEmailAction extends Action
                                 'image/*',
                                 'application/pdf',
                             ])
-                            ->downloadable()
-                            ->openable()
-                            ->disk('public')
+                            ->disk('local')
+                            ->directory(fn (Order $record): string => $record->chatterDirectory('sales'))
+                            ->visibility('private')
+                            ->required()
+                            ->preventFilePathTampering(allowFilePathUsing: fn (Order $record, string $file): bool => dirname($file) === $record->chatterDirectory('sales'))
                             ->hiddenLabel(),
                     ]);
                 }

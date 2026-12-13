@@ -15,6 +15,8 @@ class StationController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Station::class);
+
         return StationResource::collection(
             Station::query()->with('routingRules')->orderBy('sort')->orderBy('name')->paginate()
         );
@@ -22,21 +24,29 @@ class StationController extends Controller
 
     public function store(SaveStationRequest $request, SaveStation $saveStation): StationResource
     {
+        $this->authorize('create', Station::class);
+
         return new StationResource($saveStation->execute($request->validated()));
     }
 
     public function show(Station $station): StationResource
     {
+        $this->authorize('view', $station);
+
         return new StationResource($station->load('routingRules'));
     }
 
     public function update(SaveStationRequest $request, Station $station, SaveStation $saveStation): StationResource
     {
+        $this->authorize('update', $station);
+
         return new StationResource($saveStation->execute($request->validated(), $station));
     }
 
     public function destroy(Station $station): Response|JsonResponse
     {
+        $this->authorize('delete', $station);
+
         if ($station->tickets()->exists()) {
             return response()->json([
                 'message' => 'The station cannot be deleted while ticket projections reference it.',

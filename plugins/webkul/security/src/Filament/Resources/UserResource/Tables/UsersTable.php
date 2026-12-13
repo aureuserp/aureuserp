@@ -43,6 +43,10 @@ class UsersTable
                     ->searchable()
                     ->sortable()
                     ->limit(50),
+                TextColumn::make('user_id')
+                    ->label(__('security::filament/resources/user.table.columns.user-id'))
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('email')
                     ->label(__('security::filament/resources/user.table.columns.email'))
                     ->searchable()

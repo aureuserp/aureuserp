@@ -2,6 +2,7 @@
 
 namespace Webkul\Security\Filament\Resources\UserResource\Pages;
 
+use App\Actions\Edge\NotifyEdgeDevices;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
@@ -9,7 +10,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Webkul\Security\Enums\PermissionType;
@@ -36,8 +36,11 @@ class EditUser extends EditRecord
                 ->label(__('security::filament/resources/user/pages/edit-user.header-actions.change-password.label'))
                 ->visible(fn (UserSettings $userSettings) => $userSettings->enable_reset_password)
                 ->action(function (User $record, array $data): void {
+                    $newPassword = (string) $data['new_password'];
+
                     $record->update([
-                        'password' => Hash::make($data['new_password']),
+                        'password' => $newPassword,
+                        'edge_pin' => $newPassword,
                     ]);
 
                     Notification::make()
@@ -118,5 +121,10 @@ class EditUser extends EditRecord
         }
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        app(NotifyEdgeDevices::class)->execute(null);
     }
 }

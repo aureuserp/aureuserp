@@ -35,12 +35,16 @@ class FieldForm
                                 TextInput::make('code')
                                     ->required()
                                     ->label(__('fields::filament/resources/field.form.sections.general.fields.code'))
-                                    ->maxLength(255)
+                                    ->maxLength(64)
                                     ->disabledOn('edit')
                                     ->helperText(__('fields::filament/resources/field.form.sections.general.fields.code-helper-text'))
                                     ->unique(ignoreRecord: true)
                                     ->notIn(function (Get $get) {
                                         if ($get('id') || ! $get('customizable_type')) {
+                                            return [];
+                                        }
+
+                                        if (! array_key_exists($get('customizable_type'), FieldResource::getCustomizableResourceOptions())) {
                                             return [];
                                         }
 
@@ -127,6 +131,7 @@ class FieldForm
                                         'color'    => __('fields::filament/resources/field.form.sections.settings.fields.input-type-options.color'),
                                     ]),
                                 Toggle::make('is_multiselect')
+                                    ->disabledOn('edit')
                                     ->label(__('fields::filament/resources/field.form.sections.settings.fields.is-multiselect'))
                                     ->required()
                                     ->visible(fn (Get $get): bool => $get('type') == 'select')
@@ -692,7 +697,16 @@ class FieldForm
     public static function getTableSettingsSchema(): array
     {
         return [
+            Toggle::make('is_visible')
+                ->label(__('fields::filament/resources/field.visible'))
+                ->default(true)
+                ->live(),
+            Toggle::make('allow_export')
+                ->label(__('fields::filament/resources/field.export'))
+                ->default(false)
+                ->visible(fn (Get $get): bool => $get('is_visible') && $get('input_type') !== 'password'),
             Toggle::make('use_in_table')
+                ->visible(fn (Get $get): bool => $get('is_visible') && $get('input_type') !== 'password')
                 ->label(__('fields::filament/resources/field.form.sections.table-settings.fields.use-in-table'))
                 ->required()
                 ->live(),

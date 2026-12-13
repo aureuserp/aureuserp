@@ -84,8 +84,14 @@ class BillResource extends Resource
     {
         return parent::getEloquentQuery()
             ->when(Str::contains(static::class, 'BillResource'), function (Builder $query) {
-                $query->where('move_type', MoveType::IN_INVOICE);
+                $query->whereIn('move_type', static::vendorDocumentTypes());
             })
             ->orderByDesc('id');
+    }
+
+    /** @return list<MoveType> */
+    protected static function vendorDocumentTypes(): array
+    {
+        return [MoveType::IN_INVOICE];
     }
 }

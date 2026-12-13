@@ -1,0 +1,16 @@
+{
+    "name": "webkul/shifts",
+    "description": "Shifts and Cash Control Plugin for eCashier SaaS",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "eCashier Team"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Webkul\\Shifts\\": "src/"
+        }
+    }
+}

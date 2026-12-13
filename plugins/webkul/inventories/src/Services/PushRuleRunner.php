@@ -81,6 +81,10 @@ class PushRuleRunner
         $newMove = $move->replicate(['order_id', 'work_order_id', 'purchase_order_line_id'])
             ->fill($this->buildChainedMoveAttributes($rule, $move, $move->scheduled_at->addDays($rule->delay)));
 
+        if ($move->order_id !== null && $move->raw_material_order_id === null && $newMove->created_order_id === null) {
+            $newMove->created_order_id = $move->order_id;
+        }
+
         $newMove->save();
 
         if ($newMove->bypassesReservation()) {

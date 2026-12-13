@@ -6,7 +6,7 @@
 
         <meta name="twitter:card" content="summary_large_image" />
 
-        <meta name="twitter:title" content="{{ $record->name }}" />
+        <meta name="twitter:title" content="{{ $record->title }}" />
 
         <meta name="twitter:description" content="{!! htmlspecialchars(trim(strip_tags($record->content))) !!}" />
 
@@ -14,15 +14,15 @@
 
         <meta name="twitter:image" content="{{ $record->image_url }}" />
 
-        <meta property="og:type" content="og:product" />
+        <meta property="og:type" content="article" />
 
-        <meta property="og:title" content="{{ $record->name }}" />
+        <meta property="og:title" content="{{ $record->title }}" />
 
         <meta property="og:image" content="{{ $record->image_url }}" />
 
         <meta property="og:description" content="{!! htmlspecialchars(trim(strip_tags($record->content))) !!}" />
 
-        <meta property="og:url" content="{{ self::getResource()::$parentResource::getUrl('posts.view', ['category' => $record->category->slug, 'record' => $record->slug]) }}" />
+        <meta property="og:url" content="{{ self::getResource()::$parentResource::getUrl('posts.by-category', ['category' => $record->category->slug, 'record' => $record->slug]) }}" />
     @endPush
 
     @if ($record->image_url)
@@ -32,8 +32,12 @@
     @endif
 
     <p>
-        {!! str($record->content)->sanitizeHtml() !!}
+        {!! $record->renderedContent(app()->getLocale()) !!}
     </p>
+
+    @if ($url = $record->campaignUrl())
+        <x-filament::button tag="a" :href="$url">{{ __('blogs::publication.open') }}</x-filament::button>
+    @endif
 
     @if ($record->tags->count())
         <div class="flex gap-4">
@@ -59,7 +63,7 @@
             </p>
 
             <p class="text-sm text-gray-500">
-                {{ $record->published_at->format('F j, Y').' · '.$record->reading_time }}
+                {{ ($record->published_at ?? $record->created_at)->format('F j, Y').' · '.$record->reading_time }}
             </p>
         </div>
     </div>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../tests/e2e-pw";
 
 /* ==========================================================================
    RTL/LTR Support - Global Styles
@@ -303,3 +304,5 @@
     direction: ltr;
     text-align: left;
 }
+@source '../../vendor/wallacemartinss/filament-whatsapp-conector/resources/views/**/*';
+@source '../../vendor/wallacemartinss/filament-whatsapp-conector/src/**/*';

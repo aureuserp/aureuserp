@@ -55,6 +55,22 @@ it('accepts idempotent sync events only from an active edge device with the requ
 
     $event['payload']['total'] = 130;
     $this->postJson($url, ['events' => [$event]], $headers)->assertConflict();
+
+    $event['event_id'] = '019dd35e-c3f4-7000-8000-000000000003';
+    $event['event_type'] = 'sale_order.created';
+    $this->postJson($url, ['events' => [$event]], $headers)->assertAccepted();
+
+    $event['payload']['payment_method'] = 'CASH';
+    $event['payload']['payments'] = [];
+    $this->postJson($url, ['events' => [$event]], $headers)
+        ->assertAccepted()
+        ->assertJson(['accepted' => 0, 'duplicates' => 1]);
+
+    $tenant->run(fn () => expect(SyncInboxEvent::query()->where('event_id', $event['event_id'])->firstOrFail()->payload)
+        ->not->toHaveKey('payment_method'));
+
+    $event['payload']['total'] = 131;
+    $this->postJson($url, ['events' => [$event]], $headers)->assertConflict();
 });
 
 it('rejects user tokens, missing abilities, expired devices, and revoked devices', function (): void {

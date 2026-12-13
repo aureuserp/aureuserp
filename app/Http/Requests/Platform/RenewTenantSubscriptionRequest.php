@@ -24,19 +24,21 @@ class RenewTenantSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'payment_reference'         => ['required', 'string', 'max:255'],
-            'plan_key'                  => ['required', 'string', 'max:100'],
-            'billing_cycle'             => ['required', Rule::in(['monthly', 'yearly'])],
-            'starts_at'                 => ['required', 'date'],
-            'ends_at'                   => ['required', 'date', 'after:starts_at'],
-            'plugins'                   => ['sometimes', 'array', 'max:100'],
-            'plugins.*.name'            => ['required', 'string', 'distinct', 'max:100', 'regex:/^[a-z0-9][a-z0-9-]*$/'],
-            'plugins.*.author'          => ['sometimes', 'nullable', 'string', 'max:255'],
-            'plugins.*.summary'         => ['sometimes', 'nullable', 'string'],
-            'plugins.*.description'     => ['sometimes', 'nullable', 'string'],
-            'plugins.*.latest_version'  => ['sometimes', 'nullable', 'string', 'max:100'],
-            'plugins.*.license'         => ['sometimes', 'nullable', 'string', 'max:255'],
-            'plugins.*.sort'            => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'payment_reference'          => ['required', 'string', 'max:255'],
+            'plan_key'                   => ['required', 'string', 'max:100'],
+            'billing_cycle'              => ['required', Rule::in(['monthly', 'yearly'])],
+            'starts_at'                  => ['required', 'date'],
+            'ends_at'                    => ['required', 'date', 'after:starts_at'],
+            'allowed_plugins'            => ['sometimes', 'array', 'max:100'],
+            'allowed_plugins.*'          => ['required', 'string', 'distinct', 'max:100', 'regex:/^[a-z0-9][a-z0-9-]*$/'],
+            'plugins'                    => ['sometimes', 'array', 'max:100'],
+            'plugins.*.name'             => ['required', 'string', 'distinct', 'max:100', 'regex:/^[a-z0-9][a-z0-9-]*$/'],
+            'plugins.*.author'           => ['sometimes', 'nullable', 'string', 'max:255'],
+            'plugins.*.summary'          => ['sometimes', 'nullable', 'string'],
+            'plugins.*.description'      => ['sometimes', 'nullable', 'string'],
+            'plugins.*.latest_version'   => ['sometimes', 'nullable', 'string', 'max:100'],
+            'plugins.*.license'          => ['sometimes', 'nullable', 'string', 'max:255'],
+            'plugins.*.sort'             => ['sometimes', 'nullable', 'integer', 'min:0'],
         ];
     }
 }

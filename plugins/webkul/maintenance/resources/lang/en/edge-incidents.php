@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'printers'         => 'Printer assets by station',
+    'station_code'     => 'Station code',
+    'equipment_id'     => 'Printer asset ID',
+    'invalid_printer'  => 'Enter a unique station code and a numeric printer asset ID.',
+    'printer_failure'  => 'Printing failed at station :station on :device',
+    'printer_attempts' => 'All :attempts print attempts were exhausted.',
+    'report'           => 'Device outage report',
+    'report_period'    => 'Last 30 days',
+    'device'           => 'Device',
+    'terminal'         => 'Terminal',
+    'outages'          => 'Outages',
+    'requests'         => 'Maintenance requests',
+    'active'           => 'Ongoing outages',
+    'empty'            => 'No outages were recorded during this period.',
+    'periods'          => 'Device outage periods',
+    'contact_at'       => 'Last contact before the outage',
+    'detected_at'      => 'Detected at',
+    'recovered_at'     => 'Contact restored at',
+    'minutes'          => 'Minutes since last contact',
+    'service_cost'     => 'Service cost in branch currency',
+    'link'             => 'Link maintenance asset',
+    'equipment'        => 'Maintenance asset in this branch',
+    'outage'           => 'Branch device :device stopped reporting',
+    'last_seen'        => 'Last observed contact :time. Check the device and its connection.',
+];

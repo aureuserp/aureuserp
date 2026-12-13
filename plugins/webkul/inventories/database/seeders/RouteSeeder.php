@@ -5,6 +5,7 @@ namespace Webkul\Inventory\Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Webkul\Security\Models\User;
+use Webkul\Support\Models\Company;
 
 class RouteSeeder extends Seeder
 {
@@ -13,7 +14,8 @@ class RouteSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::first();
+        $user = User::query()->firstOrNew();
+        $user->default_company_id ??= Company::query()->value('id');
 
         DB::table('inventories_routes')->delete();
 

@@ -91,6 +91,34 @@
                 @endforeach
             </div>
 
+            @if ($this->isFileActionVisible)
+                @foreach ($this->record->attachments()->whereNull('message_id')->get() as $file)
+                    <div wire:key="attachment-{{ $file->id }}">
+                        <x-filament::link :href="$file->url" icon="heroicon-o-arrow-down-tray">{{ $file->original_file_name }}</x-filament::link>
+                        @if ($this->deleteAttachmentAction->isVisible())
+                            {{ ($this->deleteAttachmentAction)(['id' => $file->id]) }}
+                        @endif
+                    </div>
+                @endforeach
+            @endif
+            @if ($history->isNotEmpty())
+                <details>
+                    <summary>{{ __('chatter::livewire/chatter-panel.history') }}</summary>
+                    <ol>
+                        @foreach ($history as $entry)
+                            <li>
+                                <bdi>{{ $entry->occurred_at }}</bdi>
+                                {{ __('chatter::livewire/chatter-panel.events.'.$entry->event) }}
+                                {{ __('chatter::livewire/chatter-panel.actor', ['id' => $entry->actor_id ?? '—']) }}
+                                @if ($entry->attachment_id)
+                                    <bdi>#{{ $entry->attachment_id }}</bdi>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
+                </details>
+            @endif
+
             <div class="flex-1 overflow-y-auto">
                 @if ($this->tab === 'messages')
                     <div class="flex flex-col gap-2">

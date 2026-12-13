@@ -8,6 +8,7 @@ use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Webkul\Chatter\Services\ChatterCleanupService;
 use Webkul\Inventory\Models\Location;
@@ -30,6 +31,7 @@ use Webkul\Manufacturing\Models\WorkCenterCapacity;
 use Webkul\Manufacturing\Models\WorkOrder;
 use Webkul\Manufacturing\Observers\MoveObserver;
 use Webkul\Manufacturing\Observers\WarehouseObserver;
+use Webkul\Manufacturing\Services\ManufactureProcurement;
 use Webkul\PluginManager\Console\Commands\InstallCommand;
 use Webkul\PluginManager\Console\Commands\UninstallCommand;
 use Webkul\PluginManager\Package;
@@ -89,6 +91,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                 '2026_04_02_000003_alter_inventories_moves_table',
                 '2026_04_02_000004_alter_inventories_move_lines_table',
                 '2026_08_03_130000_seed_manufacturing_sequences',
+                '2026_12_12_201926_add_production_cost_snapshot_to_manufacturing_orders_table',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -237,6 +240,8 @@ class ManufacturingServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
+        Event::listen('inventory.procurement.manufacture', [ManufactureProcurement::class, 'execute']);
+
         $this->registerCustomCss();
 
         $this->registerModelObservers();

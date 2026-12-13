@@ -14,10 +14,12 @@ class QrOrderingServiceProvider extends PackageServiceProvider
     public function configureCustomPackage(Package $package): void
     {
         $package->name(static::$name)
+            ->hasTranslations()
             ->hasMigrations([
                 '2026_09_23_140000_create_qr_ordering_channels_table',
                 '2026_09_23_140001_create_qr_ordering_guest_sessions_table',
                 '2026_09_23_140002_create_qr_ordering_order_intents_table',
+                '2026_10_20_184640_add_payment_lifecycle_to_qr_ordering_order_intents_table',
             ])->runsMigrations()->hasDependencies(['restaurant-pos'])
             ->hasInstallCommand(fn (InstallCommand $command) => $command->installDependencies()->runsMigrations())
             ->icon('qr-ordering');

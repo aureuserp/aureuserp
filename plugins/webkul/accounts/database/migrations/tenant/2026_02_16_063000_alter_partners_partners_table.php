@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('partners_partners', function (Blueprint $table) {
-            $table->dropForeign('fk_partners_account_position');
+        $foreignKey = Schema::getConnection()->getDriverName() === 'sqlite'
+            ? ['property_account_position_id']
+            : 'fk_partners_account_position';
+
+        Schema::table('partners_partners', function (Blueprint $table) use ($foreignKey) {
+            $table->dropForeign($foreignKey);
 
             $table->foreign('property_account_position_id', 'fk_partners_fiscal_position')
                 ->references('id')
@@ -26,8 +30,12 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('partners_partners', function (Blueprint $table) {
-            $table->dropForeign('fk_partners_fiscal_position');
+        $foreignKey = Schema::getConnection()->getDriverName() === 'sqlite'
+            ? ['property_account_position_id']
+            : 'fk_partners_fiscal_position';
+
+        Schema::table('partners_partners', function (Blueprint $table) use ($foreignKey) {
+            $table->dropForeign($foreignKey);
 
             $table->foreign('property_account_position_id', 'fk_partners_account_position')
                 ->references('id')

@@ -4,7 +4,8 @@ namespace Webkul\QrOrdering;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
-use Webkul\PluginManager\Package;
+use Webkul\QrOrdering\Filament\Resources\OrderIntentResource;
+use Webkul\QrOrdering\Filament\Resources\QrChannelResource;
 
 class QrOrderingPlugin implements Plugin
 {
@@ -20,9 +21,12 @@ class QrOrderingPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        if (! Package::isPluginInstalled($this->getId())) {
-            return;
-        }
+        $panel->when($panel->getId() === 'admin', function (Panel $panel): void {
+            $panel->resources([
+                QrChannelResource::class,
+                OrderIntentResource::class,
+            ]);
+        });
     }
 
     public function boot(Panel $panel): void {}

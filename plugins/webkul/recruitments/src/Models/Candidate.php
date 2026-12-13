@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Employee\Models\Employee;
@@ -31,7 +32,6 @@ class Candidate extends Model
         'partner_id',
         'degree_id',
         'manager_id',
-        'employee_id',
         'creator_id',
         'email_cc',
         'name',
@@ -115,25 +115,28 @@ class Candidate extends Model
         return $this->hasMany(CandidateSkill::class, 'candidate_id');
     }
 
-    public function createEmployee()
+    public function hiredApplication(): BelongsTo
     {
-        $employee = $this->employee()->create([
-            'name'          => $this->name,
-            'user_id'       => $this->user_id,
-            'department_id' => $this->department_id,
-            'company_id'    => $this->company_id,
-            'partner_id'    => $this->partner_id,
-            'company_id'    => $this->company_id,
-            'work_email'    => $this->email_from,
-            'mobile_phone'  => $this->phone,
-            'is_active'     => true,
-        ]);
+        return $this->belongsTo(Applicant::class, 'hired_applicant_id');
+    }
 
-        $this->update([
-            'employee_id' => $employee->id,
-        ]);
+    public function createEmployee(): Employee
+    {
+        if ($this->employee_id) {
+            $employee = $this->employee()->firstOrFail();
+            abort_unless(Auth::user()?->can('view', $employee), 403);
 
-        return $employee;
+            return $employee;
+        }
+
+        $applications = Applicant::query()->where('candidate_id', $this->id)
+            ->whereNotNull('date_closed')->whereNull('refuse_reason_id')->where('is_active', true)
+            ->whereHas('stage', fn ($query) => $query->where('hired_stage', true))->limit(2)->get();
+        if ($applications->count() !== 1) {
+            throw ValidationException::withMessages(['candidate_id' => __('recruitments::handoff.choose')]);
+        }
+
+        return $applications->first()->createEmployee();
     }
 
     protected static function boot()
@@ -149,6 +152,10 @@ class Candidate extends Model
         });
 
         static::saved(function (self $candidate) {
+            if ($candidate->employee_id) {
+                return;
+            }
+
             if (! $candidate->partner_id) {
                 $candidate->handlePartnerCreation($candidate);
             } else {

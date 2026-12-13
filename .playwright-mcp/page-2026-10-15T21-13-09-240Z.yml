@@ -1,0 +1,58 @@
+- generic [ref=e1]:
+  - main [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img "Cashier logo" [ref=e8]
+        - img "Cashier logo" [ref=e9]
+        - heading "Sign in" [level=1] [ref=e10]
+      - generic [ref=e14]:
+        - generic [ref=e18]:
+          - generic [ref=e21]:
+            - generic [ref=e25]:
+              - text: Email address
+              - superscript [ref=e26]: "*"
+            - textbox "Email address*" [active] [ref=e30]
+          - generic [ref=e33]:
+            - generic [ref=e35]:
+              - generic [ref=e37]:
+                - text: Password
+                - superscript [ref=e38]: "*"
+              - link "Forgot password?" [ref=e43] [cursor=pointer]:
+                - /url: http://test.cashier.test/admin/password-reset/request
+            - generic [ref=e45]:
+              - textbox "Password*" [ref=e47]
+              - button "Show password" [ref=e50]
+          - generic [ref=e58]:
+            - checkbox "Remember me" [ref=e59]
+            - text: Remember me
+        - button [ref=e65]
+  - generic:
+    - status
+  - generic [ref=e68]:
+    - generic [ref=e69] [cursor=pointer]
+    - generic [ref=e70]:
+      - generic [ref=e71] [cursor=pointer]: Request
+      - generic [ref=e72] [cursor=pointer]: Timeline
+      - generic [ref=e73] [cursor=pointer]:
+        - generic: Views
+        - generic [ref=e74]: "4"
+      - generic [ref=e75] [cursor=pointer]:
+        - generic: Queries
+        - generic [ref=e76]: "12"
+      - generic [ref=e77] [cursor=pointer]:
+        - generic: Models
+        - generic [ref=e78]: "12"
+      - generic [ref=e79] [cursor=pointer]:
+        - generic: Livewire
+        - generic [ref=e80]: "2"
+    - generic [ref=e81]:
+      - generic [ref=e82] [cursor=pointer]
+      - generic [ref=e83] [cursor=pointer]
+      - generic [ref=e84] [cursor=pointer]
+      - generic [ref=e86] [cursor=pointer]
+      - generic [ref=e88] [cursor=pointer]:
+        - generic [ref=e89]: "2"
+        - generic [ref=e90]: GET /admin/login
+      - generic [ref=e91] [cursor=pointer]: 305ms
+      - generic [ref=e93] [cursor=pointer]: 6MB
+      - generic [ref=e95] [cursor=pointer]: 13.x

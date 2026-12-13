@@ -21,7 +21,19 @@ class ChatterNotificationService
     {
         $this->viaDatabase($message);
 
-        $this->viaEmail($message);
+        if (! $message->is_internal && $message->type === 'comment') {
+            $this->viaEmail($message);
+        }
+    }
+
+    public function mayRead(?User $user, ?Model $record): bool
+    {
+        if (! $user?->is_active || ! $record || ! $user->can('view', $record)) {
+            return false;
+        }
+
+        return ! $record->company_id || $user->can('bypass_company_scope')
+            || $user->allowedCompanies()->whereKey($record->company_id)->exists();
     }
 
     protected function viaEmail(Message $message): void
@@ -32,7 +44,7 @@ class ChatterNotificationService
             return;
         }
 
-        $followers = $record->followers()->with('partner')->get();
+        $followers = $record->followers()->with('partner.user')->get();
 
         if ($followers->isEmpty()) {
             return;
@@ -48,7 +60,7 @@ class ChatterNotificationService
         foreach ($followers as $follower) {
             $partner = $follower->partner;
 
-            if (! $partner?->email) {
+            if (! $partner?->email || ! $this->mayRead($partner->user, $record)) {
                 continue;
             }
 
@@ -110,7 +122,7 @@ class ChatterNotificationService
         }
 
         if ($assignedUserId && $assignedUserId !== $causerUserId && ! in_array($assignedUserId, $mentionedUserIds, true)) {
-            $this->sendAssignedNotification($assignedUserId, $causerName, $recordName, $recordUrl);
+            $this->sendAssignedNotification($record, $assignedUserId, $causerName, $recordName, $recordUrl);
         }
 
         $excludedIds = array_merge([$causerUserId, $assignedUserId], $mentionedUserIds);
@@ -143,11 +155,11 @@ class ChatterNotificationService
         return $record->resolveChatterAssignedUserId($properties);
     }
 
-    protected function sendAssignedNotification(int $assigneeId, string $causerName, string $recordName, string $recordUrl): void
+    protected function sendAssignedNotification(Model $record, int $assigneeId, string $causerName, string $recordName, string $recordUrl): void
     {
         $assignee = User::find($assigneeId);
 
-        if (! $assignee) {
+        if (! $this->mayRead($assignee, $record)) {
             return;
         }
 
@@ -206,7 +218,7 @@ class ChatterNotificationService
         $users = User::with('partner')
             ->whereIn('id', $mentionedIds)
             ->when($causerUserId, fn ($query) => $query->where('id', '!=', $causerUserId))
-            ->get();
+            ->get()->filter(fn (User $user): bool => $this->mayRead($user, $record));
 
         if ($users->isEmpty()) {
             return [];
@@ -236,7 +248,7 @@ class ChatterNotificationService
 
         $assignee = User::find($assigneeId);
 
-        if (! $assignee) {
+        if (! $this->mayRead($assignee, $message->messageable)) {
             return;
         }
 
@@ -257,7 +269,7 @@ class ChatterNotificationService
             ->with('partner.user')
             ->get()
             ->map(fn ($follower) => $follower->partner?->user)
-            ->filter()
+            ->filter(fn (?User $user): bool => $this->mayRead($user, $record))
             ->reject(fn (User $user) => in_array((int) $user->id, array_map('intval', $excludedIds), true))
             ->unique('id')
             ->values();

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Account\Enums\AmountType;
+use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\TaxIncludeOverride;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\OperationState;
@@ -460,6 +461,41 @@ it('links the created bill to the order and its lines to the order lines', funct
     expect($order->accountMoves)->toHaveCount(1)
         ->and($line->accountMoveLines)->toHaveCount(1)
         ->and((float) $line->accountMoveLines->first()->quantity)->toBe(10.0);
+});
+
+it('separates bill and credit quantities even when they net to zero and does not bill twice', function () {
+    $order = PurchaseHelper::order(['operation_type_id' => $this->warehouse->in_type_id]);
+    $returnedLine = PurchaseHelper::line($order, $this->product, qty: 6, priceUnit: 100);
+    $receivedLine = PurchaseHelper::line($order, PurchaseHelper::product(), qty: 3, priceUnit: 150);
+    $order = PurchaseHelper::confirm($order);
+
+    $returnedLine->update(['qty_received_method' => QtyReceivedMethod::MANUAL, 'qty_received_manual' => 6]);
+    $receivedLine->update(['qty_received_method' => QtyReceivedMethod::MANUAL, 'qty_received_manual' => 0]);
+    PurchaseOrderFacade::createPurchaseOrderBill($order);
+    $firstBill = $order->accountMoves()->sole();
+
+    $returnedLine->update(['qty_received_manual' => 3]);
+    $receivedLine->update(['qty_received_manual' => 3]);
+    PurchaseHelper::compute($order);
+
+    expect($order->refresh()->hasPendingBilling())->toBeTrue()
+        ->and((float) $order->qty_to_invoice)->toBe(0.0);
+
+    PurchaseOrderFacade::createPurchaseOrderBill($order);
+    PurchaseOrderFacade::createPurchaseOrderBill($order);
+
+    $documents = $order->accountMoves()->whereKeyNot($firstBill->getKey())
+        ->with(['lines' => fn ($query) => $query->whereNotNull('purchase_order_line_id')])
+        ->get()->keyBy(fn ($move) => $move->move_type->value);
+    $newBillLine = $documents[MoveType::IN_INVOICE->value]->lines->sole();
+    $creditLine = $documents[MoveType::IN_REFUND->value]->lines->sole();
+
+    expect($order->accountMoves()->count())->toBe(3)
+        ->and($order->hasPendingBilling())->toBeFalse()
+        ->and($newBillLine->purchase_order_line_id)->toBe($receivedLine->getKey())
+        ->and((float) $newBillLine->quantity)->toBe(3.0)
+        ->and($creditLine->purchase_order_line_id)->toBe($returnedLine->getKey())
+        ->and((float) $creditLine->quantity)->toBe(3.0);
 });
 
 it('converts the company-currency total using the order currency rate', function () {

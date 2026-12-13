@@ -1,0 +1,11 @@
+[  721584ms] TypeError: Cannot read properties of null (reading 'offsetTop')
+    at http://test.cashier.test/admin/restaurant/dashboard:976:70
+[  729008ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://test.cashier.test/livewire-da9c2220/update:0
+[  729065ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://test.cashier.test/_boost/browser-logs @ :7
+[  730080ms] [WARNING] Alpine Expression Error: undefined
+
+Expression: "$wire.__lazyLoad('eyJkYXRhIjp7ImZvck1vdW50IjpbW10seyJzIjoiYXJyIn1dfSwibWVtbyI6eyJpZCI6ImIwOGtFYmtDQVYyaUlxR29SckxJIiwibmFtZSI6Il9fbW91bnRQYXJhbXNDb250YWluZXIiLCJwYXRoIjoiYWRtaW5cL3Jlc3RhdXJhbnRcL2Rhc2hib2FyZCIsIm1ldGhvZCI6IkdFVCIsInJlbGVhc2UiOiJhLWEtYSJ9LCJjaGVja3N1bSI6Ijg3OTM0ZTlhYzZkZDNhNTAyNTI4MjkwMWM3YzcwZGY3MDM3YmEzNTE2ZjliNWEyYTllNWIwYzM5ZjQ0M2RiMmEifQ==')"
+
+ JSHandle@node @ http://test.cashier.test/livewire-da9c2220/livewire.js?id=657d57c2:1411
+[  730182ms] Object
+[  730186ms] Object

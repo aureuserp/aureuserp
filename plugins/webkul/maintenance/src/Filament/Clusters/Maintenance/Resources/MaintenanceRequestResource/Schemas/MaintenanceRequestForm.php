@@ -249,6 +249,10 @@ class MaintenanceRequestForm
                                     ->dehydrateStateUsing(fn (?string $state): float => (float) parse_float_time($state, 'hours'))
                                     ->suffix(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.form.sections.settings.fields.duration-suffix')),
 
+                                TextInput::make('service_cost')
+                                    ->label(__('maintenance::edge-incidents.service_cost'))
+                                    ->numeric()->minValue(0)->maxValue(99999999999)->step(0.0001),
+
                                 TextInput::make('priority')
                                     ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.form.sections.settings.fields.priority'))
                                     ->numeric()

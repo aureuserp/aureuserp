@@ -17,6 +17,7 @@ use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Partner\Models\Partner;
 use Webkul\Project\Database\Factories\ProjectFactory;
+use Webkul\Purchase\Models\PurchaseOrder;
 use Webkul\Security\Models\User;
 use Webkul\Security\Support\OwnerSource;
 use Webkul\Security\Traits\HasOwnershipScope;
@@ -156,6 +157,11 @@ class Project extends Model implements Sortable
     public function milestones(): HasMany
     {
         return $this->hasMany(Milestone::class);
+    }
+
+    public function openingPurchaseOrders(): BelongsToMany
+    {
+        return $this->belongsToMany(PurchaseOrder::class, 'projects_opening_purchase_orders', 'project_id', 'purchase_order_id');
     }
 
     public function tasks(): HasMany

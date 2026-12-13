@@ -2,6 +2,7 @@
 
 namespace Webkul\Security\Filament\Resources\UserResource\Pages;
 
+use App\Actions\Edge\NotifyEdgeDevices;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Validation\ValidationException;
@@ -44,5 +45,10 @@ class CreateUser extends CreateRecord
 
             $this->halt();
         }
+    }
+
+    protected function afterCreate(): void
+    {
+        app(NotifyEdgeDevices::class)->execute(null);
     }
 }

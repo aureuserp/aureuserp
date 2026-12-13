@@ -31,22 +31,16 @@ class EditCandidate extends EditRecord
         return [
             Action::make('gotoEmployee')
                 ->tooltip(__('recruitments::filament/clusters/applications/resources/candidate/pages/edit-candidate.goto-employee-tooltip'))
-                ->visible(fn ($record) => $record->employee_id)
+                ->visible(fn ($record): bool => $record?->employee !== null && EmployeeResource::canView($record->employee))
                 ->icon('heroicon-s-arrow-top-right-on-square')
                 ->iconButton()
                 ->action(function (Candidate $record) {
-                    $employee = $record->createEmployee();
+                    $employee = $record->employee()->firstOrFail();
+                    abort_unless(EmployeeResource::canView($employee), 403);
 
                     return redirect(EmployeeResource::getUrl('view', ['record' => $employee]));
                 }),
-            Action::make('createEmployee')
-                ->label(__('recruitments::filament/clusters/applications/resources/candidate/pages/edit-candidate.create-employee'))
-                ->hidden(fn ($record) => $record->employee_id)
-                ->action(function (Candidate $record) {
-                    $employee = $record->createEmployee();
 
-                    return redirect(EmployeeResource::getUrl('edit', ['record' => $employee]));
-                }),
             ChatterAction::make()
                 ->resource(static::$resource)
                 ->activityPlans($this->getRecord()->activityPlans()),

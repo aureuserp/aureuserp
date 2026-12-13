@@ -12,7 +12,7 @@ class AcknowledgeOrderIntent
         return DB::transaction(function () use ($orderIntent, $attributes): array {
             $lockedIntent = OrderIntent::query()->lockForUpdate()->findOrFail($orderIntent->getKey());
 
-            if ($lockedIntent->status !== 'pending_edge' || $lockedIntent->version >= $attributes['version']) {
+            if (! in_array($lockedIntent->status, ['awaiting_payment', 'pending_edge'], true) || $lockedIntent->version >= $attributes['version']) {
                 return ['applied' => false, 'order_intent' => $lockedIntent];
             }
 

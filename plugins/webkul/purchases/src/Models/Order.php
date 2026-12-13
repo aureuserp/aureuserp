@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Auth;
 use Throwable;
 use Webkul\Account\Models\FiscalPosition;
@@ -126,6 +127,11 @@ class Order extends Model
         return $this->lines->sum('qty_to_invoice');
     }
 
+    public function hasPendingBilling(): bool
+    {
+        return $this->lines->contains(fn (OrderLine $line): bool => (float) $line->qty_to_invoice !== 0.0);
+    }
+
     public function requisition(): BelongsTo
     {
         return $this->belongsTo(Requisition::class)->withTrashed();
@@ -189,6 +195,11 @@ class Order extends Model
     public function accountMoves(): BelongsToMany
     {
         return $this->belongsToMany(AccountMove::class, 'purchases_order_account_moves', 'order_id', 'move_id');
+    }
+
+    public function billedLines(): HasManyThrough
+    {
+        return $this->hasManyThrough(AccountMoveLine::class, OrderLine::class, 'order_id', 'purchase_order_line_id');
     }
 
     public function bills(): BelongsToMany

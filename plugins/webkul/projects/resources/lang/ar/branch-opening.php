@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'link-purchase'        => 'ربط أمر شراء',
+    'purchase-order'       => 'أمر الشراء',
+    'already-linked'       => 'أمر الشراء مرتبط بمشروع افتتاح آخر.',
+    'status'               => 'متابعة افتتاح الفرع',
+    'acceptance-rate'      => 'نسبة المهام المعتمدة أو المكتملة',
+    'overdue-dependencies' => 'مهام تأخرت بسبب اعتماديات مفتوحة',
+    'posted-expenses'      => 'صافي فواتير الشراء المرحلة قبل الضريبة',
+    'action'               => 'إنشاء مشروع افتتاح فرع',
+    'branch'               => 'الفرع',
+    'start-date'           => 'تاريخ البداية',
+    'opening-date'         => 'تاريخ الافتتاح',
+    'procurement-owner'    => 'مسؤول التوريد',
+    'installation-owner'   => 'مسؤول التركيب',
+    'acceptance-owner'     => 'مسؤول القبول',
+    'cost-center'          => 'مفتاح مركز التكلفة',
+    'project-name'         => 'افتتاح فرع :branch',
+    'pending'              => 'بانتظار التنفيذ',
+    'procurement'          => 'التوريد',
+    'installation'         => 'التركيب',
+    'acceptance'           => 'القبول والتشغيل',
+    'invalid-owner'        => 'اختر مسؤولًا نشطًا له صلاحية على الفرع.',
+    'invalid-dates'        => 'تاريخ الافتتاح لازم يوافق تاريخ البداية أو ييجي بعده.',
+    'invalid-prerequisite' => 'المهمة السابقة لازم تكون في نفس المشروع.',
+    'blocked'              => 'اعتمد المهمة السابقة أو أكملها أولًا.',
+];

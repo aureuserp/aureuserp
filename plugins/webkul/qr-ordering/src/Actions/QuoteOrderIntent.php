@@ -2,11 +2,25 @@
 
 namespace Webkul\QrOrdering\Actions;
 
+use App\Actions\Edge\PullSyncUpdates;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Webkul\Delivery\Models\Zone;
+use Webkul\PluginManager\Models\Plugin;
 use Webkul\QrOrdering\Models\Channel;
 
 class QuoteOrderIntent
 {
+    public function __construct(public PullSyncUpdates $edgeConfiguration) {}
+
+    public function fingerprint(array $quote, ?string $scheduledAt = null): string
+    {
+        return hash('sha256', json_encode([
+            $quote['catalog_publication_id'], $quote['order_type'], $scheduledAt, $quote['items'], $quote['total'], $quote['currency'],
+            $quote['delivery_zone'] ?? null, $quote['delivery_fee'] ?? 0,
+        ], JSON_THROW_ON_ERROR));
+    }
+
     public function execute(Channel $channel, array $attributes): array
     {
         $publication = $channel->profile->publications()->latest('version')->firstOrFail();
@@ -28,7 +42,12 @@ class QuoteOrderIntent
             ->flatMap(fn (array $group) => collect($group['options'] ?? [])->map(fn (array $option): array => $option + ['modifier_group_id' => $group['id']]))
             ->keyBy('id');
         $quotedItems = [];
-        $total = 0.0;
+        $subtotal = 0.0;
+        $tax = 0.0;
+        $companyId = $channel->profile->company_id;
+        $productIds = collect($attributes['items'])->pluck('menu_item_id')
+            ->map(fn ($id) => $menuItems->get($id)['product_id'] ?? null)->filter()->unique()->values()->all();
+        $taxPercentages = $this->edgeConfiguration->resolveTaxPercentages($productIds, $companyId === null ? null : (int) $companyId);
 
         foreach ($attributes['items'] as $index => $requestedItem) {
             $item = $menuItems->get($requestedItem['menu_item_id']);
@@ -56,30 +75,56 @@ class QuoteOrderIntent
                 }
             }
 
-            $unitTotal = $price + $selectedOptions->sum(fn (array $option): float => (float) $option['price_delta']);
-            $lineTotal = $unitTotal * $requestedItem['quantity'];
-            $total += $lineTotal;
+            $unitTotal = round($price + $selectedOptions->sum(fn (array $option): float => (float) $option['price_delta']), 2);
+            $lineTotal = round($unitTotal * $requestedItem['quantity'], 2);
+            $taxPercentage = $taxPercentages[$item['product_id']] ?? 0;
+            $subtotal += $lineTotal;
+            $tax += $lineTotal * $taxPercentage / 100;
             $quotedItems[] = [
-                'menu_item_id' => $item['id'],
-                'product_id'   => $item['product_id'],
-                'name'         => $item['name'],
-                'quantity'     => $requestedItem['quantity'],
-                'unit_price'   => round($price, 4),
-                'modifiers'    => $selectedOptions->map(fn (array $option): array => [
+                'menu_item_id'   => $item['id'],
+                'product_id'     => $item['product_id'],
+                'name'           => $item['name'],
+                'quantity'       => $requestedItem['quantity'],
+                'unit_price'     => round($price, 4),
+                'tax_percentage' => $taxPercentage,
+                'modifiers'      => $selectedOptions->map(fn (array $option): array => [
                     'id' => $option['id'], 'name' => $option['name'], 'price_delta' => $option['price_delta'],
                 ])->all(),
-                'line_total' => round($lineTotal, 4),
+                'line_total' => $lineTotal,
             ];
+        }
+
+        $currency = $channel->profile->company?->currency?->code ?? config('app.currency');
+        $deliveryZone = null;
+        $deliveryFee = 0.0;
+        if ($attributes['order_type'] === 'delivery') {
+            $zone = Schema::hasTable('delivery_zones') && in_array('delivery', Plugin::enabledNames(), true)
+                ? Zone::query()->where('company_id', $companyId)->where('is_active', true)->find($attributes['delivery_zone_id'] ?? null)
+                : null;
+            if (! $zone || $companyId === null) {
+                throw ValidationException::withMessages(['delivery_zone_id' => __('qr-ordering::filament.pre_order.delivery_zone_unavailable')]);
+            }
+            if (round($subtotal, 2) < (float) $zone->minimum_order) {
+                throw ValidationException::withMessages(['delivery_zone_id' => __('qr-ordering::filament.pre_order.delivery_minimum', ['amount' => $zone->minimum_order, 'currency' => $currency])]);
+            }
+            $deliveryZone = ['id' => $zone->getKey(), 'name' => $zone->name];
+            $deliveryFee = round((float) $zone->delivery_fee, 2);
         }
 
         return [
             'catalog_publication_id' => $publication->getKey(),
             'catalog_version'        => $publication->version,
             'order_type'             => $attributes['order_type'],
+            'payment_method'         => $attributes['payment_method'] ?? null,
             'customer'               => $attributes['customer'] ?? null,
             'notes'                  => $attributes['notes'] ?? null,
             'items'                  => $quotedItems,
-            'total'                  => round($total, 4),
+            'subtotal'               => round($subtotal, 2),
+            'tax'                    => round($tax, 2),
+            'total'                  => round(round($subtotal, 2) + round($tax, 2) + $deliveryFee, 2),
+            'delivery_zone'          => $deliveryZone,
+            'delivery_fee'           => $deliveryFee,
+            'currency'               => $currency,
         ];
     }
 

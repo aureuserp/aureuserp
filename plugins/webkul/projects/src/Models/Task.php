@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 use Webkul\Chatter\Traits\HasChatter;
@@ -119,6 +120,11 @@ class Task extends Model implements Sortable
         return $this->belongsTo(self::class);
     }
 
+    public function prerequisiteTask(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'prerequisite_task_id');
+    }
+
     public function subTasks(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
@@ -186,6 +192,20 @@ class Task extends Model implements Sortable
     protected static function boot()
     {
         parent::boot();
+
+        static::saving(function (self $task): void {
+            if ($task->prerequisite_task_id === null) {
+                return;
+            }
+            $prerequisite = static::query()->withoutGlobalScopes()->whereNull('deleted_at')->find($task->prerequisite_task_id);
+            if ($prerequisite === null || (int) $prerequisite->project_id !== (int) $task->project_id) {
+                throw ValidationException::withMessages(['project_id' => __('projects::branch-opening.invalid-prerequisite')]);
+            }
+            if ($task->isDirty('state') && in_array($task->state, [TaskState::APPROVED, TaskState::DONE], true)
+                && ! in_array($prerequisite->state, [TaskState::APPROVED, TaskState::DONE], true)) {
+                throw ValidationException::withMessages(['state' => __('projects::branch-opening.blocked')]);
+            }
+        });
 
         static::creating(function ($task) {
             $authUser = Auth::user();

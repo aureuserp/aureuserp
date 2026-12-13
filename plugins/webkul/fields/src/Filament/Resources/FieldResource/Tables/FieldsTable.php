@@ -2,20 +2,21 @@
 
 namespace Webkul\Field\Filament\Resources\FieldResource\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Notifications\Notification;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Webkul\Field\FieldsColumnManager;
+use Illuminate\Support\HtmlString;
 use Webkul\Field\Filament\Resources\FieldResource;
 use Webkul\Field\Models\Field;
 
@@ -40,11 +41,23 @@ class FieldsTable
                     ->label(__('fields::filament/resources/field.table.columns.resource'))
                     ->description(fn (Field $record): string => str($record->customizable_type)->afterLast('\\')->toString().'Resource')
                     ->sortable(),
+                TextColumn::make('definition_version')
+                    ->label(__('fields::filament/resources/field.version'))
+                    ->badge()->sortable(),
+                IconColumn::make('is_visible')
+                    ->label(__('fields::filament/resources/field.visible'))->boolean(),
+                IconColumn::make('use_in_table')
+                    ->label(__('fields::filament/resources/field.form.sections.table-settings.fields.use-in-table'))->boolean(),
+                IconColumn::make('allow_export')
+                    ->state(fn (Field $record): bool => $record->canExportValue())
+                    ->label(__('fields::filament/resources/field.export'))->boolean(),
                 TextColumn::make('created_at')
                     ->label(__('fields::filament/resources/field.table.columns.created-at'))
                     ->sortable(),
             ])
             ->filters([
+                TernaryFilter::make('is_visible')->label(__('fields::filament/resources/field.visible')),
+                TernaryFilter::make('allow_export')->label(__('fields::filament/resources/field.export')),
                 SelectFilter::make('type')
                     ->label(__('fields::filament/resources/field.table.filters.type'))
                     ->options([
@@ -66,6 +79,18 @@ class FieldsTable
             ])
             ->recordActions([
                 ActionGroup::make([
+                    Action::make('usage')
+                        ->label(__('fields::filament/resources/field.usage'))
+                        ->icon('heroicon-o-chart-bar')
+                        ->authorize(fn (Field $record): bool => auth()->user()->can('view', $record)
+                            && auth()->user()->can('viewAny', $record->customizable_type))
+                        ->modalContent(function (Field $record): HtmlString {
+                            $model = $record->targetModel();
+                            $count = $model->newQuery()->whereNotNull($record->code)->count();
+
+                            return new HtmlString(e(__('fields::filament/resources/field.usage-count', ['count' => $count])));
+                        })
+                        ->modalSubmitAction(false),
                     EditAction::make()
                         ->hidden(fn ($record) => $record->trashed()),
                     RestoreAction::make()
@@ -81,16 +106,6 @@ class FieldsTable
                                 ->success()
                                 ->title(__('fields::filament/resources/field.table.actions.delete.notification.title'))
                                 ->body(__('fields::filament/resources/field.table.actions.delete.notification.body')),
-                        ),
-                    ForceDeleteAction::make()
-                        ->before(function ($record) {
-                            FieldsColumnManager::deleteColumn($record);
-                        })
-                        ->successNotification(
-                            Notification::make()
-                                ->success()
-                                ->title(__('fields::filament/resources/field.table.actions.force-delete.notification.title'))
-                                ->body(__('fields::filament/resources/field.table.actions.force-delete.notification.body')),
                         ),
                 ]),
             ])
@@ -109,18 +124,6 @@ class FieldsTable
                                 ->success()
                                 ->title(__('fields::filament/resources/field.table.bulk-actions.delete.notification.title'))
                                 ->body(__('fields::filament/resources/field.table.bulk-actions.delete.notification.body')),
-                        ),
-                    ForceDeleteBulkAction::make()
-                        ->before(function ($records) {
-                            foreach ($records as $record) {
-                                FieldsColumnManager::deleteColumn($record);
-                            }
-                        })
-                        ->successNotification(
-                            Notification::make()
-                                ->success()
-                                ->title(__('fields::filament/resources/field.table.bulk-actions.force-delete.notification.title'))
-                                ->body(__('fields::filament/resources/field.table.bulk-actions.force-delete.notification.body')),
                         ),
                 ]),
             ])

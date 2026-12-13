@@ -78,18 +78,19 @@ class Order extends Model
     ];
 
     protected $casts = [
-        'priority'           => ManufacturingOrderPriority::class,
-        'state'              => ManufacturingOrderState::class,
-        'reservation_state'  => ManufacturingOrderReservationState::class,
-        'consumption'        => BillOfMaterialConsumption::class,
-        'is_planned'         => 'boolean',
-        'is_locked'          => 'boolean',
-        'quantity'           => 'decimal:4',
-        'quantity_producing' => 'decimal:4',
-        'product_uom_qty'    => 'decimal:4',
-        'deadline_at'        => 'datetime',
-        'started_at'         => 'datetime',
-        'finished_at'        => 'datetime',
+        'priority'                 => ManufacturingOrderPriority::class,
+        'state'                    => ManufacturingOrderState::class,
+        'reservation_state'        => ManufacturingOrderReservationState::class,
+        'consumption'              => BillOfMaterialConsumption::class,
+        'is_planned'               => 'boolean',
+        'is_locked'                => 'boolean',
+        'quantity'                 => 'decimal:4',
+        'quantity_producing'       => 'decimal:4',
+        'product_uom_qty'          => 'decimal:4',
+        'deadline_at'              => 'datetime',
+        'started_at'               => 'datetime',
+        'finished_at'              => 'datetime',
+        'production_cost_snapshot' => 'array',
     ];
 
     public function ownershipSources(): array
