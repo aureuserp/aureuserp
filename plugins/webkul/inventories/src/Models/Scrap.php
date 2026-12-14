@@ -233,9 +233,21 @@ class Scrap extends Model
         $move = Move::create($moveValues);
 
         foreach ($lines as $lineValues) {
-            MoveLine::create(array_merge($lineValues, [
+            $line = MoveLine::create(array_merge($lineValues, [
                 'move_id' => $move->id,
             ]));
+        }
+
+        $overReserved = $locationQuantity->reserved_quantity - $locationQuantity->quantity;
+
+        if (isset($line) && $overReserved > 0) {
+            $line->releaseCompetingReservations(
+                product: $this->product,
+                location: $this->sourceLocation,
+                quantity: $overReserved,
+                lot: $this->lot,
+                package: $this->package,
+            );
         }
 
         return true;

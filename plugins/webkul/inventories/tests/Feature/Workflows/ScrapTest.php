@@ -1,6 +1,8 @@
 <?php
 
+use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ScrapState;
+use Webkul\Inventory\Facades\Inventory;
 use Webkul\Inventory\Models\Move;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
@@ -47,4 +49,21 @@ it('records an inventory move for the scrap', function () {
     $scrap->validate();
 
     expect(Move::query()->where('scrap_id', $scrap->id)->exists())->toBeTrue();
+});
+
+it('scraps reserved stock and releases the reservation it no longer covers', function () {
+    InventoryHelper::stockUp($this->product, $this->stock, 36);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 30]]);
+
+    Inventory::confirmTransfer($delivery);
+
+    expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(30.0);
+
+    $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 12);
+
+    expect($scrap->validate())->toBeTrue()
+        ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(24.0)
+        ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(24.0)
+        ->and($delivery->refresh()->moves->first()->state)->toBe(MoveState::PARTIALLY_ASSIGNED);
 });
