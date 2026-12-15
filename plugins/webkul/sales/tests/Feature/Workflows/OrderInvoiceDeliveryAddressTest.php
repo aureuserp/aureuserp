@@ -109,6 +109,7 @@ it('delivers to the new customer when the customer of a saved quotation is chang
         'partner_id'          => $original->id,
         'partner_shipping_id' => $original->id,
         'partner_invoice_id'  => $original->id,
+        'validity_date'       => now()->addDays(30),
     ]);
     SaleHelper::line($order, SaleHelper::product(), qty: 1, priceUnit: 100);
 
@@ -253,7 +254,7 @@ it('saves a quotation whose selected address was archived', function () {
 
     [$customer, , $deliveryAddress] = customerWithAddresses();
 
-    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_shipping_id' => $deliveryAddress->id]);
+    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_shipping_id' => $deliveryAddress->id, 'validity_date' => now()->addDays(30)]);
     SaleHelper::line($order, SaleHelper::product(), qty: 1, priceUnit: 100);
 
     $deliveryAddress->delete();
