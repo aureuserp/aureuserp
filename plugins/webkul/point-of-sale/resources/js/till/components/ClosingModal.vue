@@ -188,7 +188,7 @@ function rowClass(amount) {
         </div>
 
         <template #footer>
-            <button type="button" :class="`${footerBtn} bg-danger-600 text-white hover:bg-danger-700 disabled:opacity-60`" :disabled="state.closingBusy" @click="till.submitClose()">
+            <button type="button" :class="`${footerBtn} bg-danger-600 text-white hover:bg-danger-700 disabled:opacity-60`" :disabled="state.closingBusy || till.exceedsAuthorizedDifference(report)" @click="till.submitClose()">
                 {{ till.t('closing.confirm') }}
             </button>
 

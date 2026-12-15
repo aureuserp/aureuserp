@@ -4394,7 +4394,7 @@ export class Till {
     }
 
     exceedsAuthorizedDifference(control) {
-        if (control.amount_authorized_diff === null || control.amount_authorized_diff === undefined) {
+        if (control.amount_authorized_diff === null || control.amount_authorized_diff === undefined || control.can_accept_difference) {
             return false
         }
 
