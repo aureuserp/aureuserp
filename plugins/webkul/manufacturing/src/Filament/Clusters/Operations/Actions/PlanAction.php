@@ -26,6 +26,7 @@ class PlanAction extends Action
 
         $this
             ->label(__('manufacturing::filament/clusters/operations/actions/plan.label'))
+            ->authorize('update')
             ->requiresConfirmation()
             ->action(function (Order $record, Component $livewire): void {
                 try {
