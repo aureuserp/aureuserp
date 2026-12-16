@@ -2,9 +2,11 @@
 
 namespace Webkul\PluginManager;
 
+use Closure;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Schema;
 use Spatie\LaravelPackageTools\Package as BasePackage;
@@ -17,7 +19,13 @@ use Webkul\PluginManager\Models\Plugin;
 
 class Package extends BasePackage
 {
+    public const FLUSHED_EVENT = 'plugin-manager.flushed';
+
     public static $plugins = [];
+
+    protected static bool $isLoaded = false;
+
+    protected static ?Closure $installedResolver = null;
 
     public ?Plugin $plugin = null;
 
@@ -273,22 +281,43 @@ class Package extends BasePackage
         db_dialect()->syncSequences();
     }
 
+    public static function resolveInstalledUsing(?Closure $resolver): void
+    {
+        static::$installedResolver = $resolver;
+    }
+
+    public static function onFlush(Closure $callback): void
+    {
+        Event::listen(static::FLUSHED_EVENT, $callback);
+    }
+
+    public static function flush(): void
+    {
+        static::$plugins = [];
+
+        static::$isLoaded = false;
+
+        Event::dispatch(static::FLUSHED_EVENT);
+    }
+
     public static function isPluginInstalled(string $name): bool
     {
-        static $isLoaded = false;
+        if (static::$installedResolver) {
+            return (bool) (static::$installedResolver)($name);
+        }
 
         try {
-            if (! $isLoaded) {
+            if (! static::$isLoaded) {
                 DB::connection()->getPdo();
 
                 if (Schema::hasTable('plugins') === false) {
-                    $isLoaded = true;
+                    static::$isLoaded = true;
 
                     return false;
                 }
 
                 static::$plugins = Plugin::all()->keyBy('name');
-                $isLoaded = true;
+                static::$isLoaded = true;
             }
 
             if (isset(static::$plugins[$name]) && static::$plugins[$name]->is_installed) {

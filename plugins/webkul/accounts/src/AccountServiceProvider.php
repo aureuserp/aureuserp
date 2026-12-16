@@ -414,5 +414,7 @@ class AccountServiceProvider extends PackageServiceProvider
         $this->app->singleton('account', AccountManager::class);
         $this->app->singleton(PostingValidatorRegistry::class);
         $this->app->singleton(PostingClock::class);
+
+        Package::onFlush(static fn () => CompanyProperty::flushState());
     }
 }
