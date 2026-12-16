@@ -13,6 +13,7 @@ use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\OperationType;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Filament\Clusters\Products\Resources\ProductResource;
+use Webkul\Inventory\Models\MoveLine;
 use Webkul\Inventory\Settings\OperationSettings;
 use Webkul\Inventory\Settings\TraceabilitySettings;
 use Webkul\Inventory\Settings\WarehouseSettings;
@@ -129,6 +130,7 @@ class ManageMoves extends ManageRelatedRecords
             ])
             ->recordActions([
                 DeleteAction::make()
+                    ->hidden(fn (MoveLine $record): bool => $record->state == MoveState::DONE)
                     ->successNotification(
                         Notification::make()
                             ->success()
