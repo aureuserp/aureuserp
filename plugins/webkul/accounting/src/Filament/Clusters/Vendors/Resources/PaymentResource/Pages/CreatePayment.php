@@ -15,7 +15,15 @@ class CreatePayment extends BaseCreatePayment
         parent::mount();
 
         $this->data['payment_type'] ??= PaymentType::SEND;
+        $this->data['partner_type'] ??= 'supplier';
 
         $this->form->fill($this->data);
+    }
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['partner_type'] ??= 'supplier';
+
+        return $data;
     }
 }
