@@ -146,6 +146,7 @@ return [
     'session-closer' => [
         'entry-reference'                 => 'Point of sale session :session',
         'payment-difference-reference'    => 'Difference on :method for :session',
+        'bank-payment-memo'               => 'Payments of :method from :session',
         'cogs-reference'                  => 'Cost of goods sold for :session',
         'sales-line'                      => 'Point of sale sales',
         'tax-line'                        => 'Point of sale taxes',
