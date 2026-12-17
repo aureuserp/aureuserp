@@ -190,9 +190,10 @@ class QuantityController extends Controller
             $countedQuantity = $record->counted_quantity;
 
             $record->update([
-                'quantity'               => $countedQuantity,
-                'counted_quantity'       => 0,
-                'inventory_quantity_set' => false,
+                'quantity'                => $countedQuantity,
+                'counted_quantity'        => 0,
+                'inventory_quantity_set'  => false,
+                'inventory_diff_quantity' => $countedQuantity - $record->quantity,
             ]);
 
             return (new ProductQuantityResource($record->fresh()->load($this->allowedIncludes)))
