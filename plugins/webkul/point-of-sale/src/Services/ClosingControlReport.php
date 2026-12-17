@@ -2,6 +2,7 @@
 
 namespace Webkul\PointOfSale\Services;
 
+use Illuminate\Support\Facades\Auth;
 use Webkul\PointOfSale\Enums\CashMovementType;
 use Webkul\PointOfSale\Enums\OrderState;
 use Webkul\PointOfSale\Enums\PaymentMethodType;
@@ -68,6 +69,7 @@ class ClosingControlReport
             'amount_authorized_diff' => $session->config->enable_maximum_difference
                 ? (float) $session->config->amount_authorized_diff
                 : null,
+            'can_accept_difference' => (bool) Auth::user()?->can('update', $session->config),
         ];
     }
 

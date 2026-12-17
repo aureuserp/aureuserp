@@ -187,8 +187,10 @@ function rowClass(amount) {
             <p v-else-if="state.closingError" class="text-sm text-danger-600 dark:text-danger-400">{{ state.closingError }}</p>
         </div>
 
+        <p v-else-if="state.closingError" class="py-10 text-center text-sm text-danger-600 dark:text-danger-400">{{ state.closingError }}</p>
+
         <template #footer>
-            <button type="button" :class="`${footerBtn} bg-danger-600 text-white hover:bg-danger-700 disabled:opacity-60`" :disabled="state.closingBusy" @click="till.submitClose()">
+            <button type="button" :class="`${footerBtn} bg-danger-600 text-white hover:bg-danger-700 disabled:opacity-60`" :disabled="state.closingBusy || till.exceedsAuthorizedDifference(report)" @click="till.submitClose()">
                 {{ till.t('closing.confirm') }}
             </button>
 

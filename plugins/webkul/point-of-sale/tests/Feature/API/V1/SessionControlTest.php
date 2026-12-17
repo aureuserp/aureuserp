@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Gate;
 use Webkul\PointOfSale\Enums\OrderState;
 use Webkul\PointOfSale\Facades\PointOfSale;
 
@@ -48,4 +49,19 @@ it('cancels the draft orders of a session over the api', function () {
 it('streams the sales details pdf over the api', function () {
     $this->get(route('admin.api.v1.point-of-sale.sessions.sales-details', ['session' => $this->session->id]))
         ->assertStatus(200);
+});
+
+it('answers 422 when a cashier closes over the authorized difference', function () {
+    $this->config->forceFill([
+        'enable_maximum_difference' => true,
+        'amount_authorized_diff'    => 5,
+    ])->save();
+
+    Gate::before(fn (): ?bool => false);
+
+    $this->postJson(route('admin.api.v1.point-of-sale.sessions.close', ['session' => $this->session->id]), [
+        'cash_balance_end_real' => 100.0,
+    ])
+        ->assertStatus(422)
+        ->assertJsonPath('message', __('point-of-sale::system.session-closer.difference-exceeded', ['amount' => '5.00']));
 });
