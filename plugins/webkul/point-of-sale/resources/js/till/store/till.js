@@ -4394,7 +4394,7 @@ export class Till {
     }
 
     exceedsAuthorizedDifference(control) {
-        if (control.amount_authorized_diff === null || control.amount_authorized_diff === undefined || control.can_accept_difference) {
+        if (!control || control.amount_authorized_diff === null || control.amount_authorized_diff === undefined || control.can_accept_difference) {
             return false
         }
 
@@ -4447,6 +4447,10 @@ export class Till {
             await this.recordCashMovement(this.state.cashType, amount, this.state.cashReason || null)
 
             this.state.cashOpen = false
+
+            if (this.state.closingOpen) {
+                await this.openClosing()
+            }
         } catch (error) {
             this.state.cashError = error.message
         } finally {
