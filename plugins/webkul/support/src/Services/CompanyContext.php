@@ -17,9 +17,24 @@ class CompanyContext
 
     protected bool $currentCompanyResolved = false;
 
+    protected bool $scopeSuspended = false;
+
     public function bypassed(): bool
     {
-        return Gate::allows('bypass_company_scope');
+        return $this->scopeSuspended || Gate::allows('bypass_company_scope');
+    }
+
+    public function withoutScope(callable $callback): mixed
+    {
+        $previous = $this->scopeSuspended;
+
+        $this->scopeSuspended = true;
+
+        try {
+            return $callback();
+        } finally {
+            $this->scopeSuspended = $previous;
+        }
     }
 
     public function internalUser(): ?User
