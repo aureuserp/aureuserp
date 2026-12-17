@@ -279,3 +279,28 @@ it('prints the selected invoice address on the quotation', function () {
 
     expect($html)->toContain('Second Street')->not->toContain('First Street');
 });
+
+it('prints the customer address when the customer is the invoice address', function () {
+    SaleHelper::actingAsAdmin();
+
+    $customer = Partner::factory()->create(['street1' => 'Own Street']);
+    addressOf($customer, AddressType::DELIVERY)->update(['street1' => 'Depot Lane']);
+
+    $order = SaleHelper::order(['partner_id' => $customer->id]);
+
+    $html = view('sales::sales.quotation', ['record' => $order->refresh(), 'isPdf' => true])->render();
+
+    expect($html)->toContain('Own Street')->not->toContain('Depot Lane');
+});
+
+it('prints the address of a customer without any other address', function () {
+    SaleHelper::actingAsAdmin();
+
+    $customer = Partner::factory()->create(['street1' => 'Lonely Road']);
+
+    $order = SaleHelper::order(['partner_id' => $customer->id]);
+
+    $html = view('sales::sales.quotation', ['record' => $order->refresh(), 'isPdf' => true])->render();
+
+    expect($html)->toContain('Lonely Road');
+});
