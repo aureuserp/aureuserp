@@ -459,7 +459,7 @@ class MoveWorkflow
     protected function bumpPartnerRanks(AccountMove $move): void
     {
         if ($move->isSaleDocument()) {
-            $move->partner?->update(['customer_rank' => DB::raw('COALESCE(customer_rank, 0) + 1')]);
+            $move->commercialPartner?->update(['customer_rank' => DB::raw('COALESCE(customer_rank, 0) + 1')]);
 
             return;
         }

@@ -51,7 +51,7 @@ class PrintAndSendAction extends Action
 
             $action->fillForm([
                 'files'       => $this->prepareInvoice($record),
-                'partners'    => [$record->partner_id],
+                'partners'    => [$record->partner?->email ? $record->partner_id : ($record->commercial_partner_id ?? $record->partner_id)],
                 'subject'     => $record->partner->name.' Invoice (Ref '.$record->name.')',
                 'description' => $description,
             ]);
