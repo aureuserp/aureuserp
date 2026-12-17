@@ -45,6 +45,8 @@ class Order extends Model
 
     protected $table = 'manufacturing_orders';
 
+    public array $keepQuantityMoveIds = [];
+
     protected $fillable = [
         'name',
         'reference',
@@ -1010,7 +1012,9 @@ class Order extends Model
                 precisionRounding: $move->uom->rounding
             );
 
-            $move->distributeQuantityAcrossLines($newQty);
+            if (! in_array($move->id, $this->keepQuantityMoveIds)) {
+                $move->distributeQuantityAcrossLines($newQty);
+            }
 
             if (! $move->manual_consumption || $pickManualConsumptionMoves) {
                 $move->update(['is_picked' => true]);

@@ -52,7 +52,14 @@ class DoneAction extends Action
                             ->each(fn ($move) => $move->update(['is_picked' => true]));
                     } else {
                         if ($record->autoProductionChecks()) {
+                            $record->keepQuantityMoveIds = $record->rawMaterialMoves
+                                ->filter(fn ($move) => $move->is_picked && ! float_is_zero($move->quantity, precisionRounding: $move->uom->rounding))
+                                ->pluck('id')
+                                ->all();
+
                             $record->setQuantities();
+
+                            $record->keepQuantityMoveIds = [];
                         } else {
                             // return $record->actionMassProduce();
                         }
