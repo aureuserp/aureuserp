@@ -224,3 +224,13 @@ it('refuses to open an internal transfer owned by another company', function () 
     Livewire::test(ViewInternal::class, ['record' => $transfer->id])
         ->assertNotFound();
 });
+
+it('checks the permission of the operation type on a generic operation', function () {
+    $receipt = InventoryHelper::receipt($this->warehouse, [[$this->product, 1]]);
+    $transfer = internalTransferRecord($this);
+
+    $user = FilamentHelper::actingAs(['update_inventory_internal']);
+
+    expect($user->can('update', $transfer))->toBeTrue()
+        ->and($user->can('update', $receipt))->toBeFalse();
+});

@@ -288,6 +288,7 @@ class QuantitiesTable
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.actions.apply.label'))
                     ->icon('heroicon-o-check')
                     ->visible(fn (ProductQuantity $record) => $record->inventory_quantity_set)
+                    ->authorize('update_inventory_quantity')
                     ->successNotification(
                         Notification::make()
                             ->success()
@@ -307,6 +308,7 @@ class QuantitiesTable
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.actions.clear.label'))
                     ->icon('heroicon-o-x-mark')
                     ->visible(fn (ProductQuantity $record) => $record->inventory_quantity_set)
+                    ->authorize('update_inventory_quantity')
                     ->color('gray')
                     ->successNotification(
                         Notification::make()
