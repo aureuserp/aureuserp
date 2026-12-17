@@ -99,7 +99,7 @@ function postedInvoiceRecord(): Move
 }
 
 it('reverses a posted invoice into a credit note through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_credit::note']);
 
     $invoice = postedInvoiceRecord();
 
@@ -144,7 +144,7 @@ it('marks a posted invoice as checked through the action', function () {
 });
 
 it('registers a full payment and marks the invoice paid through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
@@ -164,7 +164,7 @@ it('registers a full payment and marks the invoice paid through the action', fun
 });
 
 it('marks all payments paid once the invoice is fully paid in installments', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
