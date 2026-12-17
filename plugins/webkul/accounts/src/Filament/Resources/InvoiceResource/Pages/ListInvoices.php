@@ -71,7 +71,7 @@ class ListInvoices extends ListRecords
                 ->icon('heroicon-s-banknotes')
                 ->modifyQueryUsing(function (Builder $query) {
                     $query->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
+                        ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today());
                 }),
         ];
