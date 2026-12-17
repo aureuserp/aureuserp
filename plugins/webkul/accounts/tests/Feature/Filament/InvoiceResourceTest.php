@@ -228,6 +228,9 @@ it('restricts payment actions in the summary to users who can update the documen
     'accounts bill'      => [MoveType::IN_INVOICE, Bill::class, InvoiceSummary::class, 'account_bill', 'expense'],
     'invoicing invoice'  => [MoveType::OUT_INVOICE, Webkul\Invoice\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'invoice_invoice', 'income'],
     'accounting bill'    => [MoveType::IN_INVOICE, Webkul\Accounting\Models\Bill::class, Webkul\Accounting\Livewire\InvoiceSummary::class, 'accounting_bill', 'expense'],
+    'point of sale'      => [MoveType::OUT_INVOICE, Webkul\PointOfSale\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'point_of_sale_order::invoice', 'income'],
+    'sales invoice'      => [MoveType::OUT_INVOICE, Webkul\Sale\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'sale_order::invoice', 'income'],
+    'purchase bill'      => [MoveType::IN_INVOICE, Webkul\Purchase\Models\Bill::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'purchase_vendor::bill', 'expense'],
 ]);
 
 it('marks all payments paid once the invoice is fully paid in installments', function () {
