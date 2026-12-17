@@ -43,4 +43,6 @@ return [
         'label' => 'Atividades nesta etapa',
         'total' => 'Receita esperada',
     ],
+
+    'load-more' => 'Carregar mais (:count restantes)',
 ];
