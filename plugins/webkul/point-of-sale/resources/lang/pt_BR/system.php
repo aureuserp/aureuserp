@@ -146,6 +146,7 @@ return [
     'session-closer' => [
         'entry-reference'                 => 'Sessão do ponto de venda :session',
         'payment-difference-reference'    => 'Diferença em :method para :session',
+        'bank-payment-memo'               => 'Pagamentos de :method de :session',
         'cogs-reference'                  => 'Custo das mercadorias vendidas de :session',
         'sales-line'                      => 'Vendas do ponto de venda',
         'tax-line'                        => 'Impostos do ponto de venda',
