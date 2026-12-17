@@ -179,25 +179,27 @@ class FiscalPositionForm
                                         Select::make('account_source_id')
                                             ->label(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.table.columns.source-account'))
                                             ->wrapOptionLabels(false)
-                                            ->searchable()
+                                            ->searchable(['code', 'name'])
                                             ->preload()
                                             ->relationship(
                                                 'accountSource',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id')))->orderBy('code'),
                                             )
+                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                             ->required(),
 
                                         Select::make('account_destination_id')
                                             ->label(__('accounts::filament/resources/fiscal-position.form.tabs.account-mapping.table.columns.destination-account'))
                                             ->wrapOptionLabels(false)
-                                            ->searchable()
+                                            ->searchable(['code', 'name'])
                                             ->preload()
                                             ->relationship(
                                                 'accountDestination',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id')))->orderBy('code'),
                                             )
+                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                             ->required(),
                                     ])
                                     ->columns(2),

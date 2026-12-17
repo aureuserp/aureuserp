@@ -208,8 +208,9 @@ class AccountProductSchema
                 AccountType::OFF_BALANCE,
             ])
             ->where(owned_by_company($companyId))
-            ->orderBy('name')
-            ->pluck('name', 'id')
+            ->orderBy('code')
+            ->get()
+            ->pluck('display_name', 'id')
             ->all();
     }
 }

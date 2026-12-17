@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Webkul\Account\Enums\JournalType;
+use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\PointOfSale\Enums\PaymentTerminalType;
 
@@ -68,8 +69,13 @@ class PaymentMethodForm
 
                         Select::make('receivable_account_id')
                             ->label(__('point-of-sale::filament/admin/clusters/configurations/resources/payment-method.form.sections.accounting.fields.receivable-account'))
-                            ->relationship('receivableAccount', 'name')
-                            ->searchable()
+                            ->relationship(
+                                'receivableAccount',
+                                'name',
+                                modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                            )
+                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                            ->searchable(['code', 'name'])
                             ->preload()
                             ->native(false)
                             ->placeholder(__('point-of-sale::filament/admin/clusters/configurations/resources/payment-method.form.sections.accounting.fields.account-placeholder'))
@@ -77,8 +83,13 @@ class PaymentMethodForm
 
                         Select::make('outstanding_account_id')
                             ->label(__('point-of-sale::filament/admin/clusters/configurations/resources/payment-method.form.sections.accounting.fields.outstanding-account'))
-                            ->relationship('outstandingAccount', 'name')
-                            ->searchable()
+                            ->relationship(
+                                'outstandingAccount',
+                                'name',
+                                modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                            )
+                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                            ->searchable(['code', 'name'])
                             ->preload()
                             ->native(false)
                             ->placeholder(__('point-of-sale::filament/admin/clusters/configurations/resources/payment-method.form.sections.accounting.fields.account-placeholder'))

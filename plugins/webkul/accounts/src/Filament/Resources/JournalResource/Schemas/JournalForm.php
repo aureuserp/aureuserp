@@ -20,6 +20,7 @@ use Webkul\Account\Enums\CommunicationStandard;
 use Webkul\Account\Enums\CommunicationType;
 use Webkul\Account\Enums\JournalType;
 use Webkul\Account\Enums\PaymentType;
+use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Journal;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -84,10 +85,11 @@ class JournalForm
                                                                     ->relationship(
                                                                         'defaultAccount',
                                                                         'name',
-                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id'))),
+                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id')))->orderBy('code'),
                                                                     )
+                                                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
-                                                                    ->searchable()
+                                                                    ->searchable(['code', 'name'])
                                                                     ->required(),
 
                                                                 Select::make('profit_account_id')
@@ -99,9 +101,11 @@ class JournalForm
                                                                             ->where('deprecated', false)
                                                                             ->whereIn('account_type', [AccountType::INCOME, AccountType::INCOME_OTHER])
                                                                             ->where(owned_by_company($get('company_id')))
+                                                                            ->orderBy('code')
                                                                     )
+                                                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
-                                                                    ->searchable()
+                                                                    ->searchable(['code', 'name'])
                                                                     ->visible(fn (Get $get) => in_array($get('type'), [
                                                                         JournalType::CASH,
                                                                         JournalType::SALE,
@@ -117,9 +121,11 @@ class JournalForm
                                                                             ->where('deprecated', false)
                                                                             ->where('account_type', AccountType::EXPENSE)
                                                                             ->where(owned_by_company($get('company_id')))
+                                                                            ->orderBy('code')
                                                                     )
+                                                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
-                                                                    ->searchable()
+                                                                    ->searchable(['code', 'name'])
                                                                     ->visible(fn (Get $get) => in_array($get('type'), [
                                                                         JournalType::CASH,
                                                                         JournalType::BANK,
@@ -131,10 +137,11 @@ class JournalForm
                                                                     ->relationship(
                                                                         'suspenseAccount',
                                                                         'name',
-                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id'))),
+                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id')))->orderBy('code'),
                                                                     )
+                                                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
-                                                                    ->searchable()
+                                                                    ->searchable(['code', 'name'])
                                                                     ->visible(fn (Get $get) => in_array($get('type'), [
                                                                         JournalType::BANK,
                                                                         JournalType::CASH,
@@ -223,9 +230,10 @@ class JournalForm
                                                             ->relationship(
                                                                 'paymentAccount',
                                                                 'name',
-                                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id')))->orderBy('code'),
                                                             )
-                                                            ->searchable()
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                                                            ->searchable(['code', 'name'])
                                                             ->preload()
                                                             ->wrapOptionLabels(false),
                                                     ])
@@ -287,9 +295,10 @@ class JournalForm
                                                             ->relationship(
                                                                 'paymentAccount',
                                                                 'name',
-                                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id'))),
+                                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('../../company_id')))->orderBy('code'),
                                                             )
-                                                            ->searchable()
+                                                            ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                                                            ->searchable(['code', 'name'])
                                                             ->preload()
                                                             ->wrapOptionLabels(false),
                                                     ])
@@ -306,9 +315,11 @@ class JournalForm
                                                                     ->relationship(
                                                                         'allowedAccounts',
                                                                         'name',
-                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id'))),
+                                                                        modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id')))->orderBy('code'),
                                                                     )
+                                                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->multiple()
+                                                                    ->searchable(['code', 'name'])
                                                                     ->preload()
                                                                     ->label(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.allowed-accounts')),
                                                                 Toggle::make('auto_check_on_post')
