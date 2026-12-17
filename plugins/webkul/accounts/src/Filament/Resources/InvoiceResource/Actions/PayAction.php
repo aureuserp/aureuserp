@@ -29,6 +29,8 @@ use Webkul\Account\Models\Payment;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
+use Webkul\Accounting\Models\Payment as AccountingPayment;
+use Webkul\Invoice\Models\Payment as InvoicingPayment;
 
 class PayAction extends Action
 {
@@ -342,7 +344,9 @@ class PayAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
-            ->authorize(fn (): bool => Gate::allows('create', Payment::class))
+            ->authorize(fn (): bool => Gate::allows('create', Payment::class)
+                || Gate::allows('create', InvoicingPayment::class)
+                || Gate::allows('create', AccountingPayment::class))
             ->hidden(function (Move $record) {
                 return $record->state != MoveState::POSTED
                     || ! in_array($record->payment_state, [
