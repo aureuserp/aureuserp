@@ -26,12 +26,13 @@ use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
 use Webkul\Support\Support\VersionedCss;
 use Webkul\Support\Traits\HasFilamentDefaults;
+use Webkul\Support\Traits\HasPanelCustomization;
 use Webkul\Support\Traits\HasRouterMacros;
 use Webkul\Support\Traits\HasRtlSupport;
 
 class SupportServiceProvider extends PackageServiceProvider
 {
-    use HasFilamentDefaults;
+    use HasFilamentDefaults, HasPanelCustomization;
     use HasRouterMacros;
     use HasRtlSupport;
 
@@ -82,6 +83,8 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_16_000001_create_quick_navigation_favorites_table',
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
+                '2026_11_02_000001_alter_currencies_rounding_precision',
+                '2026_11_06_100000_add_key_to_unit_of_measures_tables',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -122,6 +125,17 @@ class SupportServiceProvider extends PackageServiceProvider
                     'companies' => app(CompanyContext::class)->allowedCompanies(),
                     'active'    => app(CompanyContext::class)->activeIds(),
                 ])->render();
+            },
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::GLOBAL_SEARCH_END,
+            function (): string {
+                if (filament()->getCurrentPanel()?->getId() !== 'admin') {
+                    return '';
+                }
+
+                return view('support::global-search')->render();
             },
         );
 
@@ -186,6 +200,8 @@ class SupportServiceProvider extends PackageServiceProvider
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(SupportPlugin::make());
         });
+
+        $this->registerPanelCustomization();
 
         $this->app->scoped(CompanyContext::class);
 
