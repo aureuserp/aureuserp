@@ -24,6 +24,17 @@ return [
                 'title' => 'Invoice Sent',
                 'body'  => 'Invoice has been sent successfully.',
             ],
+
+            'invoice-not-sent' => [
+                'title' => 'Invoice Not Sent',
+                'body'  => 'None of the selected recipients has an email address.',
+            ],
+
+            'invoice-failed' => [
+                'title' => 'Unable to Send Invoice',
+                'body'  => 'Could not deliver the invoice to: :failures',
+                'item'  => ':partner (:reason)',
+            ],
         ],
     ],
 ];

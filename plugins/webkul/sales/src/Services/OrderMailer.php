@@ -18,7 +18,7 @@ class OrderMailer
 
         $failed = [];
 
-        foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
+        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
             if (empty($partner->email)) {
                 $failed[$partner->name] = 'No email address';
 
@@ -71,7 +71,7 @@ class OrderMailer
     {
         $view = 'sales::mails.sale-order-cancel-quotation';
 
-        foreach (Partner::whereIn('id', $data['partners'])->get() as $partner) {
+        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
             $payload = $this->payload($record, $partner, $data, 'Quotation');
 
             app(EmailService::class)->send(
