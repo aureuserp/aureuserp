@@ -59,6 +59,9 @@
         <testsuite name="TableViewsFeature">
             <directory>plugins/webkul/table-views/tests/Feature</directory>
         </testsuite>
+        <testsuite name="AttendanceFeature">
+            <directory>plugins/webkul/attendance/tests/Feature</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
