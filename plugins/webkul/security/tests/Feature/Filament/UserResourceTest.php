@@ -43,7 +43,7 @@ function userWithRoles(array $roles = []): User
 {
     $company = Company::query()->orderBy('id')->firstOrFail();
 
-    $user = User::withoutEvents(fn (): User => User::factory()->create(['default_company_id' => $company->id]));
+    $user = User::factory()->create(['default_company_id' => $company->id]);
     $user->allowedCompanies()->sync([$company->id]);
     $user->syncRoles($roles);
 
