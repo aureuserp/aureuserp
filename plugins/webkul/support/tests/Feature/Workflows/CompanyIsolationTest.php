@@ -182,3 +182,36 @@ it('shows only the branch records and shared records when only the branch is act
         ->toContain($shared->id)
         ->not->toContain($inParent->id);
 });
+
+it('shows nesting from the inline start of the company switcher', function (string $locale, string $marker) {
+    app()->setLocale($locale);
+
+    $parent = CompanyHelper::company(['name' => 'Acme Group']);
+    $branch = CompanyHelper::company(['name' => 'Acme North']);
+    $nested = CompanyHelper::company(['name' => 'Zeta Retail Shop']);
+    $sibling = CompanyHelper::company(['name' => 'Acme South']);
+
+    $branch->forceFill(['parent_id' => $parent->id])->saveQuietly();
+    $nested->forceFill(['parent_id' => $branch->id])->saveQuietly();
+    $sibling->forceFill(['parent_id' => $parent->id])->saveQuietly();
+
+    $this->view('support::company-switcher', [
+        'companies' => collect([$nested, $branch, $sibling, $parent]),
+        'active'    => [$parent->id],
+    ])->assertSeeInOrder([
+        'padding-inline-start:0.625rem',
+        $parent->name,
+        'padding-inline-start:1.875rem',
+        $marker,
+        $branch->name,
+        'padding-inline-start:3.125rem',
+        $marker,
+        $nested->name,
+        'padding-inline-start:1.875rem',
+        $marker,
+        $sibling->name,
+    ]);
+})->with([
+    'English' => ['en', '└'],
+    'Arabic'  => ['ar', '┘'],
+]);

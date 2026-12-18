@@ -60,10 +60,10 @@
                             "
                             onmouseover="this.style.background='rgba(128,128,128,0.14)'"
                             onmouseout="this.style.background='transparent'"
-                            style="display:flex;align-items:center;gap:0.625rem;padding:0.5rem 0.625rem;padding-left:{{ 0.625 + $depth * 1.25 }}rem;border-radius:0.5rem;font-size:0.875rem;cursor:pointer;transition:background .1s;"
+                            style="display:flex;align-items:center;gap:0.625rem;padding:0.5rem 0.625rem;padding-inline-start:{{ 0.625 + $depth * 1.25 }}rem;border-radius:0.5rem;font-size:0.875rem;cursor:pointer;transition:background .1s;"
                         >
                             @if ($depth > 0)
-                                <span style="color:rgba(128,128,128,0.6);flex-shrink:0;font-size:0.75rem;line-height:1;">└</span>
+                                <span style="color:rgba(128,128,128,0.6);flex-shrink:0;font-size:0.75rem;line-height:1;">{{ $isRtl ? '┘' : '└' }}</span>
                             @endif
 
                             <x-filament::input.checkbox
