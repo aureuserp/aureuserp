@@ -83,6 +83,7 @@ class SupportServiceProvider extends PackageServiceProvider
                 '2026_07_16_000001_create_quick_navigation_favorites_table',
                 '2026_07_30_110000_null_company_on_utm_campaigns',
                 '2026_08_03_120000_create_sequences_table',
+                '2026_11_02_000001_alter_currencies_rounding_precision',
                 '2026_11_06_100000_add_key_to_unit_of_measures_tables',
             ])
             ->runsMigrations()
@@ -124,6 +125,17 @@ class SupportServiceProvider extends PackageServiceProvider
                     'companies' => app(CompanyContext::class)->allowedCompanies(),
                     'active'    => app(CompanyContext::class)->activeIds(),
                 ])->render();
+            },
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::GLOBAL_SEARCH_END,
+            function (): string {
+                if (filament()->getCurrentPanel()?->getId() !== 'admin') {
+                    return '';
+                }
+
+                return view('support::global-search')->render();
             },
         );
 

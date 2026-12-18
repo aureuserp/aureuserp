@@ -89,7 +89,7 @@ class CancelQuotationAction extends Action
                 function (Schema $schema, $record) {
                     return $schema->components([
                         Select::make('partners')
-                            ->options(Partner::all()->pluck('name', 'id'))
+                            ->options(fn (Order $record) => Partner::all()->push($record->partner)->filter()->pluck('name', 'id'))
                             ->multiple()
                             ->default([$record->partner_id])
                             ->searchable()
