@@ -13,6 +13,7 @@ use Webkul\Barcode\Support\OperationTypes;
 use Webkul\Inventory\Enums\CreateBackorder;
 use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\OperationState;
+use Webkul\Inventory\Enums\OperationType as OperationTypeEnum;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Inventory\Facades\Inventory;
 use Webkul\Inventory\Models\Location;
@@ -85,6 +86,23 @@ class Operation extends Component
     public function scan(): void
     {
         $this->scanResult = $this->resolveScan($this->operation, $this->barcode);
+
+        $barcode = Barcode::normalize($this->barcode);
+
+        if ($this->scanResult['message'] === __('barcode::app.scan.not-found')
+            && $moveLine = $this->assignScannedLot($this->operation, $barcode, $this->findLot($barcode))) {
+            $this->scanResult = [
+                'matched'  => true,
+                'type'     => 'lot',
+                'message'  => __('barcode::app.scan.move-located'),
+                'moveLine' => $this->moveLinePayload($moveLine),
+                'record'   => [
+                    'id'   => $moveLine->lot_id,
+                    'name' => $moveLine->lot_name,
+                ],
+            ];
+        }
+
         $this->notice = $this->scanResult['message'];
         $this->dispatchNativeFeedback($this->notice, (bool) ($this->scanResult['matched'] ?? false));
         $this->barcode = '';
@@ -645,8 +663,7 @@ class Operation extends Component
         if ($lot = $this->findLot($barcode)) {
             $moveLine = $operation->moveLines()
                 ->with(['product', 'uom', 'sourceLocation', 'lot'])
-                ->where('lot_id', $lot->id)
-                ->orWhere('lot_name', $lot->name)
+                ->where(fn ($query) => $query->where('lot_id', $lot->id)->orWhere('lot_name', $lot->name))
                 ->first();
 
             if ($moveLine) {
@@ -666,8 +683,7 @@ class Operation extends Component
         if ($package = $this->findPackage($barcode)) {
             $moveLine = $operation->moveLines()
                 ->with(['product', 'uom', 'sourceLocation', 'lot'])
-                ->where('package_id', $package->id)
-                ->orWhere('result_package_id', $package->id)
+                ->where(fn ($query) => $query->where('package_id', $package->id)->orWhere('result_package_id', $package->id))
                 ->first();
 
             if ($moveLine) {
@@ -688,6 +704,35 @@ class Operation extends Component
             'matched' => false,
             'message' => __('barcode::app.scan.not-found'),
         ];
+    }
+
+    private function assignScannedLot(InventoryOperation $operation, string $barcode, ?Lot $lot): ?MoveLine
+    {
+        $operationType = $operation->operationType;
+
+        if ($operationType?->type !== OperationTypeEnum::INCOMING || ! $this->isActionable($operation)) {
+            return null;
+        }
+
+        if ($lot ? ! $operationType->use_existing_lots : ! $operationType->use_create_lots) {
+            return null;
+        }
+
+        $moveLine = $operation->moveLines()
+            ->with(['product', 'uom', 'sourceLocation', 'lot'])
+            ->whereNull('lot_id')
+            ->whereNull('lot_name')
+            ->whereHas('product', fn ($query) => $query->whereIn('tracking', [ProductTracking::LOT, ProductTracking::SERIAL]))
+            ->when($lot, fn ($query) => $query->where('product_id', $lot->product_id))
+            ->first();
+
+        if (! $moveLine) {
+            return null;
+        }
+
+        $moveLine->update(['lot_id' => $lot?->id, 'lot_name' => $lot?->name ?? $barcode]);
+
+        return $moveLine;
     }
 
     private function resolveProductMoveLine(InventoryOperation $operation, Product $product, string $type = 'product', array $record = []): array
