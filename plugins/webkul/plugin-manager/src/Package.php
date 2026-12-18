@@ -6,7 +6,6 @@ use Closure;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Schema;
 use Spatie\LaravelPackageTools\Package as BasePackage;
@@ -19,8 +18,6 @@ use Webkul\PluginManager\Models\Plugin;
 
 class Package extends BasePackage
 {
-    public const FLUSHED_EVENT = 'plugin-manager.flushed';
-
     public static $plugins = [];
 
     protected static bool $isLoaded = false;
@@ -288,7 +285,7 @@ class Package extends BasePackage
 
     public static function onFlush(Closure $callback): void
     {
-        Event::listen(static::FLUSHED_EVENT, $callback);
+        static::flushCallbacks()->add($callback);
     }
 
     public static function flush(): void
@@ -297,7 +294,14 @@ class Package extends BasePackage
 
         static::$isLoaded = false;
 
-        Event::dispatch(static::FLUSHED_EVENT);
+        static::flushCallbacks()->run();
+    }
+
+    protected static function flushCallbacks(): FlushCallbacks
+    {
+        app()->singletonIf(FlushCallbacks::class);
+
+        return app(FlushCallbacks::class);
     }
 
     public static function isPluginInstalled(string $name): bool

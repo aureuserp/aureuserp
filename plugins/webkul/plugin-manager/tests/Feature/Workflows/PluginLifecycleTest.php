@@ -1,10 +1,13 @@
 <?php
 
 use Filament\Panel;
+use Illuminate\Support\Facades\Event;
 use Webkul\Account\Casts\CompanyProperty;
 use Webkul\Crm\Filament\Support\SimilarLeads;
 use Webkul\Crm\Services\ActivityLogRecorder;
 use Webkul\Crm\Services\LeadScoring;
+use Webkul\Field\Models\Field;
+use Webkul\Inventory\Models\Move;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\PluginManager\PackageServiceProvider;
@@ -160,6 +163,8 @@ it('clears the request caches each plugin registers', function () {
     setStaticState(SimilarLeads::class, 'counts', [7 => 3]);
     setStaticState(LeadScoring::class, 'refreshScheduled', true);
     setStaticState($recorder, 'postedMessages', [7 => [['id' => 1]]]);
+    setStaticState(Field::class, 'customizableCache', [Plugin::class => collect(['custom_field'])]);
+    Move::markNextAsAdditional();
 
     Package::flush();
 
@@ -174,7 +179,26 @@ it('clears the request caches each plugin registers', function () {
         ->and(staticState(ProductUsageRegistry::class, 'productColumns'))->toBe([])
         ->and(staticState(SimilarLeads::class, 'counts'))->toBe([])
         ->and(staticState(LeadScoring::class, 'refreshScheduled'))->toBeFalse()
-        ->and(staticState($recorder, 'postedMessages'))->toBe([]);
+        ->and(staticState($recorder, 'postedMessages'))->toBe([])
+        ->and(staticState(Field::class, 'customizableCache'))->toBe([])
+        ->and(Move::flagsNextAsAdditional())->toBeFalse();
+});
+
+it('runs flush callbacks while events are faked', function () {
+    $flushes = 0;
+
+    Package::onFlush(function () use (&$flushes): void {
+        $flushes++;
+    });
+
+    setStaticState(Bouncer::class, 'authorizedUserIdsCache', [1]);
+
+    Event::fake();
+
+    Package::flush();
+
+    expect($flushes)->toBe(1)
+        ->and(staticState(Bouncer::class, 'authorizedUserIdsCache'))->toBeNull();
 });
 
 it('keeps the product usage models registered across a flush', function () {
