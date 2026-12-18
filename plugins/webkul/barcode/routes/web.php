@@ -27,10 +27,9 @@ Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class
 
 Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class, SetUpPanel::class.':admin'])->prefix('admin/barcode')->name('barcode.')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
+    Route::post('/logout', Logout::class)->name('logout');
 
     Route::middleware([Authenticate::class])->group(function (): void {
-        Route::post('/logout', Logout::class)->name('logout');
-
         Route::get('/', Dashboard::class)->name('dashboard');
         Route::get('/inventory-adjustments', Adjustments::class)->name('adjustments');
         Route::get('/operations/{operationType}', Transfers::class)->name('transfers');
