@@ -74,7 +74,7 @@ class InventoryManager
 
     public function completeMoves(Collection $moves, bool $cancelBackorder = false): Collection
     {
-        return $this->completion->complete($moves, $cancelBackorder);
+        return $this->completion->complete($moves, $cancelBackorder, enforceStock: false);
     }
 
     public function cancelMoves(Collection $moves): bool
