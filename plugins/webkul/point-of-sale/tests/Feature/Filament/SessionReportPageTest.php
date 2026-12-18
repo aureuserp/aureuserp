@@ -52,3 +52,14 @@ it('finds a session older than the latest fifty by searching', function () {
         ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field) => ! array_key_exists($oldest->id, $field->getOptions())
             && array_key_exists($oldest->id, $field->getSearchResults($oldest->name)));
 });
+
+it('finds a session by the date shown in its option', function () {
+    $session = PosHelper::openSession($this->warehouse);
+
+    $session->update(['started_at' => '2026-11-26 09:00:00']);
+
+    Livewire::test(SessionReport::class)
+        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field) => array_key_exists($session->id, $field->getSearchResults('Nov 26'))
+            && array_key_exists($session->id, $field->getSearchResults('Nov 26, 2026'))
+            && ! array_key_exists($session->id, $field->getSearchResults('Nov 27')));
+});

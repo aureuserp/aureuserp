@@ -63,6 +63,7 @@ class SessionReport extends Page implements HasForms
                                 ->where(fn (Builder $query) => $query
                                     ->where('name', 'like', "%{$search}%")
                                     ->orWhere('started_at', 'like', "%{$search}%")
+                                    ->orWhereRaw("DATE_FORMAT(started_at, '%b %e, %Y') like ?", ["%{$search}%"])
                                     ->orWhereHas('config', fn (Builder $config) => $config->where('name', 'like', "%{$search}%")))
                                 ->limit(50)
                                 ->get()
