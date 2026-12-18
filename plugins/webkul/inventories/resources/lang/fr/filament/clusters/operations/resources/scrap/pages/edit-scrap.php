@@ -20,6 +20,11 @@ return [
                     'title' => 'Rebut marqué comme terminé',
                     'body'  => 'Le rebut a été marqué comme terminé avec succès.',
                 ],
+
+                'released' => [
+                    'title' => 'Réservation libérée',
+                    'body'  => ':quantity :uom réservées pour :operations ont été libérées car elles ont été mises au rebut.',
+                ],
             ],
         ],
 

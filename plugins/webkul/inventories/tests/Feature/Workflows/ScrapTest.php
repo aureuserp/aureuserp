@@ -67,3 +67,51 @@ it('scraps reserved stock and releases the reservation it no longer covers', fun
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(24.0)
         ->and($delivery->refresh()->moves->first()->state)->toBe(MoveState::PARTIALLY_ASSIGNED);
 });
+
+it('reports the delivery whose reservation the scrap released', function () {
+    InventoryHelper::stockUp($this->product, $this->stock, 36);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 30]]);
+
+    Inventory::confirmTransfer($delivery);
+
+    $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 12);
+
+    $scrap->validate();
+
+    expect($scrap->releasedReservations)->toBe([
+        'quantity'   => 6.0,
+        'uom'        => $this->product->uom->name,
+        'operations' => $delivery->refresh()->name,
+    ]);
+});
+
+it('reports nothing when the scrap leaves every reservation intact', function () {
+    InventoryHelper::stockUp($this->product, $this->stock, 36);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 20]]);
+
+    Inventory::confirmTransfer($delivery);
+
+    $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 12);
+
+    $scrap->validate();
+
+    expect($scrap->releasedReservations)->toBe([]);
+});
+
+it('reports nothing when the over-reserved stock belongs to a picked line', function () {
+    InventoryHelper::stockUp($this->product, $this->stock, 36);
+
+    $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 30]]);
+
+    Inventory::confirmTransfer($delivery);
+
+    $delivery->moveLines()->update(['is_picked' => true]);
+
+    $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 12);
+
+    $scrap->validate();
+
+    expect($scrap->releasedReservations)->toBe([]);
+});

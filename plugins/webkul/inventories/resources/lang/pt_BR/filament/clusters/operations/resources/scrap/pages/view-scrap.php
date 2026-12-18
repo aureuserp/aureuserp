@@ -15,6 +15,11 @@ return [
                     'title' => 'Descarte marcado como concluído',
                     'body'  => 'O descarte foi marcado como concluído com sucesso.',
                 ],
+
+                'released' => [
+                    'title' => 'Reserva liberada',
+                    'body'  => ':quantity :uom reservadas para :operations foram liberadas porque foram descartadas.',
+                ],
             ],
         ],
 

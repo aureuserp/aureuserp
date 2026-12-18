@@ -31,6 +31,8 @@ class Scrap extends Model
 
     public const ACTIVITY_PLAN_PLUGIN = 'inventories';
 
+    public array $releasedReservations = [];
+
     protected $table = 'inventories_scraps';
 
     protected $fillable = [
@@ -241,13 +243,21 @@ class Scrap extends Model
         $overReserved = $locationQuantity->reserved_quantity - $locationQuantity->quantity;
 
         if (isset($line) && $overReserved > 0) {
-            $line->releaseCompetingReservations(
+            $affectedMoves = $line->releaseCompetingReservations(
                 product: $this->product,
                 location: $this->sourceLocation,
                 quantity: $overReserved,
                 lot: $this->lot,
                 package: $this->package,
             );
+
+            if ($affectedMoves->isNotEmpty()) {
+                $this->releasedReservations = [
+                    'quantity'   => $overReserved,
+                    'uom'        => $this->product->uom?->name,
+                    'operations' => $affectedMoves->map(fn (Move $move) => $move->operation?->name)->filter()->unique()->implode(', '),
+                ];
+            }
         }
 
         return true;
