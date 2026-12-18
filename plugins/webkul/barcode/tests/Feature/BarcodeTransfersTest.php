@@ -7,6 +7,7 @@ use Webkul\Barcode\Livewire\Operation as BarcodeOperation;
 use Webkul\Barcode\Livewire\Transfers;
 use Webkul\Inventory\Enums\OperationState;
 use Webkul\Inventory\Facades\Inventory;
+use Webkul\Inventory\Models\Lot;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -142,4 +143,84 @@ it('does not locate a scanned package on the line of another transfer', function
     ])->set('barcode', $package->name)
         ->call('scan')
         ->assertSet('scanResult.matched', false);
+});
+
+it('sets a scanned new lot on the next line without one on a receipt', function () {
+    $tracked = InventoryHelper::lotTrackedProduct();
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$tracked, 5],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'LOT-NEW-1778')
+        ->call('scan')
+        ->assertSet('scanResult.matched', true);
+
+    $line = $receipt->fresh()->moveLines()->first();
+
+    expect($line->lot_name)->toBe('LOT-NEW-1778')
+        ->and($line->lot_id)->toBeNull()
+        ->and(Lot::query()->where('name', 'LOT-NEW-1778')->exists())->toBeFalse();
+});
+
+it('does not set a lot when a lot barcode arrives in the page url', function () {
+    $tracked = InventoryHelper::lotTrackedProduct();
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$tracked, 5],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::withQueryParams(['scan' => 'LOT-URL-1778'])
+        ->test(BarcodeOperation::class, [
+            'operationType' => $receipt->operationType,
+            'operation'     => $receipt->fresh(),
+        ]);
+
+    $line = $receipt->fresh()->moveLines()->first();
+
+    expect($line->lot_id)->toBeNull()
+        ->and($line->lot_name)->toBeNull();
+});
+
+it('sets a scanned existing lot on the next line without one on a receipt', function () {
+    $tracked = InventoryHelper::lotTrackedProduct();
+    $lot = InventoryHelper::lot($tracked, 'LOT-OLD-1778');
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$tracked, 5],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', $lot->name)
+        ->call('scan')
+        ->assertSet('scanResult.matched', true);
+
+    expect($receipt->fresh()->moveLines()->first()->lot_id)->toBe($lot->id);
+});
+
+it('does not set a scanned lot on a receipt that is already closed', function () {
+    $tracked = InventoryHelper::lotTrackedProduct();
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$tracked, 5],
+    ]);
+    Inventory::confirmTransfer($receipt);
+    $receipt->fresh()->update(['state' => OperationState::CANCELED]);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'LOT-CLOSED-1778')
+        ->call('scan')
+        ->assertSet('scanResult.matched', false);
+
+    expect($receipt->fresh()->moveLines()->first()->lot_id)->toBeNull();
 });
