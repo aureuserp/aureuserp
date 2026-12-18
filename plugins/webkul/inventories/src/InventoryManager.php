@@ -42,9 +42,9 @@ class InventoryManager
         return $this->transfers->reserve($operation);
     }
 
-    public function completeTransfer(Operation $operation, bool $cancelBackorder = false, ?User $actor = null): Operation
+    public function completeTransfer(Operation $operation, bool $cancelBackorder = false, ?User $actor = null, bool $enforceStock = true): Operation
     {
-        return acting_as($actor, fn (): Operation => $this->transfers->complete($operation, $cancelBackorder));
+        return acting_as($actor, fn (): Operation => $this->transfers->complete($operation, $cancelBackorder, $enforceStock));
     }
 
     public function cancelTransfer(Operation $operation): Operation
@@ -74,7 +74,7 @@ class InventoryManager
 
     public function completeMoves(Collection $moves, bool $cancelBackorder = false): Collection
     {
-        return $this->completion->complete($moves, $cancelBackorder);
+        return $this->completion->complete($moves, $cancelBackorder, enforceStock: false);
     }
 
     public function cancelMoves(Collection $moves): bool

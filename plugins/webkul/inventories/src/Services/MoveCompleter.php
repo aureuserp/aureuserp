@@ -3,6 +3,7 @@
 namespace Webkul\Inventory\Services;
 
 use Illuminate\Support\Collection;
+use Webkul\Inventory\Enums\LocationType;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\OperationType;
 use Webkul\Inventory\Enums\ProcureMethod;
@@ -15,7 +16,7 @@ use Webkul\Inventory\Models\ProductQuantity;
 
 class MoveCompleter
 {
-    public function complete(Collection $moves, bool $cancelBackorder = false): Collection
+    public function complete(Collection $moves, bool $cancelBackorder = false, bool $enforceStock = true): Collection
     {
         $reconfirmed = app(MoveConfirmer::class)->confirm(
             $moves->filter(fn (Move $move) => $move->state === MoveState::DRAFT
@@ -38,7 +39,7 @@ class MoveCompleter
             app(BackorderCreator::class)->splitShortMoves($completable);
         }
 
-        $this->completeLines($completable->flatMap->lines->sortBy('id'));
+        $this->completeLines($completable->flatMap->lines->sortBy('id'), $enforceStock);
 
         $this->assertPackagesStayWhole($completable);
 
@@ -73,7 +74,7 @@ class MoveCompleter
         return $completable;
     }
 
-    public function completeLines(Collection $lines): void
+    public function completeLines(Collection $lines, bool $enforceStock = true): void
     {
         $missingLotIds = collect();
 
@@ -140,7 +141,7 @@ class MoveCompleter
 
         MoveLine::whereIn('id', $emptyLineIds)->get()->each(fn (MoveLine $line) => $line->delete());
 
-        $this->settleStock($lines->reject(fn (MoveLine $line) => $emptyLineIds->contains($line->id)));
+        $this->settleStock($lines->reject(fn (MoveLine $line) => $emptyLineIds->contains($line->id)), $enforceStock);
     }
 
     protected function assertRoundingPrecision(MoveLine $line): void
@@ -185,8 +186,51 @@ class MoveCompleter
         }
     }
 
-    protected function settleStock(Collection $lines): void
+    protected function assertStockAvailable(Collection $lines): void
     {
+        $consuming = $lines->filter(fn (MoveLine $line) => ! $line->is_inventory
+            && $line->product?->is_storable
+            && $line->sourceLocation?->type === LocationType::INTERNAL
+            && float_compare($line->uom_qty, 0, precisionRounding: $line->uom->rounding) > 0);
+
+        $grouped = $consuming->groupBy(fn (MoveLine $line) => implode('-', [
+            $line->product_id,
+            $line->source_location_id,
+            $line->lot_id,
+            $line->package_id,
+        ]));
+
+        foreach ($grouped as $group) {
+            $line = $group->first();
+
+            $demand = $group->sum('uom_qty');
+
+            $onHand = ProductQuantity::findFor(
+                product: $line->product,
+                location: $line->sourceLocation,
+                lot: $line->lot,
+                package: $line->package,
+                strict: true,
+            )->sum('quantity');
+
+            if (float_compare($demand, $onHand, precisionRounding: $line->uom->rounding) > 0) {
+                throw new \Exception(__('inventories::filament/clusters/operations/actions/validate.notification.warning.insufficient-stock.body', [
+                    'product'   => $line->product->name,
+                    'quantity'  => (float) $demand,
+                    'available' => (float) $onHand,
+                    'unit'      => $line->uom->name,
+                    'location'  => $line->sourceLocation->full_name,
+                ]));
+            }
+        }
+    }
+
+    protected function settleStock(Collection $lines, bool $enforceStock = true): void
+    {
+        if ($enforceStock) {
+            $this->assertStockAvailable($lines);
+        }
+
         $settledIds = collect();
 
         foreach ($lines as $line) {
