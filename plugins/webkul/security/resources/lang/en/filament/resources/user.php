@@ -13,8 +13,11 @@ return [
 
     'form' => [
         'validation' => [
-            'cannot-remove-last-admin'   => 'Cannot remove the admin role from the last admin user.',
-            'first-user-must-be-admin'   => 'The first user in the system must be assigned an admin role.',
+            'cannot-remove-last-admin'     => 'Cannot remove the admin role from the last admin user.',
+            'first-user-must-be-admin'     => 'The first user in the system must be assigned an admin role.',
+            'cannot-change-own-roles'      => 'You cannot change your own roles.',
+            'only-admin-can-assign-admin'  => 'Only an administrator can assign the admin role.',
+            'role-exceeds-own-permissions' => 'You cannot assign the :role role because it grants permissions you do not have.',
         ],
 
         'sections' => [
@@ -32,6 +35,7 @@ return [
                 'title'  => 'Permissions',
                 'fields' => [
                     'roles'                                    => 'Roles',
+                    'roles-self-change-disabled'               => 'You cannot change your own roles. Ask another administrator to update them.',
                     'permissions'                              => 'Permissions',
                     'resource-permission'                      => 'Resource Permission',
                     'resource-permission-self-change-disabled' => 'You cannot change your own resource permission. Ask another administrator to update it.',
