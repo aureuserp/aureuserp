@@ -304,6 +304,27 @@ class Warehouse extends BaseWarehouse
             ->where('company_id', $this->company_id)
             ->first();
 
+        $this->manufacture_pull_id = Rule::create([
+            'sort'                     => 14,
+            'key'                      => 'rule.manufacture',
+            'name'                     => __('manufacturing::seeders.rules.manufacture', ['code' => $this->code]),
+            'route_sort'               => 10,
+            'group_propagation_option' => GroupPropagation::PROPAGATE,
+            'action'                   => RuleAction::MANUFACTURE,
+            'procure_method'           => ProcureMethod::MAKE_TO_ORDER,
+            'auto'                     => RuleAuto::MANUAL,
+            'propagate_cancel'         => $this->manufacture_steps === ManufactureStep::THREE_STEPS,
+            'propagate_carrier'        => false,
+            'source_location_id'       => null,
+            'destination_location_id'  => $this->lot_stock_location_id,
+            'route_id'                 => $this->pbm_route_id,
+            'operation_type_id'        => $this->manu_type_id,
+            'creator_id'               => $this->creator_id,
+            'company_id'               => $this->company_id,
+        ])->id;
+
+        $this->manufactureRuleIds[] = $this->manufacture_pull_id;
+
         $this->manufactureRuleIds[] = Rule::create([
             'sort'                     => 15,
             'key'                      => 'rule.stock-pre-production',

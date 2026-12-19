@@ -520,6 +520,7 @@ it('restores inventory keys from the seeded ids and the warehouse structure when
         'operation-type.pos-orders',
         'operation-type.pos-returns',
         'route.manufacture',
+        'rule.manufacture',
         'rule.stock-pre-production',
         'rule.pre-production-production',
         'rule.post-production-stock',
