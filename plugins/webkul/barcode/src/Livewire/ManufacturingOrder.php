@@ -227,7 +227,10 @@ class ManufacturingOrder extends Component
 
         $order->checkSnUniqueness();
 
-        if (float_is_zero($order->quantity_producing, precisionRounding: $order->uom->rounding) && $order->autoProductionChecks()) {
+        if (
+            float_is_zero($order->quantity_producing, precisionRounding: $order->uom->rounding)
+            && ($order->autoProductionChecks() || $order->hasMultipleSerialsToProduce())
+        ) {
             $order->setQuantities();
 
             $order->refresh();
