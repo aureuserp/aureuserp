@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Inventory\Enums\LocationType;
+use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Models\Category as InventoryCategory;
 use Webkul\Inventory\Models\Move as InventoryMove;
 use Webkul\Inventory\Models\Product as InventoryProduct;
@@ -106,4 +107,9 @@ it('creates a manufacturing order instead of a vendor receipt for a make-to-orde
         ->and($manufacturingOrder->state)->toBe(ManufacturingOrderState::CONFIRMED)
         ->and($manufacturingOrder->procurement_group_id)->toBe($order->procurement_group_id)
         ->and($manufacturingOrder->finishedMoves->first()?->moveDestinations->pluck('id')->all())->toContain($outgoingMove->id);
+
+    ManufacturingHelper::produce($manufacturingOrder, 4);
+
+    expect($manufacturingOrder->refresh()->state)->toBe(ManufacturingOrderState::DONE)
+        ->and($outgoingMove->refresh()->state)->toBe(MoveState::ASSIGNED);
 });
