@@ -288,6 +288,56 @@ it('records the producing lot on a lot-tracked finished product', function () {
         ->and(InventoryHelper::quantOf($tracked, $this->stock, $lot->id))->not->toBeNull();
 });
 
+it('produces all units of a serial-tracked product with unique serial numbers', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->setQuantities();
+
+    expect((float) $order->refresh()->quantity_producing)->toBe(3.0);
+
+    Manufacturing::doneManufacturingOrder($order->refresh());
+
+    $order->refresh();
+
+    $finishedMove = $order->finishedMoves()->with('lines')->firstOrFail();
+    $serialIds = $finishedMove->lines->pluck('lot_id')->filter();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_produced)->toBe(3.0)
+        ->and(InventoryHelper::onHand($tracked, $this->stock))->toBe(3.0)
+        ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(0.0)
+        ->and($serialIds)->toHaveCount(3)
+        ->and($serialIds->unique())->toHaveCount(3);
+});
+
+it('refuses to close a manufacturing order when nothing is being produced', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+
+    ManufacturingHelper::confirm($order);
+
+    expect(fn () => Manufacturing::doneManufacturingOrder($order->refresh()))
+        ->toThrow(Exception::class);
+
+    expect($order->refresh()->state)->toBe(ManufacturingOrderState::CONFIRMED)
+        ->and((float) $order->quantity_produced)->toBe(0.0)
+        ->and(InventoryHelper::onHand($tracked, $this->stock))->toBe(0.0)
+        ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(3.0);
+});
+
 it('moves the finished move to the new finish date of a confirmed manufacturing order', function () {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
