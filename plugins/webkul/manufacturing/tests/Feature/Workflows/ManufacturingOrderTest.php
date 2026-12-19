@@ -321,6 +321,32 @@ it('produces all units of a serial-tracked product with unique serial numbers', 
         ->and($serialIds->unique())->toHaveCount(3);
 });
 
+it('produces one unit of a serial-tracked product with the generated producing serial', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 1);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 1);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->setQuantities();
+
+    Manufacturing::doneManufacturingOrder($order->refresh());
+
+    $order->refresh();
+
+    $finishedMove = $order->finishedMoves()->with('lines')->firstOrFail();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_produced)->toBe(1.0)
+        ->and($order->producing_lot_id)->not->toBeNull()
+        ->and($finishedMove->lines)->toHaveCount(1)
+        ->and($finishedMove->lines->first()->lot_id)->toBe($order->producing_lot_id);
+});
+
 it('produces a manually entered multi-unit quantity of a serial-tracked product', function () {
     $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
 
