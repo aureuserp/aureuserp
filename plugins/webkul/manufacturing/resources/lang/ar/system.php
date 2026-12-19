@@ -27,12 +27,13 @@ return [
     ],
 
     'order' => [
-        'product-in-byproducts'                    => 'لا يمكنك تعيين :product كمنتج نهائي وفي المنتجات الثانوية في نفس الوقت',
-        'missing-lot-serial-number'                => 'يجب توفير رقم الدُفعة/التسلسل للمنتجات و"استهلاكها": :missing_products',
-        'serial-number-already-produced'           => 'الرقم التسلسلي للمنتج :product تم إنتاجه بالفعل',
-        'byproduct-serial-number-already-produced' => 'الرقم التسلسلي :number المستخدم للمنتج الثانوي :product تم إنتاجه بالفعل',
-        'component-serial-number-consumed'         => 'الرقم التسلسلي :number المستخدم للمكوّن :component تم استهلاكه بالفعل',
-        'components-availability'                  => [
+        'product-in-byproducts'                     => 'لا يمكنك تعيين :product كمنتج نهائي وفي المنتجات الثانوية في نفس الوقت',
+        'missing-lot-serial-number'                 => 'يجب توفير رقم الدُفعة/التسلسل للمنتجات و"استهلاكها": :missing_products',
+        'serial-number-already-produced'            => 'الرقم التسلسلي للمنتج :product تم إنتاجه بالفعل',
+        'byproduct-serial-number-already-produced'  => 'الرقم التسلسلي :number المستخدم للمنتج الثانوي :product تم إنتاجه بالفعل',
+        'component-serial-number-consumed'          => 'الرقم التسلسلي :number المستخدم للمكوّن :component تم استهلاكه بالفعل',
+        'nothing-to-produce'                        => 'لا يوجد شيء لإنتاجه في أمر التصنيع هذا. حدد كمية الإنتاج قبل وضع علامة تم.',
+        'components-availability'                   => [
             'available'     => 'متاح',
             'not-available' => 'غير متاح',
             'expected'      => 'متوقع :date',

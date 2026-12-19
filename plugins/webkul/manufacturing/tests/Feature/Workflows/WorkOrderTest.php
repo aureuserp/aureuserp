@@ -2,11 +2,14 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Enums\OperationTimeMode;
 use Webkul\Manufacturing\Enums\WorkCenterWorkingState;
 use Webkul\Manufacturing\Enums\WorkOrderState;
+use Webkul\Manufacturing\Facades\Manufacturing;
 use Webkul\Manufacturing\Models\Product as ManufacturingProduct;
+use Webkul\Manufacturing\Models\WorkCenterProductivityLoss;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -117,6 +120,36 @@ it('moves the work order and its manufacturing order into progress when started'
     expect($workOrder->refresh()->state)->toBe(WorkOrderState::PROGRESS)
         ->and($order->refresh()->state)->toBe(ManufacturingOrderState::PROGRESS)
         ->and($workOrder->productivityLogs()->whereNull('finished_at')->count())->toBe(1);
+});
+
+it('produces all units of a serial-tracked product through a work order', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->component, 1]]);
+    $operation = ManufacturingHelper::operation($bom, $this->workCenter);
+
+    InventoryHelper::stockUp($this->component, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+    $workOrder = ManufacturingHelper::workOrder($order, $this->workCenter, $operation);
+
+    ManufacturingHelper::confirm($order);
+    ManufacturingHelper::startWorkOrder($workOrder);
+
+    expect((float) $order->refresh()->quantity_producing)->toBe(3.0);
+
+    ManufacturingHelper::finishWorkOrder($workOrder);
+
+    Manufacturing::doneManufacturingOrder($order->refresh());
+
+    $order->refresh();
+
+    $serialIds = $order->finishedMoves()->with('lines')->firstOrFail()->lines->pluck('lot_id')->filter();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_produced)->toBe(3.0)
+        ->and($serialIds)->toHaveCount(3)
+        ->and($serialIds->unique())->toHaveCount(3);
 });
 
 it('closes the running timer when the work order is paused', function () {
@@ -252,7 +285,7 @@ it('assigns productive loss type when expected_duration is 0', function () {
 
     $attrs = $workOrder->buildProductivityLogAttributes(30, now());
 
-    $lossType = \Webkul\Manufacturing\Models\WorkCenterProductivityLoss::find($attrs['loss_id'])?->loss_type;
+    $lossType = WorkCenterProductivityLoss::find($attrs['loss_id'])?->loss_type;
 
     expect($lossType)->toBe('productive');
 });
