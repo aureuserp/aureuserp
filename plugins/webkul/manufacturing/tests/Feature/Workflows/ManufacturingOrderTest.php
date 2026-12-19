@@ -299,7 +299,10 @@ it('produces all units of a serial-tracked product with unique serial numbers', 
 
     ManufacturingHelper::confirm($order);
 
-    $order->refresh()->setQuantities();
+    expect($order->refresh()->autoProductionChecks())->toBeFalse()
+        ->and($order->hasMultipleSerialsToProduce())->toBeTrue();
+
+    $order->setQuantities();
 
     expect((float) $order->refresh()->quantity_producing)->toBe(3.0);
 

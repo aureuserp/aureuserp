@@ -27,12 +27,13 @@ return [
     ],
 
     'order' => [
-        'product-in-byproducts'                    => 'No se puede tener :product como producto terminado y en los subproductos',
-        'missing-lot-serial-number'                => 'Debe proporcionar un número de lote/serie para los productos y "consumirlos": :missing_products',
-        'serial-number-already-produced'           => 'Este número de serie para el producto :product ya se ha producido',
-        'byproduct-serial-number-already-produced' => 'El número de serie :number utilizado para el subproducto :product ya se ha producido',
-        'component-serial-number-consumed'         => 'El número de serie :number utilizado para el componente :component ya se ha consumido',
-        'components-availability'                  => [
+        'product-in-byproducts'                     => 'No se puede tener :product como producto terminado y en los subproductos',
+        'missing-lot-serial-number'                 => 'Debe proporcionar un número de lote/serie para los productos y "consumirlos": :missing_products',
+        'serial-number-already-produced'            => 'Este número de serie para el producto :product ya se ha producido',
+        'byproduct-serial-number-already-produced'  => 'El número de serie :number utilizado para el subproducto :product ya se ha producido',
+        'component-serial-number-consumed'          => 'El número de serie :number utilizado para el componente :component ya se ha consumido',
+        'nothing-to-produce'                        => 'No hay nada que producir para esta orden de fabricación. Establezca una cantidad en producción antes de marcarla como terminada.',
+        'components-availability'                   => [
             'available'     => 'Disponible',
             'not-available' => 'No disponible',
             'expected'      => 'Previsto :date',
