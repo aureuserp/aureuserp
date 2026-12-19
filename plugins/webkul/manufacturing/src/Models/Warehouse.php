@@ -463,6 +463,12 @@ class Warehouse extends BaseWarehouse
             'deleted_at' => $this->manufacture_steps === ManufactureStep::ONE_STEP ? now() : null,
         ]);
 
+        Rule::withTrashed()->whereKey($this->manufacture_pull_id)->update([
+            'destination_location_id' => $this->lot_stock_location_id,
+            'propagate_cancel'        => $this->manufacture_steps === ManufactureStep::THREE_STEPS,
+            'deleted_at'              => null,
+        ]);
+
         $productionLocation = Location::where('type', LocationType::PRODUCTION)
             ->where('company_id', $this->company_id)
             ->first();
