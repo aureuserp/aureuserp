@@ -3,12 +3,14 @@
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\BillOfMaterialType;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing;
+use Webkul\Manufacturing\Filament\Clusters\Operations\Resources\ManufacturingOrderResource\Pages\EditManufacturingOrder;
 use Webkul\Manufacturing\Models\BillOfMaterialLine;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -288,7 +290,7 @@ it('records the producing lot on a lot-tracked finished product', function () {
         ->and(InventoryHelper::quantOf($tracked, $this->stock, $lot->id))->not->toBeNull();
 });
 
-it('produces all units of a serial-tracked product with unique serial numbers', function () {
+it('produces all units of a serial-tracked product through the done action', function () {
     $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
 
     $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
@@ -302,11 +304,10 @@ it('produces all units of a serial-tracked product with unique serial numbers', 
     expect($order->refresh()->autoProductionChecks())->toBeFalse()
         ->and($order->hasMultipleSerialsToProduce())->toBeTrue();
 
-    $order->setQuantities();
-
-    expect((float) $order->refresh()->quantity_producing)->toBe(3.0);
-
-    Manufacturing::doneManufacturingOrder($order->refresh());
+    Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()])
+        ->assertOk()
+        ->assertActionExists('done')
+        ->callAction('done');
 
     $order->refresh();
 
@@ -314,6 +315,7 @@ it('produces all units of a serial-tracked product with unique serial numbers', 
     $serialIds = $finishedMove->lines->pluck('lot_id')->filter();
 
     expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_producing)->toBe(3.0)
         ->and((float) $order->quantity_produced)->toBe(3.0)
         ->and(InventoryHelper::onHand($tracked, $this->stock))->toBe(3.0)
         ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(0.0)
