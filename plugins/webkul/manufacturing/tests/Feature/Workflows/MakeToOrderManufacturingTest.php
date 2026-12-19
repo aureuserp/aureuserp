@@ -7,7 +7,7 @@ use Webkul\Inventory\Models\Category as InventoryCategory;
 use Webkul\Inventory\Models\Move as InventoryMove;
 use Webkul\Inventory\Models\Product as InventoryProduct;
 use Webkul\Inventory\Models\Route;
-use Webkul\Inventory\Models\Warehouse;
+use Webkul\Inventory\Models\Rule;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Models\Order as ManufacturingOrder;
 use Webkul\Manufacturing\Models\Warehouse as ManufacturingWarehouse;
@@ -38,7 +38,7 @@ beforeEach(function () {
 
     ManufacturingHelper::actingAsAdmin();
 
-    $this->warehouse = Warehouse::query()->orderBy('id')->firstOrFail();
+    $this->warehouse = InventoryHelper::warehouse();
 });
 
 it('creates a manufacturing order instead of a vendor receipt for a make-to-order manufactured product', function () {
@@ -50,6 +50,12 @@ it('creates a manufacturing order instead of a vendor receipt for a make-to-orde
     $manufactureRoute = Route::withTrashed()->findOrFail($manufacturingWarehouse->pbm_route_id);
     $manufactureRoute->restore();
 
+    Rule::withTrashed()
+        ->where('warehouse_id', $this->warehouse->id)
+        ->where('key', 'rule.vendors-stock')
+        ->firstOrFail()
+        ->restore();
+
     $finished = ManufacturingHelper::product();
     $componentA = ManufacturingHelper::product();
     $componentB = ManufacturingHelper::product();
@@ -60,7 +66,7 @@ it('creates a manufacturing order instead of a vendor receipt for a make-to-orde
     $inventoryCategory = InventoryCategory::query()->findOrFail($finished->category_id);
     $inventoryCategory->routes()->sync([$manufactureRoute->id]);
 
-    ManufacturingHelper::bom($finished, [[$componentA, 2], [$componentB, 1]]);
+    ManufacturingHelper::bom($finished, [[$componentA, 2], [$componentB, 1]], ['operation_type_id' => null]);
 
     InventoryHelper::stockUp($componentA, $this->warehouse->lotStockLocation, 8);
     InventoryHelper::stockUp($componentB, $this->warehouse->lotStockLocation, 4);
