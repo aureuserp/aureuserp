@@ -8,8 +8,11 @@ use Spatie\Permission\Models\Permission;
 use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Filament\Resources\UserResource\Pages\CreateUser;
 use Webkul\Security\Filament\Resources\UserResource\Pages\EditUser;
+use Webkul\Security\Filament\Resources\UserResource\Pages\ListUsers;
+use Webkul\Security\Models\Invitation;
 use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
+use Webkul\Security\Settings\UserSettings;
 use Webkul\Support\Models\Company;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
@@ -249,4 +252,20 @@ it('refuses a user from editing someone with permissions they do not have', func
 
     expect($user->can('update', $broader))->toBeFalse()
         ->and($user->can('update', $equal))->toBeTrue();
+});
+
+it('refuses an invitation from a user who is not an admin when new users get the admin role', function () {
+    FilamentHelper::actingAs(userManagerPermissions());
+
+    $settings = app(UserSettings::class);
+    $settings->enable_user_invitation = true;
+    $settings->default_role_id = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web'])->id;
+    $settings->default_company_id = Company::query()->orderBy('id')->value('id');
+    $settings->save();
+
+    Livewire::test(ListUsers::class)
+        ->callAction('inviteUser', data: ['email' => 'invited-admin@example.com'])
+        ->assertNotified(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.error.title'));
+
+    expect(Invitation::query()->where('email', 'invited-admin@example.com')->exists())->toBeFalse();
 });

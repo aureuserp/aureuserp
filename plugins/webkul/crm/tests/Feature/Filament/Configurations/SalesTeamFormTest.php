@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
@@ -256,6 +257,25 @@ it('creates a new salesperson for a member row', function () {
         ->and($user->default_company_id)->toBe($companyId)
         ->and(Hash::check('secret123', $user->password))->toBeTrue()
         ->and($user->roles()->pluck('id')->all())->toBe([$roleId]);
+});
+
+it('refuses the admin role for a new salesperson when the creator is not an admin', function () {
+    $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_crm_team', 'create_security_user']);
+
+    $team = Team::factory()->create(['company_id' => $user->default_company_id, 'is_active' => true]);
+    $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+
+    Livewire::test(ManageTeamMembers::class, ['record' => $team->getRouteKey()])
+        ->callAction([TestAction::make('addMember')->table(), TestAction::make('createOption')->schemaComponent('user_id')], data: [
+            'name'                  => 'Admin Seller',
+            'email'                 => 'admin.seller@example.test',
+            'password'              => 'secret123',
+            'password_confirmation' => 'secret123',
+            'roles'                 => [$admin->id],
+        ])
+        ->assertHasActionErrors(['roles']);
+
+    expect(User::query()->where('email', 'admin.seller@example.test')->exists())->toBeFalse();
 });
 
 it('does not create a salesperson without permission to create users', function () {
