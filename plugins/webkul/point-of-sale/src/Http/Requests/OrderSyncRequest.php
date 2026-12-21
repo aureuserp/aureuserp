@@ -14,13 +14,9 @@ class OrderSyncRequest extends FormRequest
     {
         $companyIds = PosAccess::companyIds();
 
-        return Rule::exists($table, 'id')->where(function ($query) use ($companyIds) {
-            if ($companyIds === []) {
-                return $query;
-            }
-
-            return $query->where(fn ($scope) => $scope->whereIn('company_id', $companyIds)->orWhereNull('company_id'));
-        });
+        return Rule::exists($table, 'id')->where(
+            fn ($query) => $query->where(fn ($scope) => $scope->whereIn('company_id', $companyIds)->orWhereNull('company_id'))
+        );
     }
 
     public function rules(): array

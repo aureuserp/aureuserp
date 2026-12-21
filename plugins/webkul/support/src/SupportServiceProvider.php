@@ -24,6 +24,7 @@ use Webkul\Support\Database\Dialects\PostgresDialect;
 use Webkul\Support\Http\Controllers\CompanyContextController;
 use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
+use Webkul\Support\Settings\CompanyAwareSettingsRepository;
 use Webkul\Support\Support\VersionedCss;
 use Webkul\Support\Traits\HasFilamentDefaults;
 use Webkul\Support\Traits\HasPanelCustomization;
@@ -129,6 +130,17 @@ class SupportServiceProvider extends PackageServiceProvider
         );
 
         FilamentView::registerRenderHook(
+            PanelsRenderHook::GLOBAL_SEARCH_END,
+            function (): string {
+                if (filament()->getCurrentPanel()?->getId() !== 'admin') {
+                    return '';
+                }
+
+                return view('support::global-search')->render();
+            },
+        );
+
+        FilamentView::registerRenderHook(
             PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE,
             function (): string {
                 $page = Livewire::current();
@@ -172,6 +184,8 @@ class SupportServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->app->scoped(SettingsRegistry::class);
+
+        Package::onFlush(static fn () => CompanyAwareSettingsRepository::flushState());
 
         $this->app->singleton(DatabaseDialect::class, function () {
             $driver = DB::connection()->getDriverName();

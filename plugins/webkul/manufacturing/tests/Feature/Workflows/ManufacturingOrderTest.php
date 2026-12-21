@@ -7,6 +7,7 @@ use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\BillOfMaterialType;
+use Webkul\Manufacturing\Enums\ManufacturingOrderReservationState;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing;
 use Webkul\Manufacturing\Models\BillOfMaterialLine;
@@ -70,6 +71,26 @@ it('confirms the manufacturing order and its component and finished moves', func
 
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::CONFIRMED);
 });
+
+it('sets the manufacturing order reservation status on confirmation', function (int $quantity, MoveState $componentState, ManufacturingOrderReservationState $reservationState) {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 15);
+    InventoryHelper::stockUp($this->componentB, $this->stock, 25);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, $quantity);
+
+    ManufacturingHelper::confirm($order);
+
+    $moves = $order->refresh()->rawMaterialMoves->keyBy('product_id');
+
+    expect($moves[$this->componentA->id]->state)->toBe($componentState)
+        ->and($moves[$this->componentB->id]->state)->toBe(MoveState::ASSIGNED)
+        ->and($order->reservation_state)->toBe($reservationState);
+})->with([
+    'fully reserved components are ready'        => [1, MoveState::ASSIGNED, ManufacturingOrderReservationState::ASSIGNED],
+    'partially reserved components stay waiting' => [10, MoveState::PARTIALLY_ASSIGNED, ManufacturingOrderReservationState::CONFIRMED],
+]);
 
 it('consumes components and produces the finished product when the order is marked done', function () {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 3]]);

@@ -17,6 +17,11 @@ class MySqlDialect implements DatabaseDialect
         return "DATE_FORMAT({$column}, '%Y-%m')";
     }
 
+    public function shortDate(string $column): string
+    {
+        return "DATE_FORMAT({$column}, '%b %e, %Y')";
+    }
+
     public function alterColumnType(string $table, string $column, string $blueprintMethod, string $postgresType, string $postgresUsing): void
     {
         Schema::table($table, function (Blueprint $blueprint) use ($column, $blueprintMethod) {

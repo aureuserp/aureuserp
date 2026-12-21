@@ -11,6 +11,11 @@ class SimilarLeads
 {
     protected static array $counts = [];
 
+    public static function flushState(): void
+    {
+        static::$counts = [];
+    }
+
     public static function count(Lead $record): int
     {
         return static::$counts[$record->getKey()] ??= static::visibleRecords($record)->count();

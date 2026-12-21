@@ -39,7 +39,7 @@ function modeClass(mode, index) {
     const base = 'flex flex-1 items-center justify-center text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:text-gray-300 dark:disabled:text-gray-600'
 
     const active = state.numpadMode === mode.value
-        ? 'bg-primary-100 font-semibold text-primary-900 hover:bg-primary-200 dark:bg-primary-500/25 dark:text-primary-100'
+        ? 'bg-primary-100 font-semibold text-primary-900 hover:bg-primary-200 dark:bg-primary-500/25 dark:text-primary-100 dark:hover:bg-primary-500/35'
         : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
 
     const divider = index < 2 ? 'border-b border-gray-200 dark:border-gray-700' : ''
@@ -55,7 +55,7 @@ function modeClass(mode, index) {
                 type="button"
                 class="flex min-h-[clamp(2.5rem,5.5vh,3.5rem)] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 :class="partnerName
-                    ? 'border-primary-500 bg-primary-50 text-primary-800 hover:bg-primary-100 dark:border-primary-400 dark:bg-primary-500/15 dark:text-primary-200'
+                    ? 'border-primary-500 bg-primary-50 text-primary-800 hover:bg-primary-100 dark:border-primary-400 dark:bg-primary-500/15 dark:text-primary-200 dark:hover:bg-primary-500/25'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 active:bg-gray-100 dark:active:bg-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'"
                 :disabled="till.isCustomerLocked"
                 :title="partnerName ?? till.t('actions.customer')"
