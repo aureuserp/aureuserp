@@ -33,6 +33,11 @@ class CompanyProperty implements CastsAttributes
         return [];
     }
 
+    public static function flushState(): void
+    {
+        static::$pending = null;
+    }
+
     public static function valueFor(
         Model $model,
         string $propertyModel,

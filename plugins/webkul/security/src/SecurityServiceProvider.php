@@ -11,6 +11,7 @@ use Laravel\Sanctum\Sanctum;
 use Webkul\PluginManager\Package;
 use Webkul\PluginManager\PackageServiceProvider;
 use Webkul\Security\Facades\Bouncer as BouncerFacade;
+use Webkul\Security\Filament\Resources\RoleResource;
 use Webkul\Security\Models\User;
 
 class SecurityServiceProvider extends PackageServiceProvider
@@ -88,5 +89,11 @@ class SecurityServiceProvider extends PackageServiceProvider
 
         $this->app->singleton('bouncer', Bouncer::class);
         $this->app->singleton(PermissionRegistrar::class);
+
+        Package::onFlush(static function (): void {
+            Bouncer::flushState();
+
+            RoleResource::flushState();
+        });
     }
 }
