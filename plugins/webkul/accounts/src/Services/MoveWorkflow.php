@@ -151,11 +151,15 @@ class MoveWorkflow
         }
 
         if ($cancel) {
-            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) {
-                $line->matchedDebits->each(fn ($partial) => $partial->delete());
+            $reconciler = app(Reconciler::class);
 
-                $line->matchedCredits->each(fn ($partial) => $partial->delete());
+            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) use ($reconciler) {
+                $line->matchedDebits->each(fn ($partial) => $reconciler->unReconcile($partial));
+
+                $line->matchedCredits->each(fn ($partial) => $reconciler->unReconcile($partial));
             });
+
+            $moves->each->refresh();
         }
 
         $reversals = collect();

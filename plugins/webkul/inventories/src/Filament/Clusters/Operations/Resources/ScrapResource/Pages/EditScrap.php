@@ -41,6 +41,7 @@ class EditScrap extends EditRecord
                 ->activityPlans($this->getRecord()->activityPlans()),
             Action::make('validate')
                 ->label(__('inventories::filament/clusters/operations/resources/scrap/pages/edit-scrap.header-actions.validate.label'))
+                ->authorize('update')
                 ->color('gray')
                 ->action(function (Scrap $record) {
                     if (! $record->validate()) {

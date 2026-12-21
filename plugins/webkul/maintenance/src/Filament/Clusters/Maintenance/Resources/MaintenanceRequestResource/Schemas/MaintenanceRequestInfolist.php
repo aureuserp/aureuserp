@@ -10,6 +10,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
+use Webkul\Maintenance\Models\MaintenanceRequest;
 use Webkul\Maintenance\Models\Stage;
 
 class MaintenanceRequestInfolist
@@ -44,6 +45,11 @@ class MaintenanceRequestInfolist
                                     ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.infolist.sections.request.entries.requested-at'))
                                     ->date()
                                     ->placeholder('—'),
+
+                                TextEntry::make('closed_at')
+                                    ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.infolist.sections.request.entries.closed-at'))
+                                    ->date()
+                                    ->visible(fn (?MaintenanceRequest $record): bool => filled($record?->closed_at)),
 
                                 TextEntry::make('maintenance_type')
                                     ->label(__('maintenance::filament/clusters/maintenance/resources/maintenance-request.infolist.sections.request.entries.maintenance-type'))

@@ -3,6 +3,7 @@
 namespace Webkul\Support\Models;
 
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -64,7 +65,7 @@ class Sequence extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function consumeNumber(?CarbonInterface $date = null): string
+    public function consumeNumber(?CarbonInterface $date = null, ?Closure $periodInitial = null): string
     {
         $date ??= now();
 
@@ -75,6 +76,10 @@ class Sequence extends Model
         } elseif ($periodKey !== $this->period_key) {
             $this->next_number = 1;
             $this->period_key = $periodKey;
+        }
+
+        if ($periodInitial) {
+            $this->next_number = max($this->next_number, (int) $periodInitial($date));
         }
 
         $number = max(1, $this->next_number);
