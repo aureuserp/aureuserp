@@ -71,8 +71,12 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
             ->label(__('accounts::filament/resources/invoice.summary.actions.reconcile.label'))
             ->icon('heroicon-o-check-circle')
             ->size('xs')
+            ->record($this->record)
+            ->authorize('update')
             ->requiresConfirmation()
             ->action(function (array $arguments) {
+                abort_unless(in_array($arguments['lineId'], array_column($this->record->getReconcilablePayments()['lines'], 'id')), 404);
+
                 $lines = MoveLine::where('id', $arguments['lineId'])->get();
 
                 $lines = $lines->merge($this->record->lines->filter(fn ($line) => $line->account_id == $lines->first()->account_id && ! $line->reconciled
@@ -89,8 +93,12 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
             ->label(__('accounts::filament/resources/invoice.summary.actions.unreconcile.label'))
             ->icon('heroicon-o-x-circle')
             ->size('xs')
+            ->record($this->record)
+            ->authorize('update')
             ->requiresConfirmation()
             ->action(function (array $arguments, Action $action) {
+                abort_unless(in_array($arguments['partial_id'], array_column($this->record->getReconciledPayments()['lines'], 'partial_id')), 404);
+
                 $partialReconcile = PartialReconcile::find($arguments['partial_id']);
 
                 try {
