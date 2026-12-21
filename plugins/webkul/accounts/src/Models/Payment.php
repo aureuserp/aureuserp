@@ -509,6 +509,7 @@ class Payment extends Model
         AccountFacade::computeAccountMove($move);
 
         parent::updateQuietly([
+            'name'    => $move->name,
             'move_id' => $move->id,
             'state'   => PaymentStatus::IN_PROCESS,
         ]);
