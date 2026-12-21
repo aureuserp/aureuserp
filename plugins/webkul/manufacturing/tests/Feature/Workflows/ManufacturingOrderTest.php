@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -399,4 +400,27 @@ it('still closes the order from Produce All when an allowed-with-warning bill of
         ->callAction('done');
 
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::DONE);
+});
+
+it('sets the total to consume only once when Set Quantities and Confirm is used on a component with two lines', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentA, 3]], ['consumption' => BillOfMaterialConsumption::STRICT]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 100);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->update(['quantity_producing' => 5]);
+
+    $order->refresh()->rawMaterialMoves->first()->update(['quantity' => 14, 'is_picked' => true]);
+
+    Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()])
+        ->mountAction('manufacturing.order.done')
+        ->callAction(TestAction::make('set-quantities'));
+
+    $order->refresh();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->rawMaterialMoves->sum('quantity'))->toBe(25.0);
 });

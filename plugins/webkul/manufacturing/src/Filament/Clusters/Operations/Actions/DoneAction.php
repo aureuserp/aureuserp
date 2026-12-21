@@ -282,6 +282,8 @@ class DoneAction extends Action
                 }
 
                 $move->update($values);
+
+                $toConsume = 0;
             }
         }
 
