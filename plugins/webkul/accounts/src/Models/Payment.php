@@ -241,6 +241,10 @@ class Payment extends Model
             $move->save();
         });
 
+        static::deleted(function ($payment) {
+            $payment->move?->delete();
+        });
+
         static::saving(function ($payment) {
             $payment->computeState();
 
