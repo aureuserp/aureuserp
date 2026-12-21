@@ -55,6 +55,7 @@ class ReverseAction extends Action
         $this
             ->label(__('accounts::filament/resources/invoice/actions/reverse.title'))
             ->color('gray')
+            ->authorize(fn (): bool => $this->getResource()::canCreate())
             ->visible(fn (Move $record) => $record->state == MoveState::POSTED)
             ->icon('heroicon-o-receipt-refund')
             ->modalHeading(__('accounts::filament/resources/invoice/actions/reverse.modal.heading'));
