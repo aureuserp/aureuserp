@@ -1,9 +1,12 @@
 <?php
 
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Account\Models\PaymentTerm;
+use Webkul\Partner\Models\Partner;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Product\Models\PriceList;
@@ -16,6 +19,7 @@ use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Loc
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\CreateQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\ListQuotations;
+use Webkul\Sale\Mail\SaleOrderCancelQuotation;
 use Webkul\Sale\Models\Order;
 use Webkul\Support\Models\Currency;
 
@@ -177,6 +181,104 @@ it('offers the cancel action on a draft quotation', function () {
         ->assertActionVisible(CancelQuotationAction::class)
         ->assertActionHidden(BackToQuotationAction::class);
 });
+
+it('keeps a quotation open when a cancellation email recipient has no address', function (bool $includeOtherRecipient) {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $otherRecipient = $includeOtherRecipient ? Partner::factory()->create(['email' => 'recipient@example.com']) : null;
+    $customer = Partner::factory()->create(['email' => null]);
+    $quotation = quotationRecord($user->id);
+    $quotation->update(['partner_id' => $customer->id]);
+
+    $component = Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class, data: [
+            'partners' => $otherRecipient ? [$otherRecipient->id, $customer->id] : [$customer->id],
+        ])
+        ->assertNotified(Notification::make()->danger()->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-email', ['partner' => $customer->name])));
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+
+    $component->callMountedAction(['cancel' => true]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+})->with([
+    'only a recipient with no email'             => [false],
+    'a mix of recipients with and without email' => [true],
+]);
+
+it('requires a recipient for send and cancel but allows cancellation without email', function () {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $quotation = quotationRecord($user->id);
+
+    $component = Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class, data: ['partners' => []]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
+
+    $component->assertNotified(Notification::make()->danger()->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-recipient')));
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+
+    $component->callMountedAction(['cancel' => true]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+});
+
+it('requires a subject and a message for send and cancel but allows cancellation without them', function (string $field, array $data) {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $customer = Partner::factory()->create(['email' => 'recipient@example.com']);
+    $quotation = quotationRecord($user->id);
+    $quotation->update(['partner_id' => $customer->id]);
+
+    $component = Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class, data: ['partners' => [$customer->id], 'subject' => 'Cancelled', 'description' => '<p>Hello</p>', ...$data])
+        ->assertNotified(Notification::make()->danger()->body(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-'.$field)));
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
+
+    Mail::assertNotSent(SaleOrderCancelQuotation::class);
+
+    $component->callMountedAction(['cancel' => true]);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+})->with([
+    'empty subject' => ['subject', ['subject' => '']],
+    'empty message' => ['description', ['description' => '<p></p>']],
+]);
+
+it('sends the cancellation email when the recipient has an address', function (bool $archived) {
+    Mail::fake();
+
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
+    $customer = Partner::factory()->create(['email' => 'recipient@example.com']);
+    $quotation = quotationRecord($user->id);
+    $quotation->update(['partner_id' => $customer->id]);
+
+    if ($archived) {
+        $customer->delete();
+    }
+
+    Livewire::test(EditQuotation::class, ['record' => $quotation->id])
+        ->callAction(CancelQuotationAction::class);
+
+    expect($quotation->refresh()->state)->toBe(OrderState::CANCEL);
+
+    Mail::assertSent(SaleOrderCancelQuotation::class, $customer->email);
+})->with([
+    'active customer'   => [false],
+    'archived customer' => [true],
+]);
 
 it('offers the back to quotation action only on a cancelled quotation', function () {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);

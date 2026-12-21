@@ -125,7 +125,7 @@ class AccountHelper
     public static function tax(
         float $amount = 10,
         AmountType $amountType = AmountType::PERCENT,
-        TaxIncludeOverride $include = TaxIncludeOverride::TAX_EXCLUDED,
+        ?TaxIncludeOverride $include = TaxIncludeOverride::TAX_EXCLUDED,
         TypeTaxUse $type = TypeTaxUse::SALE,
     ): Tax {
         return Tax::factory()->create([
@@ -237,7 +237,7 @@ class AccountHelper
         float $amount = 10,
         AmountType $amountType = AmountType::PERCENT,
         TypeTaxUse $type = TypeTaxUse::SALE,
-        TaxIncludeOverride $include = TaxIncludeOverride::TAX_EXCLUDED,
+        ?TaxIncludeOverride $include = TaxIncludeOverride::TAX_EXCLUDED,
         array $taxFactors = [100],
     ): Tax {
         $tax = static::tax($amount, $amountType, $include, $type);
