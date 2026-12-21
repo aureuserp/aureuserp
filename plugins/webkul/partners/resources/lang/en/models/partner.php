@@ -6,7 +6,7 @@ return [
         'email'          => 'Email',
         'phone'          => 'Phone',
         'parent_company' => 'Related Company',
-        'user'           => 'User',
+        'user'           => 'Responsible',
         'tax_id'         => 'Tax ID',
         'street1'        => 'Street',
         'street2'        => 'Street 2',

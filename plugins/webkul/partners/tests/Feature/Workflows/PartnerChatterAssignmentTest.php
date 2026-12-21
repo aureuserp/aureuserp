@@ -26,7 +26,16 @@ it('does not treat a new user as responsible for their own contact', function ()
     Notification::assertNotSentTo($user, ChatterDatabaseNotification::class, fn (ChatterDatabaseNotification $notification): bool => $notification->icon === 'heroicon-o-user-plus');
 });
 
-it('records a contact user change without sending an assignment notification', function () {
+it('does not treat a user as responsible for their contact before the contact is linked', function () {
+    $user = User::factory()->create();
+    $partner = $user->partner;
+
+    User::whereKey($user->id)->update(['partner_id' => null]);
+
+    expect($partner->fresh()->getChatterResponsibleColumn())->toBeNull();
+});
+
+it('follows and notifies a new responsible user of a contact', function () {
     [$previousUser, $user] = User::factory()->count(2)->create()->all();
     $partner = Partner::factory()->for($previousUser, 'user')->create()->fresh();
     $partner->update(['user_id' => $user->id]);
@@ -34,13 +43,15 @@ it('records a contact user change without sending an assignment notification', f
     $message = $partner->messages()->where('event', 'updated')->sole();
     $label = $partner->getLogAttributeLabels()['user.name'];
 
-    expect($message->properties[$label])
+    expect($label)->toBe(__('partners::models/partner.log-attributes.user'))
+        ->and($message->properties[$label])
         ->old_value->toBe($previousUser->name)
-        ->new_value->toBe($user->name);
+        ->new_value->toBe($user->name)
+        ->and($partner->followers()->where('partner_id', $user->partner_id)->exists())->toBeTrue();
 
     app(ChatterNotificationService::class)->notifyFollowers($message);
 
-    Notification::assertNotSentTo($user, ChatterDatabaseNotification::class, fn (ChatterDatabaseNotification $notification): bool => $notification->icon === 'heroicon-o-user-plus');
+    Notification::assertSentTo($user, ChatterDatabaseNotification::class, fn (ChatterDatabaseNotification $notification): bool => $notification->icon === 'heroicon-o-user-plus');
 });
 
 it('does not treat an employee user as responsible for the employee contact', function () {
@@ -51,4 +62,16 @@ it('does not treat an employee user as responsible for the employee contact', fu
     app(ChatterNotificationService::class)->notifyFollowers($message);
 
     Notification::assertNotSentTo($user, ChatterDatabaseNotification::class, fn (ChatterDatabaseNotification $notification): bool => $notification->icon === 'heroicon-o-user-plus');
+});
+
+it('does not notify an employee about changes to their own record', function () {
+    $user = User::factory()->create();
+    $employee = Employee::factory()->for($user)->create()->fresh();
+    $employee->update(['departure_date' => now()->toDateString()]);
+
+    $message = $employee->messages()->where('event', 'updated')->firstOrFail();
+
+    app(ChatterNotificationService::class)->notifyFollowers($message);
+
+    Notification::assertNotSentTo($user, ChatterDatabaseNotification::class);
 });

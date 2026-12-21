@@ -110,6 +110,11 @@ class Employee extends Model
         'work_permit_scheduled_activity' => 'boolean',
     ];
 
+    public function getChatterResponsibleColumn(): ?string
+    {
+        return null;
+    }
+
     public function getLogAttributeLabels(): array
     {
         return [

@@ -75,7 +75,20 @@ class Partner extends Authenticatable implements FilamentUser
 
     public function getChatterResponsibleColumn(): ?string
     {
-        return null;
+        return $this->isLinkedUserContact() ? null : 'user_id';
+    }
+
+    protected function isLinkedUserContact(): bool
+    {
+        if (! $this->user_id || $this->sub_type === 'employee') {
+            return true;
+        }
+
+        return ! User::query()
+            ->whereKey($this->user_id)
+            ->whereNotNull('partner_id')
+            ->where('partner_id', '!=', $this->getKey())
+            ->exists();
     }
 
     public function getLogAttributeLabels(): array
