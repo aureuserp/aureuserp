@@ -41,6 +41,9 @@ beforeEach(function () {
         'view_any_inventory_delivery',
         'view_inventory_delivery',
         'update_inventory_delivery',
+        'view_any_inventory_receipt',
+        'view_inventory_receipt',
+        'update_inventory_receipt',
     ])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->warehouse = InventoryHelper::warehouse();
@@ -124,7 +127,7 @@ function barcodeScreen($operation)
     ]);
 }
 
-function barcodeReceipt($test, array $quantities = [10])
+function barcodeTransferReceipt($test, array $quantities = [10])
 {
     $receipt = InventoryHelper::receipt($test->warehouse, array_map(fn ($quantity) => [$test->product, $quantity], $quantities));
 
@@ -144,7 +147,7 @@ function scanTimes($screen, string $barcode, int $times = 1)
 
 it('adds one unit for each product scan', function () {
     $this->product->update(['barcode' => 'UNIT-SCAN']);
-    $receipt = barcodeReceipt($this);
+    $receipt = barcodeTransferReceipt($this);
     $line = $receipt->moveLines->first();
 
     $screen = barcodeScreen($receipt);
@@ -161,7 +164,7 @@ it('adds the packaging quantity for a packaging scan', function () {
         'product_id' => $this->product->id,
         'company_id' => $this->product->company_id,
     ]);
-    $receipt = barcodeReceipt($this);
+    $receipt = barcodeTransferReceipt($this);
     $line = $receipt->moveLines->first();
 
     scanTimes(barcodeScreen($receipt), 'BOX-6')->assertSet("countedMoveLineQuantities.{$line->id}", 6.0);
@@ -182,7 +185,7 @@ it('moves to the next line of the same product once a line is full', function ()
 
 it('records more than expected on a receipt with a warning', function () {
     $this->product->update(['barcode' => 'OVER-IN']);
-    $receipt = barcodeReceipt($this, [2]);
+    $receipt = barcodeTransferReceipt($this, [2]);
     $line = $receipt->moveLines->first();
 
     $screen = scanTimes(barcodeScreen($receipt), 'OVER-IN', 3)
