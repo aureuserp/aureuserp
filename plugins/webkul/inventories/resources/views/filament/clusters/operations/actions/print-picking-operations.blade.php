@@ -25,7 +25,7 @@
         <x-support::document-page
             :company="$record->company"
             :party="$record->partner"
-            :party-label="__('inventories::app.documents.vendor-address')"
+            :party-label="$record->operationType->type === \Webkul\Inventory\Enums\OperationType::OUTGOING ? __('inventories::app.documents.delivery-address') : __('inventories::app.documents.vendor-address')"
             :title="__('inventories::app.documents.packing-slip-title', ['name' => $record->name])"
             :is-pdf="true"
         >
