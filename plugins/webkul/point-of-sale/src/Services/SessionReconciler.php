@@ -17,7 +17,7 @@ class SessionReconciler
         protected AccountResolver $accounts,
     ) {}
 
-    public function reconcile(Session $session, Move $move): void
+    public function reconcile(Session $session, Move $move, Collection $bankLines = new Collection): void
     {
         $move->loadMissing('lines.account');
 
@@ -30,7 +30,7 @@ class SessionReconciler
         $sessionLines
             ->groupBy('account_id')
             ->each(fn (Collection $lines, $accountId) => $this->reconcileLines(
-                $lines->merge($paymentLines->where('account_id', (int) $accountId)),
+                $lines->merge($paymentLines->where('account_id', (int) $accountId))->merge($bankLines->where('account_id', (int) $accountId)),
             ));
 
         $this->reconcileInvoices($session, $invoiceLines);
