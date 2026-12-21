@@ -16,6 +16,11 @@ class PostgresDialect implements DatabaseDialect
         return "to_char({$column}, 'YYYY-MM')";
     }
 
+    public function shortDate(string $column): string
+    {
+        return "to_char({$column}, 'Mon FMDD, YYYY')";
+    }
+
     public function alterColumnType(string $table, string $column, string $blueprintMethod, string $postgresType, string $postgresUsing): void
     {
         DB::statement("ALTER TABLE {$table} ALTER COLUMN {$column} TYPE {$postgresType} USING {$postgresUsing}");
