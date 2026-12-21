@@ -409,6 +409,44 @@ it('keeps a component quantity typed before the producing quantity in the same s
     expect((float) $move->refresh()->quantity)->toBe(12.0);
 });
 
+it('keeps a saved component quantity when producing changes in a later edit', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 6], [$this->componentB, 2]], [
+        'quantity'    => 4,
+        'consumption' => BillOfMaterialConsumption::WARNING,
+    ]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 20);
+    InventoryHelper::stockUp($this->componentB, $this->stock, 20);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 4);
+
+    ManufacturingHelper::confirm($order);
+
+    $typed = $order->refresh()->rawMaterialMoves->firstWhere('product_id', $this->componentA->id);
+    $untouched = $order->rawMaterialMoves->firstWhere('product_id', $this->componentB->id);
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $quantityPath = "data.rawMaterialMoves.record-{$typed->id}.quantity";
+
+    $page->set($quantityPath, 9)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect((float) $typed->refresh()->quantity)->toBe(9.0);
+
+    $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
+
+    $page->set('data.quantity_producing', 3);
+
+    expect((float) $page->get($quantityPath))->toBe(9.0);
+
+    $page->call('save')->assertHasNoFormErrors();
+
+    expect((float) $typed->refresh()->quantity)->toBe(9.0)
+        ->and((float) $untouched->refresh()->quantity)->toBe(1.5);
+});
+
 it('consumes the to consume quantity of a component that is not on the bill of materials', function () {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
@@ -446,8 +484,11 @@ it('consumes a changed to consume quantity instead of the bill of materials quan
 
     $page = Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()]);
 
-    $page->set('data.quantity_producing', 5)
-        ->call('save')
+    $page->set('data.quantity_producing', 5);
+
+    expect((float) $page->get("data.rawMaterialMoves.record-{$move->id}.quantity"))->toBe(20.0);
+
+    $page->call('save')
         ->assertHasNoFormErrors();
 
     expect((float) $move->refresh()->quantity)->toBe(20.0);

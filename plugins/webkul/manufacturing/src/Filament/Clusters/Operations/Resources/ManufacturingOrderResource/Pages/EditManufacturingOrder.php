@@ -16,6 +16,7 @@ use Webkul\Manufacturing\Filament\Clusters\Operations\Actions\Print\PrintMOActio
 use Webkul\Manufacturing\Filament\Clusters\Operations\Actions\StartAction;
 use Webkul\Manufacturing\Filament\Clusters\Operations\Actions\UnplanAction;
 use Webkul\Manufacturing\Filament\Clusters\Operations\Resources\ManufacturingOrderResource;
+use Webkul\Manufacturing\Models\Move;
 use Webkul\Support\Filament\Concerns\HasRepeaterColumnManager;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 use Webkul\Support\Traits\RefreshesRecordState;
@@ -49,7 +50,10 @@ class EditManufacturingOrder extends EditRecord
     {
         $record = $this->getRecord();
 
-        $record->rawMaterialMoves()->whereIn('id', $record->keepQuantityMoveIds)->get()->each->update(['is_picked' => true]);
+        $record->rawMaterialMoves()->whereIn('id', $record->keepQuantityMoveIds)->get()->each(fn (Move $move): bool => $move->update([
+            'is_picked'          => true,
+            'manual_consumption' => float_is_zero($move->quantity, precisionRounding: $move->uom->rounding) ? $move->manual_consumption : true,
+        ]));
 
         $record->keepQuantityMoveIds = [];
 

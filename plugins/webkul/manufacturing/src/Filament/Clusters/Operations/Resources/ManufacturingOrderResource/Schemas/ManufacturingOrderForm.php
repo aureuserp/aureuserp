@@ -449,6 +449,7 @@ class ManufacturingOrderForm
                         $billOfMaterial,
                         $product,
                         (float) ($state ?: 0),
+                        (float) $get('quantity'),
                         $get('uom_id'),
                         $get('rawMaterialMoves') ?? [],
                         $get('workOrders') ?? [],
@@ -544,6 +545,7 @@ class ManufacturingOrderForm
                         $billOfMaterial,
                         $product,
                         (float) ($get('quantity_producing') ?: 0),
+                        (float) $get('quantity'),
                         $uomId,
                         $get('rawMaterialMoves') ?? [],
                         $get('workOrders') ?? [],
@@ -603,6 +605,10 @@ class ManufacturingOrderForm
                     ->default(fn (Get $get): mixed => $get('../../operation_type_id')),
                 Hidden::make('bom_line_id'),
                 Hidden::make('quantity_edited')
+                    ->dehydrated(false),
+                Hidden::make('manual_consumption')
+                    ->dehydrated(false),
+                Hidden::make('is_picked')
                     ->dehydrated(false),
                 Hidden::make('source_location_id')
                     ->default(fn (Get $get): mixed => $get('../../source_location_id')),
@@ -1091,6 +1097,7 @@ class ManufacturingOrderForm
         ?BillOfMaterial $billOfMaterial,
         ?Product $product,
         float $quantityProducing,
+        float $orderQuantity,
         ?int $uomId,
         array $rawMaterialMoves,
         array $workOrders,
@@ -1105,17 +1112,15 @@ class ManufacturingOrderForm
             $uomId,
         );
 
-        $quantityMultiplier = $billOfMaterial->getQuantityMultiplier($effectiveQuantity);
-        $bomLinesById = $billOfMaterial->lines()->get()->keyBy('id');
         $operationsById = $billOfMaterial->operations()->with(['workCenter'])->get()->keyBy('id');
 
         $updatedMoves = [];
 
         foreach ($rawMaterialMoves as $key => $move) {
-            $bomLineId = $move['bom_line_id'] ?? null;
+            $keepQuantity = ! empty($move['quantity_edited']) || (! empty($move['manual_consumption']) && ! empty($move['is_picked']));
 
-            if ($bomLineId && $bomLinesById->has($bomLineId) && empty($move['quantity_edited'])) {
-                $move['quantity'] = round((float) $bomLinesById->get($bomLineId)->quantity * $quantityMultiplier, 4);
+            if (! $keepQuantity && $orderQuantity > 0 && (float) ($move['product_uom_qty'] ?? 0) > 0) {
+                $move['quantity'] = round((float) $move['product_uom_qty'] / $orderQuantity * $quantityProducing, 4);
             }
 
             $updatedMoves[$key] = $move;
