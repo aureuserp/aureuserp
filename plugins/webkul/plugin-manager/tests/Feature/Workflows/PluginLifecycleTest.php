@@ -222,7 +222,9 @@ it('keeps the product usage models registered across a flush', function () {
 it('lists custom field models only from available plugins', function () {
     $salesAvailable = true;
 
-    Package::resolveInstalledUsing(fn (string $plugin): bool => $plugin !== 'sales' || $salesAvailable);
+    Package::resolveInstalledUsing(function (string $plugin) use (&$salesAvailable): bool {
+        return $plugin !== 'sales' || $salesAvailable;
+    });
 
     Package::flush();
 
