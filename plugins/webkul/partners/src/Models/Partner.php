@@ -73,6 +73,11 @@ class Partner extends Authenticatable implements FilamentUser
         'is_active'    => 'boolean',
     ];
 
+    public function getChatterResponsibleColumn(): ?string
+    {
+        return null;
+    }
+
     public function getLogAttributeLabels(): array
     {
         return [
