@@ -378,3 +378,68 @@ it('expands a kit component into its parts in the kit line unit with strict mode
         ->and((float) $part->product_uom_qty)->toBe(6.0)
         ->and($part->raw_material_order_id)->toBe($order->id);
 });
+
+it('checks that a component serial number is used only once in the order', function (bool $reuseSerial) {
+    $component = InventoryHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $lots = collect(['SN-1', 'SN-2'])->map(fn ($name) => InventoryHelper::lot($component, $name.'-'.uniqid()));
+
+    $lots->each(fn ($lot) => InventoryHelper::addProductQuantity($component, $this->stock, 1, $lot->id));
+
+    $bom = ManufacturingHelper::bom($this->finished, [[$component, 2]]);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 1);
+
+    ManufacturingHelper::confirm($order);
+
+    $move = $order->refresh()->rawMaterialMoves->first();
+
+    $move->update(['is_picked' => true]);
+
+    $move->lines()->update(['is_picked' => true]);
+
+    expect($move->refresh()->lines)->toHaveCount(2)
+        ->and($move->lines->pluck('lot_id')->unique())->toHaveCount(2);
+
+    if ($reuseSerial) {
+        $move->lines()->whereKey($move->lines->last()->id)->update(['lot_id' => $move->lines->first()->lot_id]);
+    }
+
+    $check = fn () => $order->refresh()->checkSnUniqueness();
+
+    $reuseSerial
+        ? expect($check)->toThrow(Exception::class, $move->lines->first()->lot->name)
+        : expect($check)->not->toThrow(Exception::class);
+})->with([
+    'same serial number on two lines' => true,
+    'two different serial numbers'    => false,
+]);
+
+it('rejects a finished serial number that was already produced', function () {
+    $finished = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($finished, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 2);
+
+    $first = ManufacturingHelper::order($this->warehouse, $finished, $bom, 1);
+
+    ManufacturingHelper::confirm($first);
+
+    $first->refresh()->generateLot();
+
+    $first->refresh()->checkSnUniqueness();
+
+    ManufacturingHelper::produce($first, 1);
+
+    expect($first->refresh()->state)->toBe(ManufacturingOrderState::DONE);
+
+    $second = ManufacturingHelper::order($this->warehouse, $finished, $bom, 1);
+
+    ManufacturingHelper::confirm($second);
+
+    $second->refresh()->update(['producing_lot_id' => $first->producing_lot_id]);
+
+    expect(fn () => $second->refresh()->checkSnUniqueness())
+        ->toThrow(Exception::class, __('manufacturing::system.order.serial-number-already-produced', ['product' => $finished->name]));
+});
