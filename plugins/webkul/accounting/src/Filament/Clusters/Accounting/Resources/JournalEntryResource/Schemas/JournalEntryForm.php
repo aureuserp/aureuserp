@@ -270,7 +270,7 @@ class JournalEntryForm
                     ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('partner_id')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.partner'))
-                    ->relationship('partner', 'name')
+                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                     ->searchable()
                     ->wrapOptionLabels(false)
                     ->preload()
