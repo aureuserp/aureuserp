@@ -3,7 +3,7 @@
     $layoutMode = $layout ?? false;
     $isPdf = $isPdf ?? false;
     $wave = $layoutMode && (($design['template'] ?? '') === 'wave') && ! $isPdf;
-    $primary = $design['primary_color'] ?: '#5a3d7a';
+    $primary = $design['primary_color'] ?: '#155dfc';
     $waveBg = \Webkul\Support\Support\DocumentLayout::tint($primary, 0.9);
 @endphp
 @if ($wave)

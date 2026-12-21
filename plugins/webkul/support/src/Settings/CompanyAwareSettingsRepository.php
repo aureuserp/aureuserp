@@ -5,6 +5,7 @@ namespace Webkul\Support\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Spatie\LaravelSettings\SettingsRepositories\DatabaseSettingsRepository;
+use Webkul\Support\Support\DocumentLayout;
 
 class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 {
@@ -51,6 +52,12 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 
         if ($currentId === $defaultId) {
             return $base;
+        }
+
+        if ($group === DocumentLayoutSettings::group()) {
+            foreach (DocumentLayout::IDENTITY_KEYS as $key) {
+                $base[$key] = null;
+            }
         }
 
         $override = $load(

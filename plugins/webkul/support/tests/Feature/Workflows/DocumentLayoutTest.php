@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Support\Settings\CompanyAwareSettingsRepository;
 use Webkul\Support\Support\DocumentLayout;
 
 require_once __DIR__.'/../../Helpers/CompanyHelper.php';
@@ -76,6 +77,21 @@ it('does not inherit logo and footer from the default company for another compan
     DB::table('settings')->where('group', 'document_layout')->whereNull('company_id')->where('name', 'footer_text')->update(['payload' => json_encode('Default footer')]);
 
     expect(DocumentLayout::settingsFor($other->id)['footer_text'])->toBeNull();
+});
+
+it('does not inherit the logo, tagline and footer of the default company for a company without its own layout', function () {
+    $other = CompanyHelper::company();
+
+    foreach (['logo' => 'document-layout/default.png', 'company_tagline' => 'Default tagline', 'footer_text' => 'Default footer'] as $name => $value) {
+        DB::table('settings')->where('group', 'document_layout')->whereNull('company_id')->where('name', $name)->update(['payload' => json_encode($value)]);
+    }
+
+    $repository = new CompanyAwareSettingsRepository(config('settings.repositories.database'));
+
+    $properties = $repository->getPropertiesInGroupForCompany('document_layout', $other->id);
+
+    expect(DocumentLayout::settingsFor($other->id))->toMatchArray(['logo' => null, 'company_tagline' => null, 'footer_text' => null])
+        ->and($properties)->toMatchArray(['logo' => null, 'company_tagline' => null, 'footer_text' => null]);
 });
 
 it('refuses to embed files outside the storage and public roots', function () {

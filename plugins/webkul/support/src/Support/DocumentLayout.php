@@ -20,7 +20,7 @@ class DocumentLayout
         'background'           => 'blank',
         'background_image'     => null,
         'logo'                 => null,
-        'primary_color'        => '#5a3d7a',
+        'primary_color'        => '#155dfc',
         'secondary_color'      => '#111827',
         'font'                 => 'DejaVu Sans',
         'paper_format'         => 'A4',

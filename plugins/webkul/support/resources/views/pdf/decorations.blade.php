@@ -4,7 +4,7 @@
 @endphp
 @if ($template === 'bubble')
     @php
-        $primary = $design['primary_color'] ?: '#5a3d7a';
+        $primary = $design['primary_color'] ?: '#155dfc';
     @endphp
 
     @if ($isPdf)

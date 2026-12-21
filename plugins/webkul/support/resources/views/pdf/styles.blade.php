@@ -1,5 +1,5 @@
 @php
-    $primary = $design['primary_color'] ?: '#5a3d7a';
+    $primary = $design['primary_color'] ?: '#155dfc';
     $secondary = $design['secondary_color'] ?: '#111827';
     $font = $design['font'] ?: 'DejaVu Sans';
     $fontSize = 13;

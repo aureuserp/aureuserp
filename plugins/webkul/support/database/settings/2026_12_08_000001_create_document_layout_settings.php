@@ -11,7 +11,7 @@ return new class extends SettingsMigration
             'document_layout.background'           => 'blank',
             'document_layout.background_image'     => null,
             'document_layout.logo'                 => null,
-            'document_layout.primary_color'        => '#5a3d7a',
+            'document_layout.primary_color'        => '#155dfc',
             'document_layout.secondary_color'      => '#111827',
             'document_layout.font'                 => 'DejaVu Sans',
             'document_layout.paper_format'         => 'A4',

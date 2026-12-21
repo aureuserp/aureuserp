@@ -94,7 +94,7 @@
 </table>
 @php
     $headerTemplate = $design['template'] ?? '';
-    $headerPrimary = $design['primary_color'] ?: '#5a3d7a';
+    $headerPrimary = $design['primary_color'] ?: '#155dfc';
     $edgeFill = \Webkul\Support\Support\DocumentLayout::rgba($headerPrimary, 0.12);
 @endphp
 @if ($headerTemplate === 'wave' && ! ($isPdf ?? false))

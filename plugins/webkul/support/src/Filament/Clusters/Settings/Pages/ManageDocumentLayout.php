@@ -205,7 +205,7 @@ class ManageDocumentLayout extends SettingsPage
             'background'           => $this->data['background'] ?? 'blank',
             'background_image'     => is_string($this->data['background_image'] ?? null) ? $this->data['background_image'] : (is_array($this->data['background_image'] ?? null) ? reset($this->data['background_image']) : null),
             'logo'                 => is_string($this->data['logo'] ?? null) ? $this->data['logo'] : (is_array($this->data['logo'] ?? null) ? reset($this->data['logo']) : null),
-            'primary_color'        => $this->data['primary_color'] ?? '#5a3d7a',
+            'primary_color'        => $this->data['primary_color'] ?? '#155dfc',
             'secondary_color'      => $this->data['secondary_color'] ?? '#111827',
             'font'                 => 'DejaVu Sans',
             'paper_format'         => $this->data['paper_format'] ?? 'A4',
