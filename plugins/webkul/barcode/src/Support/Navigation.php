@@ -40,7 +40,9 @@ class Navigation
                 continue;
             }
 
-            if ($gate->allows('viewAny', $resource::getModel()) && $resource::canAccess()) {
+            $hasOwnAuthorization = ! str_starts_with((new ReflectionMethod($resource, 'getAuthorizationResponse'))->getDeclaringClass()->getName(), 'Filament\\');
+
+            if (($hasOwnAuthorization || $gate->allows('viewAny', $resource::getModel())) && $resource::canAccess()) {
                 return $resource::getUrl('index', panel: $panel->getId());
             }
         }
