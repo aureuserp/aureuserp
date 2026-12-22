@@ -35,4 +35,8 @@ return [
         'unknown-variable'     => 'Variable desconocida ":variable". Solo están disponibles estas variables: :variables',
         'unknown-function'     => 'Función desconocida ":function". Solo están disponibles estas funciones: :functions',
     ],
+
+    'payment' => [
+        'missing-payment-type' => 'Indique el tipo de pago antes de confirmar este pago.',
+    ],
 ];

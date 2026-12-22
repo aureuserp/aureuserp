@@ -44,7 +44,7 @@ it('forbids the barcode app without the page permission', function () {
 });
 
 it('allows the barcode app with the page permission', function () {
-    FilamentHelper::actingAs(['page_barcode_launch_barcode'])->forceFill(['is_active' => true])->saveQuietly();
+    FilamentHelper::actingAs(['page_barcode_launch_barcode', 'view_any_inventory_quantity'])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->get(route('barcode.dashboard'))->assertOk();
     $this->get(route('barcode.adjustments'))->assertOk();

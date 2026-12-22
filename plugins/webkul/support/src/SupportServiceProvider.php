@@ -24,6 +24,7 @@ use Webkul\Support\Database\Dialects\PostgresDialect;
 use Webkul\Support\Http\Controllers\CompanyContextController;
 use Webkul\Support\Livewire\QuickNavigation;
 use Webkul\Support\Services\CompanyContext;
+use Webkul\Support\Settings\CompanyAwareSettingsRepository;
 use Webkul\Support\Support\VersionedCss;
 use Webkul\Support\Traits\HasFilamentDefaults;
 use Webkul\Support\Traits\HasPanelCustomization;
@@ -183,6 +184,8 @@ class SupportServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->app->scoped(SettingsRegistry::class);
+
+        Package::onFlush(static fn () => CompanyAwareSettingsRepository::flushState());
 
         $this->app->singleton(DatabaseDialect::class, function () {
             $driver = DB::connection()->getDriverName();

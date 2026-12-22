@@ -13,6 +13,7 @@ use Webkul\Product\Models\Product;
 use Webkul\Product\Models\ProductAttribute;
 use Webkul\Product\Observers\ProductAttributeObserver;
 use Webkul\Product\Observers\UOMObserver;
+use Webkul\Product\Support\ProductUsageRegistry;
 use Webkul\Support\Models\UOM;
 
 class ProductServiceProvider extends PackageServiceProvider
@@ -84,5 +85,7 @@ class ProductServiceProvider extends PackageServiceProvider
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(ProductPlugin::make());
         });
+
+        Package::onFlush(static fn () => ProductUsageRegistry::flushState());
     }
 }

@@ -47,6 +47,8 @@ class FieldServiceProvider extends PackageServiceProvider
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(FieldsPlugin::make());
         });
+
+        Package::onFlush(static fn () => Field::flushCustomizableCache());
     }
 
     public function registerCustomCss()

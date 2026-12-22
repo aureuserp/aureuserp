@@ -33,6 +33,16 @@ class ReportHelper
         return static::postedMove(MoveType::IN_INVOICE, $date, $qty, $priceUnit, $account, $partner, $journal);
     }
 
+    public static function postedEntry(string $date, Account $debitAccount, Account $creditAccount, float $amount): Move
+    {
+        $move = AccountHelper::journalEntry(null, ['date' => $date]);
+
+        AccountHelper::entryLine($move, $debitAccount, debit: $amount, credit: 0);
+        AccountHelper::entryLine($move, $creditAccount, debit: 0, credit: $amount);
+
+        return AccountHelper::post($move);
+    }
+
     public static function postedSaleDueOn(string $date, string $dueDate, float $qty, float $priceUnit, Account $account, ?Partner $partner = null): Move
     {
         return static::postedDueOn(MoveType::OUT_INVOICE, $date, $dueDate, $qty, $priceUnit, $account, $partner);

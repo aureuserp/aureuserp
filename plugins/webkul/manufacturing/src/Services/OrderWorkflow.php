@@ -45,6 +45,8 @@ class OrderWorkflow
             ->each(fn ($operation) => InventoryFacade::confirmTransfer($operation));
 
         if ($order->state === ManufacturingOrderState::DRAFT) {
+            $order->load('rawMaterialMoves');
+
             $order->update(['state' => ManufacturingOrderState::CONFIRMED]);
         }
 

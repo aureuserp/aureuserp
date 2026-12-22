@@ -17,6 +17,11 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 
     protected static ?bool $hasCompanyColumn = null;
 
+    public static function flushState(): void
+    {
+        static::$hasCompanyColumn = null;
+    }
+
     public function getPropertiesInGroup(string $group): array
     {
         if (! $this->isCompanyScoped($group)) {
