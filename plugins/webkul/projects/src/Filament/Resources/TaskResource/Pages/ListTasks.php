@@ -26,6 +26,7 @@ use Webkul\Chatter\Filament\Actions\ActivityTableAction;
 use Webkul\Partner\Models\Partner;
 use Webkul\Project\Enums\TaskState;
 use Webkul\Project\Enums\TaskViewLayout;
+use Webkul\Project\Filament\Clusters\Configurations\Resources\TaskStageResource;
 use Webkul\Project\Filament\Concerns\HasTaskGraph;
 use Webkul\Project\Filament\Resources\ProjectResource;
 use Webkul\Project\Filament\Resources\TaskResource;
@@ -399,6 +400,17 @@ class ListTasks extends ListRecords
             return;
         }
 
+        $editable = Task::whereIn('id', array_map('intval', $orderedIds))
+            ->get()
+            ->filter(fn (Task $task): bool => TaskResource::canEdit($task))
+            ->modelKeys();
+
+        $orderedIds = array_filter($orderedIds, fn ($id): bool => in_array((int) $id, $editable, true));
+
+        if ($orderedIds === []) {
+            return;
+        }
+
         $cases = '';
 
         foreach ($orderedIds as $position => $id) {
@@ -438,13 +450,30 @@ class ListTasks extends ListRecords
         $column = match ($grouping) {
             'stage'     => 'stage_id',
             'partner'   => 'partner_id',
-            'company'   => 'company_id',
             'milestone' => 'milestone_id',
             default     => null,
         };
 
-        if ($column !== null) {
-            $task->{$column} = $isNone ? null : (int) $value;
+        if ($column === null) {
+            return;
+        }
+
+        if ($isNone) {
+            if ($column !== 'stage_id') {
+                $task->{$column} = null;
+            }
+
+            return;
+        }
+
+        $belongsToProject = match ($column) {
+            'stage_id'     => TaskStage::where('project_id', $task->project_id)->whereKey($value)->exists(),
+            'milestone_id' => Milestone::where('project_id', $task->project_id)->whereKey($value)->exists(),
+            default        => true,
+        };
+
+        if ($belongsToProject) {
+            $task->{$column} = (int) $value;
         }
     }
 
@@ -454,6 +483,7 @@ class ListTasks extends ListRecords
             if ($task->project_id !== null) {
                 $task->project_id = null;
                 $task->stage_id = null;
+                $task->milestone_id = null;
             }
 
             return;
@@ -469,6 +499,7 @@ class ListTasks extends ListRecords
             $sourceStageName = $task->stage?->name;
 
             $task->project_id = $project->getKey();
+            $task->milestone_id = null;
             $task->stage_id = $this->resolveStageForProject($project, $sourceStageName);
         }
     }
@@ -486,6 +517,10 @@ class ListTasks extends ListRecords
 
         if ($existing) {
             return $existing->getKey();
+        }
+
+        if (! TaskStageResource::canCreate()) {
+            return TaskResource::getDefaultStageId($project->getKey());
         }
 
         $maxSort = (int) TaskStage::query()

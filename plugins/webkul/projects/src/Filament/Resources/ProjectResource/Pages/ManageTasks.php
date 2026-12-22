@@ -421,6 +421,18 @@ class ManageTasks extends ManageRelatedRecords
             return;
         }
 
+        $editable = Task::where('project_id', $this->getOwnerRecord()->getKey())
+            ->whereIn('id', array_map('intval', $orderedIds))
+            ->get()
+            ->filter(fn (Task $task): bool => TaskResource::canEdit($task))
+            ->modelKeys();
+
+        $orderedIds = array_filter($orderedIds, fn ($id): bool => in_array((int) $id, $editable, true));
+
+        if ($orderedIds === []) {
+            return;
+        }
+
         $cases = '';
 
         foreach ($orderedIds as $position => $id) {
@@ -434,6 +446,10 @@ class ManageTasks extends ManageRelatedRecords
     protected function assignKanbanColumn(Task $task, string $grouping, string $value): void
     {
         if ($value === 'none') {
+            if (in_array($grouping, ['milestone', 'partner'], true)) {
+                $task->{$grouping === 'milestone' ? 'milestone_id' : 'partner_id'} = null;
+            }
+
             return;
         }
 
@@ -471,6 +487,10 @@ class ManageTasks extends ManageRelatedRecords
             'partner'   => 'partner_id',
             default     => null,
         };
+
+        if ($column === 'milestone_id' && ! Milestone::where('project_id', $task->project_id)->whereKey($value)->exists()) {
+            return;
+        }
 
         if ($column !== null) {
             $task->{$column} = (int) $value;
