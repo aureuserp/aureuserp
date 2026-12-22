@@ -81,7 +81,6 @@ class Payment extends Model
         'partner_id',
         'currency_id',
         'partner_bank_id',
-        'ref',
         'date',
     ];
 
@@ -143,7 +142,7 @@ class Payment extends Model
 
     public function partner()
     {
-        return $this->belongsTo(Partner::class, 'partner_id');
+        return $this->belongsTo(Partner::class, 'partner_id')->withTrashed();
     }
 
     public function outstandingAccount()
@@ -510,6 +509,7 @@ class Payment extends Model
         AccountFacade::computeAccountMove($move);
 
         parent::updateQuietly([
+            'name'    => $move->name,
             'move_id' => $move->id,
             'state'   => PaymentStatus::IN_PROCESS,
         ]);

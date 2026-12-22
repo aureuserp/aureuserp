@@ -116,11 +116,11 @@ class ManufacturingOrderForm
                                     ->live()
                                     ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.trashed_label_suffix($record);
                                     })
                                     ->wrapOptionLabels(false)
                                     ->disableOptionWhen(function ($label, $value, $state, $component) {
-                                        $isDeleted = str_contains($label, ' (Deleted)');
+                                        $isDeleted = is_trashed_option($component, $value);
 
                                         $isDuplicate = false;
 
@@ -629,11 +629,11 @@ class ManufacturingOrderForm
                     ->wrapOptionLabels(false)
                     ->live()
                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                        return $record->name.trashed_label_suffix($record);
                     })
                     ->wrapOptionLabels(false)
                     ->disableOptionWhen(function ($label, $value, $state, $component) {
-                        $isDeleted = str_contains($label, ' (Deleted)');
+                        $isDeleted = is_trashed_option($component, $value);
 
                         $isDuplicate = false;
 
@@ -911,6 +911,7 @@ class ManufacturingOrderForm
                             ->icon('heroicon-m-play-circle')
                             ->color('success')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {
@@ -941,6 +942,7 @@ class ManufacturingOrderForm
                             ->icon('heroicon-m-pause-circle')
                             ->color('warning')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {
@@ -971,6 +973,7 @@ class ManufacturingOrderForm
                             ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.actions.done.label'))
                             ->color('primary')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {
@@ -1077,9 +1080,9 @@ class ManufacturingOrderForm
     private static function getDefaultUomId(): ?int
     {
         return UOM::query()
-            ->where('name', 'Units')
+            ->where('key', 'uom.units')
             ->value('id')
-            ?? UOM::query()->value('id');
+            ?? UOM::query()->orderBy('id')->value('id');
     }
 
     private static function applyQuantityProducingDefaults(

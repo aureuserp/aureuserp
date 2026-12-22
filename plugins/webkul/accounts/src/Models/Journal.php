@@ -2,6 +2,7 @@
 
 namespace Webkul\Account\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,7 @@ class Journal extends Model implements Sortable
     protected $table = 'accounts_journals';
 
     protected $fillable = [
+        'key',
         'default_account_id',
         'suspense_account_id',
         'sort',
@@ -239,6 +241,11 @@ class Journal extends Model implements Sortable
             'prefix'          => $flag.$this->code.'/%(year)/',
             'reset_frequency' => SequenceResetFrequency::YEARLY,
             'initial_from'    => Move::withoutGlobalScopes()->where('journal_id', $this->id),
+            'period_initial'  => fn (CarbonInterface $date): int => SequenceService::initialFromNames(
+                Move::withoutGlobalScopes()
+                    ->where('journal_id', $this->id)
+                    ->where('sequence_prefix', $flag.$this->code.'/'.$date->format('Y')),
+            ),
         ];
     }
 

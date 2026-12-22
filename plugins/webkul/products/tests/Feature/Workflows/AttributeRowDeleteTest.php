@@ -74,6 +74,30 @@ function twoAttributeProduct(): array
     return [$product, $rows];
 }
 
+it('reuses existing variants when regenerating combinations', function () {
+    [$product] = twoAttributeProduct();
+
+    $variantIds = $product->variants()->orderBy('id')->pluck('id')->all();
+    $combinations = ProductCombination::query()
+        ->whereIn('product_id', $variantIds)
+        ->orderBy('product_id')
+        ->orderBy('product_attribute_value_id')
+        ->get(['product_id', 'product_attribute_value_id'])
+        ->toArray();
+
+    $product->update(['price' => 15]);
+    $product->generateVariants();
+
+    expect($product->variants()->orderBy('id')->pluck('id')->all())->toBe($variantIds)
+        ->and($product->variants()->get()->every(fn (Product $variant): bool => $variant->price === 15.0))->toBeTrue()
+        ->and(ProductCombination::query()
+            ->whereIn('product_id', $variantIds)
+            ->orderBy('product_id')
+            ->orderBy('product_attribute_value_id')
+            ->get(['product_id', 'product_attribute_value_id'])
+            ->toArray())->toBe($combinations);
+});
+
 it('deletes every variant when none of them is in use', function () {
     [$product, $rows] = twoAttributeProduct();
 

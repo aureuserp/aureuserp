@@ -27,6 +27,13 @@ class ProductUsageRegistry
         }
     }
 
+    public static function flushState(): void
+    {
+        static::$tableExists = [];
+
+        static::$productColumns = [];
+    }
+
     public static function models(): array
     {
         return array_values(static::$models);

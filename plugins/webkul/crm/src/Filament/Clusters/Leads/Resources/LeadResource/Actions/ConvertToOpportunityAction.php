@@ -145,6 +145,8 @@ class ConvertToOpportunityAction extends Action
                     ->send();
 
                 $action->redirect(OpportunityResource::getUrl('view', ['record' => $record]));
+
+                $action->halt();
             });
     }
 

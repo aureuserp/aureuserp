@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use Livewire\Component;
 use Throwable;
@@ -24,9 +25,12 @@ use Webkul\Account\Enums\PaymentState;
 use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Models\Move;
+use Webkul\Account\Models\Payment;
 use Webkul\Account\Models\PaymentMethodLine;
 use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
+use Webkul\Accounting\Models\Payment as AccountingPayment;
+use Webkul\Invoice\Models\Payment as InvoicingPayment;
 
 class PayAction extends Action
 {
@@ -168,10 +172,10 @@ class PayAction extends Action
                                     }
                                 )
                                 ->getOptionLabelFromRecordUsing(function ($record): string {
-                                    return $record->account_number.' - '.$record->bank?->name.($record->trashed() ? ' (Deleted)' : '');
+                                    return $record->account_number.' - '.$record->bank?->name.trashed_label_suffix($record);
                                 })
-                                ->disableOptionWhen(function ($label) {
-                                    return str_contains($label, ' (Deleted)');
+                                ->disableOptionWhen(function ($component, $value) {
+                                    return is_trashed_option($component, $value);
                                 })
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.recipient-bank-account'))
                                 ->default(fn () => $this->resolvePartnerBankId($paymentRegister, $paymentRegister->journal_id))
@@ -340,6 +344,9 @@ class PayAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize(fn (): bool => Gate::allows('create', Payment::class)
+                || Gate::allows('create', InvoicingPayment::class)
+                || Gate::allows('create', AccountingPayment::class))
             ->hidden(function (Move $record) {
                 return $record->state != MoveState::POSTED
                     || ! in_array($record->payment_state, [

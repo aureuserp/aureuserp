@@ -407,7 +407,7 @@
 }
 
 .fi-app-menu-backdrop {
-    @apply absolute inset-0 bg-gray-950/50 backdrop-blur-sm dark:bg-gray-950/75 md:bg-white/85 md:bg-linear-to-r md:from-primary-50/90 md:via-white/80 md:to-primary-100/90 md:backdrop-blur-xl md:dark:bg-gray-950/90 md:dark:from-gray-950/90 md:dark:via-primary-950/50 md:dark:to-primary-950/80;
+    @apply absolute inset-0 md:sticky md:inset-auto md:top-0 md:-mb-[100vh] md:h-screen bg-gray-950/50 backdrop-blur-sm dark:bg-gray-950/75 md:bg-white/85 md:bg-linear-to-r md:from-primary-50/90 md:via-white/80 md:to-primary-100/90 md:backdrop-blur-xl md:dark:bg-gray-950/90 md:dark:from-gray-950/90 md:dark:via-primary-950/50 md:dark:to-primary-950/80;
 }
 
 .fi-app-menu-panel {
@@ -778,7 +778,8 @@
     display: flex;
     align-items: flex-start;
     min-height: 6rem;
-    padding: 1.1rem 1.25rem 2.25rem 4.9rem;
+    padding-block: 1.1rem 2.25rem;
+    padding-inline: 4.9rem 1.25rem;
     overflow: hidden;
     border-radius: 1rem;
     transition: transform 0.18s ease, box-shadow 0.18s ease;

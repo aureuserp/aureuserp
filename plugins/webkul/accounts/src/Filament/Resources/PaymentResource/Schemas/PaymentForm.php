@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\PaymentResource\Schemas;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -75,7 +76,9 @@ class PaymentForm
                                     ->label(__('accounts::filament/resources/payment.form.sections.fields.payment-type'))
                                     ->options(PaymentType::class)
                                     ->inline(true)
+                                    ->required()
                                     ->live(),
+                                Hidden::make('partner_type'),
                             ]),
 
                         Group::make()
@@ -84,14 +87,15 @@ class PaymentForm
                                     ->schema([
                                         Select::make('partner_id')
                                             ->label(
-                                                fn (Get $get) => $get('payment_type') === PaymentType::RECEIVE
+                                                fn (Get $get) => $get('partner_type') === 'customer'
                                                     ? __('accounts::filament/resources/payment.form.sections.fields.customer')
                                                     : __('accounts::filament/resources/payment.form.sections.fields.vendor')
                                             )
                                             ->relationship(
                                                 'partner',
                                                 'name',
-                                                fn (Builder $query, Get $get) => $query->orderBy('id'),
+                                                fn (Builder $query, $state) => $query->orderBy('id')->withTrashed()
+                                                    ->where(hide_deleted_unless_selected($state)),
                                             )
                                             ->reactive()
                                             ->afterStateUpdated(function (Set $set, $state) {
@@ -189,7 +193,7 @@ class PaymentForm
                                             ->live(),
                                         Select::make('partner_bank_id')
                                             ->label(
-                                                fn (Get $get) => $get('payment_type') === PaymentType::RECEIVE
+                                                fn (Get $get) => $get('partner_type') === 'customer'
                                                     ? __('accounts::filament/resources/payment.form.sections.fields.customer-bank-account')
                                                     : __('accounts::filament/resources/payment.form.sections.fields.vendor-bank-account')
                                             )
@@ -199,10 +203,10 @@ class PaymentForm
                                                 modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state))->where('partner_id', $get('partner_id')),
                                             )
                                             ->getOptionLabelFromRecordUsing(function ($record): string {
-                                                return $record->account_number.' - '.$record->bank->name.($record->trashed() ? ' (Deleted)' : '');
+                                                return $record->account_number.' - '.$record->bank->name.trashed_label_suffix($record);
                                             })
-                                            ->disableOptionWhen(function ($label) {
-                                                return str_contains($label, ' (Deleted)');
+                                            ->disableOptionWhen(function ($component, $value) {
+                                                return is_trashed_option($component, $value);
                                             })
                                             ->required(function (Get $get) {
                                                 return static::computePayment($get)->require_partner_bank_account

@@ -102,8 +102,10 @@ class JournalEntryForm
                                             ->relationship(
                                                 'journal',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query
-                                                    ->where('type', JournalType::GENERAL)
+                                                modifyQueryUsing: fn (Builder $query, Get $get, $record) => $query
+                                                    ->where(fn (Builder $query) => $query
+                                                        ->where('type', JournalType::GENERAL)
+                                                        ->orWhere($query->getModel()->getQualifiedKeyName(), $record?->journal_id))
                                                     ->where('company_id', $get('company_id') ?? current_company_id()),
                                             )
                                             ->searchable()
@@ -131,10 +133,10 @@ class JournalEntryForm
                                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.fields.company'))
                                     ->relationship('company', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
-                                        return $record->name.($record->trashed() ? ' (Deleted)' : '');
+                                        return $record->name.trashed_label_suffix($record);
                                     })
-                                    ->disableOptionWhen(function ($label) {
-                                        return str_contains($label, ' (Deleted)');
+                                    ->disableOptionWhen(function ($component, $value) {
+                                        return is_trashed_option($component, $value);
                                     })
                                     ->searchable()
                                     ->preload()
@@ -270,7 +272,7 @@ class JournalEntryForm
                     ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('partner_id')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.partner'))
-                    ->relationship('partner', 'name')
+                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                     ->searchable()
                     ->wrapOptionLabels(false)
                     ->preload()
@@ -318,7 +320,6 @@ class JournalEntryForm
                     ->searchable()
                     ->multiple()
                     ->preload()
-                    ->dehydrated()
                     ->live()
                     ->wrapOptionLabels(false)
                     ->afterStateUpdated(fn (Get $get, Set $set) => self::taxesUpdated($set, $get))

@@ -13,6 +13,7 @@ use Webkul\Account\Enums\RepartitionType;
 use Webkul\Account\Enums\TaxIncludeOverride;
 use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Models\TaxPartition;
+use Webkul\Account\Settings\TaxesSettings;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -418,6 +419,33 @@ it('assigns a sequential name from the journal when the invoice is posted', func
         ->and($invoice->name)->not->toBe('/');
 });
 
+it('resolves included-in-price overrides against the company default', function (?TaxIncludeOverride $override, float $untaxed, float $taxAmount, float $total) {
+    $settings = new TaxesSettings;
+    $settings->account_price_include = TaxIncludeOverride::TAX_INCLUDED;
+    $settings->save();
+
+    $tax = AccountHelper::taxWithAccounts(15, AmountType::PERCENT, TypeTaxUse::SALE, $override);
+
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
+    $line = AccountHelper::productLine($invoice, $this->income, qty: 1, priceUnit: 12, taxes: [$tax]);
+
+    AccountHelper::compute($invoice);
+
+    $invoice->refresh();
+    $line->refresh();
+
+    expect(round((float) $invoice->amount_untaxed, 2))->toBe($untaxed)
+        ->and(round((float) $invoice->amount_tax, 2))->toBe($taxAmount)
+        ->and(round((float) $invoice->amount_total, 2))->toBe($total)
+        ->and(round((float) $line->price_subtotal, 2))->toBe($untaxed)
+        ->and(round((float) $line->price_total, 2))->toBe($total);
+})->with([
+    'default follows the company setting' => [TaxIncludeOverride::DEFAULT, 10.43, 1.57, 12.0],
+    'empty follows the company setting'   => [null, 10.43, 1.57, 12.0],
+    'explicitly included'                 => [TaxIncludeOverride::TAX_INCLUDED, 10.43, 1.57, 12.0],
+    'explicitly excluded'                 => [TaxIncludeOverride::TAX_EXCLUDED, 12.0, 1.8, 13.8],
+]);
+
 it('extracts an inclusive tax out of the unit price on post', function () {
     $tax = AccountHelper::taxWithAccounts(10, AmountType::PERCENT, TypeTaxUse::SALE, TaxIncludeOverride::TAX_INCLUDED);
 
@@ -490,4 +518,20 @@ it('keeps section and note lines through post without affecting the balance', fu
         ->and((float) $invoice->amount_untaxed)->toBe(200.0)
         ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+});
+
+it('keeps the account of a posted product line when the product account changes later', function () {
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
+    $line = AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
+
+    AccountHelper::compute($invoice);
+    AccountHelper::post($invoice);
+
+    $postedAccountId = $line->refresh()->account_id;
+
+    $line->product->update(['property_account_income_id' => AccountHelper::account('income')->id]);
+
+    $line->refresh()->save();
+
+    expect($line->refresh()->account_id)->toBe($postedAccountId);
 });
