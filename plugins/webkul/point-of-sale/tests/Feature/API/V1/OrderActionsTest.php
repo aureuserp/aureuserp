@@ -2,6 +2,8 @@
 
 use Webkul\Partner\Models\Partner;
 use Webkul\PointOfSale\Facades\PointOfSale;
+use Webkul\Security\Models\User;
+use Webkul\Support\Services\CompanyContext;
 
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
@@ -99,4 +101,19 @@ it('returns a receipt for an order', function () {
     $this->getJson(route('admin.api.v1.point-of-sale.orders.receipt', ['order' => $this->order->id]))
         ->assertOk()
         ->assertJsonStructure(['data']);
+});
+
+it('denies order actions to a user with no allowed companies', function () {
+    $this->actingAs(User::factory()->create(), 'sanctum');
+
+    app()->forgetInstance(CompanyContext::class);
+
+    $this->getJson(route('admin.api.v1.point-of-sale.orders.receipt', ['order' => $this->order->id]))
+        ->assertForbidden();
+
+    $this->postJson(route('admin.api.v1.point-of-sale.orders.invoice', ['order' => $this->order->id]))
+        ->assertForbidden();
+
+    $this->postJson(route('admin.api.v1.point-of-sale.orders.sync'), ['orders' => [['config_id' => $this->config->id]]])
+        ->assertJsonValidationErrors('orders.0.config_id');
 });

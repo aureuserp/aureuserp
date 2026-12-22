@@ -47,6 +47,7 @@ class ConfirmAction extends Action
                     $this->cancel(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->hidden(function (Move $record) {
                 return
                     $record->state !== MoveState::DRAFT
