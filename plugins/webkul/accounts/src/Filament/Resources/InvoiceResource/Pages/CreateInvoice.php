@@ -52,6 +52,15 @@ class CreateInvoice extends CreateRecord
             ->where('company_id', current_company_id())
             ->first();
 
+        if (! $journal) {
+            Notification::make()
+                ->warning()
+                ->persistent()
+                ->title(__('accounts::filament/resources/accounting-not-set-up.title'))
+                ->body(__('accounts::filament/resources/accounting-not-set-up.body'))
+                ->send();
+        }
+
         $this->data['move_type'] ??= $this->getMoveType()->value;
 
         $this->data['journal_id'] = $journal?->id;

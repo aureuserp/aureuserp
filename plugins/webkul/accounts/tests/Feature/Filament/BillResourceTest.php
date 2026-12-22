@@ -82,6 +82,15 @@ it('renders the bill create page', function () {
     Livewire::test(CreateBill::class)->assertOk();
 });
 
+it('warns on the bill create page when accounting is not set up', function () {
+    FilamentHelper::actingAs(['view_any_account_bill', 'create_account_bill']);
+
+    DB::table('accounts_journals')->where('company_id', current_company_id())->delete();
+
+    Livewire::test(CreateBill::class)
+        ->assertNotified(__('accounts::filament/resources/accounting-not-set-up.title'));
+});
+
 it('creates a draft bill with a number through the create form', function () {
     FilamentHelper::actingAs(['view_any_account_bill', 'create_account_bill']);
 
