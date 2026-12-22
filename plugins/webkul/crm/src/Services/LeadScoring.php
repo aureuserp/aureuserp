@@ -187,6 +187,11 @@ class LeadScoring
         return $this->rescoreOpenLeads();
     }
 
+    public static function flushState(): void
+    {
+        static::$refreshScheduled = false;
+    }
+
     public static function scheduleRefresh(): void
     {
         if (static::$refreshScheduled) {

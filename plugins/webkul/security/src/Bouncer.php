@@ -12,6 +12,11 @@ class Bouncer
      */
     protected static ?array $authorizedUserIdsCache = null;
 
+    public static function flushState(): void
+    {
+        static::$authorizedUserIdsCache = null;
+    }
+
     /**
      * Return user IDs authorized for the current user.
      */

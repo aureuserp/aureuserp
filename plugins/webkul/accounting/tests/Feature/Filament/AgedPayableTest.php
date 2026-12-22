@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
+use Webkul\Account\Enums\DisplayType;
 use Webkul\Accounting\Filament\Clusters\Reporting\Pages\AgedPayable;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -116,4 +117,48 @@ it('keeps only the selected partner when filtering', function () {
 
     expect($data['partners'])->toHaveKey($this->partner->id)
         ->and($data['partners'])->not->toHaveKey($other->id);
+});
+
+it('leaves out invoices dated after the as-of date', function () {
+    ReportHelper::postedBillDueOn('2026-03-01', '2026-03-10', 2, 100, $this->expense, $this->partner);
+    ReportHelper::postedBillDueOn('2026-04-10', '2026-04-20', 5, 100, $this->expense, $this->partner);
+
+    $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-03-31']);
+
+    expect((float) $data['partners'][$this->partner->id]['total'])->toBe(200.0);
+});
+
+it('places an invoice due on the as-of date in the at-date bucket', function () {
+    ReportHelper::postedBillDueOn('2026-03-01', '2026-03-31', 2, 100, $this->expense, $this->partner);
+
+    $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-03-31']);
+
+    $row = $data['partners'][$this->partner->id];
+
+    expect((float) $row['at_date'])->toBe(200.0)
+        ->and((float) $row['period_1'])->toBe(0.0);
+});
+
+it('keeps an invoice that was paid after the as-of date', function () {
+    $move = ReportHelper::postedBillDueOn('2026-03-01', '2026-03-10', 2, 100, $this->expense, $this->partner);
+
+    $lines = $move->refresh()->lines;
+    $open = $lines->firstWhere('display_type', DisplayType::PAYMENT_TERM);
+    $other = $lines->firstWhere('display_type', DisplayType::PRODUCT);
+
+    DB::table('accounts_account_move_lines')->where('id', $open->id)->update(['amount_residual' => 0]);
+
+    DB::table('accounts_partial_reconciles')->insert([
+        'credit_move_id'  => $open->id,
+        'debit_move_id'   => $other->id,
+        'company_id'      => $move->company_id,
+        'amount'          => 200,
+        'max_date'        => '2026-04-15',
+    ]);
+
+    $before = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-03-31']);
+    $after = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-04-30']);
+
+    expect((float) $before['partners'][$this->partner->id]['total'])->toBe(200.0)
+        ->and($after['partners'])->not->toHaveKey($this->partner->id);
 });

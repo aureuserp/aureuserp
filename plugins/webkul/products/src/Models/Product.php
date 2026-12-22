@@ -221,7 +221,13 @@ class Product extends Model implements Sortable
             throw ProductInUseException::make($this, 'variants');
         }
 
-        $existingVariants = $this->variants()->get();
+        $existingVariants = $this->variants()->with('combinations:id,product_id,product_attribute_value_id')->get();
+        $variantsByCombination = [];
+
+        foreach ($existingVariants as $variant) {
+            $variantIds = $variant->combinations->pluck('product_attribute_value_id')->sort()->values()->toArray();
+            $variantsByCombination[serialize($variantIds)] ??= $variant;
+        }
 
         $generateCombinations = function ($attrs, $current = [], $index = 0) use (&$generateCombinations) {
             if ($index >= $attrs->count()) {
@@ -245,18 +251,10 @@ class Product extends Model implements Sortable
             return compact('name', 'price', 'cost');
         };
 
-        $findVariant = function ($combination) use ($existingVariants) {
+        $findVariant = function (array $combination) use ($variantsByCombination): ?self {
             $combinationIds = collect($combination)->pluck('id')->sort()->values()->toArray();
 
-            return $existingVariants->first(function ($variant) use ($combinationIds) {
-                $variantIds = ProductCombination::where('product_id', $variant->id)
-                    ->pluck('product_attribute_value_id')
-                    ->sort()
-                    ->values()
-                    ->toArray();
-
-                return $combinationIds === $variantIds;
-            });
+            return $variantsByCombination[serialize($combinationIds)] ?? null;
         };
 
         $syncCombinations = function ($variant, $combination) {

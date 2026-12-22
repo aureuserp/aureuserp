@@ -12,12 +12,16 @@ use Webkul\Account\Enums\TypeTaxUse;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\CancelAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ConfirmAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PayAction;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PrintAndSendAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ResetToDraftAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ReverseAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\SetAsCheckedAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\CreateInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\EditInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\ListInvoices;
+use Webkul\Account\Livewire\InvoiceSummary;
+use Webkul\Account\Models\Bill;
+use Webkul\Account\Models\Invoice;
 use Webkul\Account\Models\Move;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -99,7 +103,7 @@ function postedInvoiceRecord(): Move
 }
 
 it('reverses a posted invoice into a credit note through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_credit::note']);
 
     $invoice = postedInvoiceRecord();
 
@@ -117,6 +121,20 @@ it('reverses a posted invoice into a credit note through the action', function (
             ->where('move_type', MoveType::OUT_REFUND)
             ->exists()
     )->toBeTrue();
+});
+
+it('offers print and send on a posted invoice but not on a cancelled one', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+
+    $invoice = postedInvoiceRecord();
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->assertActionVisible(PrintAndSendAction::class);
+
+    $invoice->update(['state' => MoveState::CANCEL]);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->assertActionHidden(PrintAndSendAction::class);
 });
 
 it('resets a posted invoice to draft through the action', function () {
@@ -144,7 +162,7 @@ it('marks a posted invoice as checked through the action', function () {
 });
 
 it('registers a full payment and marks the invoice paid through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
@@ -163,8 +181,75 @@ it('registers a full payment and marks the invoice paid through the action', fun
     expect($invoice->matchedPayments->first()->state)->toBe(PaymentStatus::PAID);
 });
 
+it('restricts payment actions in the summary to users who can update the document', function (MoveType $type, string $model, string $component, string $permission, string $account) {
+    $editor = FilamentHelper::actingAs(["update_{$permission}"]);
+
+    $document = AccountHelper::invoice($type);
+    AccountHelper::productLine($document, AccountHelper::account($account), qty: 1, priceUnit: 100);
+    AccountHelper::post($document);
+    AccountHelper::pay($document);
+
+    $record = $model::query()->findOrFail($document->id);
+    $match = $record->getReconciledPayments()['lines'][0];
+
+    $viewer = FilamentHelper::actingAs(["view_{$permission}", "view_any_{$permission}"]);
+
+    Livewire::test($component, ['record' => $record])
+        ->assertSee($match['ref'])
+        ->assertDontSee(__('accounts::filament/resources/invoice.summary.actions.unreconcile.label'))
+        ->assertActionHidden('unReconcile')
+        ->call('mountAction', 'unReconcile', ['partial_id' => $match['partial_id']])
+        ->assertSet('mountedActions', []);
+
+    expect($record->refresh()->payment_state)->toBe(PaymentState::PAID);
+
+    $this->actingAs($editor);
+
+    Livewire::test($component, ['record' => $record])
+        ->assertActionVisible('unReconcile')
+        ->callAction('unReconcile', arguments: ['partial_id' => $match['partial_id']]);
+
+    expect($record->refresh()->payment_state)->toBe(PaymentState::NOT_PAID);
+
+    Livewire::test($component, ['record' => $record])
+        ->callAction('unReconcile', arguments: ['partial_id' => $match['partial_id']])
+        ->assertNotFound();
+
+    $credit = $record->getReconcilablePayments()['lines'][0];
+
+    $this->actingAs($viewer);
+
+    Livewire::test($component, ['record' => $record])
+        ->assertSee($credit['journal_name'])
+        ->assertActionHidden('reconcile')
+        ->call('mountAction', 'reconcile', ['lineId' => $credit['id']])
+        ->assertSet('mountedActions', []);
+
+    expect($record->refresh()->payment_state)->toBe(PaymentState::NOT_PAID);
+
+    $this->actingAs($editor);
+
+    Livewire::test($component, ['record' => $record])
+        ->assertActionVisible('reconcile')
+        ->callAction('reconcile', arguments: ['lineId' => $credit['id']]);
+
+    expect($record->refresh()->payment_state)->toBe(PaymentState::PAID);
+
+    Livewire::test($component, ['record' => $record])
+        ->callAction('reconcile', arguments: ['lineId' => $credit['id']])
+        ->assertNotFound();
+})->with([
+    'accounts invoice'   => [MoveType::OUT_INVOICE, Invoice::class, InvoiceSummary::class, 'account_invoice', 'income'],
+    'accounts bill'      => [MoveType::IN_INVOICE, Bill::class, InvoiceSummary::class, 'account_bill', 'expense'],
+    'invoicing invoice'  => [MoveType::OUT_INVOICE, Webkul\Invoice\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'invoice_invoice', 'income'],
+    'accounting bill'    => [MoveType::IN_INVOICE, Webkul\Accounting\Models\Bill::class, Webkul\Accounting\Livewire\InvoiceSummary::class, 'accounting_bill', 'expense'],
+    'point of sale'      => [MoveType::OUT_INVOICE, Webkul\PointOfSale\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'point_of_sale_order::invoice', 'income'],
+    'sales invoice'      => [MoveType::OUT_INVOICE, Webkul\Sale\Models\Invoice::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'sale_order::invoice', 'income'],
+    'purchase bill'      => [MoveType::IN_INVOICE, Webkul\Purchase\Models\Bill::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'purchase_vendor::bill', 'expense'],
+]);
+
 it('marks all payments paid once the invoice is fully paid in installments', function () {
-    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 

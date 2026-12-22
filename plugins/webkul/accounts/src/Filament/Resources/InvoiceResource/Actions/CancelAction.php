@@ -43,6 +43,7 @@ class CancelAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->hidden(fn (Move $record) => $record->state != MoveState::DRAFT);
     }
 }

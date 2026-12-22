@@ -50,6 +50,7 @@ class ResetToDraftAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->visible(function (Move $record) {
                 return
                     $record->state == MoveState::CANCEL

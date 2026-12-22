@@ -102,8 +102,10 @@ class JournalEntryForm
                                             ->relationship(
                                                 'journal',
                                                 'name',
-                                                modifyQueryUsing: fn (Builder $query, Get $get) => $query
-                                                    ->where('type', JournalType::GENERAL)
+                                                modifyQueryUsing: fn (Builder $query, Get $get, $record) => $query
+                                                    ->where(fn (Builder $query) => $query
+                                                        ->where('type', JournalType::GENERAL)
+                                                        ->orWhere($query->getModel()->getQualifiedKeyName(), $record?->journal_id))
                                                     ->where('company_id', $get('company_id') ?? current_company_id()),
                                             )
                                             ->searchable()
@@ -270,7 +272,7 @@ class JournalEntryForm
                     ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('partner_id')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.partner'))
-                    ->relationship('partner', 'name')
+                    ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                     ->searchable()
                     ->wrapOptionLabels(false)
                     ->preload()
