@@ -41,6 +41,9 @@ beforeEach(function () {
         'view_any_inventory_delivery',
         'view_inventory_delivery',
         'update_inventory_delivery',
+        'view_any_inventory_receipt',
+        'view_inventory_receipt',
+        'update_inventory_receipt',
     ])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->warehouse = InventoryHelper::warehouse();
@@ -170,6 +173,48 @@ it('sets a scanned new lot on the next line without one on a receipt', function 
     expect($line->lot_name)->toBe('LOT-NEW-1778')
         ->and($line->lot_id)->toBeNull()
         ->and(Lot::query()->where('name', 'LOT-NEW-1778')->exists())->toBeFalse();
+});
+
+it('sets a scanned new lot on the line of the product scanned just before', function () {
+    $first = InventoryHelper::lotTrackedProduct();
+    $second = InventoryHelper::lotTrackedProduct(['barcode' => 'TURM-1778']);
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$first, 4],
+        [$second, 6],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'TURM-1778')
+        ->call('scan')
+        ->set('barcode', 'TUR-LOT-1778')
+        ->call('scan');
+
+    $lines = $receipt->fresh()->moveLines;
+
+    expect($lines->firstWhere('product_id', $second->id)->lot_name)->toBe('TUR-LOT-1778')
+        ->and($lines->firstWhere('product_id', $first->id)->lot_name)->toBeNull();
+});
+
+it('locates the line again when the same new lot is scanned twice', function () {
+    $tracked = InventoryHelper::lotTrackedProduct();
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$tracked, 5],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'LOT-TWICE-1778')
+        ->call('scan')
+        ->set('barcode', 'LOT-TWICE-1778')
+        ->call('scan')
+        ->assertSet('scanResult.matched', true);
 });
 
 it('does not set a lot when a lot barcode arrives in the page url', function () {

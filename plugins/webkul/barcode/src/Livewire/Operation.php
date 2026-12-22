@@ -697,6 +697,22 @@ class Operation extends Component
             }
         }
 
+        if (! $lot && $moveLine = $operation->moveLines()
+            ->with(['product', 'uom', 'sourceLocation', 'lot'])
+            ->where('lot_name', $barcode)
+            ->first()) {
+            return [
+                'matched'  => true,
+                'type'     => 'lot',
+                'message'  => __('barcode::app.scan.move-located'),
+                'moveLine' => $this->moveLinePayload($moveLine),
+                'record'   => [
+                    'id'   => null,
+                    'name' => $moveLine->lot_name,
+                ],
+            ];
+        }
+
         if ($package = $this->findPackage($barcode)) {
             $moveLine = $operation->moveLines()
                 ->with(['product', 'uom', 'sourceLocation', 'lot'])
@@ -741,6 +757,7 @@ class Operation extends Component
             ->whereNull('lot_name')
             ->whereHas('product', fn ($query) => $query->whereIn('tracking', [ProductTracking::LOT, ProductTracking::SERIAL]))
             ->when($lot, fn ($query) => $query->where('product_id', $lot->product_id))
+            ->when($this->selectedMoveLineId, fn ($query) => $query->orderByRaw('id = ? desc', [$this->selectedMoveLineId]))
             ->first();
 
         if (! $moveLine) {
