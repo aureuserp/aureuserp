@@ -19,6 +19,7 @@ return [
     ],
 
     'rules' => [
+        'manufacture'               => ':code: Existencias → Producción',
         'stock-pre-production'      => ':code: Existencias → Preproducción',
         'pre-production-production' => ':code: Preproducción → Producción',
         'post-production-stock'     => ':code: Posproducción → Existencias',
