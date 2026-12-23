@@ -926,18 +926,25 @@ class Order extends Model
     {
         $missingLotIdProducts = '';
 
-        if (in_array($this->product->tracking, [ProductTracking::LOT, ProductTracking::SERIAL]) && ! $this->producing_lot_id) {
+        $quantityToProduce = float_round(
+            $this->quantity - $this->quantity_produced,
+            precisionRounding: $this->uom->rounding,
+            roundingMethod: 'HALF-UP'
+        );
+
+        if ($this->product->tracking === ProductTracking::LOT && ! $this->producing_lot_id) {
             $this->generateLot();
         }
 
         if (
             $this->product->tracking === ProductTracking::SERIAL
-            && float_compare($this->quantity_producing, 1, precisionRounding: $this->uom->rounding) === 1
+            && ! $this->producing_lot_id
+            && float_compare($quantityToProduce, 1, precisionRounding: $this->uom->rounding) === 0
         ) {
-            $this->update(['quantity_producing' => 1]);
-        } else {
-            $this->update(['quantity_producing' => $this->quantity - $this->quantity_produced]);
+            $this->generateLot();
         }
+
+        $this->update(['quantity_producing' => $quantityToProduce]);
 
         $this->setQuantityProducing();
 
@@ -970,22 +977,6 @@ class Order extends Model
 
     public function setQuantityProducing(bool $pickManualConsumptionMoves = true): void
     {
-        if ($this->product->tracking === ProductTracking::SERIAL) {
-            $qtyProducingUom = $this->product->uom->computeQuantity($this->quantity_producing, $this->product->uom, roundingMethod: 'HALF_UP');
-
-            if (
-                $qtyProducingUom != 1
-                && ! (
-                    $qtyProducingUom == 0
-                    && $this->getOriginal('quantity_producing') != $this->quantity_producing
-                )
-            ) {
-                $this->update([
-                    'quantity_producing' => $this->product->uom->computeQuantity(1, $this->uom, roundingMethod: 'HALF_UP'),
-                ]);
-            }
-        }
-
         $isWaiting = $this->warehouse->manufacture_steps !== ManufactureStep::ONE_STEP
             && $this->inventoryOperations->some(
                 fn ($operation) => $operation->operation_type_id === $this->warehouse->pbm_type_id
@@ -1016,6 +1007,16 @@ class Order extends Model
                 $move->update(['is_picked' => true]);
             }
         }
+    }
+
+    public function hasMultipleSerialsToProduce(): bool
+    {
+        return $this->product->tracking === ProductTracking::SERIAL
+            && float_compare(
+                $this->quantity - $this->quantity_produced,
+                1,
+                precisionRounding: $this->uom->rounding
+            ) === 1;
     }
 
     public function autoProductionChecks(): bool
@@ -1164,6 +1165,7 @@ class Order extends Model
             'producing_lot_id' => Lot::create([
                 'product_id' => $this->product_id,
                 'name'       => $name,
+                'company_id' => $this->company_id,
             ])->id,
         ]);
 

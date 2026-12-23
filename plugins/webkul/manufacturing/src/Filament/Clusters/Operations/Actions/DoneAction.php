@@ -52,10 +52,8 @@ class DoneAction extends Action
                             ->filter(fn ($move) => $move->manual_consumption && ! $move->is_picked)
                             ->each(fn ($move) => $move->update(['is_picked' => true]));
                     } else {
-                        if ($record->autoProductionChecks()) {
+                        if ($record->autoProductionChecks() || $record->hasMultipleSerialsToProduce()) {
                             $record->setQuantities();
-                        } else {
-                            // return $record->actionMassProduce();
                         }
                     }
 

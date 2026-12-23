@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 use Webkul\Field\Traits\HasCustomFields;
-use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Database\Factories\WorkOrderFactory;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Enums\WorkCenterWorkingState;
@@ -560,9 +559,7 @@ class WorkOrder extends Model implements Sortable
             throw new \Exception(__('manufacturing::system.work-order.already-done-or-cancelled'));
         }
 
-        if ($this->product_tracking === ProductTracking::SERIAL && $this->quantity_producing == 0) {
-            $this->manufacturingOrder->update(['quantity_producing' => 1]);
-        } elseif ($this->quantity_producing == 0) {
+        if ($this->quantity_producing == 0) {
             $this->manufacturingOrder->update(['quantity_producing' => $this->quantity_remaining]);
         }
 
