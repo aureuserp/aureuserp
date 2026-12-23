@@ -257,12 +257,12 @@
                 <div class="vendor-info">
                     <div class="customer-name">{{ $record->partner->name }}</div>
 
-                    @if ($record->partner->addresses->count())
-                        <div>
-                            @php
-                                $partnerAddress = $record->partner->addresses->first();
-                            @endphp
+                    @php
+                        $partnerAddress = $record->partner->addresses->firstWhere('id', $record->partner_invoice_id) ?? $record->partner;
+                    @endphp
 
+                    @if ($partnerAddress->street1 || $partnerAddress->city || $partnerAddress->country)
+                        <div>
                             {{ $partnerAddress->street1 }}
 
                             @if ($partnerAddress->street2)

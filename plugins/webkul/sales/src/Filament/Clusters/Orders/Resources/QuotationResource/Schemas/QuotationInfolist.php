@@ -63,6 +63,14 @@ class QuotationInfolist
                                     ->placeholder('-')
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.customer'))
                                     ->icon('heroicon-o-user'),
+                                TextEntry::make('partnerInvoice.name')
+                                    ->placeholder('-')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.invoice-address'))
+                                    ->icon('heroicon-o-document-text'),
+                                TextEntry::make('partnerShipping.name')
+                                    ->placeholder('-')
+                                    ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.delivery-address'))
+                                    ->icon('heroicon-o-truck'),
                                 TextEntry::make('validity_date')
                                     ->placeholder('-')
                                     ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.section.general.entries.expiration'))
