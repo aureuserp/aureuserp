@@ -336,9 +336,9 @@ class Reconciler
 
         $companyCurrency = $debitLine->company->currency;
 
-        $debitResiduals = $this->residualsPerCurrency($debitValues, $creditCurrency);
+        $debitResiduals = $this->residualsPerCurrency($debitValues, $creditCurrency, $creditLine);
 
-        $creditResiduals = $this->residualsPerCurrency($creditValues, $debitCurrency);
+        $creditResiduals = $this->residualsPerCurrency($creditValues, $debitCurrency, $debitLine);
 
         $matchCurrency = match (true) {
             $debitCurrency->id != $companyCurrency->id
@@ -367,9 +367,9 @@ class Reconciler
 
         $matchable = min($availableDebit, $availableCredit);
 
-        $debitFullyMatched = $availableDebit <= $availableCredit;
+        $debitFullyMatched = $matchCurrency->compareAmounts($availableDebit, $availableCredit) <= 0;
 
-        $creditFullyMatched = $availableDebit >= $availableCredit;
+        $creditFullyMatched = $matchCurrency->compareAmounts($availableDebit, $availableCredit) >= 0;
 
         if ($matchCurrency->id == $companyCurrency->id) {
             $amount = $matchable;
@@ -396,7 +396,18 @@ class Reconciler
                 $amount = min($companyCurrency->round($matchable / $creditRate), -$creditValues['amount_residual']);
             }
 
-            $debitAmountCurrency = $creditAmountCurrency = $matchable;
+            $companyLineUsedUp = ($debitFullyMatched && $debitCurrency->id == $companyCurrency->id)
+                || ($creditFullyMatched && $creditCurrency->id == $companyCurrency->id);
+
+            // Converting a used-up company-currency line back would leave a rounding remainder.
+            if ($companyLineUsedUp) {
+                $amount = min($debitValues['amount_residual'], -$creditValues['amount_residual']);
+            }
+
+            // A company-currency line is consumed by the company amount, not by the foreign figure.
+            $debitAmountCurrency = $debitCurrency->id == $companyCurrency->id ? $amount : $matchable;
+
+            $creditAmountCurrency = $creditCurrency->id == $companyCurrency->id ? $amount : $matchable;
         }
 
         $debitValues['amount_residual'] -= $amount;
@@ -426,7 +437,7 @@ class Reconciler
         return $result;
     }
 
-    protected function residualsPerCurrency(array $lineValues, $counterpartCurrency): array
+    protected function residualsPerCurrency(array $lineValues, $counterpartCurrency, MoveLine $counterpartLine): array
     {
         $line = $lineValues['line'];
 
@@ -454,7 +465,7 @@ class Reconciler
             && ! $companyCurrency->isZero($remaining);
 
         if ($needsCounterpart) {
-            $rate = $this->conversionRate($counterpartCurrency, $line);
+            $rate = $this->conversionRate($counterpartCurrency, $line, $counterpartLine);
 
             $inCounterpart = $counterpartCurrency->round($remaining * $rate);
 
@@ -466,15 +477,27 @@ class Reconciler
         return $residuals;
     }
 
-    protected function conversionRate($currency, MoveLine $line): float
+    protected function conversionRate($currency, MoveLine $line, MoveLine $counterpartLine): float
     {
         $usesForeignCurrency = $line->currency_id != $line->company->currency->id
             && ! $line->company->currency->isZero($line->balance)
             && ! $line->currency->isZero($line->amount_currency);
 
-        return $usesForeignCurrency
-            ? abs($line->amount_currency / $line->balance)
-            : ($currency->rate ?? 1.0);
+        if ($usesForeignCurrency) {
+            return abs($line->amount_currency / $line->balance);
+        }
+
+        // A document settled by a payment is converted at the payment's date.
+        $date = $line->move->isInvoice(true) && $counterpartLine->payment_id
+            ? $counterpartLine->date
+            : $line->date;
+
+        return $line->company->currency->getConversionRate(
+            $line->company->currency,
+            $currency,
+            $line->company,
+            $date?->toDateString()
+        );
     }
 
     protected function finalizeFullyMatched(Collection $lines): array

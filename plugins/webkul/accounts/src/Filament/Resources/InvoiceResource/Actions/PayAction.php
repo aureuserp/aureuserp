@@ -31,6 +31,7 @@ use Webkul\Account\Models\PaymentRegister;
 use Webkul\Accounting\Models\Journal;
 use Webkul\Accounting\Models\Payment as AccountingPayment;
 use Webkul\Invoice\Models\Payment as InvoicingPayment;
+use Webkul\Support\Models\Currency;
 
 class PayAction extends Action
 {
@@ -67,6 +68,44 @@ class PayAction extends Action
         return $availablePartnerBanks->first()?->id;
     }
 
+    protected function setPaymentContext(PaymentRegister $paymentRegister, $currencyId, $paymentDate): void
+    {
+        if ($currencyId) {
+            $paymentRegister->currency_id = $currencyId;
+            $paymentRegister->currency = Currency::find($currencyId);
+        }
+
+        $paymentRegister->payment_date = $paymentDate;
+    }
+
+    protected function computeAmountToPay(PaymentRegister $paymentRegister, $currencyId, $paymentDate): ?float
+    {
+        if (! $currencyId || ! $paymentRegister->batches) {
+            return null;
+        }
+
+        $this->setPaymentContext($paymentRegister, $currencyId, $paymentDate);
+
+        return $paymentRegister->currency->round(
+            $paymentRegister->getTotalAmountsToPay($paymentRegister->batches)['amount_by_default']
+        );
+    }
+
+    protected function refreshAmount(PaymentRegister $paymentRegister, Set $set, Get $get): void
+    {
+        $amount = $this->computeAmountToPay($paymentRegister, $get('currency_id'), $get('payment_date'));
+
+        if ($amount === null) {
+            return;
+        }
+
+        $paymentRegister->amount = $amount;
+        $paymentRegister->computeInstallmentsMode();
+
+        $set('amount', $amount);
+        $set('installments_mode', $paymentRegister->installments_mode);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -91,6 +130,12 @@ class PayAction extends Action
                     $paymentRegister->journal = Journal::find($paymentRegister->journal_id);
 
                     $paymentRegister->computePaymentMethodLineId();
+
+                    $this->setPaymentContext(
+                        $paymentRegister,
+                        $paymentRegister->journal?->currency_id ?? $this->getRecord()->currency_id,
+                        null
+                    );
 
                     $amountsToPay = $paymentRegister->getTotalAmountsToPay($paymentRegister->batches);
                     $paymentRegister->amount = $amountsToPay['amount_by_default'];
@@ -118,13 +163,20 @@ class PayAction extends Action
                                 ->required()
                                 ->live()
                                 ->default(fn () => $paymentRegister->available_journal_ids[0] ?? null)
-                                ->afterStateUpdated(function (Set $set, Get $get) use ($paymentRegister) {
+                                ->afterStateUpdated(function (Set $set, Get $get, Move $record) use ($paymentRegister) {
                                     $paymentRegister->journal_id = $get('journal_id');
                                     $paymentRegister->journal = Journal::find($get('journal_id'));
                                     $paymentRegister->computePaymentMethodLineId();
 
                                     $set('payment_method_line_id', $paymentRegister->payment_method_line_id);
                                     $set('partner_bank_id', $this->resolvePartnerBankId($paymentRegister, $get('journal_id')));
+
+                                    $currencyId = $paymentRegister->journal?->currency_id ?? $record->currency_id;
+
+                                    if ($currencyId != $get('currency_id')) {
+                                        $set('currency_id', $currencyId);
+                                        $this->refreshAmount($paymentRegister, $set, $get);
+                                    }
                                 }),
 
                             Select::make('payment_method_line_id')
@@ -231,16 +283,18 @@ class PayAction extends Action
                                         ->default($paymentRegister->installments_mode),
                                     TextInput::make('amount')
                                         ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.amount'))
-                                        ->prefix(fn ($record) => $record->currency->symbol ?? '')
+                                        ->prefix(fn (Get $get) => Currency::find($get('currency_id'))?->symbol ?? '')
                                         ->default($paymentRegister->amount)
                                         ->required()
                                         ->live(onBlur: true)
-                                        ->afterStateUpdated(function (Set $set, $state) use ($paymentRegister) {
+                                        ->afterStateUpdated(function (Set $set, Get $get, $state) use ($paymentRegister) {
+                                            $this->setPaymentContext($paymentRegister, $get('currency_id'), $get('payment_date'));
                                             $paymentRegister->amount = $state;
                                             $paymentRegister->computeInstallmentsMode();
                                             $set('installments_mode', $paymentRegister->installments_mode);
                                         })
                                         ->helperText(function (Get $get) use ($paymentRegister) {
+                                            $this->setPaymentContext($paymentRegister, $get('currency_id'), $get('payment_date'));
                                             $paymentRegister->amount = $get('amount') ?? $paymentRegister->amount;
                                             $paymentRegister->installments_mode = $get('installments_mode') ?? $paymentRegister->installments_mode;
 
@@ -261,6 +315,7 @@ class PayAction extends Action
                                                 })
                                                 ->link()
                                                 ->action(function (Set $set, Get $get) use ($paymentRegister) {
+                                                    $this->setPaymentContext($paymentRegister, $get('currency_id'), $get('payment_date'));
                                                     $switchValues = $paymentRegister->computeInstallmentsSwitchValues();
 
                                                     if ($switchValues['installments_switch_amount'] > 0) {
@@ -291,14 +346,29 @@ class PayAction extends Action
                                         ->required()
                                         ->searchable()
                                         ->preload()
-                                        ->required(),
+                                        ->required()
+                                        ->live()
+                                        ->afterStateUpdated(fn (Set $set, Get $get) => $this->refreshAmount($paymentRegister, $set, $get)),
                                 ])
                                 ->columns(2),
                             DatePicker::make('payment_date')
                                 ->native(false)
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.payment-date'))
                                 ->default(now())
-                                ->required(),
+                                ->required()
+                                ->live()
+                                ->afterStateUpdated(function (Set $set, Get $get, ?string $old, Move $record) use ($paymentRegister) {
+                                    if ($get('currency_id') == $record->currency_id) {
+                                        return;
+                                    }
+
+                                    // Only replace the suggested figure, never one the user typed.
+                                    $previous = $this->computeAmountToPay($paymentRegister, $get('currency_id'), $old);
+
+                                    if ($previous !== null && $paymentRegister->currency->compareAmounts((float) $get('amount'), $previous) == 0) {
+                                        $this->refreshAmount($paymentRegister, $set, $get);
+                                    }
+                                }),
                             TextInput::make('communication')
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.communication'))
                                 ->default(function ($record) {
