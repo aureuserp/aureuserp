@@ -11,6 +11,7 @@ return [
         'open'        => 'Open navigation',
         'coming-soon' => 'Coming soon',
         'back-office' => 'Back Office',
+        'logout'      => 'Log out',
     ],
 
     'auth' => [
