@@ -280,6 +280,134 @@ it('marks all payments paid once the invoice is fully paid in installments', fun
     );
 });
 
+it('converts the default amount into the journal currency when paying a foreign-currency invoice', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    $invoice = foreignCurrencyInvoiceRecord();
+    $companyCurrencyId = AccountHelper::company()->currency_id;
+    $foreignJournal = AccountHelper::bankJournal();
+    $foreignJournal->update(['currency_id' => $invoice->currency_id]);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->mountAction(PayAction::class)
+        ->assertActionDataSet(['currency_id' => $companyCurrencyId, 'amount' => 800])
+        ->setActionData(['currency_id' => $invoice->currency_id])
+        ->assertActionDataSet(['amount' => 200])
+        ->setActionData(['currency_id' => $companyCurrencyId])
+        ->assertActionDataSet(['amount' => 800])
+        ->setActionData(['journal_id' => $foreignJournal->id])
+        ->assertActionDataSet(['currency_id' => $invoice->currency_id, 'amount' => 200])
+        ->setActionData(['currency_id' => $companyCurrencyId])
+        ->callMountedAction();
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PAID)
+        ->and((float) $invoice->matchedPayments->first()->amount)->toBe(800.0);
+});
+
+it('converts the default amount at the rate of the chosen payment date without replacing a typed one', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    $invoice = foreignCurrencyInvoiceRecord();
+    AccountHelper::setCurrencyRate($invoice->currency, 0.2, now()->subDays(10)->toDateString());
+    AccountHelper::setCurrencyRate($invoice->currency, 0.25, now()->toDateString());
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->mountAction(PayAction::class)
+        ->assertActionDataSet(['amount' => 800])
+        ->setActionData(['payment_date' => now()->subDays(5)->toDateString()])
+        ->assertActionDataSet(['amount' => 1000])
+        ->setActionData(['amount' => 300])
+        ->setActionData(['payment_date' => now()->toDateString()])
+        ->assertActionDataSet(['amount' => 300]);
+});
+
+it('leaves a foreign-currency invoice partially paid when the company-currency payment is short', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    $invoice = foreignCurrencyInvoiceRecord();
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction(PayAction::class, data: ['amount' => 200]);
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PARTIAL)
+        ->and((float) $invoice->amount_residual)->toBe(150.0)
+        ->and(paymentLineResiduals($invoice))->toBe([200.0, 200.0, 0.0, 0.0]);
+});
+
+it('lets the rest of a foreign-currency invoice be paid after a payment that does not convert evenly', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    $invoice = foreignCurrencyInvoiceRecord(rate: 0.272294);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction(PayAction::class, data: ['amount' => 50]);
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PARTIAL)
+        ->and((float) $invoice->amount_residual)->toBe(186.39)
+        ->and($invoice->paymentTermLines->first()->reconciled)->toBeFalsy();
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction(PayAction::class);
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PAID)
+        ->and((float) $invoice->paymentTermLines()->first()->amount_residual)->toBe(0.0);
+});
+
+it('settles both sides exactly when the converted amount pays a foreign-currency invoice', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    $invoice = foreignCurrencyInvoiceRecord(rate: 0.272294, priceUnit: 57.5);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction(PayAction::class);
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PAID)
+        ->and((float) $invoice->amount_residual)->toBe(0.0)
+        ->and((float) $invoice->matchedPayments->first()->amount)->toBe(422.34)
+        ->and(paymentLineResiduals($invoice)[2])->toBe(0.0);
+});
+
+it('converts a foreign-currency payment before settling a company-currency invoice', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
+
+    AccountHelper::bankJournal();
+
+    $invoice = postedInvoiceRecord();
+
+    $foreign = AccountHelper::otherCurrency();
+    $foreign->update(['active' => true]);
+    $foreign->rates()->delete();
+    AccountHelper::setCurrencyRate($foreign, 4.0);
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction(PayAction::class, data: ['currency_id' => $foreign->id, 'amount' => 200]);
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PARTIAL)
+        ->and((float) $invoice->amount_residual)->toBe(150.0);
+});
+
+function paymentLineResiduals(Invoice $invoice): array
+{
+    return $invoice->matchedPayments->first()->move->lines()->orderByDesc('balance')->get()
+        ->flatMap(fn ($line) => [abs((float) $line->amount_residual), abs((float) $line->amount_residual_currency)])
+        ->all();
+}
+
+function foreignCurrencyInvoiceRecord(float $rate = 0.25, float $priceUnit = 100): Invoice
+{
+    AccountHelper::bankJournal();
+
+    $foreign = AccountHelper::otherCurrency();
+    $foreign->update(['active' => true]);
+    $foreign->rates()->delete();
+    AccountHelper::setCurrencyRate($foreign, $rate);
+
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, overrides: ['currency_id' => $foreign->id]);
+    AccountHelper::productLine($invoice, AccountHelper::account('income'), qty: 2, priceUnit: $priceUnit);
+
+    return Invoice::query()->findOrFail(AccountHelper::post($invoice)->id);
+}
+
 it('creates an invoice with a taxed product line through the create form with strict model writes', function () {
     FilamentHelper::actingAs(['view_any_account_invoice', 'create_account_invoice']);
 
