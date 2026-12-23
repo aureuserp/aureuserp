@@ -14,6 +14,7 @@ use Webkul\Field\Filament\Resources\FieldResource\Schemas\FieldForm;
 use Webkul\Field\Filament\Resources\FieldResource\Tables\FieldsTable;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 use Webkul\Field\Models\Field;
+use Webkul\PluginManager\Package;
 use Webkul\Support\Enums\NavigationGroup;
 
 class FieldResource extends Resource
@@ -21,6 +22,17 @@ class FieldResource extends Resource
     protected static ?string $model = Field::class;
 
     protected static ?int $navigationSort = 5;
+
+    protected static ?array $customizableResources = null;
+
+    protected static ?array $pluginNames = null;
+
+    public static function flushState(): void
+    {
+        static::$customizableResources = null;
+
+        static::$pluginNames = null;
+    }
 
     public static function getModelLabel(): string
     {
@@ -65,9 +77,7 @@ class FieldResource extends Resource
 
     public static function customizableResources(): array
     {
-        static $resources = null;
-
-        return $resources ??= collect(static::adminPanelResources())
+        return static::$customizableResources ??= collect(static::adminPanelResources())
             ->filter(fn ($resource) => static::isCustomizableResource($resource))
             ->values()
             ->all();
@@ -83,17 +93,14 @@ class FieldResource extends Resource
 
     protected static function resourcePluginIsAvailable(string $resource): bool
     {
-        return ! in_array(static::resourcePluginDirectory($resource), static::disabledPluginDirectories(), true);
+        $plugin = static::resourcePluginDirectory($resource);
+
+        return ! in_array($plugin, static::pluginNames(), true) || Package::isPluginInstalled($plugin);
     }
 
-    protected static function disabledPluginDirectories(): array
+    protected static function pluginNames(): array
     {
-        static $directories = null;
-
-        return $directories ??= DB::table('plugins')
-            ->where(fn ($query) => $query->where('is_installed', false)->orWhere('is_active', false))
-            ->pluck('name')
-            ->all();
+        return static::$pluginNames ??= DB::table('plugins')->pluck('name')->all();
     }
 
     public static function resourcePluginDirectory(string $resource): string
