@@ -38,17 +38,21 @@ class ManageTaskStages extends ManageRelatedRecords
     {
         return TaskStageResource::table($table)
             ->filters([])
-            ->groups([])
-            ->headerActions([
-                CreateAction::make()
-                    ->label(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.label'))
-                    ->icon('heroicon-o-plus-circle')
-                    ->successNotification(
-                        Notification::make()
-                            ->success()
-                            ->title(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.notification.title'))
-                            ->body(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.notification.body')),
-                    ),
-            ]);
+            ->groups([]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()
+                ->label(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.label'))
+                ->icon('heroicon-o-plus-circle')
+                ->successNotification(
+                    Notification::make()
+                        ->success()
+                        ->title(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.notification.title'))
+                        ->body(__('projects::filament/resources/project/relation-managers/task-stages.table.header-actions.create.notification.body')),
+                ),
+        ];
     }
 }

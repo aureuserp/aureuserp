@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\ApplyBrandSettings;
+use App\Http\Middleware\SetLocale;
 use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Support\Facades\Route;
 use Webkul\Barcode\Http\Controllers\Logout;
@@ -25,7 +27,7 @@ Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class
     });
 });
 
-Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class, SetUpPanel::class.':admin'])->prefix('admin/barcode')->name('barcode.')->group(function (): void {
+Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class, SetUpPanel::class.':admin', SetLocale::class, ApplyBrandSettings::class])->prefix('admin/barcode')->name('barcode.')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
     Route::post('/logout', Logout::class)->name('logout');
 

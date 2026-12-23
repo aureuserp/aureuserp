@@ -48,17 +48,21 @@ class ManageMilestones extends ManageRelatedRecords
 
     public function table(Table $table): Table
     {
-        return MilestoneResource::table($table)
-            ->headerActions([
-                CreateAction::make()
-                    ->label(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.label'))
-                    ->icon('heroicon-o-plus-circle')
-                    ->successNotification(
-                        Notification::make()
-                            ->success()
-                            ->title(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.notification.title'))
-                            ->body(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.notification.body')),
-                    ),
-            ]);
+        return MilestoneResource::table($table);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()
+                ->label(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.label'))
+                ->icon('heroicon-o-plus-circle')
+                ->successNotification(
+                    Notification::make()
+                        ->success()
+                        ->title(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.notification.title'))
+                        ->body(__('projects::filament/resources/project/pages/manage-milestones.table.header-actions.create.notification.body')),
+                ),
+        ];
     }
 }
