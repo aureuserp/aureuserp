@@ -1,7 +1,9 @@
 <?php
 
+use Webkul\Support\Models\Company;
 use Webkul\Support\Models\Currency;
 use Webkul\Support\Models\CurrencyRate;
+use Webkul\Support\Services\CompanyContext;
 
 require_once __DIR__.'/../../../Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../Helpers/TestBootstrapHelper.php';
@@ -186,4 +188,41 @@ it('deletes a currency rate for authorized users', function () {
         ->assertJsonPath('message', 'Currency rate deleted successfully.');
 
     $this->assertDatabaseMissing('currency_rates', ['id' => $rate->id]);
+});
+
+it('hides and protects currency rates of companies the user cannot access', function () {
+    $user = SecurityHelper::authenticateWithPermissions(['view_support_currency', 'update_support_currency', 'delete_support_currency']);
+
+    $otherCompany = Company::factory()->create();
+
+    $user->allowedCompanies()->sync([$user->default_company_id]);
+    session([CompanyContext::SESSION_KEY => [$user->default_company_id]]);
+    app()->forgetInstance(CompanyContext::class);
+
+    $currency = Currency::factory()->create();
+    $rate = CurrencyRate::factory()->create(['currency_id' => $currency->id, 'company_id' => $otherCompany->id]);
+
+    $this->getJson(currencyRateRoute('index', $currency))->assertOk()->assertJsonMissing(['id' => $rate->id]);
+    $this->getJson(currencyRateRoute('show', $currency, $rate->id))->assertNotFound();
+    $this->patchJson(currencyRateRoute('update', $currency, $rate->id), ['rate' => 8.88])->assertNotFound();
+    $this->deleteJson(currencyRateRoute('destroy', $currency, $rate->id))->assertNotFound();
+
+    expect(CurrencyRate::withoutGlobalScopes()->whereKey($rate->id)->exists())->toBeTrue();
+});
+
+it('resolves the rate of an explicit company outside the active companies', function () {
+    $user = SecurityHelper::authenticateWithPermissions(['view_support_currency']);
+
+    $otherCompany = Company::factory()->create();
+
+    $user->allowedCompanies()->sync([$user->default_company_id, $otherCompany->id]);
+    session([CompanyContext::SESSION_KEY => [$user->default_company_id]]);
+    app()->forgetInstance(CompanyContext::class);
+
+    $currency = Currency::factory()->create();
+    CurrencyRate::factory()->create(['currency_id' => $currency->id, 'company_id' => $otherCompany->id, 'name' => '2020-01-01', 'rate' => 2.5]);
+
+    $rate = $currency->getConversionRate(Currency::factory()->create(), $currency, $otherCompany, '2024-01-01');
+
+    expect((float) $rate)->toBe(2.5);
 });
