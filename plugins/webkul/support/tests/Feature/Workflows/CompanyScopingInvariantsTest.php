@@ -2,6 +2,7 @@
 
 use Webkul\Support\Models\ActivityPlan;
 use Webkul\Support\Models\Calendar;
+use Webkul\Support\Models\CurrencyRate;
 use Webkul\Support\Models\Sequence;
 use Webkul\Support\Models\UtmCampaign;
 
@@ -13,6 +14,7 @@ $plugin = 'support';
 $shared = [
     ActivityPlan::class,
     Calendar::class,
+    CurrencyRate::class,
     Sequence::class,
     UtmCampaign::class,
 ];
