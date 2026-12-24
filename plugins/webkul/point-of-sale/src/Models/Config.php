@@ -26,6 +26,7 @@ use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Inventory\Models\OperationType;
 use Webkul\Inventory\Models\Route;
 use Webkul\Inventory\Models\Warehouse;
+use Webkul\Inventory\Services\CompanyWarehouseProvisioner;
 use Webkul\PointOfSale\Database\Factories\ConfigFactory;
 use Webkul\PointOfSale\Enums\PickingPolicy;
 use Webkul\PointOfSale\Enums\SessionState;
@@ -452,7 +453,10 @@ class Config extends Model implements Sortable
         $this->warehouse_id ??= Warehouse::query()
             ->where(owned_by_company($this->company_id))
             ->orderBy('id')
-            ->value('id');
+            ->value('id')
+            ?? app(CompanyWarehouseProvisioner::class)
+                ->provision(Company::findOrFail($this->company_id ?: current_company_id()))
+                ?->id;
     }
 
     public function computeOperationTypeIds(): void

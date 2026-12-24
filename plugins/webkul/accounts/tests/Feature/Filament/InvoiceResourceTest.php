@@ -66,6 +66,15 @@ it('renders the invoice create page', function () {
     Livewire::test(CreateInvoice::class)->assertOk();
 });
 
+it('warns on the invoice create page when accounting is not set up', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'create_account_invoice']);
+
+    DB::table('accounts_journals')->where('company_id', current_company_id())->delete();
+
+    Livewire::test(CreateInvoice::class)
+        ->assertNotified(__('accounts::filament/resources/accounting-not-set-up.title'));
+});
+
 it('posts a draft invoice through the confirm action', function () {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
