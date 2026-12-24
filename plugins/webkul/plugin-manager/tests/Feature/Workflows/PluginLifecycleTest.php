@@ -6,6 +6,7 @@ use Webkul\Account\Casts\CompanyProperty;
 use Webkul\Crm\Filament\Support\SimilarLeads;
 use Webkul\Crm\Services\ActivityLogRecorder;
 use Webkul\Crm\Services\LeadScoring;
+use Webkul\Field\Filament\Resources\FieldResource;
 use Webkul\Field\Models\Field;
 use Webkul\Inventory\Models\Move;
 use Webkul\PluginManager\Models\Plugin;
@@ -216,4 +217,31 @@ it('keeps the product usage models registered across a flush', function () {
     ProductUsageRegistry::flush();
 
     ProductUsageRegistry::register(...$registeredModels);
+});
+
+it('lists custom field models only from available plugins', function () {
+    $salesAvailable = true;
+
+    Package::resolveInstalledUsing(function (string $plugin) use (&$salesAvailable): bool {
+        return $plugin !== 'sales' || $salesAvailable;
+    });
+
+    Package::flush();
+
+    $salesModels = fn (): array => FieldResource::getCustomizableResourceOptions('sales');
+
+    expect($salesModels())->not->toBeEmpty();
+
+    $salesAvailable = false;
+
+    Package::flush();
+
+    expect($salesModels())->toBeEmpty()
+        ->and(FieldResource::getCustomizableResourceOptions('security'))->not->toBeEmpty();
+
+    $salesAvailable = true;
+
+    Package::flush();
+
+    expect($salesModels())->not->toBeEmpty();
 });

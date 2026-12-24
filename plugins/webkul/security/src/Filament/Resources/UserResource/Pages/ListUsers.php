@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Webkul\Security\Filament\Resources\UserResource;
 use Webkul\Security\Mail\UserInvitationMail;
 use Webkul\Security\Models\Invitation;
@@ -57,6 +58,18 @@ class ListUsers extends ListRecords
                         Notification::make('invitedFailed')
                             ->title(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.default-company-error.title'))
                             ->body(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.default-company-error.body'))
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    try {
+                        UserResource::ensureAssignableRoles(null, array_filter([settings(UserSettings::class)->default_role_id]));
+                    } catch (ValidationException $exception) {
+                        Notification::make('invitedFailed')
+                            ->title(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.error.title'))
+                            ->body(collect($exception->errors())->flatten()->first())
                             ->danger()
                             ->send();
 

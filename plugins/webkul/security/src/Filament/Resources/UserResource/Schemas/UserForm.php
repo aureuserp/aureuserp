@@ -74,10 +74,16 @@ class UserForm
                                             ->multiple()
                                             ->required()
                                             ->preload()
+                                            ->disabled(fn (?User $record): bool => filled($record) && Auth::id() === $record->id)
+                                            ->helperText(fn (?User $record): ?string => filled($record) && Auth::id() === $record->id
+                                                ? __('security::filament/resources/user.form.sections.permissions.fields.roles-self-change-disabled')
+                                                : null)
                                             ->rule(function (?User $record) {
                                                 return function (string $attribute, $value, Closure $fail) use ($record): void {
                                                     try {
                                                         UserResource::ensureAdminRoleConstraints($record, (array) $value);
+
+                                                        UserResource::ensureAssignableRoles($record, (array) $value);
                                                     } catch (ValidationException $exception) {
                                                         $messages = $exception->errors()['roles'] ?? [];
 

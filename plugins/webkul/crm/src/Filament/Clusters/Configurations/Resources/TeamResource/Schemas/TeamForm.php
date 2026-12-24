@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Unique;
+use Illuminate\Validation\ValidationException;
 use Webkul\Crm\Enums\MailAliasContact;
 use Webkul\Crm\Filament\Clusters\Configurations\Resources\TeamResource;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Schemas\OpportunityForm;
@@ -165,6 +166,15 @@ class TeamForm
                 ->options(fn (): array => Role::query()->orderBy('name')->pluck('name', 'id')->all())
                 ->multiple()
                 ->required()
+                ->rule(fn (): Closure => function (string $attribute, $value, Closure $fail): void {
+                    try {
+                        UserResource::ensureAssignableRoles(null, (array) $value);
+                    } catch (ValidationException $exception) {
+                        foreach ($exception->errors()['roles'] ?? [] as $message) {
+                            $fail($message);
+                        }
+                    }
+                })
                 ->searchable()
                 ->columnSpanFull(),
         ];

@@ -13,8 +13,11 @@ return [
 
     'form' => [
         'validation' => [
-            'cannot-remove-last-admin' => 'Não é possível remover a função de administrador do último usuário administrador.',
-            'first-user-must-be-admin' => 'O primeiro usuário do sistema deve receber uma função de administrador.',
+            'cannot-remove-last-admin'     => 'Não é possível remover a função de administrador do último usuário administrador.',
+            'first-user-must-be-admin'     => 'O primeiro usuário do sistema deve receber uma função de administrador.',
+            'cannot-change-own-roles'      => 'Você não pode alterar suas próprias funções.',
+            'only-admin-can-assign-admin'  => 'Somente um administrador pode atribuir a função de administrador.',
+            'role-exceeds-own-permissions' => 'Você não pode atribuir a função :role porque ela concede permissões que você não possui.',
         ],
 
         'sections' => [
@@ -32,6 +35,7 @@ return [
                 'title'  => 'Permissões',
                 'fields' => [
                     'roles'                                    => 'Funções',
+                    'roles-self-change-disabled'               => 'Você não pode alterar suas próprias funções. Peça a outro administrador para atualizá-las.',
                     'permissions'                              => 'Permissões',
                     'resource-permission'                      => 'Permissão de recurso',
                     'resource-permission-self-change-disabled' => 'Você não pode alterar sua própria permissão de recurso. Peça a outro administrador para atualizá-la.',
