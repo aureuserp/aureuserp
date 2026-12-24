@@ -303,6 +303,8 @@ return [
                 ],
             ],
         ],
+
+        'paid-on' => 'Payé le :date',
     ],
 
 ];

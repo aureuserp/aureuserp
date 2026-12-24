@@ -114,7 +114,7 @@
                                 
                                 @if (isset($line['date']))
                                     <div class="text-xs text-gray-500 dark:text-gray-400">
-                                        Paid on {{ $line['date']->format('M D, Y') }}
+                                        {{ __('accounts::filament/resources/invoice.summary.paid-on', ['date' => $line['date']->format('M j, Y')]) }}
                                     </div>
                                 @endif
                             </div>
