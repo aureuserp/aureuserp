@@ -3870,16 +3870,16 @@
         },
         {
             "name": "lara-zeus/spatie-translatable",
-            "version": "2.0.1",
+            "version": "2.2.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lara-zeus/spatie-translatable.git",
-                "reference": "4583205ade3270a9b4c3293cab102f8b2d772523"
+                "reference": "ba2bc583339684bd597d0b941ddb2eddb61d9383"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lara-zeus/spatie-translatable/zipball/4583205ade3270a9b4c3293cab102f8b2d772523",
-                "reference": "4583205ade3270a9b4c3293cab102f8b2d772523",
+                "url": "https://api.github.com/repos/lara-zeus/spatie-translatable/zipball/ba2bc583339684bd597d0b941ddb2eddb61d9383",
+                "reference": "ba2bc583339684bd597d0b941ddb2eddb61d9383",
                 "shasum": ""
             },
             "require": {
@@ -3891,7 +3891,10 @@
             "require-dev": {
                 "larastan/larastan": "^3.4",
                 "laravel/pint": "^1.0",
-                "orchestra/testbench": "^10.2",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "*",
+                "pestphp/pest-plugin-laravel": "*",
+                "pestphp/pest-plugin-livewire": "*",
                 "phpstan/extension-installer": "^1.4",
                 "roave/security-advisories": "dev-latest"
             },
@@ -3924,7 +3927,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-23T17:31:05+00:00"
+            "time": "2026-12-16T07:37:01+00:00"
         },
         {
             "name": "laravel/framework",
