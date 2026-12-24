@@ -339,6 +339,8 @@
                                             @endphp
 
                                             x-data="filamentSchemaComponent({
+                                                key: @js($schemaComponent->getKey()),
+                                                exposedMethods: @js($schemaComponent->getExposedMethodNames()),
                                                 path: @js($schemaComponentStatePath),
                                                 containerPath: @js($itemStatePath),
                                                 isLive: @js($schemaComponent->isLive()),

@@ -54,6 +54,14 @@ it('renders the receipt create page', function () {
     Livewire::test(CreateReceipt::class)->assertOk();
 });
 
+it('gives each move line field its component key so its select can load options', function () {
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'create_inventory_receipt']);
+
+    $html = Livewire::test(CreateReceipt::class)->html();
+
+    expect($html)->toMatch('/filamentSchemaComponent\(\{\s*key: \'[^\']*form\.moves\.[^\']+\.product_id\'/');
+});
+
 it('lists a receipt with its key columns for authorized users', function () {
     FilamentHelper::actingAs(['view_any_inventory_receipt']);
 

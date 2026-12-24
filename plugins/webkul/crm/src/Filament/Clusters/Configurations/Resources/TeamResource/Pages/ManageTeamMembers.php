@@ -141,14 +141,14 @@ class ManageTeamMembers extends ManageRelatedRecords
                                 ->color('gray')
                                 ->limit(20),
                         ])
-                            ->visible(fn (TeamMember $record): bool => filled($record->user?->email)),
+                            ->visible(fn (?TeamMember $record): bool => blank($record) || filled($record->user?->email)),
                         Stack::make([
                             TextColumn::make('user.partner.phone')
                                 ->icon('heroicon-o-phone')
                                 ->color('gray')
                                 ->limit(30),
                         ])
-                            ->visible(fn (TeamMember $record): bool => filled($record->user?->partner?->phone)),
+                            ->visible(fn (?TeamMember $record): bool => blank($record) || filled($record->user?->partner?->phone)),
                         Stack::make([
                             TextColumn::make('lead_limit')
                                 ->icon('heroicon-o-inbox-arrow-down')
@@ -173,7 +173,7 @@ class ManageTeamMembers extends ManageRelatedRecords
                                     'rules'    => 'info',
                                 }),
                         ])
-                            ->visible(fn (TeamMember $record): bool => filled(static::getMemberBadges($record))),
+                            ->visible(fn (?TeamMember $record): bool => blank($record) || filled(static::getMemberBadges($record))),
                     ])->space(1),
                 ])->space(4),
             ])
