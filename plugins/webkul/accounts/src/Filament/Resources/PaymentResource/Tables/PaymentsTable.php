@@ -202,6 +202,7 @@ class PaymentsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
+                    ->hidden(fn (Payment $record): bool => ! $record->isDeletable())
                     ->successNotification(
                         Notification::make()
                             ->success()
@@ -223,6 +224,7 @@ class PaymentsTable
                     ->label(__('accounts::filament/resources/payment.table.toolbar-actions.export.label'))
                     ->icon('heroicon-o-arrow-up-tray')
                     ->exporter(PaymentExporter::class),
-            ]);
+            ])
+            ->checkIfRecordIsSelectableUsing(fn (Payment $record): bool => $record->isDeletable());
     }
 }
