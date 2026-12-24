@@ -62,7 +62,7 @@ class MaintenanceCalendarWidget extends FullCalendarWidget
             'moreLinkClick'    => 'popover',
             'eventDisplay'     => 'block',
             'displayEventTime' => false,
-            'selectable'       => true,
+            'selectable'       => MaintenanceRequestResource::canCreate(),
             'selectMirror'     => true,
             'unselectAuto'     => false,
         ];
@@ -77,6 +77,7 @@ class MaintenanceCalendarWidget extends FullCalendarWidget
                 ->label(__('maintenance::filament/widgets/maintenance-calendar-widget.header-actions.create.label'))
                 ->modalHeading(__('maintenance::filament/widgets/maintenance-calendar-widget.header-actions.create.modal-heading'))
                 ->color('success')
+                ->visible(fn (): bool => MaintenanceRequestResource::canCreate())
                 ->action(fn (array $data) => $this->createMaintenanceRequest($data))
                 ->mountUsing(function (Schema $schema, array $arguments): void {
                     $scheduledAt = $arguments['scheduled_at'] ?? $arguments['start'] ?? null;
@@ -98,6 +99,7 @@ class MaintenanceCalendarWidget extends FullCalendarWidget
             Action::make('edit')
                 ->label(__('maintenance::filament/widgets/maintenance-calendar-widget.modal-actions.edit.label'))
                 ->color('primary')
+                ->visible(fn (): bool => $this->record && MaintenanceRequestResource::canEdit($this->record))
                 ->url(fn (): ?string => $this->record ? MaintenanceRequestResource::getUrl('edit', ['record' => $this->record]) : null),
         ];
     }
@@ -222,7 +224,7 @@ class MaintenanceCalendarWidget extends FullCalendarWidget
         ]);
     }
 
-    public function createMaintenanceRequest(array $data): void
+    protected function createMaintenanceRequest(array $data): void
     {
         $stageId = Stage::query()->orderBy('sort')->value('id');
         $teamId = Team::query()->where('company_id', current_company_id())->value('id');
