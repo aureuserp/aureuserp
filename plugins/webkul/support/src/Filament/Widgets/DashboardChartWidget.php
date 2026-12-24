@@ -11,6 +11,8 @@ abstract class DashboardChartWidget extends ChartWidget
 
     protected static bool $isLazy = false;
 
+    protected ?string $pollingInterval = null;
+
     protected ?string $maxHeight = '300px';
 
     /**

@@ -190,6 +190,7 @@ class UsersTable
             ->modifyQueryUsing(function ($query) {
                 $query->with('roles', 'teams', 'defaultCompany', 'allowedCompanies');
             })
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(fn (User $record) => UserResource::canDeleteUser($record))
             ->emptyStateActions([
                 CreateAction::make()

@@ -259,6 +259,7 @@ class OrdersTable
                             ->body(__('purchases::filament/admin/clusters/orders/resources/order.table.bulk-actions.delete.notification.success.body')),
                     ),
             ])
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== OrderState::DONE,
             )

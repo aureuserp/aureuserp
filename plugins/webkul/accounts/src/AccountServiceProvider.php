@@ -130,6 +130,7 @@ class AccountServiceProvider extends PackageServiceProvider
                 '2026_07_30_120001_create_partners_partner_company_properties_table',
                 '2026_08_03_130000_seed_accounts_sequences',
                 '2026_10_22_100000_add_source_document_to_accounts_account_moves_table',
+                '2026_10_29_100000_add_listing_indexes_to_accounts_account_moves_table',
                 '2026_11_06_100000_add_key_to_accounts_tables',
                 '2026_12_03_100000_backfill_bank_cash_journal_payment_method_lines',
             ])

@@ -338,6 +338,7 @@ class QuotationsTable
                         ),
                 ]),
             ])
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== OrderState::SALE,
             )
