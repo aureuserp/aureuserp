@@ -67,7 +67,7 @@ class CandidatesTable
                                     return new HtmlString($html);
                                 }),
                         ])
-                            ->visible(fn ($record) => filled($record?->categories?->count())),
+                            ->visible(fn ($record): bool => blank($record) || filled($record?->categories?->count())),
                     ])->space(1),
                 ])
                     ->space(4),

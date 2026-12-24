@@ -391,7 +391,7 @@ it('registers the header actions render hook once per panel however often it is 
 
     PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('lateHostAction')]);
 
-    $panelHookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER][''] ?? []))
+    $panelHookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER] ?? []))
         ->call($panel);
 
     try {
