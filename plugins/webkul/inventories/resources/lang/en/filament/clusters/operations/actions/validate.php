@@ -41,6 +41,11 @@ return [
                 'title' => 'Can not move same package content',
                 'body'  => 'You cannot move the same package contents more than once within a single transfer or split the package between two locations.',
             ],
+
+            'insufficient-stock' => [
+                'title' => 'Not enough stock',
+                'body'  => 'You cannot ship :quantity :unit of :product because only :available :unit are on hand in :location. Reduce the quantity or add stock before validating.',
+            ],
         ],
     ],
 ];
