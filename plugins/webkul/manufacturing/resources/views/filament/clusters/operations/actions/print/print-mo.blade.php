@@ -1,8 +1,15 @@
+@php
+    $design = \Webkul\Support\Support\DocumentLayout::settingsFor($record->company_id);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <style type="text/css">
+        @page {
+            size: {{ strtolower($design['paper_format'] ?? 'a4') }};
+        }
+
         html,
         body,
         table,
@@ -13,7 +20,7 @@
         p,
         b,
         strong {
-            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
+            font-family: '{{ $design['font'] ?: 'DejaVu Sans' }}', 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif !important;
         }
 
         body {
@@ -182,6 +189,16 @@
         <table style="width: 100%;">
             <tr>
                 <td style="vertical-align: bottom; padding: 0;">
+                    @php
+                        $logoSrc = ($design['show_logo'] ?? true)
+                            ? \Webkul\Support\Support\DocumentLayout::logo($record->company)
+                            : null;
+                    @endphp
+
+                    @if ($logoSrc)
+                        <img src="{{ $logoSrc }}" alt="{{ $record->company?->name }}" style="max-height: 54px; max-width: 190px; margin-bottom: 6px;">
+                    @endif
+
                     <div class="slip-title">{{ $record->name }}</div>
                 </td>
                 <td style="text-align: right; vertical-align: bottom; padding: 0; width: 200px;">

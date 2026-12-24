@@ -107,6 +107,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand />
+
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.aged-receivable.navigation.title') }}</h1>
         <p>{{ __('accounting::filament/clusters/reporting/pages/aged-receivable.as-of', ['date' => format_date($asOfDate, 'LL')]) }}</p>

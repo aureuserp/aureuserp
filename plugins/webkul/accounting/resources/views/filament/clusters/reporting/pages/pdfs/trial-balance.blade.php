@@ -119,6 +119,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand />
+
     <div class="header">
         <h2>{{ __('accounting::filament/clusters/reporting.pages.trial-balance.navigation.title') }}</h2>
         <p>{{ __('accounting::filament/clusters/reporting/pages/trial-balance.period', ['from' => format_date($data['date_from'], 'LL'), 'to' => format_date($data['date_to'], 'LL')]) }}</p>

@@ -24,7 +24,7 @@ class OrderInvoicePdfController extends Controller
         $move = Move::withoutGlobalScopes()->findOrFail($model->account_move_id);
 
         return $this->downloadPDF(
-            view('accounts::invoice/actions/preview.index', ['record' => $move])->render(),
+            view('accounts::invoice/actions/preview.index', ['record' => $move, 'isPdf' => true])->render(),
             'invoice-'.str_replace('/', '_', (string) ($model->name ?? $model->id)),
         );
     }

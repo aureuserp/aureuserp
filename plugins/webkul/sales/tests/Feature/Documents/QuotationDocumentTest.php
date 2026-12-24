@@ -112,6 +112,6 @@ it('keeps the preview modal light in dark mode', function () {
     $html = renderQuotationDocument(SaleHelper::compute($order));
 
     foreach (['', ' .fi-modal-heading', ' .fi-modal-header', ' .fi-modal-footer', ' .fi-modal-close-btn'] as $part) {
-        expect($html)->toContain(':is(.dark .fi-modal-window:has(.quotation-document)'.$part.')');
+        expect($html)->toContain(':is(.dark .fi-modal-window:has(.agreement)'.$part.')');
     }
 });

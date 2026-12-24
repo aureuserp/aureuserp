@@ -16,6 +16,7 @@ use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Models\Order;
+use Webkul\Support\SupportServiceProvider;
 
 class SendByEmailAction extends Action
 {
@@ -31,7 +32,9 @@ class SendByEmailAction extends Action
         $this
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
             ->beforeFormFilled(function (Order $record, Action $action) {
-                $pdf = Pdf::loadView('sales::sales.quotation', ['record' => $record, 'isPdf' => true])
+                $html = view('sales::sales.quotation', ['record' => $record, 'isPdf' => true])->render();
+
+                $pdf = Pdf::loadHTML(SupportServiceProvider::isRtl() ? prepare_rtl_html($html) : $html)
                     ->setPaper('A4', 'portrait')
                     ->setOption('defaultFont', 'Arial');
 
