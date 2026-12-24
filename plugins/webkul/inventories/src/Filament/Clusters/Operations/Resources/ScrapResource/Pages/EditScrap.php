@@ -52,6 +52,14 @@ class EditScrap extends EditRecord
                             ->warning()
                             ->send();
                     }
+
+                    if ($record->releasedReservations) {
+                        Notification::make()
+                            ->warning()
+                            ->title(__('inventories::filament/clusters/operations/resources/scrap/pages/edit-scrap.header-actions.validate.notification.released.title'))
+                            ->body(__('inventories::filament/clusters/operations/resources/scrap/pages/edit-scrap.header-actions.validate.notification.released.body', $record->releasedReservations))
+                            ->send();
+                    }
                 })
                 ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE),
             DeleteAction::make()

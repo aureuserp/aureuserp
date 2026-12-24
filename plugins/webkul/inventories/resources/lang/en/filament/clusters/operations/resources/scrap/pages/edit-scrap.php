@@ -20,6 +20,11 @@ return [
                     'title' => 'Scrap marked as done',
                     'body'  => 'The scrap has been marked as done successfully.',
                 ],
+
+                'released' => [
+                    'title' => 'Reservation released',
+                    'body'  => ':quantity :uom reserved for :operations was released because it was scrapped.',
+                ],
             ],
         ],
 

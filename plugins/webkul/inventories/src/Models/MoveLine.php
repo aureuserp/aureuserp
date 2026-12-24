@@ -443,11 +443,11 @@ class MoveLine extends Model
         ?Lot $lot = null,
         ?Package $package = null,
         ?Collection $excludedLineIds = null
-    ): void {
+    ): Collection {
         $excludedLineIds = ($excludedLineIds ?? collect())->push($this->id);
 
         if ($this->move->bypassesReservation($location)) {
-            return;
+            return collect();
         }
 
         $candidates = MoveLine::query()
@@ -490,7 +490,7 @@ class MoveLine extends Model
 
         $exhausted = MoveLine::whereIn('id', $exhaustedIds)->get();
 
-        $exhausted->pluck('move')
+        $affectedMoves = $exhausted->pluck('move')
             ->merge($movesToReserve)
             ->unique('id')
             ->each(function (Move $move) {
@@ -502,6 +502,8 @@ class MoveLine extends Model
         $exhausted->each(fn (MoveLine $line) => $line->delete());
 
         InventoryFacade::reserveMoves($movesToReserve->unique('id'));
+
+        return $affectedMoves;
     }
 
     protected function releasePriority(MoveLine $candidate): array

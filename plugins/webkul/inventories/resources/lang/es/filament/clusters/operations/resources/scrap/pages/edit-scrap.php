@@ -20,6 +20,11 @@ return [
                     'title' => 'Merma marcada como realizada',
                     'body'  => 'La merma ha sido marcada como realizada correctamente.',
                 ],
+
+                'released' => [
+                    'title' => 'Reserva liberada',
+                    'body'  => 'Se liberaron :quantity :uom reservadas para :operations porque se desecharon.',
+                ],
             ],
         ],
 
