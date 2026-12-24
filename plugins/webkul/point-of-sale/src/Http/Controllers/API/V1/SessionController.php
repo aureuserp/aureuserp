@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
 use Webkul\PointOfSale\Enums\CashMovementType;
+use Webkul\PointOfSale\Exceptions\PosConfigurationException;
 use Webkul\PointOfSale\Exceptions\SessionHasDraftOrdersException;
 use Webkul\PointOfSale\Exceptions\UnbalancedSessionException;
 use Webkul\PointOfSale\Facades\PointOfSale;
@@ -104,6 +105,10 @@ class SessionController extends Controller
                 'message' => $exception->getMessage(),
                 'code'    => 'unbalanced',
                 'delta'   => $exception->delta,
+            ], $exception->getStatusCode());
+        } catch (PosConfigurationException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
             ], $exception->getStatusCode());
         }
 
