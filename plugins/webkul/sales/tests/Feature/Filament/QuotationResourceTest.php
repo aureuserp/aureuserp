@@ -385,3 +385,38 @@ it('still saves a currency when no price list is chosen', function () {
 
     expect(Order::query()->where('partner_id', $partner->id)->value('currency_id'))->not->toBeNull();
 });
+
+it('keeps the chosen payment term when the customer has none', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
+
+    $partner = SaleHelper::partner();
+    $partner->update(['property_payment_term_id' => null]);
+
+    $paymentTerm = PaymentTerm::query()->value('id');
+
+    Livewire::test(CreateQuotation::class)
+        ->fillForm(['payment_term_id' => $paymentTerm])
+        ->fillForm(['partner_id' => $partner->id])
+        ->assertFormSet(['payment_term_id' => $paymentTerm])
+        ->fillForm([
+            'date_order'    => now(),
+            'validity_date' => now()->addDays(30),
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Order::query()->where('partner_id', $partner->id)->value('payment_term_id'))->toBe($paymentTerm);
+});
+
+it('fills the payment term from the customer when the customer has one', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
+
+    $partner = SaleHelper::partner();
+    $customerTerm = PaymentTerm::query()->orderByDesc('id')->first();
+    $partner->update(['property_payment_term_id' => $customerTerm->id]);
+
+    Livewire::test(CreateQuotation::class)
+        ->fillForm(['payment_term_id' => PaymentTerm::query()->orderBy('id')->value('id')])
+        ->fillForm(['partner_id' => $partner->id])
+        ->assertFormSet(['payment_term_id' => $customerTerm->id]);
+});

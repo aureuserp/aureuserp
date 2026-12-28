@@ -104,7 +104,9 @@ class QuotationForm
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('user_id', $partner?->user?->id);
-                                                $set('payment_term_id', $partner?->propertyPaymentTerm?->id);
+                                                if ($partner?->propertyPaymentTerm) {
+                                                    $set('payment_term_id', $partner->propertyPaymentTerm->id);
+                                                }
 
                                                 static::applyPartnerPriceList($partner, $set, $get);
                                             })
