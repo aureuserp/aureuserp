@@ -1,3 +1,12 @@
+# 🚀 CHANGELOG — v1.8.1
+
+### 🐛 Fixes
+
+* [Security] - Password reset links are now built from `APP_URL` instead of the request host, so a forged `Host` or `X-Forwarded-Host` header cannot redirect the reset link
+* [Security] - Payment Confirm, Reset to Draft, Cancel, Mark as Sent and Reject actions now require the payment update permission
+* [Security] - Plugin install, uninstall and sync actions now require the plugin manager update, delete and create permissions
+* [Security] - Generated invoice PDFs are now stored on the private disk and are no longer reachable through a public URL
+
 # 🚀 CHANGELOG — v1.8.0
 
 ### 🧩 Features
