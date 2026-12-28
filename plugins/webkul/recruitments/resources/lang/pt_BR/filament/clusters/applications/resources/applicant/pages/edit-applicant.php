@@ -69,7 +69,12 @@ return [
             'subject' => 'Sua candidatura: :job_position',
         ],
         'interviewer-assigned' => [
-            'subject' => 'Você foi atribuído ao candidato :applicant.',
+            'subject'      => 'Você foi atribuído ao candidato :applicant.',
+            'notification' => [
+                'title' => 'Não foi possível enviar o e-mail de atribuição',
+                'body'  => 'Os entrevistadores foram salvos, mas o e-mail não pôde ser entregue para: :failures',
+                'item'  => ':interviewer (:reason)',
+            ],
         ],
     ],
 ];

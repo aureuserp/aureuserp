@@ -246,8 +246,6 @@ class ApplicantForm
                                             ->preload()
                                             ->multiple()
                                             ->searchable()
-                                            ->dehydrated(true)
-                                            ->saveRelationshipsUsing(function () {})
                                             ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
                                         Select::make('recruitments_applicant_applicant_categories')
                                             ->multiple()

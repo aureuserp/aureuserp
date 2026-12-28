@@ -69,7 +69,12 @@ return [
             'subject' => 'Your Job Application: :job_position',
         ],
         'interviewer-assigned' => [
-            'subject' => 'You have been assigned to the Applicant :applicant.',
+            'subject'      => 'You have been assigned to the Applicant :applicant.',
+            'notification' => [
+                'title' => 'Unable to Send Assignment Email',
+                'body'  => 'The interviewers were saved, but the email could not be delivered to: :failures',
+                'item'  => ':interviewer (:reason)',
+            ],
         ],
     ],
 ];
