@@ -10,7 +10,8 @@
 
     $documentType = $record->state == \Webkul\Sale\Enums\OrderState::SALE ? 'Order' : 'Quotation';
 
-    $partnerAddress = $record->partner->addresses->firstWhere('id', $record->partner_invoice_id);
+    $partnerAddress = $record->partner->addresses->firstWhere('id', $record->partner_invoice_id)
+        ?? $record->partner->addresses->firstWhere('sub_type', \Webkul\Partner\Enums\AddressType::INVOICE->value);
 
     $party = $partnerAddress
         ? [

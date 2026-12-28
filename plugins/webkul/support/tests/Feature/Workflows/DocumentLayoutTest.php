@@ -3,10 +3,14 @@
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Webkul\Support\Filament\Clusters\Settings\Pages\ManageDocumentLayout;
+use Webkul\Support\Models\Company;
 use Webkul\Support\Settings\CompanyAwareSettingsRepository;
 use Webkul\Support\Support\DocumentLayout;
 
 require_once __DIR__.'/../../Helpers/CompanyHelper.php';
+require_once __DIR__.'/../../Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
 beforeEach(function () {
@@ -97,4 +101,54 @@ it('does not inherit the logo, tagline and footer of the default company for a c
 it('refuses to embed files outside the storage and public roots', function () {
     expect(DocumentLayout::logoFromPath(base_path('composer.json')))->toBeNull()
         ->and(DocumentLayout::logoFromPath('../composer.json'))->toBeNull();
+});
+
+it('does not allow clearing the paper size or the background of the document layout', function () {
+    FilamentHelper::actingAs(['page_support_manage_document_layout']);
+
+    Livewire::test(ManageDocumentLayout::class)
+        ->set('data.paper_format', null)
+        ->set('data.background', null)
+        ->call('save')
+        ->assertHasFormErrors(['paper_format' => 'required', 'background' => 'required']);
+});
+
+it('shows the company logo in the live preview when no document logo is uploaded', function () {
+    $user = FilamentHelper::actingAs(['page_support_manage_document_layout']);
+
+    $company = Company::find($user->default_company_id);
+
+    $company->partner()->update(['avatar' => 'company-logos/preview-logo.png']);
+
+    documentLayoutTestPng('company-logos/preview-logo.png', 40);
+
+    $html = Livewire::test(ManageDocumentLayout::class)
+        ->set('data.logo', [])
+        ->instance()
+        ->buildPreviewHtml();
+
+    expect($html)->toContain('class="doc-logo"')
+        ->and($html)->not->toContain('Your logo');
+});
+
+it('keeps a top margin on every printed page after the first', function () {
+    $html = Blade::render('<x-support::document :company="$company" title="Margins" :is-pdf="true">body</x-support::document>', [
+        'company' => CompanyHelper::company(),
+    ]);
+
+    expect($html)->toMatch('/@page\s*\{[^}]*margin:\s*30px 0;/')
+        ->and($html)->toMatch('/@page :first\s*\{\s*margin-top:\s*0;/');
+});
+
+it('saves the chosen font and uses it in the live preview', function () {
+    $user = FilamentHelper::actingAs(['page_support_manage_document_layout']);
+
+    $component = Livewire::test(ManageDocumentLayout::class)
+        ->set('data.font', 'DejaVu Serif');
+
+    expect($component->instance()->buildPreviewHtml())->toContain("font-family: 'DejaVu Serif'");
+
+    $component->call('save')->assertHasNoFormErrors();
+
+    expect(DocumentLayout::settingsFor($user->default_company_id)['font'])->toBe('DejaVu Serif');
 });

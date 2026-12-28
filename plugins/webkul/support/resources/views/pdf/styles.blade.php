@@ -36,7 +36,11 @@
 <style type="text/css">
     @page {
         size: {{ $paper }};
-        margin: 0;
+        margin: 30px 0;
+    }
+
+    @page :first {
+        margin-top: 0;
     }
 
     .doc-root,

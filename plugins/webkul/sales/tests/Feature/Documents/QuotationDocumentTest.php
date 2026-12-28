@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Webkul\Partner\Enums\AccountType;
+use Webkul\Partner\Enums\AddressType;
+use Webkul\Partner\Models\Partner;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -114,4 +117,22 @@ it('keeps the preview modal light in dark mode', function () {
     foreach (['', ' .fi-modal-heading', ' .fi-modal-header', ' .fi-modal-footer', ' .fi-modal-close-btn'] as $part) {
         expect($html)->toContain(':is(.dark .fi-modal-window:has(.agreement)'.$part.')');
     }
+});
+
+it('prints the invoice address of the customer when the quotation keeps the customer itself as invoice address', function () {
+    $customer = Partner::factory()->create(['street1' => null, 'street2' => null, 'city' => null]);
+
+    Partner::factory()->create([
+        'name'         => $customer->name,
+        'parent_id'    => $customer->id,
+        'account_type' => AccountType::ADDRESS,
+        'sub_type'     => AddressType::INVOICE->value,
+        'street1'      => '88 Invoice Lane',
+        'city'         => 'San Jose',
+    ]);
+
+    $order = SaleHelper::order(['partner_id' => $customer->id, 'partner_invoice_id' => $customer->id]);
+
+    expect(renderQuotationDocument($order))->toContain('88 Invoice Lane')
+        ->and(renderQuotationDocument($order))->toContain('San Jose');
 });

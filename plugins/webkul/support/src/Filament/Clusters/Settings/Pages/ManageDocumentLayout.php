@@ -94,6 +94,8 @@ class ManageDocumentLayout extends SettingsPage
                                                 'custom'    => __('support::filament/clusters/manage-document-layout.backgrounds.custom'),
                                             ])
                                             ->native(false)
+                                            ->selectablePlaceholder(false)
+                                            ->required()
                                             ->live(),
 
                                         FileUpload::make('background_image')
@@ -155,6 +157,23 @@ class ManageDocumentLayout extends SettingsPage
                                                 'A5'     => 'A5',
                                             ])
                                             ->native(false)
+                                            ->selectablePlaceholder(false)
+                                            ->required()
+                                            ->live(),
+
+                                        Select::make('font')
+                                            ->label(__('support::filament/clusters/manage-document-layout.form.fields.font'))
+                                            ->options([
+                                                'DejaVu Sans'      => __('support::filament/clusters/manage-document-layout.fonts.dejavu'),
+                                                'DejaVu Serif'     => 'DejaVu Serif',
+                                                'DejaVu Sans Mono' => 'DejaVu Sans Mono',
+                                                'Helvetica'        => 'Helvetica',
+                                                'Times'            => 'Times',
+                                                'Courier'          => 'Courier',
+                                            ])
+                                            ->native(false)
+                                            ->selectablePlaceholder(false)
+                                            ->required()
                                             ->live(),
                                     ]),
 
@@ -203,11 +222,11 @@ class ManageDocumentLayout extends SettingsPage
         $design = [
             'template'             => $this->data['template'] ?? 'light',
             'background'           => $this->data['background'] ?? 'blank',
-            'background_image'     => is_string($this->data['background_image'] ?? null) ? $this->data['background_image'] : (is_array($this->data['background_image'] ?? null) ? reset($this->data['background_image']) : null),
-            'logo'                 => is_string($this->data['logo'] ?? null) ? $this->data['logo'] : (is_array($this->data['logo'] ?? null) ? reset($this->data['logo']) : null),
+            'background_image'     => is_string($this->data['background_image'] ?? null) ? $this->data['background_image'] : (is_array($this->data['background_image'] ?? null) ? (reset($this->data['background_image']) ?: null) : null),
+            'logo'                 => is_string($this->data['logo'] ?? null) ? $this->data['logo'] : (is_array($this->data['logo'] ?? null) ? (reset($this->data['logo']) ?: null) : null),
             'primary_color'        => $this->data['primary_color'] ?? '#155dfc',
             'secondary_color'      => $this->data['secondary_color'] ?? '#111827',
-            'font'                 => 'DejaVu Sans',
+            'font'                 => $this->data['font'] ?? 'DejaVu Sans',
             'paper_format'         => $this->data['paper_format'] ?? 'A4',
             'show_logo'            => (bool) ($this->data['show_logo'] ?? true),
             'show_company_details' => (bool) ($this->data['show_company_details'] ?? true),
