@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Account\Enums\MoveState;
@@ -10,12 +13,15 @@ use Webkul\Account\Enums\PaymentStatus;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\CancelAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ConfirmAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PayAction;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PreviewAction;
+use Webkul\Account\Filament\Resources\InvoiceResource\Actions\PrintAndSendAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ResetToDraftAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ReverseAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\SetAsCheckedAction;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\CreateInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\EditInvoice;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\ListInvoices;
+use Webkul\Account\Mail\Invoice\Actions\InvoiceEmail;
 use Webkul\Account\Models\Move;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -189,4 +195,49 @@ it('marks all payments paid once the invoice is fully paid in installments', fun
     $invoice->matchedPayments->each(
         fn ($payment) => expect($payment->state)->toBe(PaymentStatus::PAID)
     );
+});
+
+it('stores the print and send invoice pdf on the private disk', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    Mail::fake();
+
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+
+    $invoice = postedInvoiceRecord();
+    $invoice->partner->update(['email' => 'customer@example.com']);
+
+    $component = Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->mountAction(PrintAndSendAction::class);
+
+    $files = (array) $component->get('mountedActions.0.data.files');
+    $path = array_values($files)[0];
+
+    expect(Storage::disk('local')->exists($path))->toBeTrue()
+        ->and(Storage::disk('public')->allFiles())->toBe([])
+        ->and($path)->not->toBe('pdfs/invoice-'.$invoice->created_at->format('d-m-Y').'.pdf');
+
+    $component->callMountedAction()->assertHasNoActionErrors();
+
+    $pdf = Storage::disk('local')->get($path);
+
+    Mail::assertSent(InvoiceEmail::class, fn (InvoiceEmail $mail) => collect($mail->attachments())
+        ->contains(fn (Attachment $attachment) => $attachment->as === basename($path)
+            && $attachment->attachWith(fn () => null, fn ($data) => $data()) === $pdf));
+});
+
+it('downloads the previewed invoice pdf from the private disk', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+
+    FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
+
+    $invoice = postedInvoiceRecord();
+
+    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+        ->callAction([PreviewAction::class, 'print'])
+        ->assertFileDownloaded();
+
+    expect(Storage::disk('local')->allFiles('pdfs'))->toHaveCount(1)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
 });
