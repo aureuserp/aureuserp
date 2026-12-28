@@ -4,13 +4,13 @@ namespace Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources;
 
 use BackedEnum;
 use Webkul\Product\Filament\Resources\AttributeResource;
+use Webkul\Product\Settings\ProductSettings;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources\ProductAttributeResource\Pages\CreateProductAttribute;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources\ProductAttributeResource\Pages\EditProductAttribute;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources\ProductAttributeResource\Pages\ListProductAttributes;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources\ProductAttributeResource\Pages\ViewProductAttribute;
 use Webkul\Purchase\Models\Attribute;
-use Webkul\Purchase\Settings\ProductSettings;
 
 class ProductAttributeResource extends AttributeResource
 {

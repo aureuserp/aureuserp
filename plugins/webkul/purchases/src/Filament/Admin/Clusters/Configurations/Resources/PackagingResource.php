@@ -4,10 +4,10 @@ namespace Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources;
 
 use BackedEnum;
 use Webkul\Product\Filament\Resources\PackagingResource as BasePackagingResource;
+use Webkul\Product\Settings\ProductSettings;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations;
 use Webkul\Purchase\Filament\Admin\Clusters\Configurations\Resources\PackagingResource\Pages\ManagePackagings;
 use Webkul\Purchase\Models\Packaging;
-use Webkul\Purchase\Settings\ProductSettings;
 
 class PackagingResource extends BasePackagingResource
 {

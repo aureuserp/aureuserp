@@ -248,7 +248,7 @@
                             <th>{{ __('purchases::app.documents.product') }}</th>
                             <th>{{ __('purchases::app.documents.quantity') }}</th>
 
-                            @if (settings(\Webkul\Purchase\Settings\ProductSettings::class)->enable_uom)
+                            @if (settings(\Webkul\Product\Settings\ProductSettings::class)->enable_uom)
                                 <th>{{ __('purchases::app.documents.unit') }}</th>
                             @endif
                             
@@ -262,7 +262,7 @@
                             <td>{{ $item->product->name }}</td>
                             <td>{{ number_format($item->qty) }}</td>
 
-                            @if (settings(\Webkul\Purchase\Settings\ProductSettings::class)->enable_uom)
+                            @if (settings(\Webkul\Product\Settings\ProductSettings::class)->enable_uom)
                                 <td>{{ $item->product->uom->name }}</td>
                             @endif
 
