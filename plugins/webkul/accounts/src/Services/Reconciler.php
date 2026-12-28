@@ -25,13 +25,7 @@ class Reconciler
 
         $this->reconcileGroups([$lines]);
 
-        Payment::whereIn('move_id', $lines->pluck('move_id')->unique())
-            ->get()
-            ->each(function (Payment $payment) {
-                $payment->computeReconciliationStatus();
-
-                $payment->save();
-            });
+        $this->refreshPayments($lines->pluck('move_id')->unique());
     }
 
     public function reconcileReversals($moves, $reverseMoves)
@@ -83,7 +77,20 @@ class Reconciler
             $calculator->recompute($creditMove->refresh())->save();
 
             $this->refreshMatchingNumbers($affectedLineIds);
+
+            $this->refreshPayments(collect([$debitMove->id, $creditMove->id]));
         });
+    }
+
+    protected function refreshPayments(Collection $moveIds): void
+    {
+        Payment::whereIn('move_id', $moveIds)
+            ->get()
+            ->each(function (Payment $payment) {
+                $payment->computeReconciliationStatus();
+
+                $payment->save();
+            });
     }
 
     protected function reverseExchangeMove($exchangeMove): void
