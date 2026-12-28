@@ -13,8 +13,11 @@ return [
 
     'form' => [
         'validation' => [
-            'cannot-remove-last-admin'   => 'لا يمكن إزالة دور المسؤول من آخر مستخدم مسؤول.',
-            'first-user-must-be-admin'   => 'يجب تعيين دور المسؤول لأول مستخدم في النظام.',
+            'cannot-remove-last-admin'     => 'لا يمكن إزالة دور المسؤول من آخر مستخدم مسؤول.',
+            'first-user-must-be-admin'     => 'يجب تعيين دور المسؤول لأول مستخدم في النظام.',
+            'cannot-change-own-roles'      => 'لا يمكنك تغيير أدوارك الخاصة.',
+            'only-admin-can-assign-admin'  => 'يمكن للمسؤول فقط تعيين دور المسؤول.',
+            'role-exceeds-own-permissions' => 'لا يمكنك تعيين الدور :role لأنه يمنح صلاحيات لا تملكها.',
         ],
 
         'sections' => [
@@ -32,6 +35,7 @@ return [
                 'title'  => 'الصلاحيات',
                 'fields' => [
                     'roles'                                    => 'الأدوار',
+                    'roles-self-change-disabled'               => 'لا يمكنك تغيير أدوارك الخاصة. اطلب من مسؤول آخر تحديثها.',
                     'permissions'                              => 'الصلاحيات',
                     'resource-permission'                      => 'صلاحية المورد',
                     'resource-permission-self-change-disabled' => 'لا يمكنك تغيير صلاحية المورد الخاصة بك. اطلب من مسؤول آخر تحديثها.',

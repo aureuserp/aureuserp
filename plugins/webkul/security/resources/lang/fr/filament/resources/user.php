@@ -13,8 +13,11 @@ return [
 
     'form' => [
         'validation' => [
-            'cannot-remove-last-admin'   => 'Impossible de retirer le rôle administrateur du dernier utilisateur administrateur.',
-            'first-user-must-be-admin'   => 'Le premier utilisateur du système doit se voir attribuer un rôle administrateur.',
+            'cannot-remove-last-admin'     => 'Impossible de retirer le rôle administrateur du dernier utilisateur administrateur.',
+            'first-user-must-be-admin'     => 'Le premier utilisateur du système doit se voir attribuer un rôle administrateur.',
+            'cannot-change-own-roles'      => 'Vous ne pouvez pas modifier vos propres rôles.',
+            'only-admin-can-assign-admin'  => 'Seul un administrateur peut attribuer le rôle administrateur.',
+            'role-exceeds-own-permissions' => 'Vous ne pouvez pas attribuer le rôle :role car il accorde des autorisations que vous n\'avez pas.',
         ],
 
         'sections' => [
@@ -32,6 +35,7 @@ return [
                 'title'  => 'Autorisations',
                 'fields' => [
                     'roles'                                    => 'Rôles',
+                    'roles-self-change-disabled'               => 'Vous ne pouvez pas modifier vos propres rôles. Demandez à un autre administrateur de les mettre à jour.',
                     'permissions'                              => 'Autorisations',
                     'resource-permission'                      => 'Autorisation de ressource',
                     'resource-permission-self-change-disabled' => 'Vous ne pouvez pas modifier votre propre autorisation de ressource. Demandez à un autre administrateur de la mettre à jour.',

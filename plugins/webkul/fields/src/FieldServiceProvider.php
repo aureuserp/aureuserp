@@ -9,6 +9,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use Webkul\Field\Filament\Forms\Components\ProgressStepper;
+use Webkul\Field\Filament\Resources\FieldResource;
 use Webkul\Field\Models\Field;
 use Webkul\Field\Policies\FieldPolicy;
 use Webkul\PluginManager\Package;
@@ -48,7 +49,11 @@ class FieldServiceProvider extends PackageServiceProvider
             $panel->plugin(FieldsPlugin::make());
         });
 
-        Package::onFlush(static fn () => Field::flushCustomizableCache());
+        Package::onFlush(static function (): void {
+            Field::flushCustomizableCache();
+
+            FieldResource::flushState();
+        });
     }
 
     public function registerCustomCss()
