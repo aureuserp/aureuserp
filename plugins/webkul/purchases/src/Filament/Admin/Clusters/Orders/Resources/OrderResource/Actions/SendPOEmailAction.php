@@ -113,6 +113,6 @@ MD;
                     ->send();
             })
             ->color(fn (Order $record): string => $record->state === OrderState::DRAFT ? 'primary' : 'gray')
-            ->visible(fn (Order $record) => $record->state == OrderState::PURCHASE);
+            ->visible(fn (Order $record) => in_array($record->state, [OrderState::PURCHASE, OrderState::DONE]));
     }
 }

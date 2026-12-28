@@ -3,6 +3,8 @@
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Chatter\Livewire\ChatterPanel;
@@ -12,11 +14,14 @@ use Webkul\Purchase\Enums\OrderInvoiceStatus;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\ConfirmAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CreateBillAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\PrintPOAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\SendPOEmailAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
+use Webkul\Purchase\Mail\VendorPurchaseOrderMail;
 use Webkul\Purchase\Models\Order;
 use Webkul\Support\Enums\ActivityResponsibleType;
 use Webkul\Support\Models\ActivityPlan;
@@ -164,6 +169,48 @@ it('shows the create-bill action once the purchase order is done', function () {
     Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
         ->assertOk()
         ->assertActionVisible(CreateBillAction::class);
+});
+
+it('keeps the print and send actions on a locked purchase order', function (OrderState $state, bool $visible) {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = PurchaseHelper::order([
+        'state'   => $state,
+        'user_id' => $user->id,
+    ]);
+
+    $page = Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])->assertOk();
+
+    foreach ([PrintPOAction::class, SendPOEmailAction::class] as $action) {
+        $visible
+            ? $page->assertActionVisible($action)
+            : $page->assertActionHidden($action);
+    }
+})->with([
+    'draft'    => [OrderState::DRAFT, false],
+    'purchase' => [OrderState::PURCHASE, true],
+    'locked'   => [OrderState::DONE, true],
+    'canceled' => [OrderState::CANCELED, false],
+]);
+
+it('emails a locked purchase order to the vendor without unlocking it', function () {
+    Mail::fake();
+    Storage::fake('public');
+
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = PurchaseHelper::order([
+        'state'   => OrderState::DONE,
+        'user_id' => $user->id,
+    ]);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->callAction(SendPOEmailAction::class)
+        ->assertHasNoActionErrors();
+
+    Mail::assertSent(VendorPurchaseOrderMail::class, $order->partner->email);
+
+    expect($order->refresh()->state)->toBe(OrderState::DONE);
 });
 
 it('requires a vendor to create a purchase order', function () {
