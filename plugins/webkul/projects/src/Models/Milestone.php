@@ -49,6 +49,12 @@ class Milestone extends Model
         static::creating(function ($milestone) {
             $milestone->creator_id ??= Auth::id();
         });
+
+        static::saving(function ($milestone) {
+            if ($milestone->isDirty('is_completed')) {
+                $milestone->completed_at = $milestone->is_completed ? ($milestone->completed_at ?? now()) : null;
+            }
+        });
     }
 
     protected static function newFactory(): MilestoneFactory

@@ -117,6 +117,29 @@ it('updates a milestone for authorized users', function () {
     ]);
 });
 
+it('sets and clears the completion date with the completion flag', function () {
+    actingAsMilestoneApiUser(['create_project_milestone', 'update_project_milestone']);
+
+    $payload = Milestone::factory()->make(['is_completed' => true])->toArray();
+
+    $milestoneId = $this->postJson(milestoneRoute('store'), $payload)
+        ->assertCreated()
+        ->json('data.id');
+
+    $milestone = Milestone::findOrFail($milestoneId);
+
+    expect($milestone->completed_at)->not->toBeNull();
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => false])
+        ->assertOk()
+        ->assertJsonPath('data.completed_at', null);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->completed_at)->not->toBeNull();
+});
+
 it('deletes a milestone for authorized users', function () {
     actingAsMilestoneApiUser(['delete_project_milestone']);
 
