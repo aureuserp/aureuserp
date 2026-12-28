@@ -274,3 +274,25 @@ it('escapes activity plan summaries in the chatter preview', function (): void {
 
     expect($preview->getState()->toHtml())->toContain(e($summary))->not->toContain($summary);
 });
+
+it('escapes activity plan summaries in the edit activity preview', function (): void {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $order = purchaseOrderRecord($user->id);
+    $summary = 'Collect <Badge> & Keys';
+    $plan = strictActivityPlan($order, [$summary]);
+    $activity = $order->addActivity(['summary' => 'Follow up']);
+
+    $panel = Livewire::test(ChatterPanel::class, [
+        'record'        => $order,
+        'resourceClass' => PurchaseOrderResource::class,
+        'activityPlans' => collect([$plan->id => $plan->name]),
+    ])
+        ->mountAction('editActivity', ['id' => $activity->id])
+        ->fillForm(['activity_plan_id' => $plan->id])
+        ->assertSchemaComponentVisible('plan_summary')
+        ->instance();
+
+    $preview = $panel->getSchema($panel->getMountedActionSchemaName())->getFlatComponents()['plan_summary'];
+
+    expect($preview->getState()->toHtml())->toContain(e($summary))->not->toContain($summary);
+});
