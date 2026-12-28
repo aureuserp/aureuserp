@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Spatie\Permission\Models\Role;
 use Webkul\Security\Filament\Resources\UserResource\Pages\CreateUser;
 use Webkul\Security\Filament\Resources\UserResource\Pages\EditUser;
 use Webkul\Security\Filament\Resources\UserResource\Pages\ListUsers;
@@ -18,6 +17,7 @@ use Webkul\Security\Filament\Resources\UserResource\Pages\ViewUsers;
 use Webkul\Security\Filament\Resources\UserResource\Schemas\UserForm;
 use Webkul\Security\Filament\Resources\UserResource\Schemas\UserInfolist;
 use Webkul\Security\Filament\Resources\UserResource\Tables\UsersTable;
+use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
 use Webkul\Security\Settings\UserSettings;
 use Webkul\Support\Enums\NavigationGroup;
@@ -112,6 +112,66 @@ class UserResource extends Resource
             throw ValidationException::withMessages([
                 'roles' => __('security::filament/resources/user.form.validation.cannot-remove-last-admin'),
             ]);
+        }
+    }
+
+    public static function ensureAssignableRoles(?User $record, array $roleIds): void
+    {
+        $editor = Auth::user();
+
+        if (! $editor instanceof User) {
+            return;
+        }
+
+        $roleIds = collect($roleIds)
+            ->map(fn ($roleId): int => (int) $roleId)
+            ->unique();
+
+        $currentRoleIds = collect($record?->roles->modelKeys() ?? [])
+            ->map(fn ($roleId): int => (int) $roleId);
+
+        $addedRoleIds = $roleIds->diff($currentRoleIds);
+
+        if ($record?->is($editor)) {
+            if (
+                $addedRoleIds->isNotEmpty()
+                || $currentRoleIds->diff($roleIds)->isNotEmpty()
+            ) {
+                throw ValidationException::withMessages([
+                    'roles' => __('security::filament/resources/user.form.validation.cannot-change-own-roles'),
+                ]);
+            }
+
+            return;
+        }
+
+        if ($addedRoleIds->isEmpty()) {
+            return;
+        }
+
+        if ($editor->roles->contains(fn (Role $role): bool => $role->isSystemRole())) {
+            return;
+        }
+
+        $editorPermissionIds = $editor->getAllPermissions()->pluck('id')->all();
+
+        $addedRoles = Role::query()
+            ->with('permissions')
+            ->whereKey($addedRoleIds->all())
+            ->get();
+
+        foreach ($addedRoles as $role) {
+            if ($role->isSystemRole()) {
+                throw ValidationException::withMessages([
+                    'roles' => __('security::filament/resources/user.form.validation.only-admin-can-assign-admin'),
+                ]);
+            }
+
+            if (array_diff($role->permissions->modelKeys(), $editorPermissionIds) !== []) {
+                throw ValidationException::withMessages([
+                    'roles' => __('security::filament/resources/user.form.validation.role-exceeds-own-permissions', ['role' => $role->name]),
+                ]);
+            }
         }
     }
 

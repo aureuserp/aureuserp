@@ -3,6 +3,7 @@
 namespace Webkul\Security\Policies;
 
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
 use Webkul\Security\Traits\HasScopedPermissions;
 
@@ -47,7 +48,24 @@ class UserPolicy
             return false;
         }
 
+        if (! $this->canManage($user, $record)) {
+            return false;
+        }
+
         return $this->hasAccess($user, $record, 'creator');
+    }
+
+    protected function canManage(User $user, User $record): bool
+    {
+        if ($record->is($user) || $user->roles->contains(fn (Role $role): bool => $role->isSystemRole())) {
+            return true;
+        }
+
+        if ($record->roles->contains(fn (Role $role): bool => $role->isSystemRole())) {
+            return false;
+        }
+
+        return array_diff($record->getAllPermissions()->modelKeys(), $user->getAllPermissions()->modelKeys()) === [];
     }
 
     /**
@@ -56,6 +74,10 @@ class UserPolicy
     public function delete(User $user, User $record): bool
     {
         if (! $user->can('delete_security_user')) {
+            return false;
+        }
+
+        if (! $this->canManage($user, $record)) {
             return false;
         }
 
@@ -83,6 +105,10 @@ class UserPolicy
             return false;
         }
 
+        if (! $this->canManage($user, $record)) {
+            return false;
+        }
+
         return $this->hasAccess($user, $record, 'creator');
     }
 
@@ -100,6 +126,10 @@ class UserPolicy
     public function restore(User $user, User $record): bool
     {
         if (! $user->can('restore_security_user')) {
+            return false;
+        }
+
+        if (! $this->canManage($user, $record)) {
             return false;
         }
 
