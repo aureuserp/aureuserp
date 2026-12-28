@@ -20,6 +20,7 @@ use Webkul\Account\Filament\Resources\PaymentResource;
 use Webkul\Account\Filament\Resources\RefundResource;
 use Webkul\Account\Models\MoveLine;
 use Webkul\Account\Models\PartialReconcile;
+use Webkul\Account\Models\Payment;
 
 class InvoiceSummary extends Component implements HasActions, HasSchemas
 {
@@ -124,12 +125,14 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
 
     public function getResourceUrl($record): ?string
     {
+        $payment = Payment::find($record['account_payment_id']);
+
         return match ($record['move_type']) {
             MoveType::OUT_INVOICE => InvoiceResource::getUrl('view', ['record' => $record['move_id']]),
             MoveType::IN_INVOICE  => BillResource::getUrl('view', ['record' => $record['move_id']]),
             MoveType::OUT_REFUND  => CreditNoteResource::getUrl('view', ['record' => $record['move_id']]),
             MoveType::IN_REFUND   => RefundResource::getUrl('view', ['record' => $record['move_id']]),
-            MoveType::ENTRY       => PaymentResource::getUrl('view', ['record' => $record['account_payment_id']]),
+            MoveType::ENTRY       => $payment ? PaymentResource::getUrl('view', ['record' => $payment->id]) : null,
         };
     }
 
