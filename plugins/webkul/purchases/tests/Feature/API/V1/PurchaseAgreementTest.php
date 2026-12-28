@@ -2,8 +2,10 @@
 
 use Webkul\Partner\Models\Partner;
 use Webkul\Product\Models\Product;
+use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Enums\RequisitionState;
 use Webkul\Purchase\Enums\RequisitionType;
+use Webkul\Purchase\Models\Order;
 use Webkul\Purchase\Models\Requisition;
 use Webkul\Purchase\Models\RequisitionLine;
 use Webkul\Security\Enums\PermissionType;
@@ -331,6 +333,39 @@ it('rejects closing a non-confirmed purchase agreement', function (RequisitionSt
     'draft agreement'    => [RequisitionState::DRAFT],
     'canceled agreement' => [RequisitionState::CANCELED],
 ]);
+
+it('rejects closing a purchase agreement with an open order', function (OrderState $state) {
+    actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
+
+    $agreement = Requisition::factory()->confirmed()->create();
+
+    Order::factory()->done()->create(['requisition_id' => $agreement->id]);
+    Order::factory()->create(['requisition_id' => $agreement->id, 'state' => $state]);
+
+    $this->postJson(purchaseAgreementRoute('close', $agreement))
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'Purchase agreements can only be closed when all their orders are done or canceled.');
+
+    expect($agreement->refresh()->state)->toBe(RequisitionState::CONFIRMED);
+})->with([
+    'draft order'      => [OrderState::DRAFT],
+    'sent order'       => [OrderState::SENT],
+    'to approve order' => [OrderState::TO_APPROVE],
+    'purchase order'   => [OrderState::PURCHASE],
+]);
+
+it('closes a purchase agreement whose orders are all done or canceled', function () {
+    actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
+
+    $agreement = Requisition::factory()->confirmed()->create();
+
+    Order::factory()->done()->create(['requisition_id' => $agreement->id]);
+    Order::factory()->canceled()->create(['requisition_id' => $agreement->id]);
+
+    $this->postJson(purchaseAgreementRoute('close', $agreement))
+        ->assertOk()
+        ->assertJsonPath('data.state', RequisitionState::CLOSED->value);
+});
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 

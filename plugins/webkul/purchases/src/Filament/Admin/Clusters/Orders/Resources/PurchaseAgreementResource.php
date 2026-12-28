@@ -10,7 +10,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Field\Filament\Traits\HasCustomFields;
 use Webkul\Product\Settings\ProductSettings;
-use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseAgreementResource\Pages\CreatePurchaseAgreement;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseAgreementResource\Pages\EditPurchaseAgreement;
@@ -97,12 +96,7 @@ class PurchaseAgreementResource extends Resource
 
     public static function canBeClosed(Requisition $record): bool
     {
-        return ! $record->orders()
-            ->whereNotIn('state', [
-                OrderState::DONE->value,
-                OrderState::CANCELED->value,
-            ])
-            ->exists();
+        return $record->canBeClosed();
     }
 
     public static function getOrderSettings(): OrderSettings

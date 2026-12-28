@@ -13,6 +13,7 @@ use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
 use Webkul\Partner\Models\Partner;
 use Webkul\Purchase\Database\Factories\RequisitionFactory;
+use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Enums\RequisitionState;
 use Webkul\Purchase\Enums\RequisitionType;
 use Webkul\Security\Models\User;
@@ -99,6 +100,16 @@ class Requisition extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function canBeClosed(): bool
+    {
+        return ! $this->orders()
+            ->whereNotIn('state', [
+                OrderState::DONE,
+                OrderState::CANCELED,
+            ])
+            ->exists();
     }
 
     public function updateName()
