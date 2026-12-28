@@ -2,6 +2,7 @@
 
 use Filament\Http\Middleware\SetUpPanel;
 use Illuminate\Support\Facades\Route;
+use Webkul\Barcode\Http\Controllers\Logout;
 use Webkul\Barcode\Http\Middleware\Authenticate;
 use Webkul\Barcode\Livewire\Adjustments;
 use Webkul\Barcode\Livewire\Auth\Login;
@@ -26,6 +27,7 @@ Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class
 
 Route::middleware(['web', PersistNativeShell::class, RenderHostedNativeUi::class, SetUpPanel::class.':admin'])->prefix('admin/barcode')->name('barcode.')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
+    Route::post('/logout', Logout::class)->name('logout');
 
     Route::middleware([Authenticate::class])->group(function (): void {
         Route::get('/', Dashboard::class)->name('dashboard');
