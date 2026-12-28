@@ -9,6 +9,8 @@ use Webkul\Partner\Models\Partner;
 use Webkul\PointOfSale\Enums\OrderState;
 use Webkul\PointOfSale\Exceptions\PosConfigurationException;
 use Webkul\PointOfSale\Facades\PointOfSale;
+use Webkul\PointOfSale\Models\Order;
+use Webkul\PointOfSale\Services\RefundProcessor;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
@@ -202,4 +204,83 @@ it('invoices a shared draft when the paying till asks for an invoice', function 
         ->and($order->is_invoiced)->toBeTrue()
         ->and($order->state)->toBe(OrderState::INVOICED)
         ->and($order->email)->toBe('guest@example.com');
+});
+
+function soldOrder($test, bool $invoiced): Order
+{
+    $tax = PosHelper::taxWithAccounts(10);
+
+    return PointOfSale::syncOrder(PosHelper::orderPayload(
+        $test->config->refresh(),
+        $test->session,
+        [PosHelper::line($test->product->id, 2, 100.0, ['tax_ids' => [$tax->id]])],
+        [PosHelper::payment($test->cash, 220.0)],
+        ['partner_id' => $test->partner->id, 'is_to_invoice' => $invoiced],
+    ))->refresh();
+}
+
+it('asks the till to invoice a refund only when the refunded order was invoiced', function (bool $invoiced) {
+    $order = soldOrder($this, $invoiced);
+
+    $pending = app(RefundProcessor::class)->pendingRefund($order, [$order->lines->first()->id => 1]);
+
+    expect($pending['to_invoice'])->toBe($invoiced);
+})->with([
+    'invoiced order'     => [true],
+    'not invoiced order' => [false],
+]);
+
+it('links the credit note of a till refund to the invoice of the refunded order', function () {
+    $order = soldOrder($this, invoiced: true);
+
+    $line = $order->lines->first();
+
+    $refund = PointOfSale::syncOrder(PosHelper::orderPayload(
+        $this->config->refresh(),
+        $this->session,
+        [PosHelper::line($this->product->id, -1, 100.0, [
+            'tax_ids'                => $line->taxes->pluck('id')->all(),
+            'refunded_order_line_id' => $line->id,
+        ])],
+        [PosHelper::payment($this->cash, -110.0)],
+        [
+            'partner_id'        => $this->partner->id,
+            'is_to_invoice'     => true,
+            'refunded_order_id' => $order->id,
+        ],
+    ))->refresh();
+
+    expect($refund->accountMove->move_type)->toBe(MoveType::OUT_REFUND)
+        ->and($refund->accountMove->state)->toBe(MoveState::POSTED)
+        ->and($refund->accountMove->reversed_entry_id)->toBe($order->account_move_id)
+        ->and((float) $refund->accountMove->amount_total)->toBe(110.0)
+        ->and((float) $refund->accountMove->amount_residual)->toBe(0.0)
+        ->and($order->accountMove->refresh()->payment_state)->toBe(PaymentState::PAID);
+});
+
+it('issues a linked credit note when an invoiced order is refunded from the back office', function () {
+    $order = soldOrder($this, invoiced: true);
+
+    $refund = PointOfSale::settleRefund(
+        PointOfSale::refundOrder($order, [$order->lines->first()->id => 2]),
+        $this->cash->id,
+    );
+
+    expect($refund->is_invoiced)->toBeTrue()
+        ->and($refund->state)->toBe(OrderState::INVOICED)
+        ->and($refund->accountMove->move_type)->toBe(MoveType::OUT_REFUND)
+        ->and($refund->accountMove->reversed_entry_id)->toBe($order->account_move_id)
+        ->and((float) $refund->accountMove->amount_total)->toBe(220.0);
+});
+
+it('does not issue a credit note when the refunded order was not invoiced', function () {
+    $order = soldOrder($this, invoiced: false);
+
+    $refund = PointOfSale::settleRefund(
+        PointOfSale::refundOrder($order, [$order->lines->first()->id => 1]),
+        $this->cash->id,
+    );
+
+    expect($refund->state)->toBe(OrderState::PAID)
+        ->and($refund->account_move_id)->toBeNull();
 });
