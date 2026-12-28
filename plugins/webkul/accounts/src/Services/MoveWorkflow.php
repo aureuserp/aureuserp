@@ -13,6 +13,7 @@ use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
+use Webkul\Account\Enums\PaymentStatus;
 use Webkul\Account\Enums\PostingError;
 use Webkul\Account\Enums\PostingOperation;
 use Webkul\Account\Events\MoveCancelled;
@@ -133,6 +134,12 @@ class MoveWorkflow
         $move->refresh();
 
         $this->stampLineStates($move, MoveState::DRAFT);
+
+        $payment = $move->originPayment;
+
+        if ($payment?->move_id === $move->id) {
+            $payment->update(['state' => PaymentStatus::DRAFT]);
+        }
 
         MoveDrafted::dispatch($move);
 

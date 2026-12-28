@@ -648,6 +648,23 @@ it('keeps a payment and its entry unchanged when a validator refuses reset to dr
         ->and($invoice->refresh()->payment_state)->toBe(PaymentState::PAID);
 });
 
+it('keeps the payment in draft when its journal entry is reset and deleted', function (): void {
+    $invoice = AccountHelper::pay(postedPostingInvoice());
+    $payment = $invoice->matchedPayments->first();
+
+    expect($payment->state)->toBe(PaymentStatus::PAID);
+
+    $entry = AccountFacade::resetToDraftMove($payment->move);
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::DRAFT)
+        ->and($invoice->refresh()->payment_state)->toBe(PaymentState::NOT_PAID);
+
+    $entry->delete();
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::DRAFT)
+        ->and($payment->move)->toBeNull();
+});
+
 it('resets a payment and its entry to draft together', function () {
     $invoice = AccountHelper::pay(postedPostingInvoice());
 
