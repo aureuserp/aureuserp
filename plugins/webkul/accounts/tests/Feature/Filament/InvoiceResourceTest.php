@@ -197,6 +197,24 @@ it('shows the day of the month in the paid on date of the summary', function () 
         ->assertDontSee($date->format('M D, Y'));
 });
 
+it('translates the month in the paid on date of the summary', function () {
+    FilamentHelper::actingAs(['view_account_invoice', 'view_any_account_invoice']);
+
+    $document = AccountHelper::invoice(MoveType::OUT_INVOICE);
+    AccountHelper::productLine($document, AccountHelper::account('income'), qty: 1, priceUnit: 100);
+    AccountHelper::post($document);
+    AccountHelper::pay($document);
+
+    $record = Invoice::query()->findOrFail($document->id);
+    $date = $record->getReconciledPayments()['lines'][0]['date'];
+
+    app()->setLocale('fr');
+
+    Livewire::test(InvoiceSummary::class, ['record' => $record])
+        ->assertSee('Payé le '.$date->translatedFormat('M j, Y'))
+        ->assertDontSee($date->format('M j, Y'));
+});
+
 it('restricts payment actions in the summary to users who can update the document', function (MoveType $type, string $model, string $component, string $permission, string $account) {
     $editor = FilamentHelper::actingAs(["update_{$permission}"]);
 
