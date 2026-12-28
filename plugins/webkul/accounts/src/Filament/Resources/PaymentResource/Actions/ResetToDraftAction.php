@@ -32,6 +32,7 @@ class ResetToDraftAction extends Action
 
                 $livewire->refreshFormData(['state']);
             })
+            ->authorize('update')
             ->hidden(fn (Payment $record) => $record->state == PaymentStatus::DRAFT);
     }
 }

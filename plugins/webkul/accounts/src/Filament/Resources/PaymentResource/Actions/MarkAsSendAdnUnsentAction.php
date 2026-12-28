@@ -27,6 +27,7 @@ class MarkAsSendAdnUnsentAction extends Action
 
                 $livewire->refreshFormData(['state']);
             })
+            ->authorize('update')
             ->hidden(function (Payment $record) {
                 return $record->state !== PaymentStatus::IN_PROCESS
                     || ($record->paymentMethodLine?->paymentMethod?->code ?? '') !== 'manual';
