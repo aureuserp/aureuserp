@@ -188,6 +188,8 @@ class MoveCompleter
 
     protected function assertStockAvailable(Collection $lines): void
     {
+        $lines->each->refresh();
+
         $consuming = $lines->filter(fn (MoveLine $line) => ! $line->is_inventory
             && $line->product?->is_storable
             && $line->sourceLocation?->type === LocationType::INTERNAL
@@ -196,29 +198,40 @@ class MoveCompleter
         $grouped = $consuming->groupBy(fn (MoveLine $line) => implode('-', [
             $line->product_id,
             $line->source_location_id,
-            $line->lot_id,
             $line->package_id,
         ]));
 
         foreach ($grouped as $group) {
             $line = $group->first();
 
-            $demand = $group->sum('uom_qty');
+            $rounding = $line->product->uom->rounding;
 
-            $onHand = ProductQuantity::findFor(
-                product: $line->product,
-                location: $line->sourceLocation,
-                lot: $line->lot,
-                package: $line->package,
-                strict: true,
-            )->sum('quantity');
+            $onHand = ProductQuantity::query()
+                ->where('product_id', $line->product_id)
+                ->where('location_id', $line->source_location_id)
+                ->where('package_id', $line->package_id)
+                ->whereNull('partner_id')
+                ->get()
+                ->groupBy(fn (ProductQuantity $stock) => (string) $stock->lot_id)
+                ->map(fn (Collection $stocks) => (float) $stocks->sum('quantity'));
 
-            if (float_compare($demand, $onHand, precisionRounding: $line->uom->rounding) > 0) {
+            $demands = $group->groupBy(fn (MoveLine $line) => (string) $line->lot_id)
+                ->map(fn (Collection $lotLines) => (float) $lotLines->sum('uom_qty'));
+
+            $untracked = max($onHand->get('', 0.0), 0.0);
+
+            $shortfall = $demands->map(fn (float $demand, string $lot) => $lot === ''
+                ? $demand
+                : max($demand - $onHand->get($lot, 0.0), 0.0))->sum();
+
+            if (float_compare($shortfall, $untracked, precisionRounding: $rounding) > 0) {
+                $demand = $demands->sum();
+
                 throw new \Exception(__('inventories::filament/clusters/operations/actions/validate.notification.warning.insufficient-stock.body', [
                     'product'   => $line->product->name,
-                    'quantity'  => (float) $demand,
-                    'available' => (float) $onHand,
-                    'unit'      => $line->uom->name,
+                    'quantity'  => $demand,
+                    'available' => $demand - ($shortfall - $untracked),
+                    'unit'      => $line->product->uom->name,
                     'location'  => $line->sourceLocation->full_name,
                 ]));
             }

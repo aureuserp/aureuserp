@@ -1082,3 +1082,18 @@ it('counts the open backorder of a partly validated return as still to be return
         ->and(fn () => Inventory::createReturn($operation, [$move->id => 5]))
         ->toThrow(ReturnNotAllowedException::class, Str::before(__('inventories::system.inventory-manager.return.more-than-returnable'), ':'));
 });
+
+it('does not fill a lot from stock held at the vendor location when more is received than expected', function () {
+    $product = InventoryHelper::lotTrackedProduct();
+
+    $operation = InventoryHelper::receipt($this->warehouse, [[$product, 5]]);
+
+    InventoryHelper::stockUp($product, $operation->sourceLocation, 3, InventoryHelper::lot($product, 'VENDOR-LOT')->id);
+
+    Inventory::confirmTransfer($operation);
+
+    $move = InventoryHelper::pick($operation->refresh()->moves->first(), 7);
+
+    expect($move->lines->pluck('lot_id')->filter()->all())->toBe([])
+        ->and($move->lines->pluck('source_location_id')->unique()->all())->toBe([$operation->source_location_id]);
+});
