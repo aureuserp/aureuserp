@@ -420,3 +420,36 @@ it('fills the payment term from the customer when the customer has one', functio
         ->fillForm(['partner_id' => $partner->id])
         ->assertFormSet(['payment_term_id' => $customerTerm->id]);
 });
+
+it('clears the payment term of the previous customer when the new customer has none', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
+
+    $termCustomer = SaleHelper::partner();
+    $termCustomer->update(['property_payment_term_id' => PaymentTerm::query()->value('id')]);
+
+    $noTermCustomer = Partner::factory()->create(['property_payment_term_id' => null]);
+
+    Livewire::test(CreateQuotation::class)
+        ->fillForm(['partner_id' => $termCustomer->id])
+        ->assertFormSet(['payment_term_id' => $termCustomer->property_payment_term_id])
+        ->fillForm(['partner_id' => $noTermCustomer->id])
+        ->assertFormSet(['payment_term_id' => null]);
+});
+
+it('clears the payment term of a deleted previous customer when the new customer has none', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
+
+    $termCustomer = Partner::factory()->create();
+    $termCustomer->forceFill(['property_payment_term_id' => PaymentTerm::query()->value('id')])->save();
+
+    $noTermCustomer = Partner::factory()->create(['property_payment_term_id' => null]);
+
+    $component = Livewire::test(CreateQuotation::class)
+        ->fillForm(['partner_id' => $termCustomer->id])
+        ->assertFormSet(['payment_term_id' => $termCustomer->property_payment_term_id]);
+
+    $termCustomer->delete();
+
+    $component->fillForm(['partner_id' => $noTermCustomer->id])
+        ->assertFormSet(['payment_term_id' => null]);
+});

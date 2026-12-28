@@ -100,12 +100,17 @@ class QuotationForm
                                             ->required()
                                             ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state, $old) {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('user_id', $partner?->user?->id);
+
+                                                $previousTermId = $old ? Partner::withTrashed()->find($old)?->property_payment_term_id : null;
+
                                                 if ($partner?->propertyPaymentTerm) {
                                                     $set('payment_term_id', $partner->propertyPaymentTerm->id);
+                                                } elseif ($previousTermId && (int) $get('payment_term_id') === (int) $previousTermId) {
+                                                    $set('payment_term_id', null);
                                                 }
 
                                                 static::applyPartnerPriceList($partner, $set, $get);
