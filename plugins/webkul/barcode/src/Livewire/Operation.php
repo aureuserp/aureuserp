@@ -93,7 +93,7 @@ class Operation extends Component
         $barcode = Barcode::normalize($this->barcode);
 
         if ($this->scanResult['message'] === __('barcode::app.scan.not-found')
-            && $moveLine = $this->assignScannedLot($this->operation, $barcode, $this->findLot($barcode))) {
+            && $moveLine = $this->assignScannedLot($this->operation, $barcode)) {
             $this->scanResult = [
                 'matched'  => true,
                 'type'     => 'lot',
@@ -739,13 +739,19 @@ class Operation extends Component
         ];
     }
 
-    private function assignScannedLot(InventoryOperation $operation, string $barcode, ?Lot $lot): ?MoveLine
+    private function assignScannedLot(InventoryOperation $operation, string $barcode): ?MoveLine
     {
         $operationType = $operation->operationType;
 
         if ($operationType?->type !== OperationTypeEnum::INCOMING || ! $this->isActionable($operation)) {
             return null;
         }
+
+        $selectedProductId = $this->selectedMoveLineId
+            ? $operation->moveLines()->whereKey($this->selectedMoveLineId)->value('product_id')
+            : null;
+
+        $lot = $this->findLot($barcode, $selectedProductId);
 
         if ($lot ? ! $operationType->use_existing_lots : ! $operationType->use_create_lots) {
             return null;
@@ -756,7 +762,7 @@ class Operation extends Component
             ->whereNull('lot_id')
             ->whereNull('lot_name')
             ->whereHas('product', fn ($query) => $query->whereIn('tracking', [ProductTracking::LOT, ProductTracking::SERIAL]))
-            ->when($lot, fn ($query) => $query->where('product_id', $lot->product_id))
+            ->when($selectedProductId ?? $lot?->product_id, fn ($query, $productId) => $query->where('product_id', $productId))
             ->when($this->selectedMoveLineId, fn ($query) => $query->orderByRaw('id = ? desc', [$this->selectedMoveLineId]))
             ->first();
 
@@ -873,12 +879,14 @@ class Operation extends Component
             ->first();
     }
 
-    private function findLot(string $barcode): ?Lot
+    private function findLot(string $barcode, ?int $productId = null): ?Lot
     {
         return Lot::query()
             ->with('product')
-            ->whereRaw(db_dialect()->caseInsensitiveEquals('name'), [$barcode])
-            ->orWhereRaw(db_dialect()->caseInsensitiveEquals('reference'), [$barcode])
+            ->where(fn ($query) => $query
+                ->whereRaw(db_dialect()->caseInsensitiveEquals('name'), [$barcode])
+                ->orWhereRaw(db_dialect()->caseInsensitiveEquals('reference'), [$barcode]))
+            ->when($productId, fn ($query) => $query->where('product_id', $productId))
             ->first();
     }
 

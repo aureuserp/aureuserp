@@ -274,3 +274,57 @@ it('does not set a scanned lot on a receipt that is already closed', function ()
 
     expect($receipt->fresh()->moveLines()->first()->lot_id)->toBeNull();
 });
+
+it('does not set a second lot of the scanned product on the line of another product', function () {
+    $first = InventoryHelper::lotTrackedProduct();
+    $second = InventoryHelper::lotTrackedProduct(['barcode' => 'TURM-2-1778']);
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$first, 4],
+        [$second, 6],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'TURM-2-1778')
+        ->call('scan')
+        ->set('barcode', 'TUR-A-1778')
+        ->call('scan')
+        ->set('barcode', 'TURM-2-1778')
+        ->call('scan')
+        ->set('barcode', 'TUR-B-1778')
+        ->call('scan')
+        ->assertSet('scanResult.matched', false);
+
+    $lines = $receipt->fresh()->moveLines;
+
+    expect($lines->firstWhere('product_id', $second->id)->lot_name)->toBe('TUR-A-1778')
+        ->and($lines->firstWhere('product_id', $first->id)->lot_name)->toBeNull();
+});
+
+it('accepts a new lot name that already exists for another product on a receipt', function () {
+    $first = InventoryHelper::lotTrackedProduct();
+    $second = InventoryHelper::lotTrackedProduct(['barcode' => 'TURM-3-1778']);
+    $shared = InventoryHelper::lot($first, 'SHARED-1778');
+
+    $receipt = InventoryHelper::receipt($this->warehouse, [
+        [$second, 6],
+    ]);
+    Inventory::confirmTransfer($receipt);
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $receipt->operationType,
+        'operation'     => $receipt->fresh(),
+    ])->set('barcode', 'TURM-3-1778')
+        ->call('scan')
+        ->set('barcode', 'SHARED-1778')
+        ->call('scan')
+        ->assertSet('scanResult.matched', true);
+
+    $line = $receipt->fresh()->moveLines()->first();
+
+    expect($line->lot_name)->toBe('SHARED-1778')
+        ->and($line->lot_id)->toBeNull();
+});
