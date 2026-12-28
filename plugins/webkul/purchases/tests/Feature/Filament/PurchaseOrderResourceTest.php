@@ -3,17 +3,23 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
+use Webkul\Chatter\Livewire\ChatterPanel;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Purchase\Enums\OrderInvoiceStatus;
 use Webkul\Purchase\Enums\OrderState;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\ConfirmAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CreateBillAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
 use Webkul\Purchase\Models\Order;
+use Webkul\Support\Enums\ActivityResponsibleType;
+use Webkul\Support\Models\ActivityPlan;
+use Webkul\Support\Models\ActivityPlanTemplate;
+use Webkul\Support\Models\ActivityType;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
@@ -219,4 +225,52 @@ it('refuses to open a purchase order owned by another company', function () {
 
     Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
         ->assertNotFound();
+});
+
+function strictActivityPlan(Order $order, array $summaries): ActivityPlan
+{
+    $plan = ActivityPlan::create([
+        'name'       => 'Strict model writes plan',
+        'plugin'     => 'purchases',
+        'is_active'  => true,
+        'company_id' => $order->company_id,
+    ]);
+
+    $activityType = ActivityType::query()->firstOrFail();
+
+    foreach ($summaries as $summary) {
+        ActivityPlanTemplate::create([
+            'plan_id'          => $plan->id,
+            'activity_type_id' => $activityType->id,
+            'summary'          => $summary,
+            'note'             => $summary.' note',
+            'delay_count'      => 0,
+            'delay_unit'       => 'days',
+            'delay_from'       => 'previous_activity',
+            'responsible_type' => ActivityResponsibleType::ON_DEMAND->value,
+        ]);
+    }
+
+    return $plan;
+}
+
+it('escapes activity plan summaries in the chatter preview', function (): void {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $order = purchaseOrderRecord($user->id);
+    $summary = 'Collect <Badge> & Keys';
+    $plan = strictActivityPlan($order, [$summary]);
+
+    $panel = Livewire::test(ChatterPanel::class, [
+        'record'        => $order,
+        'resourceClass' => PurchaseOrderResource::class,
+        'activityPlans' => collect([$plan->id => $plan->name]),
+    ])
+        ->mountAction('activity')
+        ->fillForm(['activity_plan_id' => $plan->id])
+        ->assertSchemaComponentVisible('plan_summary')
+        ->instance();
+
+    $preview = $panel->getSchema($panel->getMountedActionSchemaName())->getFlatComponents()['plan_summary'];
+
+    expect($preview->getState()->toHtml())->toContain(e($summary))->not->toContain($summary);
 });
