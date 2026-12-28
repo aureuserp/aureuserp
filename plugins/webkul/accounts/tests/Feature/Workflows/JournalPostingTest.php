@@ -665,6 +665,20 @@ it('keeps the payment in draft when its journal entry is reset and deleted', fun
         ->and($payment->move)->toBeNull();
 });
 
+it('moves the payment out of draft when its journal entry is confirmed again', function (): void {
+    $invoice = AccountHelper::pay(postedPostingInvoice());
+    $payment = $invoice->matchedPayments->first();
+
+    $entry = AccountFacade::resetToDraftMove($payment->move);
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::DRAFT);
+
+    AccountFacade::confirmMove($entry);
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::IN_PROCESS)
+        ->and($payment->move->state)->toBe(MoveState::POSTED);
+});
+
 it('resets a payment and its entry to draft together', function () {
     $invoice = AccountHelper::pay(postedPostingInvoice());
 

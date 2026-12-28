@@ -84,6 +84,12 @@ class MoveWorkflow
 
         $this->bumpPartnerRanks($move);
 
+        $payment = $move->originPayment;
+
+        if ($payment?->move_id === $move->id && $payment->state === PaymentStatus::DRAFT) {
+            app(PaymentRegistrar::class)->postPayment($payment);
+        }
+
         MoveConfirmed::dispatch($move);
 
         return $move;
