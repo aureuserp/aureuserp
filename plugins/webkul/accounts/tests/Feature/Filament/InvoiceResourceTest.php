@@ -4,6 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
+use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Enums\PaymentState;
@@ -322,3 +323,31 @@ it('creates an invoice with a taxed product line through the create form with st
         ->and((float) $line->quantity)->toBe(2.0)
         ->and($line->taxes->pluck('id')->all())->toBe([$tax->id]);
 });
+
+it('renders the summary when an outstanding credit comes from a journal entry without a payment', function (string $model, string $component) {
+    FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice']);
+
+    $partner = AccountHelper::partner();
+
+    $document = AccountHelper::invoice(MoveType::OUT_INVOICE, $partner);
+    AccountHelper::productLine($document, AccountHelper::account('income'), qty: 1, priceUnit: 40);
+    AccountHelper::post($document);
+
+    $receivable = $document->lines()->whereHas('account', fn ($query) => $query->where('account_type', AccountType::ASSET_RECEIVABLE))->first()->account;
+
+    $entry = AccountHelper::journalEntry();
+    AccountHelper::entryLine($entry, AccountHelper::account('expense'), 25, 0);
+    AccountHelper::entryLine($entry, $receivable, 0, 25)->update(['partner_id' => $partner->id]);
+    AccountHelper::post($entry);
+
+    $record = $model::query()->findOrFail($document->id);
+    $credit = $record->getReconcilablePayments()['lines'][0];
+
+    expect($credit['account_payment_id'])->toBeNull();
+
+    Livewire::test($component, ['record' => $record])
+        ->assertOk()
+        ->assertSee($credit['journal_name']);
+})->with([
+    'accounts invoice' => [Invoice::class, InvoiceSummary::class],
+]);
