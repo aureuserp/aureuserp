@@ -15,7 +15,7 @@ return new class extends Migration
         $invalidIds = DB::table('accounts_journals')
             ->whereNotNull('color')
             ->get(['id', 'color'])
-            ->reject(fn ($journal) => preg_match('/^#[0-9A-Fa-f]{6}$/', $journal->color))
+            ->reject(fn ($journal) => preg_match('/^#(?:(?:[0-9a-f]{3}){1,2}|(?:[0-9a-f]{4}){1,2})$/i', $journal->color))
             ->pluck('id');
 
         foreach ($invalidIds->chunk(500) as $ids) {
