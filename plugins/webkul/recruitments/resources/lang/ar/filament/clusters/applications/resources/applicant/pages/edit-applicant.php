@@ -69,7 +69,12 @@ return [
             'subject' => 'طلب التوظيف الخاص بك: :job_position',
         ],
         'interviewer-assigned' => [
-            'subject' => 'تم تعيينك للمتقدم :applicant.',
+            'subject'      => 'تم تعيينك للمتقدم :applicant.',
+            'notification' => [
+                'title' => 'تعذر إرسال بريد التعيين',
+                'body'  => 'تم حفظ المحاورين، ولكن تعذر تسليم البريد الإلكتروني إلى: :failures',
+                'item'  => ':interviewer (:reason)',
+            ],
         ],
     ],
 ];

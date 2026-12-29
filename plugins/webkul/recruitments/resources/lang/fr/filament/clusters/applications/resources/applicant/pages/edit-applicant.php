@@ -69,7 +69,12 @@ return [
             'subject' => 'Votre candidature : :job_position',
         ],
         'interviewer-assigned' => [
-            'subject' => 'Vous avez été assigné(e) au candidat :applicant.',
+            'subject'      => 'Vous avez été assigné(e) au candidat :applicant.',
+            'notification' => [
+                'title' => 'Impossible d\'envoyer l\'e-mail d\'assignation',
+                'body'  => 'Les intervieweurs ont été enregistrés, mais l\'e-mail n\'a pas pu être remis à : :failures',
+                'item'  => ':interviewer (:reason)',
+            ],
         ],
     ],
 ];

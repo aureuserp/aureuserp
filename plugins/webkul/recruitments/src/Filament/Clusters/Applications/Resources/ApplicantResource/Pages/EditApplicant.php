@@ -2,6 +2,7 @@
 
 namespace Webkul\Recruitment\Filament\Clusters\Applications\Resources\ApplicantResource\Pages;
 
+use Exception;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -24,7 +25,6 @@ use Webkul\Recruitment\Mail\ApplicationConfirmMail;
 use Webkul\Recruitment\Mail\InterviewerAssignedMail;
 use Webkul\Recruitment\Models\Applicant;
 use Webkul\Recruitment\Models\RefuseReason;
-use Webkul\Security\Models\User;
 use Webkul\Support\Services\EmailService;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 
@@ -36,7 +36,7 @@ class EditApplicant extends EditRecord
 
     protected array $notificationData = [];
 
-    protected array $interviewerChanges = [];
+    protected array $previousInterviewerIds = [];
 
     protected function getSavedNotification(): ?Notification
     {
@@ -204,17 +204,18 @@ class EditApplicant extends EditRecord
         ];
     }
 
+    protected function beforeSave(): void
+    {
+        $this->previousInterviewerIds = $this->record->interviewer()->pluck('users.id')->all();
+    }
+
     protected function afterSave(): void
     {
         if (! empty($this->notificationData)) {
             $this->sendApplicationConfirmationNotification();
         }
 
-        if (! empty($this->interviewerChanges)) {
-            $this->record->interviewer()->sync($this->interviewerChanges['new']);
-
-            $this->sendInterviewerAssignmentNotification();
-        }
+        $this->sendInterviewerAssignmentNotification();
     }
 
     protected function sendApplicationConfirmationNotification(): void
@@ -237,27 +238,33 @@ class EditApplicant extends EditRecord
 
     protected function sendInterviewerAssignmentNotification(): void
     {
-        $oldInterviewers = collect($this->interviewerChanges['old']);
-        $newInterviewers = collect($this->interviewerChanges['new']);
+        $addedInterviewers = $this->record->interviewer()
+            ->whereKeyNot([...$this->previousInterviewerIds, Auth::id()])
+            ->get();
 
-        $addedInterviewers = $newInterviewers->diff($oldInterviewers);
+        $failed = [];
 
-        $addedInterviewers = $addedInterviewers->reject(fn ($id) => $id == Auth::id());
-
-        if ($addedInterviewers->isNotEmpty()) {
-            foreach ($addedInterviewers as $interviewerId) {
-                $interviewer = User::find($interviewerId);
-
-                if ($interviewer) {
-                    $data = $this->prepareInterviewerNotificationPayload($interviewer);
-
-                    app(EmailService::class)->send(
-                        mailClass: InterviewerAssignedMail::class,
-                        view: 'recruitments::mails.interviewer-assigned',
-                        payload: $data
-                    );
-                }
+        foreach ($addedInterviewers as $interviewer) {
+            try {
+                app(EmailService::class)->send(
+                    mailClass: InterviewerAssignedMail::class,
+                    view: 'recruitments::mails.interviewer-assigned',
+                    payload: $this->prepareInterviewerNotificationPayload($interviewer)
+                );
+            } catch (Exception $exception) {
+                $failed[] = __('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.mail.interviewer-assigned.notification.item', [
+                    'interviewer' => $interviewer->name,
+                    'reason'      => $exception->getMessage(),
+                ]);
             }
+        }
+
+        if ($failed) {
+            Notification::make()
+                ->danger()
+                ->title(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.mail.interviewer-assigned.notification.title'))
+                ->body(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.mail.interviewer-assigned.notification.body', ['failures' => implode('; ', $failed)]))
+                ->send();
         }
     }
 
@@ -280,7 +287,7 @@ class EditApplicant extends EditRecord
     {
         return [
             'record_name' => $candidateName = $this->record->candidate->name,
-            'record_url'  => $this->getRedirectUrl(),
+            'record_url'  => ApplicantResource::getUrl('view', ['record' => $this->record]),
             'subject'     => __('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.mail.interviewer-assigned.subject', [
                 'applicant' => $candidateName,
             ]),

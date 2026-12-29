@@ -80,8 +80,6 @@ class Applicant extends Model
 
     public array $notificationData = [];
 
-    public array $interviewerChanges = [];
-
     public function getModelTitle(): string
     {
         return __('recruitments::models/applicant.title');
@@ -263,26 +261,6 @@ class Applicant extends Model
                 $this->notificationData = $this->getAttributes();
             } else {
                 $this->last_stage_id = $original['stage_id'];
-            }
-        }
-
-        if ($this->relationLoaded('interviewer')) {
-            $oldInterviewers = collect(
-                $this->interviewer->pluck('id')
-            );
-
-            $newInterviewers = collect(
-                $this->recruitments_applicant_interviewers ?? []
-            );
-
-            if (
-                $oldInterviewers->isNotEmpty()
-                || $newInterviewers->isNotEmpty()
-            ) {
-                $this->interviewerChanges = [
-                    'old' => $oldInterviewers,
-                    'new' => $newInterviewers,
-                ];
             }
         }
     }
