@@ -64,7 +64,6 @@ return [
             'country'                => 'País',
             'tax-type'               => 'Tipo de imposto',
             'tax-scope'              => 'Escopo do imposto',
-            'amount-type'            => 'Tipo de valor',
             'invoice-label'          => 'Rótulo da fatura',
             'tax-exigibility'        => 'Exigibilidade do imposto',
             'price-include-override' => 'Substituição de inclusão no preço',

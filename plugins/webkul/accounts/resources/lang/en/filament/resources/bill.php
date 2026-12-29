@@ -242,7 +242,6 @@ return [
                             'checked'           => 'Checked',
                             'fiscal-position'   => 'Fiscal Position',
                             'cash-rounding'     => 'Cash Rounding Method',
-                            'checked'           => 'Checked',
                         ],
                     ],
                 ],

@@ -52,8 +52,6 @@ return [
             'cap-accrued-time'            => 'حد الوقت المستحق',
             'action-with-unused-accruals' => 'الإجراء مع الاستحقاقات غير المستخدمة',
             'accrual-amount'              => 'مبلغ الاستحقاق',
-            'accrual-frequency'           => 'تكرار الاستحقاق',
-            'start-type'                  => 'نوع البداية',
             'created-at'                  => 'تاريخ الإنشاء',
             'updated-at'                  => 'تاريخ التحديث',
         ],

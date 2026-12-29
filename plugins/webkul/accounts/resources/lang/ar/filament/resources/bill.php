@@ -242,7 +242,6 @@ return [
                             'checked'           => 'تم التحقق',
                             'fiscal-position'   => 'الموقف المالي',
                             'cash-rounding'     => 'طريقة التقريب النقدي',
-                            'checked'           => 'تم التحقق',
                         ],
                     ],
                 ],

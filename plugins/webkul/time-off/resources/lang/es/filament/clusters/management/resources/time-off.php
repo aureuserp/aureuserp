@@ -29,7 +29,6 @@ return [
             'period'            => 'Período',
             'half-day'          => 'Medio día',
             'requested-days'    => 'Solicitado (días/horas)',
-            'description'       => 'Descripción',
             'attachment'        => 'Adjunto',
             'day'               => ':day día',
             'days'              => ':days día(s)',

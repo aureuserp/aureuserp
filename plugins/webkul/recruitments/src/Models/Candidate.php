@@ -123,7 +123,6 @@ class Candidate extends Model
             'department_id' => $this->department_id,
             'company_id'    => $this->company_id,
             'partner_id'    => $this->partner_id,
-            'company_id'    => $this->company_id,
             'work_email'    => $this->email_from,
             'mobile_phone'  => $this->phone,
             'is_active'     => true,

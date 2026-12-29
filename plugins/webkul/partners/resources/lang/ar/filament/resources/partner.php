@@ -95,10 +95,8 @@ return [
             'company-registry' => 'سجل الشركة',
             'responsible'      => 'المسؤول',
             'reference'        => 'المرجع',
-            'parent'           => 'الأصل',
             'creator'          => 'المُنشئ',
             'company'          => 'الشركة',
-            'industry'         => 'الصناعة',
             'industry'         => 'الصناعة',
         ],
 

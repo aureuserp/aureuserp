@@ -11,7 +11,6 @@ return [
                 'title'  => 'Informações gerais',
                 'fields' => [
                     'attendance-name' => 'Nome da presença',
-                    'attendance-name' => 'Nome da presença',
                     'day-of-week'     => 'Dia da semana',
                 ],
             ],

@@ -52,8 +52,6 @@ return [
             'cap-accrued-time'            => 'Cap Accrued Time',
             'action-with-unused-accruals' => 'Action With Unused Accruals',
             'accrual-amount'              => 'Accrual Amount',
-            'accrual-frequency'           => 'Accrual Frequency',
-            'start-type'                  => 'Start Type',
             'created-at'                  => 'Created At',
             'updated-at'                  => 'Updated At',
         ],

@@ -46,7 +46,6 @@ return [
 
     'process-message' => [
         'original-note' => '<br><div><span class="font-bold">Note originale</span> : :body</div>',
-        'original-note' => '<br><div><span class="font-bold">Note originale</span> : :body</div>',
         'feedback'      => '<div><span class="font-bold">Retour</span> : <p>:feedback</p></div>',
     ],
 

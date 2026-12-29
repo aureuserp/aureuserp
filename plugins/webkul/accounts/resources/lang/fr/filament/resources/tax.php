@@ -64,7 +64,6 @@ return [
             'country'                => 'Pays',
             'tax-type'               => 'Type de taxe',
             'tax-scope'              => 'Champ d\'application de la taxe',
-            'amount-type'            => 'Type de montant',
             'invoice-label'          => 'Libellé de la facture',
             'tax-exigibility'        => 'Exigibilité de la taxe',
             'price-include-override' => 'Remplacement du prix inclus',

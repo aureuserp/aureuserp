@@ -29,7 +29,6 @@ return [
             'period'            => 'الفترة',
             'half-day'          => 'نصف يوم',
             'requested-days'    => 'المطلوب (أيام/ساعات)',
-            'description'       => 'الوصف',
             'attachment'        => 'المرفق',
             'day'               => ':day يوم',
             'days'              => ':days يوم/أيام',
