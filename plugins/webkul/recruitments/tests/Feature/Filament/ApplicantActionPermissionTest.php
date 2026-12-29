@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Employee\Models\Employee;
 use Webkul\Partner\Models\Partner;
@@ -14,6 +15,8 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
 beforeEach(function () {
     TestBootstrapHelper::ensurePluginInstalled('recruitments');
+
+    URL::resolveMissingNamedRoutesUsing(fn () => '#');
 });
 
 function permissionTestCandidate(): Candidate
