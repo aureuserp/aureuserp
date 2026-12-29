@@ -7,6 +7,7 @@ use Livewire\Livewire;
 use Webkul\Account\Filament\Resources\InvoiceResource\Pages\ListInvoices;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
+use Webkul\Security\Models\User;
 use Webkul\TableViews\Models\TableView;
 use Webkul\TableViews\Models\TableViewFavorite;
 
@@ -86,4 +87,53 @@ it('edits a saved table view on the invoices list with strict model writes', fun
     expect($view->refresh()->name)->toBe('Strict view after edit')
         ->and((bool) $view->is_public)->toBeTrue()
         ->and((bool) $favorite->is_favorite)->toBeTrue();
+});
+
+function otherUsersTableView(): TableView
+{
+    return TableView::create([
+        'name'            => 'Other user private view',
+        'is_public'       => false,
+        'filters'         => ['tableSearch' => 'original'],
+        'filterable_type' => ListInvoices::class,
+        'user_id'         => User::withoutEvents(fn (): User => User::factory()->create())->id,
+    ]);
+}
+
+it('refuses to edit another user\'s saved table view on the server', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice']);
+
+    $view = otherUsersTableView();
+
+    rescue(fn () => Livewire::test(ListInvoices::class)
+        ->call('mountAction', 'editTableView', ['view_key' => $view->id])
+        ->set('mountedActions.0.data.name', 'Renamed')
+        ->call('callMountedAction'), report: false);
+
+    expect($view->refresh()->name)->toBe('Other user private view');
+});
+
+it('refuses to delete another user\'s saved table view on the server', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice']);
+
+    $view = otherUsersTableView();
+
+    rescue(fn () => Livewire::test(ListInvoices::class)
+        ->call('mountAction', 'deleteTableView', ['view_key' => $view->id])
+        ->call('callMountedAction'), report: false);
+
+    expect(TableView::query()->whereKey($view->id)->exists())->toBeTrue();
+});
+
+it('refuses to replace the filters of another user\'s saved table view on the server', function () {
+    FilamentHelper::actingAs(['view_any_account_invoice']);
+
+    $view = otherUsersTableView();
+
+    rescue(fn () => Livewire::test(ListInvoices::class)
+        ->set('tableSearch', 'changed')
+        ->call('mountAction', 'replaceTableView', ['view_key' => $view->id])
+        ->call('callMountedAction'), report: false);
+
+    expect($view->refresh()->filters)->toBe(['tableSearch' => 'original']);
 });
