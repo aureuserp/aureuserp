@@ -27,7 +27,10 @@ class TimesheetForm
                 Select::make('user_id')
                     ->label(__('timesheets::filament/resources/timesheet.form.employee'))
                     ->required()
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'name', fn (Builder $query): Builder => $query->when(
+                        bouncer()->getAuthorizedUserIds(),
+                        fn (Builder $query, array $userIds): Builder => $query->whereIn('users.id', $userIds),
+                    ))
                     ->searchable()
                     ->preload(),
                 Select::make('project_id')

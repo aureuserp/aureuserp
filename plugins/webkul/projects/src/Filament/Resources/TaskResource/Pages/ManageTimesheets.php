@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Project\Filament\Resources\TaskResource;
 use Webkul\Project\Settings\TimeSettings;
 
@@ -66,7 +67,10 @@ class ManageTimesheets extends ManageRelatedRecords
                 Select::make('user_id')
                     ->label(__('projects::filament/resources/task/pages/manage-timesheets.form.employee'))
                     ->required()
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'name', fn (Builder $query): Builder => $query->when(
+                        bouncer()->getAuthorizedUserIds(),
+                        fn (Builder $query, array $userIds): Builder => $query->whereIn('users.id', $userIds),
+                    ))
                     ->searchable()
                     ->preload(),
                 TextInput::make('name')
@@ -85,6 +89,7 @@ class ManageTimesheets extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->ownership())
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('date')
