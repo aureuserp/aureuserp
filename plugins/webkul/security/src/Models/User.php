@@ -147,7 +147,7 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
         $this->tokens()->delete();
     }
 
-    private function handlePartnerCreation(self $user)
+    private function handlePartnerCreation(self $user): void
     {
         $partnerAttributes = Arr::only($user->toArray(), app(Partner::class)->getFillable());
 
@@ -163,7 +163,7 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
         $user->save();
     }
 
-    private function handlePartnerUpdation(self $user)
+    private function handlePartnerUpdation(self $user): void
     {
         $partnerAttributes = Arr::only($user->toArray(), app(Partner::class)->getFillable());
 
