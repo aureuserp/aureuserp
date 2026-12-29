@@ -89,7 +89,7 @@ trait HasChatter
 
         try {
             $relation = $this->{$name}();
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return null;
         }
 

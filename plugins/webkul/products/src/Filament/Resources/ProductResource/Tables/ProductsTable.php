@@ -82,7 +82,7 @@ class ProductsTable
                         ->action(function (ForceDeleteAction $action, Product $record) {
                             try {
                                 $record->forceDelete();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('products::filament/resources/product.table.actions.force-delete.notification.error.title'))
@@ -159,7 +159,7 @@ class ProductsTable
                         ->action(function (ForceDeleteBulkAction $action, Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('products::filament/resources/product.table.bulk-actions.force-delete.notification.error.title'))

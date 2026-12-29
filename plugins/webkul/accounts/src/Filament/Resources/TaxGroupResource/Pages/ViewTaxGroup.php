@@ -22,7 +22,7 @@ class ViewTaxGroup extends ViewRecord
                 ->action(function (TaxGroup $record) {
                     try {
                         $record->delete();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('accounts::filament/resources/tax-group/pages/view-tax-group.header-actions.delete.notification.error.title'))

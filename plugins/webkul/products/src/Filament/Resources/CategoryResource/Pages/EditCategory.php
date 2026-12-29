@@ -28,7 +28,7 @@ class EditCategory extends EditRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('products::filament/resources/category/pages/edit-category.header-actions.delete.notification.error.title'))

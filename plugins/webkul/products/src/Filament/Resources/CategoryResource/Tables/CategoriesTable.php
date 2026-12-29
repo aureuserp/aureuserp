@@ -90,7 +90,7 @@ class CategoriesTable
                     ->action(function (Category $record, Action $action) {
                         try {
                             $record->delete();
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('products::filament/resources/category.table.actions.delete.notification.error.title'))
@@ -112,7 +112,7 @@ class CategoriesTable
                     ->action(function (Collection $records, Action $action) {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('products::filament/resources/category.table.bulk-actions.delete.notification.error.title'))

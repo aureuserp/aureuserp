@@ -82,7 +82,7 @@ class PackagesTable
                         ->action(function (Package $record) {
                             try {
                                 $record->delete();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('inventories::filament/clusters/products/resources/package.table.actions.delete.notification.error.title'))
@@ -132,7 +132,7 @@ class PackagesTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('inventories::filament/clusters/products/resources/package.table.bulk-actions.delete.notification.error.title'))

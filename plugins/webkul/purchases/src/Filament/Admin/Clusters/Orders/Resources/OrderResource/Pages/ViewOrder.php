@@ -61,7 +61,7 @@ class ViewOrder extends ViewRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('purchases::filament/admin/clusters/orders/resources/order/pages/view-order.header-actions.delete.notification.error.title'))

@@ -163,7 +163,7 @@ class UsersTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('security::filament/resources/user.table.bulk-actions.force-delete.notification.error.title'))

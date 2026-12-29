@@ -34,7 +34,7 @@ class EditTax extends EditRecord
                 ->action(function (Tax $record) {
                     try {
                         $record->delete();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('accounts::filament/resources/tax/pages/edit-tax.header-actions.delete.notification.error.title'))

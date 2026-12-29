@@ -54,7 +54,7 @@ class EditLot extends EditRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('inventories::filament/clusters/products/resources/lot/pages/edit-lot.header-actions.delete.notification.error.title'))

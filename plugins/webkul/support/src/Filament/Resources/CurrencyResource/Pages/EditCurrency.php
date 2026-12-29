@@ -35,7 +35,7 @@ class EditCurrency extends EditRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         $action->failure();
 
                         Notification::make()

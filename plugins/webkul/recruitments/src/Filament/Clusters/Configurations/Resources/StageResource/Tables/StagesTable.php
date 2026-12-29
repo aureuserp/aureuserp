@@ -149,7 +149,7 @@ class StagesTable
                     ->action(function (Stage $record, DeleteAction $action) {
                         try {
                             $record->delete();
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('recruitments::filament/clusters/configurations/resources/stage.table.actions.delete.notification.error.title'))

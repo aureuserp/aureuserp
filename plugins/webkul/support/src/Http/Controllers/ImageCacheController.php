@@ -35,7 +35,7 @@ class ImageCacheController
             $content = Cache::remember('aureus-logo', 10080, function () {
                 return base64_encode($this->getImageFromUrl(self::AUREUS_LOGO));
             });
-        } catch (Exception $e) {
+        } catch (Exception) {
             $content = '';
         }
 

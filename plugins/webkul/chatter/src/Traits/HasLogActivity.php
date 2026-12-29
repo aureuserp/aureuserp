@@ -281,7 +281,7 @@ trait HasLogActivity
                     }
 
                     return $enumInstance->value;
-                } catch (Exception $e) {
+                } catch (Exception) {
                     return $value;
                 }
             }

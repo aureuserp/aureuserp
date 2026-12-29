@@ -30,7 +30,7 @@ class FiltersAction extends Action
                     return method_exists($livewire, 'getActiveFilters')
                         ? (count($livewire->getActiveFilters()) ?: null)
                         : null;
-                } catch (Throwable $e) {
+                } catch (Throwable) {
                     return null;
                 }
             })

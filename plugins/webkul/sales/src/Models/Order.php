@@ -345,7 +345,7 @@ class Order extends Model
 
         try {
             return $resource::getUrl('view', ['record' => $this->getKey()], panel: 'admin');
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return '';
         }
     }

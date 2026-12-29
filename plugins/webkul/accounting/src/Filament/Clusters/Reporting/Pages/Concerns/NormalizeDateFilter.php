@@ -47,7 +47,7 @@ trait NormalizeDateFilter
             } else {
                 try {
                     $convertedDates[] = Carbon::parse($date)->format('Y-m-d');
-                } catch (Exception $e) {
+                } catch (Exception) {
                     $convertedDates[] = $date;
                 }
             }

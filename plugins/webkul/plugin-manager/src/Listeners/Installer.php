@@ -37,7 +37,7 @@ class Installer
                     'name'   => $user?->name,
                 ],
             ]);
-        } catch (Exception $e) {
+        } catch (Exception) {
             /**
              * Skip the error
              */

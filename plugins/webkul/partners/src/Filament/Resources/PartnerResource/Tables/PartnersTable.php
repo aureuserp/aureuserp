@@ -166,7 +166,7 @@ class PartnersTable
                         ->action(function (ForceDeleteAction $action, Partner $record) {
                             try {
                                 $record->forceDelete();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('partners::filament/resources/partner.table.actions.force-delete.notification.error.title'))
@@ -206,7 +206,7 @@ class PartnersTable
                         ->action(function (ForceDeleteBulkAction $action, Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('partners::filament/resources/partner.table.bulk-actions.force-delete.notification.error.title'))
