@@ -26,7 +26,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs([
         'view_any_invoice_product',
@@ -70,7 +70,7 @@ it('reports the underlying failure when variant generation breaks', function () 
 
     Event::listen(
         'eloquent.creating: '.ProductResource::getModel(),
-        fn () => throw new RuntimeException('variant creation blew up'),
+        fn (): never => throw new RuntimeException('variant creation blew up'),
     );
 
     Livewire::test(ManageAttributes::class, ['record' => $product->getRouteKey()])
@@ -89,7 +89,7 @@ it('notifies and reports when variant generation raises an error rather than an 
 
     Event::listen(
         'eloquent.creating: '.ProductResource::getModel(),
-        fn () => throw new Error('variant creation exploded'),
+        fn (): never => throw new Error('variant creation exploded'),
     );
 
     Livewire::test(ManageAttributes::class, ['record' => $product->getRouteKey()])

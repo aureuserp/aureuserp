@@ -50,7 +50,7 @@ class CancelAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
-            ->visible(fn () => ! in_array($this->getRecord()->state, [
+            ->visible(fn (): bool => ! in_array($this->getRecord()->state, [
                 OperationState::DONE,
                 OperationState::CANCELED,
             ]));

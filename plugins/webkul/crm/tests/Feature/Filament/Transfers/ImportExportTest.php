@@ -217,7 +217,7 @@ it('fails a row whose id is unknown, another type or another company', function 
 
     $id = $makeId();
 
-    expect(fn () => transferImportRow(OpportunityImporter::class, ['id' => (string) $id, 'name' => 'Hijacked']))
+    expect(fn (): Lead => transferImportRow(OpportunityImporter::class, ['id' => (string) $id, 'name' => 'Hijacked']))
         ->toThrow(RowImportFailedException::class);
 
     expect(Lead::withoutGlobalScopes()->where('name', 'Hijacked')->exists())->toBeFalse();
@@ -234,7 +234,7 @@ it('fails a row whose id is unknown, another type or another company', function 
 it('fails a row that names an unknown team, salesperson, stage or customer', function (string $column) {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
-    expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Unknown relation', $column => 'Does not exist (test)']))
+    expect(fn (): Lead => transferImportRow(OpportunityImporter::class, ['name' => 'Unknown relation', $column => 'Does not exist (test)']))
         ->toThrow(RowImportFailedException::class);
 })->with(['team', 'user', 'stage', 'partner', 'country', 'priority']);
 
@@ -245,14 +245,14 @@ it('does not accept a team or customer of another company', function () {
 
     $team = Team::factory()->create(['name' => 'Foreign team (test)', 'company_id' => $otherCompany->id]);
 
-    expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Foreign team row', 'team' => $team->name]))
+    expect(fn (): Lead => transferImportRow(OpportunityImporter::class, ['name' => 'Foreign team row', 'team' => $team->name]))
         ->toThrow(RowImportFailedException::class);
 });
 
 it('rejects an invalid email', function () {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
-    expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Bad email', 'email' => 'not-an-email']))
+    expect(fn (): Lead => transferImportRow(OpportunityImporter::class, ['name' => 'Bad email', 'email' => 'not-an-email']))
         ->toThrow(ValidationException::class);
 });
 
@@ -263,9 +263,9 @@ it('checks the create and update permissions of the user who started the import'
 
     $readOnly = CRMHelper::actingAs(CRMHelper::permissionsFor(['opportunity'], ['view_any', 'view']));
 
-    expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Not allowed'], $readOnly))
+    expect(fn (): Lead => transferImportRow(OpportunityImporter::class, ['name' => 'Not allowed'], $readOnly))
         ->toThrow(RowImportFailedException::class)
-        ->and(fn () => transferImportRow(OpportunityImporter::class, ['id' => (string) $opportunity->id, 'name' => 'Not allowed'], $readOnly))
+        ->and(fn (): Lead => transferImportRow(OpportunityImporter::class, ['id' => (string) $opportunity->id, 'name' => 'Not allowed'], $readOnly))
         ->toThrow(RowImportFailedException::class);
 });
 

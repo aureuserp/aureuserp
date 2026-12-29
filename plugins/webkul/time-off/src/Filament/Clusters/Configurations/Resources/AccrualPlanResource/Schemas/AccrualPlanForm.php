@@ -64,7 +64,7 @@ class AccrualPlanForm
                                                 $daysInMonth = Carbon::createFromDate($year, $monthNumber, 1)->daysInMonth;
 
                                                 return collect(range(1, $daysInMonth))
-                                                    ->mapWithKeys(fn ($day) => [$day => $day])
+                                                    ->mapWithKeys(fn ($day): array => [$day => $day])
                                                     ->toArray();
                                             })
 

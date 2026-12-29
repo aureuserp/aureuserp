@@ -17,7 +17,7 @@ class PreviewAction extends Action
 
         $this
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/preview.title'))
-            ->modalFooterActions(fn ($record) => [])
+            ->modalFooterActions(fn ($record): array => [])
             ->modalContent(fn ($record) => view('sales::sales.quotation', ['record' => $record]))
             ->color('gray');
     }

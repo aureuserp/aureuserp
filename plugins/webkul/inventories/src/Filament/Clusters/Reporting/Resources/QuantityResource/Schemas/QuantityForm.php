@@ -99,7 +99,7 @@ class QuantityForm
 
                         return PackageResource::getModel()::create($data)->getKey();
                     })
-                    ->visible(fn (OperationSettings $settings) => $settings->enable_packages),
+                    ->visible(fn (OperationSettings $settings): bool => $settings->enable_packages),
                 TextInput::make('quantity')
                     ->label(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.form.fields.on-hand-qty'))
                     ->numeric()

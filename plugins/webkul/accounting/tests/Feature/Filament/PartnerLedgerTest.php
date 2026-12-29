@@ -23,7 +23,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs(['page_accounting_partner_ledger']);
 

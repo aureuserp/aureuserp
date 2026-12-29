@@ -34,7 +34,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 function draftManufacturingOrder(): Order

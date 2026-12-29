@@ -53,7 +53,7 @@ class SecurityServiceProvider extends PackageServiceProvider
         require_once __DIR__.'/Helpers/helpers.php';
 
         Sanctum::authenticateAccessTokensUsing(
-            fn ($accessToken, bool $isValid) => $isValid && (bool) $accessToken->tokenable?->is_active
+            fn ($accessToken, bool $isValid): bool => $isValid && (bool) $accessToken->tokenable?->is_active
         );
         Event::listen(PasswordReset::class, function (PasswordReset $event): void {
             if ($event->user instanceof User) {

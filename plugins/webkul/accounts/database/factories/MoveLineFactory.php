@@ -89,14 +89,14 @@ class MoveLineFactory extends Factory
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function reconciled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'reconciled'      => true,
             'amount_residual' => 0.0,
         ]);
@@ -104,7 +104,7 @@ class MoveLineFactory extends Factory
 
     public function lineSection(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'display_type' => DisplayType::LINE_SECTION,
             'debit'        => 0.0,
             'credit'       => 0.0,
@@ -114,7 +114,7 @@ class MoveLineFactory extends Factory
 
     public function withProduct(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_id' => Product::factory()->withAccounts(),
             'uom_id'     => UOM::factory(),
             'quantity'   => fake()->numberBetween(1, 10),
@@ -126,7 +126,7 @@ class MoveLineFactory extends Factory
     {
         $subtotal = $quantity * $priceUnit;
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'quantity'         => $quantity,
             'price_unit'       => $priceUnit,
             'price_subtotal'   => $subtotal,

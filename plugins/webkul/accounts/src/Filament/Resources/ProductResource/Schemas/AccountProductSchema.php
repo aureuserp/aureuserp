@@ -115,17 +115,17 @@ class AccountProductSchema
             ->label(__('accounts::filament/resources/category.form.fieldsets.account-properties.label'))
             ->schema([
                 Select::make('property_account_income_id')
-                    ->key(fn (Get $get) => 'property_account_income_id.'.($get('company_id') ?? 'all'))
+                    ->key(fn (Get $get): string => 'property_account_income_id.'.($get('company_id') ?? 'all'))
                     ->label(__('accounts::filament/resources/category.form.fieldsets.account-properties.fields.income-account'))
                     ->hintIcon(
                         'heroicon-m-question-mark-circle',
                         tooltip: __('accounts::filament/resources/category.form.fieldsets.account-properties.fields.income-account-hint-tooltip')
                     )
-                    ->options(fn (Get $get) => static::accountOptions($get('company_id')))
+                    ->options(fn (Get $get): array => static::accountOptions($get('company_id')))
                     ->getOptionLabelUsing(fn ($value, Get $get) => static::accountOptions($get('company_id'))[$value] ?? null)
                     ->preload()
                     ->searchable()
-                    ->default(fn (Get $get, DefaultAccountSettings $settings) => Account::resolveForCompany(
+                    ->default(fn (Get $get, DefaultAccountSettings $settings): ?int => Account::resolveForCompany(
                         $settings->income_account_id,
                         $get('company_id'),
                     ))
@@ -138,17 +138,17 @@ class AccountProductSchema
                     }),
 
                 Select::make('property_account_expense_id')
-                    ->key(fn (Get $get) => 'property_account_expense_id.'.($get('company_id') ?? 'all'))
+                    ->key(fn (Get $get): string => 'property_account_expense_id.'.($get('company_id') ?? 'all'))
                     ->label(__('accounts::filament/resources/category.form.fieldsets.account-properties.fields.expense-account'))
                     ->hintIcon(
                         'heroicon-m-question-mark-circle',
                         tooltip: __('accounts::filament/resources/category.form.fieldsets.account-properties.fields.expense-account-hint-tooltip')
                     )
-                    ->options(fn (Get $get) => static::accountOptions($get('company_id')))
+                    ->options(fn (Get $get): array => static::accountOptions($get('company_id')))
                     ->getOptionLabelUsing(fn ($value, Get $get) => static::accountOptions($get('company_id'))[$value] ?? null)
                     ->preload()
                     ->searchable()
-                    ->default(fn (Get $get, DefaultAccountSettings $settings) => Account::resolveForCompany(
+                    ->default(fn (Get $get, DefaultAccountSettings $settings): ?int => Account::resolveForCompany(
                         $settings->expense_account_id,
                         $get('company_id'),
                     ))

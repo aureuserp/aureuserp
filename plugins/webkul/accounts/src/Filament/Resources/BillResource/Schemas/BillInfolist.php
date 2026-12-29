@@ -68,7 +68,7 @@ class BillInfolist
                                         TextEntry::make('partner.name')
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/bill.infolist.section.general.entries.vendor'))
-                                            ->visible(fn ($record) => $record->partner_id !== null)
+                                            ->visible(fn ($record): bool => $record->partner_id !== null)
                                             ->icon('heroicon-o-user'),
                                         TextEntry::make('reference')
                                             ->placeholder('-')
@@ -80,7 +80,7 @@ class BillInfolist
                                         TextEntry::make('invoice_partner_display_name')
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/bill.infolist.section.general.entries.vendor'))
-                                            ->visible(fn ($record) => $record->partner_id === null)
+                                            ->visible(fn ($record): bool => $record->partner_id === null)
                                             ->icon('heroicon-o-user'),
                                         TextEntry::make('invoice_date')
                                             ->date()
@@ -146,7 +146,7 @@ class BillInfolist
                                         InfolistTableColumn::make('uom')
                                             ->alignCenter()
                                             ->toggleable()
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom)
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom)
                                             ->label(__('accounts::filament/resources/bill.infolist.tabs.invoice-lines.repeater.products.entries.unit')),
                                         InfolistTableColumn::make('price_unit')
                                             ->alignCenter()
@@ -173,7 +173,7 @@ class BillInfolist
                                         TextEntry::make('uom')
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->placeholder('-')
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                                         TextEntry::make('price_unit')
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency->name),
@@ -183,7 +183,7 @@ class BillInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })
@@ -268,7 +268,7 @@ class BillInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })

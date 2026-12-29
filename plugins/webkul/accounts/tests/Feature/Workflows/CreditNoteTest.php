@@ -24,7 +24,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -51,8 +51,8 @@ it('posts a customer credit note and keeps the entry balanced', function () {
     $lines = $creditNote->refresh()->lines;
 
     expect($creditNote->state)->toBe(MoveState::POSTED)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('reverses a posted invoice into a linked reversing entry', function () {
@@ -77,8 +77,8 @@ it('mirrors the original debit and credit on the reversing entry', function () {
 
     $lines = $reversal->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('uses the refund repartition line for a taxed credit note', function () {

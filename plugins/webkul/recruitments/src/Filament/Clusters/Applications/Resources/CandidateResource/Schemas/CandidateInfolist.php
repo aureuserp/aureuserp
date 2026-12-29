@@ -61,7 +61,7 @@ class CandidateInfolist
                                             ->icon('heroicon-o-tag')
                                             ->placeholder('—')
                                             ->state(function (Candidate $record): array {
-                                                return $record->categories->map(fn ($category) => [
+                                                return $record->categories->map(fn ($category): array => [
                                                     'label' => $category->name,
                                                     'color' => $category->color ?? '#808080',
                                                 ])->toArray();

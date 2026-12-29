@@ -30,7 +30,7 @@ class OrderFactory extends Factory
 
     public function paid(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'state'        => OrderState::PAID,
             'confirmed_at' => now(),
         ]);
@@ -38,7 +38,7 @@ class OrderFactory extends Factory
 
     public function done(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'state'        => OrderState::DONE,
             'confirmed_at' => now(),
         ]);
@@ -46,17 +46,17 @@ class OrderFactory extends Factory
 
     public function canceled(): static
     {
-        return $this->state(fn () => ['state' => OrderState::CANCELED]);
+        return $this->state(fn (): array => ['state' => OrderState::CANCELED]);
     }
 
     public function toInvoice(): static
     {
-        return $this->state(fn () => ['is_to_invoice' => true]);
+        return $this->state(fn (): array => ['is_to_invoice' => true]);
     }
 
     public function refundOf(Order|int $order): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'refunded_order_id' => $order instanceof Order ? $order->id : $order,
         ]);
     }

@@ -36,7 +36,7 @@ class WorkCenterProductivityLogFactory extends Factory
 
     public function productive(float $duration): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'loss_type'   => 'productive',
             'started_at'  => now()->subMinutes($duration),
             'finished_at' => now(),
@@ -47,7 +47,7 @@ class WorkCenterProductivityLogFactory extends Factory
 
     public function performance(float $duration): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'loss_type'   => 'performance',
             'started_at'  => now()->subMinutes($duration),
             'finished_at' => now(),

@@ -55,7 +55,7 @@ class MoveLineFactory extends Factory
 
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'     => MoveState::DONE,
             'is_picked' => true,
         ]);
@@ -63,7 +63,7 @@ class MoveLineFactory extends Factory
 
     public function withLot(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'lot_id'   => Lot::factory(),
             'lot_name' => fake()->words(2, true),
         ]);
@@ -71,14 +71,14 @@ class MoveLineFactory extends Factory
 
     public function withPackage(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'package_id' => Package::factory(),
         ]);
     }
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }

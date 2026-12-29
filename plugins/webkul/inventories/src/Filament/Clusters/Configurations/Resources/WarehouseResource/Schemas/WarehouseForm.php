@@ -54,7 +54,7 @@ class WarehouseForm
                                             ->label(__('inventories::filament/clusters/configurations/resources/warehouse.form.sections.general.fields.company'))
                                             ->relationship('company', 'name')
                                             ->required()
-                                            ->disabled(fn () => current_company_id())
+                                            ->disabled(fn (): ?int => current_company_id())
                                             ->default(current_company_id())
                                             ->helperText(fn (?Warehouse $record): ?string => $record || WarehouseResource::getWarehouseSettings()->enable_locations
                                                 ? null

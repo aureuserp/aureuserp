@@ -240,7 +240,7 @@ return new class extends Migration
 
     protected function backfillUnique(Builder $candidates, string $table, string $seedKey): void
     {
-        $scopeOf = fn ($row) => $row->company_id.'|'.($row->warehouse_id ?? '');
+        $scopeOf = fn ($row): string => $row->company_id.'|'.($row->warehouse_id ?? '');
 
         $taken = DB::table($table)
             ->where('key', $seedKey)
@@ -254,7 +254,7 @@ return new class extends Migration
             ->get()
             ->reject(fn ($row) => $taken->contains($scopeOf($row)))
             ->groupBy($scopeOf)
-            ->filter(fn ($rows) => $rows->count() === 1)
+            ->filter(fn ($rows): bool => $rows->count() === 1)
             ->map(fn ($rows) => $rows->first()->id)
             ->values();
 

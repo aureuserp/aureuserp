@@ -36,7 +36,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     SaleHelper::actingAsAdmin();
 
@@ -108,8 +108,8 @@ it('reflects an increased ordered quantity on the delivery', function () {
 
     $totalMoveQty = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED)
-        ->sum(fn ($move) => (float) $move->product_uom_qty);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED)
+        ->sum(fn ($move): float => (float) $move->product_uom_qty);
 
     expect((float) $totalMoveQty)->toBe(15.0);
 });
@@ -170,8 +170,8 @@ it('reflects a decreased ordered quantity on the open delivery', function () {
 
     $activeQty = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED)
-        ->sum(fn ($move) => (float) $move->product_uom_qty);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED)
+        ->sum(fn ($move): float => (float) $move->product_uom_qty);
 
     expect((float) $activeQty)->toBe(6.0);
 });
@@ -185,8 +185,8 @@ it('cancels the delivery move when the ordered quantity is decreased to zero', f
 
     $activeQty = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED)
-        ->sum(fn ($move) => (float) $move->product_uom_qty);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED)
+        ->sum(fn ($move): float => (float) $move->product_uom_qty);
 
     expect((float) $activeQty)->toBe(0.0);
 });
@@ -202,11 +202,11 @@ it('creates a fresh delivery for the extra quantity after the first delivery is 
 
     $order->refresh()->load('operations.moves');
 
-    $open = $order->operations->filter(fn ($op) => $op->state !== OperationState::DONE);
+    $open = $order->operations->filter(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($order->operations)->toHaveCount(2)
         ->and($open)->toHaveCount(1)
-        ->and((float) $open->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
+        ->and((float) $open->first()->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
 it('adds a move for a new order line appended to a confirmed sale order', function () {
@@ -234,10 +234,10 @@ it('backorders the undelivered remainder and marks delivery partial', function (
     expect((float) $order->lines->first()->qty_delivered)->toBe(6.0)
         ->and($order->delivery_status)->toBe(OrderDeliveryStatus::PARTIAL);
 
-    $backorder = $order->operations->first(fn ($op) => $op->state !== OperationState::DONE);
+    $backorder = $order->operations->first(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($backorder)->not->toBeNull()
-        ->and((float) $backorder->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(4.0);
+        ->and((float) $backorder->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(4.0);
 });
 
 it('keeps the delivered quantity when a customer return is physical only', function () {
@@ -298,7 +298,7 @@ it('creates a second delivery and cancels the first when re-confirmed after canc
 
     $order->refresh()->load('operations');
 
-    $active = $order->operations->filter(fn ($op) => $op->state !== OperationState::CANCELED);
+    $active = $order->operations->filter(fn ($op): bool => $op->state !== OperationState::CANCELED);
 
     expect($order->operations->count())->toBeGreaterThanOrEqual(2)
         ->and($active)->toHaveCount(1);

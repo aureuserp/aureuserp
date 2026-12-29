@@ -77,7 +77,7 @@ class TopPurchasedProductsWidget extends BaseWidget
                 ->alignEnd(),
             Tables\Columns\TextColumn::make('total_value')
                 ->label(__('purchases::filament/admin/widgets/purchase-dashboard.top-products.columns.value'))
-                ->formatStateUsing(fn ($state) => money($state ?? 0, $this->dashboardCurrency()))
+                ->formatStateUsing(fn ($state): string => money($state ?? 0, $this->dashboardCurrency()))
                 ->alignEnd(),
         ];
     }

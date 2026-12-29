@@ -92,7 +92,7 @@ class PaymentRegistrar
             $batches = collect($batches)
                 ->flatMap(fn ($batch) => collect($batch['lines'])
                     ->filter(fn ($line) => $linesToPay->contains($line))
-                    ->map(fn ($line) => array_merge($batch, [
+                    ->map(fn ($line): array => array_merge($batch, [
                         'payment_values' => array_merge($batch['payment_values'], [
                             'payment_type' => $line->balance > 0 ? PaymentType::RECEIVE : PaymentType::SEND,
                         ]),
@@ -101,7 +101,7 @@ class PaymentRegistrar
                 ->all();
         }
 
-        return array_map(fn ($batch) => [
+        return array_map(fn ($batch): array => [
             'create_vals'  => $this->buildPaymentAttributesForBatch($register, $batch),
             'to_reconcile' => $batch['lines'],
             'batch'        => $batch,
@@ -193,7 +193,7 @@ class PaymentRegistrar
             'write_off_line_vals'    => [],
         ];
 
-        return array_filter($attributes + ['partner_bank_id' => $partnerBankId], fn ($value) => $value !== null);
+        return array_filter($attributes + ['partner_bank_id' => $partnerBankId], fn ($value): bool => $value !== null);
     }
 
     public function createPayments(PaymentRegister $register, array &$jobs, bool $editMode = false): void
@@ -267,9 +267,9 @@ class PaymentRegistrar
 
         $merged = $liquidityLines->merge($counterpartLines);
 
-        $debitLines = $merged->filter(fn ($line) => $line->debit > 0);
+        $debitLines = $merged->filter(fn ($line): bool => $line->debit > 0);
 
-        $creditLines = $merged->filter(fn ($line) => $line->credit > 0);
+        $creditLines = $merged->filter(fn ($line): bool => $line->credit > 0);
 
         if ($debitLines->isEmpty() || $creditLines->isEmpty()) {
             return;
@@ -346,7 +346,7 @@ class PaymentRegistrar
             $payment = $job['payment']->refresh();
 
             $openLines = $payment->move->lines->filter(
-                fn ($line) => $line->parent_state == MoveState::POSTED
+                fn ($line): bool => $line->parent_state == MoveState::POSTED
                     && in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE])
                     && ! $line->reconciled
             );
@@ -354,7 +354,7 @@ class PaymentRegistrar
             foreach ($openLines->pluck('account_id')->unique() as $accountId) {
                 $reconciler->reconcile(
                     $openLines->merge($job['to_reconcile'])->filter(
-                        fn ($line) => $line->account_id == $accountId
+                        fn ($line): bool => $line->account_id == $accountId
                             && ! $line->reconciled
                             && $line->parent_state == MoveState::POSTED
                     )

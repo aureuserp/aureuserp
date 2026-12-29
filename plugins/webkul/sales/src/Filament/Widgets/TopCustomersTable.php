@@ -76,7 +76,7 @@ class TopCustomersTable extends TableWidget
                 ->alignEnd(),
             Tables\Columns\TextColumn::make('revenue')
                 ->label(__('sales::filament/widgets/sales-dashboard.top-customers.columns.revenue'))
-                ->formatStateUsing(fn ($state) => money($state ?? 0, current_company()?->currency?->name))
+                ->formatStateUsing(fn ($state): string => money($state ?? 0, current_company()?->currency?->name))
                 ->alignEnd(),
         ];
     }

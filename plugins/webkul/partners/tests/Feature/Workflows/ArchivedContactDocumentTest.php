@@ -54,7 +54,7 @@ it('keeps showing an archived contact on an existing document', function (string
 ]);
 
 it('does not offer an archived contact on a new document', function (string $page) {
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     $active = Partner::factory()->create(['name' => 'Picker Active Contact']);
 

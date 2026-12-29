@@ -17,7 +17,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 beforeEach(function () {
     TestBootstrapHelper::ensureERPInstalled();
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 });

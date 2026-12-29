@@ -299,7 +299,7 @@ class BillOfMaterial extends Model
     {
         $bomByProduct = [];
 
-        $products = $products->filter(fn ($product) => $product->type !== ProductType::SERVICE);
+        $products = $products->filter(fn ($product): bool => $product->type !== ProductType::SERVICE);
 
         if ($products->isEmpty()) {
             return $bomByProduct;

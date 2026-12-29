@@ -65,7 +65,7 @@ class PurchaseAgreementInfolist
                                                 ->icon('heroicon-o-calendar')
                                                 ->date(),
                                         ])
-                                        ->visible(fn ($record) => $record->type === RequisitionType::BLANKET_ORDER),
+                                        ->visible(fn ($record): bool => $record->type === RequisitionType::BLANKET_ORDER),
 
                                     TextEntry::make('reference')
                                         ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.infolist.sections.general.entries.reference'))
@@ -84,7 +84,7 @@ class PurchaseAgreementInfolist
                             ->icon('heroicon-o-cube')
                             ->schema([
                                 RepeatableEntry::make('lines')
-                                    ->table(fn ($record) => [
+                                    ->table(fn ($record): array => [
                                         InfolistTableColumn::make('product.name')
                                             ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.infolist.tabs.products.entries.product')),
                                         InfolistTableColumn::make('qty')

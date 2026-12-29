@@ -741,7 +741,7 @@ it('draws from two lots in receipt order when one lot is not enough', function (
     expect($move->state)->toBe(MoveState::ASSIGNED)
         ->and($move->lines)->toHaveCount(2)
         ->and($move->lines->pluck('lot_id')->all())->toBe([$first->id, $second->id])
-        ->and($move->lines->pluck('qty')->map(fn ($qty) => (float) $qty)->all())->toBe([5.0, 3.0]);
+        ->and($move->lines->pluck('qty')->map(fn ($qty): float => (float) $qty)->all())->toBe([5.0, 3.0]);
 });
 
 it('removes only the delivered lot quantity from stock', function () {

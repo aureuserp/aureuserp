@@ -312,7 +312,7 @@ class Warehouse extends Model implements Sortable
             $rules = Rule::where('warehouse_id', $warehouse->id)->get();
 
             $routes = $warehouse->routes
-                ->filter(fn ($route) => $route->warehouses()->withTrashed()->count() === 1);
+                ->filter(fn ($route): bool => $route->warehouses()->withTrashed()->count() === 1);
 
             $routes->each(fn ($route) => $route->delete());
 
@@ -333,7 +333,7 @@ class Warehouse extends Model implements Sortable
             $routes = $warehouse->routes()
                 ->withTrashed()
                 ->get()
-                ->filter(fn ($route) => $route->warehouses()->withTrashed()->count() === 1);
+                ->filter(fn ($route): bool => $route->warehouses()->withTrashed()->count() === 1);
 
             $routes->each(fn ($route) => $route->restore());
 

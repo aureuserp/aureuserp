@@ -76,7 +76,7 @@ class EditApplicant extends EditRecord
                         ->inline()
                         ->options(RecruitmentState::class),
                 ])
-                ->fillForm(fn ($record) => [
+                ->fillForm(fn ($record): array => [
                     'state' => $record->state,
                 ])
                 ->tooltip(function ($record) {
@@ -100,7 +100,7 @@ class EditApplicant extends EditRecord
                 }),
             Action::make('gotoEmployee')
                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.goto-employee'))
-                ->visible(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->visible(fn ($record): bool => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->icon('heroicon-s-arrow-top-right-on-square')
                 ->iconButton()
                 ->action(function (Applicant $record) {
@@ -113,7 +113,7 @@ class EditApplicant extends EditRecord
                 ->activityPlans($this->getRecord()->activityPlans()),
             Action::make('createEmployee')
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.create-employee'))
-                ->hidden(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->hidden(fn ($record): bool => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->action(function (Applicant $record) {
                     $employee = $record->createEmployee();
 
@@ -142,7 +142,7 @@ class EditApplicant extends EditRecord
                 ),
             Action::make('refuse')
                 ->modalIcon('heroicon-s-bug-ant')
-                ->hidden(fn ($record) => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
+                ->hidden(fn ($record): bool => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.refuse.title'))
                 ->schema(function (Schema $schema, $record) {
                     return $schema->components([
@@ -161,7 +161,7 @@ class EditApplicant extends EditRecord
                         TextInput::make('email')
                             ->email()
                             ->required()
-                            ->visible(fn (Get $get) => $get('notify') && $get('refuse_reason_id'))
+                            ->visible(fn (Get $get): bool => $get('notify') && $get('refuse_reason_id'))
                             ->default($record->candidate->email_from)
                             ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.refuse.form.fields.email-to')),
                     ]);
@@ -202,7 +202,7 @@ class EditApplicant extends EditRecord
                         ->send();
                 }),
             Action::make('restore')
-                ->hidden(fn ($record) => ! $record->refuse_reason_id)
+                ->hidden(fn ($record): bool => ! $record->refuse_reason_id)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()
                 ->color('gray')
@@ -256,7 +256,7 @@ class EditApplicant extends EditRecord
 
         $addedInterviewers = $newInterviewers->diff($oldInterviewers);
 
-        $addedInterviewers = $addedInterviewers->reject(fn ($id) => $id == Auth::id());
+        $addedInterviewers = $addedInterviewers->reject(fn ($id): bool => $id == Auth::id());
 
         if ($addedInterviewers->isNotEmpty()) {
             foreach ($addedInterviewers as $interviewerId) {

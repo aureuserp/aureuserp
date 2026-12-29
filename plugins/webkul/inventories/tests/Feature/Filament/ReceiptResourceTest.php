@@ -11,6 +11,7 @@ use Webkul\Inventory\Filament\Clusters\Operations\Resources\ReceiptResource\Page
 use Webkul\Inventory\Filament\Clusters\Operations\Resources\ReceiptResource\Pages\ListReceipts;
 use Webkul\Inventory\Filament\Clusters\Operations\Resources\ReceiptResource\Pages\ViewReceipt;
 use Webkul\Inventory\Models\Operation;
+use Webkul\Inventory\Settings\OperationSettings;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -31,10 +32,10 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
-afterEach(fn () => InventoryHelper::returnSettings());
+afterEach(fn (): OperationSettings => InventoryHelper::returnSettings());
 
 it('forbids listing receipts without permission', function () {
     FilamentHelper::actingAs([]);

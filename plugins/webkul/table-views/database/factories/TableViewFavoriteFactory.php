@@ -28,21 +28,21 @@ class TableViewFavoriteFactory extends Factory
 
     public function notFavorite(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_favorite' => false,
         ]);
     }
 
     public function kanban(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'view_type' => 'kanban',
         ]);
     }
 
     public function forModel(string $modelType): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'filterable_type' => $modelType,
         ]);
     }

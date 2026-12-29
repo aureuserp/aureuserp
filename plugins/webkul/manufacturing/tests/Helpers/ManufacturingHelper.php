@@ -220,8 +220,8 @@ class ManufacturingHelper
     {
         for ($i = 0; $i < 6; $i++) {
             $ready = $order->refresh()->inventoryOperations
-                ->first(fn ($operation) => ! in_array($operation->state, [OperationState::DONE, OperationState::CANCELED])
-                    && $operation->moves->contains(fn ($move) => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
+                ->first(fn ($operation): bool => ! in_array($operation->state, [OperationState::DONE, OperationState::CANCELED])
+                    && $operation->moves->contains(fn ($move): bool => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
 
             if (! $ready) {
                 break;

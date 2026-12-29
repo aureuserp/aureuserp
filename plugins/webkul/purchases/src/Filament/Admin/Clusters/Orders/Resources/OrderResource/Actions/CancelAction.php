@@ -26,7 +26,7 @@ class CancelAction extends Action
             ->color('gray')
             ->requiresConfirmation()
             ->action(function (Order $record, Component $livewire): void {
-                if ($record->lines->contains(fn ($move) => $move->qty_received > 0)) {
+                if ($record->lines->contains(fn ($move): bool => $move->qty_received > 0)) {
                     Notification::make()
                         ->title(__('purchases::filament/admin/clusters/orders/resources/order/actions/cancel.action.notification.warning.receipts.title'))
                         ->body(__('purchases::filament/admin/clusters/orders/resources/order/actions/cancel.action.notification.warning.receipts.body'))
@@ -36,7 +36,7 @@ class CancelAction extends Action
                     $this->cancel();
                 }
 
-                if ($record->accountMoves->contains(fn ($move) => $move->state !== MoveState::CANCEL)) {
+                if ($record->accountMoves->contains(fn ($move): bool => $move->state !== MoveState::CANCEL)) {
                     Notification::make()
                         ->title(__('purchases::filament/admin/clusters/orders/resources/order/actions/cancel.action.notification.warning.bills.title'))
                         ->body(__('purchases::filament/admin/clusters/orders/resources/order/actions/cancel.action.notification.warning.bills.body'))
@@ -56,7 +56,7 @@ class CancelAction extends Action
                     ->success()
                     ->send();
             })
-            ->visible(fn () => ! in_array($this->getRecord()->state, [
+            ->visible(fn (): bool => ! in_array($this->getRecord()->state, [
                 OrderState::DONE,
                 OrderState::CANCELED,
             ]));

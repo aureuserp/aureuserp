@@ -34,6 +34,6 @@ class DraftAction extends Action
                     ->success()
                     ->send();
             })
-            ->visible(fn () => $this->getRecord()->state == OrderState::CANCELED);
+            ->visible(fn (): bool => $this->getRecord()->state == OrderState::CANCELED);
     }
 }

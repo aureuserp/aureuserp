@@ -101,7 +101,7 @@ class OperationTypeForm
                                                     ->searchable()
                                                     ->preload()
                                                     ->live()
-                                                    ->default(fn (Get $get) => static::getDefaultWarehouseId($get('company_id'))),
+                                                    ->default(fn (Get $get): ?int => static::getDefaultWarehouseId($get('company_id'))),
                                                 Radio::make('reservation_method')
                                                     ->required()
                                                     ->options(ReservationMethod::class)
@@ -199,7 +199,7 @@ class OperationTypeForm
                                             ->preload()
                                             ->required()
                                             ->live()
-                                            ->default(fn (Get $get) => static::getDefaultSourceLocationId(
+                                            ->default(fn (Get $get): ?int => static::getDefaultSourceLocationId(
                                                 $get('type'),
                                                 $get('warehouse_id'),
                                                 $get('company_id'),
@@ -224,7 +224,7 @@ class OperationTypeForm
                                             ->searchable()
                                             ->preload()
                                             ->required()
-                                            ->default(fn (Get $get) => static::getDefaultDestinationLocationId(
+                                            ->default(fn (Get $get): ?int => static::getDefaultDestinationLocationId(
                                                 $get('type'),
                                                 $get('warehouse_id'),
                                                 $get('company_id'),

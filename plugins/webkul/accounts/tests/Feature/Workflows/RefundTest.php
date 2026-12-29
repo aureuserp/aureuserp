@@ -21,7 +21,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -48,8 +48,8 @@ it('posts a vendor refund and keeps the entry balanced', function () {
     $lines = $refund->refresh()->lines;
 
     expect($refund->state)->toBe(MoveState::POSTED)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('reverses a posted vendor bill into a linked vendor refund', function () {
@@ -74,8 +74,8 @@ it('mirrors the original debit and credit on the vendor refund reversal', functi
 
     $lines = $reversal->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('reverses and reconciles a posted vendor bill, marking it reversed', function () {

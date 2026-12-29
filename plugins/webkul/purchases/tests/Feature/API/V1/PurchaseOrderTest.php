@@ -85,7 +85,7 @@ function purchaseOrderPayload(int $lineCount = 2, array $overrides = []): array
         'ordered_at'  => now()->format('Y-m-d'),
         'company_id'  => $companyId,
         'lines'       => collect(range(1, $lineCount))
-            ->map(fn () => makePurchaseLinePayload())
+            ->map(fn (): array => makePurchaseLinePayload())
             ->all(),
     ];
 
@@ -268,10 +268,10 @@ function expectApiOrderTotalsFromStoredLines(int $orderId, array $responseData):
         expect((float) $line->price_total_cc)->toEqualWithDelta($companyCurrency->round((float) $line->price_total / $rate), 0.000001);
     }
 
-    expect((float) $order->untaxed_amount)->toEqualWithDelta($order->lines->sum(fn ($line) => (float) $line->price_subtotal), 0.000001)
-        ->and((float) $order->tax_amount)->toEqualWithDelta($order->lines->sum(fn ($line) => (float) $line->price_tax), 0.000001)
-        ->and((float) $order->total_amount)->toEqualWithDelta($order->lines->sum(fn ($line) => (float) $line->price_total), 0.000001)
-        ->and((float) $order->total_cc_amount)->toEqualWithDelta($order->lines->sum(fn ($line) => (float) $line->price_total_cc), 0.000001)
+    expect((float) $order->untaxed_amount)->toEqualWithDelta($order->lines->sum(fn ($line): float => (float) $line->price_subtotal), 0.000001)
+        ->and((float) $order->tax_amount)->toEqualWithDelta($order->lines->sum(fn ($line): float => (float) $line->price_tax), 0.000001)
+        ->and((float) $order->total_amount)->toEqualWithDelta($order->lines->sum(fn ($line): float => (float) $line->price_total), 0.000001)
+        ->and((float) $order->total_cc_amount)->toEqualWithDelta($order->lines->sum(fn ($line): float => (float) $line->price_total_cc), 0.000001)
         ->and((float) $responseData['untaxed_amount'])->toEqualWithDelta((float) $order->untaxed_amount, 0.000001)
         ->and((float) $responseData['tax_amount'])->toEqualWithDelta((float) $order->tax_amount, 0.000001)
         ->and((float) $responseData['total_amount'])->toEqualWithDelta((float) $order->total_amount, 0.000001)

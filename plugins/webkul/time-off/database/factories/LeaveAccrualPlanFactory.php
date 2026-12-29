@@ -45,7 +45,7 @@ class LeaveAccrualPlanFactory extends Factory
 
     public function endOfPeriod(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'accrued_gain_time' => AccruedGainTime::END,
         ]);
     }

@@ -35,7 +35,7 @@ trait ChecksCompanyConsistency
 
         $fields = array_filter(
             $this->companyConsistentFields(),
-            fn (string $field) => filled($this->getAttribute($field)) && $this->isDirty([$field, 'company_id']),
+            fn (string $field): bool => filled($this->getAttribute($field)) && $this->isDirty([$field, 'company_id']),
             ARRAY_FILTER_USE_KEY,
         );
 

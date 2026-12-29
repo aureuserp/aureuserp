@@ -66,8 +66,8 @@ class Role extends BaseRole
         ];
 
         return collect(array_merge(static::SYSTEM_ROLE_FALLBACKS, $configuredNames))
-            ->filter(fn ($name) => is_string($name) && $name !== '')
-            ->map(fn (string $name) => static::normalizeRoleName($name))
+            ->filter(fn ($name): bool => is_string($name) && $name !== '')
+            ->map(fn (string $name): string => static::normalizeRoleName($name))
             ->unique()
             ->values()
             ->all();
@@ -138,7 +138,7 @@ class Role extends BaseRole
      */
     private function createMissingPermissions(string $permissionModel, Collection $permissionNames, string $guard): void
     {
-        $insertData = $permissionNames->map(fn ($name) => [
+        $insertData = $permissionNames->map(fn ($name): array => [
             'name'       => $name,
             'guard_name' => $guard,
             'created_at' => now(),
@@ -164,10 +164,10 @@ class Role extends BaseRole
         $existingPermissionIds = DB::table($tableName)
             ->where($roleColumn, $this->id)
             ->pluck($permissionColumn)
-            ->map(fn ($permissionId) => (int) $permissionId);
+            ->map(fn ($permissionId): int => (int) $permissionId);
 
         $permissionIds = $permissionIds
-            ->map(fn ($permissionId) => (int) $permissionId)
+            ->map(fn ($permissionId): int => (int) $permissionId)
             ->unique()
             ->values();
 
@@ -185,7 +185,7 @@ class Role extends BaseRole
             $chunkSize = 1000;
 
             $permissionIdsToInsert->chunk($chunkSize)->each(function ($chunk) use ($tableName, $roleColumn, $permissionColumn) {
-                $insertData = $chunk->map(fn ($permissionId) => [
+                $insertData = $chunk->map(fn ($permissionId): array => [
                     $roleColumn       => $this->id,
                     $permissionColumn => $permissionId,
                 ])->toArray();

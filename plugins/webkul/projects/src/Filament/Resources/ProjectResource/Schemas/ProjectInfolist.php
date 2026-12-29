@@ -31,7 +31,7 @@ class ProjectInfolist
                             ->hiddenLabel()
                             ->inline()
                             ->visible(ProjectResource::getTaskSettings()->enable_project_stages)
-                            ->options(fn () => ProjectStage::orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name])->toArray())
+                            ->options(fn () => ProjectStage::orderBy('sort')->get()->mapWithKeys(fn ($stage): array => [$stage->id => $stage->name])->toArray())
                             ->default(ProjectStage::first()?->id),
 
                         Section::make(__('projects::filament/resources/project.infolist.sections.general.title'))
@@ -95,7 +95,7 @@ class ProjectInfolist
                                             ->label(__('projects::filament/resources/project.infolist.sections.additional.entries.tags'))
                                             ->badge()
                                             ->state(function (Project $record): array {
-                                                return $record->tags->map(fn ($tag) => [
+                                                return $record->tags->map(fn ($tag): array => [
                                                     'label' => $tag->name,
                                                     'color' => $tag->color ?? '#808080',
                                                 ])->toArray();
@@ -133,7 +133,7 @@ class ProjectInfolist
                                             ->iconColor('primary')
                                             ->color('primary')
                                             ->url(fn (Project $record): string => ManageMilestones::getUrl(['record' => $record]))
-                                            ->visible(fn (Project $record) => ProjectResource::getTaskSettings()->enable_milestones && $record->allow_milestones),
+                                            ->visible(fn (Project $record): bool => ProjectResource::getTaskSettings()->enable_milestones && $record->allow_milestones),
                                     ]),
                             ]),
                     ])

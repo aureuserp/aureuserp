@@ -39,7 +39,7 @@ class PluginsTable
                         ->icon('heroicon-o-puzzle-piece')
                         ->size(IconSize::ExtraLarge)
                         ->color('primary')
-                        ->visible(fn ($record) => ! $record?->package?->icon)
+                        ->visible(fn ($record): bool => ! $record?->package?->icon)
                         ->grow(false),
 
                     ImageColumn::make('package_image')
@@ -57,7 +57,7 @@ class PluginsTable
                                 ->weight('semibold')
                                 ->searchable()
                                 ->size(TextSize::Large)
-                                ->formatStateUsing(fn (string $state) => PluginResource::localize('names', $state, ucfirst($state)))
+                                ->formatStateUsing(fn (string $state): string => PluginResource::localize('names', $state, ucfirst($state)))
                                 ->grow(false),
 
                             TextColumn::make('latest_version')
@@ -71,7 +71,7 @@ class PluginsTable
                             ->color('gray')
                             ->limit(80)
                             ->wrap()
-                            ->formatStateUsing(fn ($state, $record) => PluginResource::localize('summaries', $record->name, $state)),
+                            ->formatStateUsing(fn ($state, $record): string => PluginResource::localize('summaries', $record->name, $state)),
 
                         Split::make([
                             TextColumn::make('is_installed')
@@ -81,11 +81,11 @@ class PluginsTable
                                 ->formatStateUsing(fn ($record) => $record->is_installed
                                     ? __('plugin-manager::filament/resources/plugin.status.installed')
                                     : __('plugin-manager::filament/resources/plugin.status.not_installed'))
-                                ->color(fn ($record) => $record->is_installed ? 'success' : 'gray'),
+                                ->color(fn ($record): string => $record->is_installed ? 'success' : 'gray'),
 
                             TextColumn::make('dependencies_count')
                                 ->label(__('plugin-manager::filament/resources/plugin.table.dependencies'))
-                                ->state(fn ($record) => count($record->getDependenciesFromConfig()))
+                                ->state(fn ($record): int => count($record->getDependenciesFromConfig()))
                                 ->badge()
                                 ->color('warning')
                                 ->suffix(__('plugin-manager::filament/resources/plugin.table.dependencies_suffix'))
@@ -110,7 +110,7 @@ class PluginsTable
                         ->label(__('plugin-manager::filament/resources/plugin.actions.install.title'))
                         ->icon('heroicon-o-arrow-down-tray')
                         ->color('success')
-                        ->visible(fn ($record) => ! $record->is_installed)
+                        ->visible(fn ($record): bool => ! $record->is_installed)
                         ->requiresConfirmation()
                         ->modalHeading(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.heading', ['name' => $record->name]))
                         ->modalDescription(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.description', ['name' => $record->name]))
@@ -190,20 +190,20 @@ class PluginsTable
                         ->modalSubmitAction(
                             fn ($action, $record) => $action->hidden(
                                 collect($record->getDependentsFromConfig())
-                                    ->contains(fn ($dependent) => Package::isPluginInstalled($dependent))
+                                    ->contains(fn ($dependent): bool => Package::isPluginInstalled($dependent))
                             )
                         )
                         ->modalContent(function ($record) {
                             $dependents = $record->getDependentsFromConfig();
 
                             $installedDependents = collect($dependents)
-                                ->filter(fn ($dependent) => Package::isPluginInstalled($dependent))
+                                ->filter(fn ($dependent): bool => Package::isPluginInstalled($dependent))
                                 ->values();
 
                             $packages = collect([$record->name => $record->package])
                                 ->merge(
                                     $dependents
-                                        ? collect($dependents)->mapWithKeys(fn ($dep) => [$dep => Plugin::where('name', $dep)->first()?->package])
+                                        ? collect($dependents)->mapWithKeys(fn ($dep): array => [$dep => Plugin::where('name', $dep)->first()?->package])
                                         : []
                                 );
 
@@ -221,7 +221,7 @@ class PluginsTable
                                     return null;
                                 })
                                 ->filter()
-                                ->filter(fn ($item) => $item['count'] > 0)
+                                ->filter(fn ($item): bool => $item['count'] > 0)
                                 ->unique('table')
                                 ->values();
 
@@ -243,7 +243,7 @@ class PluginsTable
         $dependents = $record->getDependentsFromConfig();
 
         $installedDependents = collect($dependents)
-            ->filter(fn ($dependent) => Package::isPluginInstalled($dependent))
+            ->filter(fn ($dependent): bool => Package::isPluginInstalled($dependent))
             ->values();
 
         if ($installedDependents->isNotEmpty()) {
@@ -251,7 +251,7 @@ class PluginsTable
                 ->title(__('plugin-manager::filament/resources/plugin.notifications.uninstalled-blocked.title'))
                 ->body(__('plugin-manager::filament/resources/plugin.notifications.uninstalled-blocked.body', [
                     'name'       => $record->name,
-                    'dependents' => $installedDependents->map(fn ($dependent) => ucfirst($dependent))->implode(', '),
+                    'dependents' => $installedDependents->map(fn ($dependent): string => ucfirst($dependent))->implode(', '),
                 ]))
                 ->danger()
                 ->persistent()
@@ -325,7 +325,7 @@ class PluginsTable
     private static function resolveUninstallCommand(Package $package): ?UninstallCommand
     {
         return collect($package->consoleCommands ?? [])
-            ->first(fn ($command) => $command instanceof UninstallCommand);
+            ->first(fn ($command): bool => $command instanceof UninstallCommand);
     }
 
     private static function downMigration(string $fullPath, string $migration): void

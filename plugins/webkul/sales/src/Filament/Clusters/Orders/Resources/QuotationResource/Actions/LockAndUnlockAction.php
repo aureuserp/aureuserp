@@ -20,11 +20,11 @@ class LockAndUnlockAction extends Action
 
         $this
             ->label(fn ($record) => $record->locked ? __('sales::filament/clusters/orders/resources/quotation/actions/lock-and-unlock.unlock') : __('sales::filament/clusters/orders/resources/quotation/actions/lock-and-unlock.lock'))
-            ->color(fn ($record) => $record->locked ? 'primary' : 'gray')
-            ->icon(fn ($record) => ! $record->locked ? 'heroicon-o-lock-closed' : 'heroicon-o-lock-open')
+            ->color(fn ($record): string => $record->locked ? 'primary' : 'gray')
+            ->icon(fn ($record): string => ! $record->locked ? 'heroicon-o-lock-closed' : 'heroicon-o-lock-open')
             ->action(function (Order $record): void {
                 SaleOrder::lockAndUnlock($record);
             })
-            ->visible(fn () => $this->getRecord()->state === OrderState::SALE);
+            ->visible(fn (): bool => $this->getRecord()->state === OrderState::SALE);
     }
 }

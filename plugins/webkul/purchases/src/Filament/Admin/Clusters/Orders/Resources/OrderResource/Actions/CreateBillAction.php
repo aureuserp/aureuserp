@@ -62,7 +62,7 @@ class CreateBillAction extends Action
                     ->success()
                     ->send();
             })
-            ->visible(fn () => in_array($this->getRecord()->state, [
+            ->visible(fn (): bool => in_array($this->getRecord()->state, [
                 OrderState::PURCHASE,
                 OrderState::DONE,
             ]));

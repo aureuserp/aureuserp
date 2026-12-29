@@ -27,14 +27,14 @@ class ProductQuantityRelocationFactory extends Factory
 
     public function withDescription(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'description' => fake()->sentence(),
         ]);
     }
 
     public function withPackage(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'destination_package_id' => Package::factory(),
         ]);
     }

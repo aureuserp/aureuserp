@@ -32,7 +32,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs(['view_any_account_payment', 'view_account_payment', 'update_account_payment']);
 });
@@ -81,5 +81,5 @@ it('keeps the payment and its entry unchanged and shows the reason when a valida
 
     expect($payment->refresh()->state)->toBe($state)
         ->and($payment->move->state)->toBe(MoveState::POSTED)
-        ->and($payment->move->lines->every(fn ($line) => $line->parent_state === MoveState::POSTED))->toBeTrue();
+        ->and($payment->move->lines->every(fn ($line): bool => $line->parent_state === MoveState::POSTED))->toBeTrue();
 });

@@ -269,7 +269,7 @@ class PriceListResolver
         $categoryIds = $this->categoryAncestorIds($product);
 
         return $this->candidateRules($priceList, $product, $categoryIds, $date)
-            ->first(fn (PriceRuleItem $rule) => $rule->isApplicableFor($product, $quantity, $categoryIds));
+            ->first(fn (PriceRuleItem $rule): bool => $rule->isApplicableFor($product, $quantity, $categoryIds));
     }
 
     private function candidateRules(PriceList $priceList, Product $product, array $categoryIds, DateTimeInterface $date): Collection

@@ -45,7 +45,7 @@ class PartialReconcileFactory extends Factory
 
     public function fullReconciled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'full_reconcile_id' => FullReconcile::factory(),
         ]);
     }

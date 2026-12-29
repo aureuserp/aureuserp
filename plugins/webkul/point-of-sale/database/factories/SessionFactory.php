@@ -31,7 +31,7 @@ class SessionFactory extends Factory
 
     public function opened(float $cashBalanceStart = 0): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'state'              => SessionState::OPENED,
             'cash_balance_start' => $cashBalanceStart,
             'started_at'         => now(),
@@ -40,12 +40,12 @@ class SessionFactory extends Factory
 
     public function closingControl(): static
     {
-        return $this->state(fn () => ['state' => SessionState::CLOSING_CONTROL]);
+        return $this->state(fn (): array => ['state' => SessionState::CLOSING_CONTROL]);
     }
 
     public function closed(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'state'      => SessionState::CLOSED,
             'started_at' => now()->subHours(8),
             'stopped_at' => now(),
@@ -54,7 +54,7 @@ class SessionFactory extends Factory
 
     public function rescueFor(Session|int $session): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'is_rescue'             => true,
             'rescue_for_session_id' => $session instanceof Session ? $session->id : $session,
         ]);

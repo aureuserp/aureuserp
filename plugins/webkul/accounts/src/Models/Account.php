@@ -79,7 +79,7 @@ class Account extends Model
     public function getDescendantIds(): array
     {
         return $this->children
-            ->flatMap(fn (self $child) => [$child->id, ...$child->getDescendantIds()])
+            ->flatMap(fn (self $child): array => [$child->id, ...$child->getDescendantIds()])
             ->all();
     }
 
@@ -184,7 +184,7 @@ class Account extends Model
     {
         $move = new Move;
 
-        $asValues = fn (array $types) => array_map(fn (AccountType $type) => $type->value, $types);
+        $asValues = fn (array $types): array => array_map(fn (AccountType $type): string => $type->value, $types);
 
         return match (true) {
             in_array($moveType, $move->getInboundTypes(true))  => $asValues(static::incomeTypes()),

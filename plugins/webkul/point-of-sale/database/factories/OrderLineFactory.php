@@ -34,22 +34,22 @@ class OrderLineFactory extends Factory
 
     public function quantity(float $qty): static
     {
-        return $this->state(fn () => ['qty' => $qty]);
+        return $this->state(fn (): array => ['qty' => $qty]);
     }
 
     public function price(float $priceUnit): static
     {
-        return $this->state(fn () => ['price_unit' => $priceUnit]);
+        return $this->state(fn (): array => ['price_unit' => $priceUnit]);
     }
 
     public function discounted(float $percentage): static
     {
-        return $this->state(fn () => ['discount' => $percentage]);
+        return $this->state(fn (): array => ['discount' => $percentage]);
     }
 
     public function refundOf(OrderLine|int $line): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'refunded_order_line_id' => $line instanceof OrderLine ? $line->id : $line,
         ]);
     }

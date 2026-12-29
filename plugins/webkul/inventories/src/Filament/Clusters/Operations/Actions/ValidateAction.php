@@ -39,14 +39,14 @@ class ValidateAction extends Action
 
                 return 'primary';
             })
-            ->requiresConfirmation(fn (Operation $record) => $this->shouldAskBackOrder($record))
+            ->requiresConfirmation(fn (Operation $record): bool => $this->shouldAskBackOrder($record))
             ->modalHeading(fn (Operation $record) => $this->shouldAskBackOrder($record)
                 ? __('inventories::filament/clusters/operations/actions/validate.modal-heading')
                 : null)
             ->modalDescription(fn (Operation $record) => $this->shouldAskBackOrder($record)
                 ? __('inventories::filament/clusters/operations/actions/validate.modal-description')
                 : null)
-            ->extraModalFooterActions(fn (Operation $record) => $this->shouldAskBackOrder($record) ? [
+            ->extraModalFooterActions(fn (Operation $record): array => $this->shouldAskBackOrder($record) ? [
                 Action::make('no-backorder')
                     ->label(__('inventories::filament/clusters/operations/actions/validate.extra-modal-footer-actions.no-backorder.label'))
                     ->color('danger')

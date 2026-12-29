@@ -49,7 +49,7 @@ class PluginManagerServiceProvider extends PackageServiceProvider
             $panel->plugin(PluginManagerPlugin::make());
         });
 
-        $this->app->singleton(PermissionManager::class, fn () => new PermissionManager);
+        $this->app->singleton(PermissionManager::class, fn (): PermissionManager => new PermissionManager);
     }
 
     public function registerCustomCss()

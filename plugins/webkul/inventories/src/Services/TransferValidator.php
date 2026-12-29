@@ -18,7 +18,7 @@ class TransferValidator
         }
 
         $nothingPicked = $operation->moves
-            ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
+            ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
             ->every(fn (Move $move) => float_is_zero($move->quantity, precisionDigits: 2));
 
         if ($nothingPicked) {
@@ -41,11 +41,11 @@ class TransferValidator
         }
 
         return $operation->moveLines
-            ->filter(fn (MoveLine $line) => $line->product
+            ->filter(fn (MoveLine $line): bool => $line->product
                 && $line->product->tracking !== ProductTracking::QTY
                 && $line->is_picked
                 && float_compare($line->qty, 0, precisionRounding: $line->uom->rounding) > 0)
-            ->filter(fn (MoveLine $line) => ! $line->lot_name && ! $line->lot_id)
+            ->filter(fn (MoveLine $line): bool => ! $line->lot_name && ! $line->lot_id)
             ->values();
     }
 }

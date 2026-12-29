@@ -117,6 +117,6 @@ class CancelQuotationAction extends Action
                     ]);
                 }
             )
-            ->hidden(fn ($record) => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]));
+            ->hidden(fn ($record): bool => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]));
     }
 }

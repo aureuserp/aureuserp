@@ -53,14 +53,14 @@ class RuleFactory extends Factory
 
     public function push(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'action' => RuleAction::PUSH,
         ]);
     }
 
     public function withWarehouse(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warehouse_id' => Warehouse::factory(),
         ]);
     }

@@ -35,7 +35,7 @@ class ProductCategoryInfolist
                     ->icon('heroicon-o-cog-6-tooth')
                     ->collapsible(),
             ])
-            ->visible(fn (WarehouseSettings $settings) => $settings->enable_multi_steps_routes);
+            ->visible(fn (WarehouseSettings $settings): bool => $settings->enable_multi_steps_routes);
 
         $components[0]->childComponents($firstGroupChildComponents);
 

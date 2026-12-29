@@ -42,21 +42,21 @@ class BillOfMaterialFactory extends Factory
 
     public function strict(): static
     {
-        return $this->state(fn () => ['consumption' => BillOfMaterialConsumption::STRICT]);
+        return $this->state(fn (): array => ['consumption' => BillOfMaterialConsumption::STRICT]);
     }
 
     public function warning(): static
     {
-        return $this->state(fn () => ['consumption' => BillOfMaterialConsumption::WARNING]);
+        return $this->state(fn (): array => ['consumption' => BillOfMaterialConsumption::WARNING]);
     }
 
     public function flexible(): static
     {
-        return $this->state(fn () => ['consumption' => BillOfMaterialConsumption::FLEXIBLE]);
+        return $this->state(fn (): array => ['consumption' => BillOfMaterialConsumption::FLEXIBLE]);
     }
 
     public function phantom(): static
     {
-        return $this->state(fn () => ['type' => BillOfMaterialType::PHANTOM]);
+        return $this->state(fn (): array => ['type' => BillOfMaterialType::PHANTOM]);
     }
 }

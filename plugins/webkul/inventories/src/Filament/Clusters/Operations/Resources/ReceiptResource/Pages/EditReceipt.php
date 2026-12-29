@@ -56,7 +56,7 @@ class EditReceipt extends EditRecord
                 ->color('gray')
                 ->button(),
             DeleteAction::make()
-                ->hidden(fn () => $this->getRecord()->state == OperationState::DONE)
+                ->hidden(fn (): bool => $this->getRecord()->state == OperationState::DONE)
                 ->action(function (DeleteAction $action, Receipt $record) {
                     try {
                         $record->delete();

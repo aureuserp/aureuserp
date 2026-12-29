@@ -219,8 +219,8 @@ class Repeater extends BaseRepeater
         }
 
         $columnState = collect($columns)
-            ->filter(fn ($column) => filled(data_get($column, 'name')) && ! is_null(data_get($column, 'isToggled')))
-            ->mapWithKeys(fn ($column) => [
+            ->filter(fn ($column): bool => filled(data_get($column, 'name')) && ! is_null(data_get($column, 'isToggled')))
+            ->mapWithKeys(fn ($column): array => [
                 data_get($column, 'name') => [
                     'isToggled'    => data_get($column, 'isToggled'),
                     'isToggleable' => data_get($column, 'isToggleable', true),
@@ -244,7 +244,7 @@ class Repeater extends BaseRepeater
     public function getSummaryForColumn(string $columnName): ?string
     {
         $column = collect($this->getTableColumns())
-            ->first(fn (TableColumn $col) => $col->getName() === $columnName);
+            ->first(fn (TableColumn $col): bool => $col->getName() === $columnName);
 
         if (
             ! $column

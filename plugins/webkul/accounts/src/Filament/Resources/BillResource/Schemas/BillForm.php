@@ -84,7 +84,7 @@ class BillForm
                             Action::make('payment_state')
                                 ->icon(fn ($record) => $record->payment_state->getIcon())
                                 ->color(fn ($record) => $record->payment_state->getColor())
-                                ->visible(fn ($record) => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED]))
+                                ->visible(fn ($record): bool => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED]))
                                 ->label(fn ($record) => $record->payment_state->getLabel())
                                 ->size(Size::Large->value),
                         ]),
@@ -114,10 +114,10 @@ class BillForm
 
                                                 $set('invoice_payment_term_id', $partner?->property_supplier_payment_term_id);
                                             })
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('reference')
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.bill-reference'))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                     ]),
 
                                 Group::make()
@@ -126,15 +126,15 @@ class BillForm
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.bill-date'))
                                             ->native(false)
                                             ->required()
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         DatePicker::make('date')
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.accounting-date'))
                                             ->default(now())
                                             ->native(false)
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         TextInput::make('payment_reference')
                                             ->label(__('accounts::filament/resources/bill.form.section.general.fields.payment-reference'))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         Select::make('partner_bank_id')
                                             ->relationship(
                                                 'partnerBank',
@@ -160,7 +160,7 @@ class BillForm
                                             ->createOptionForm(fn (Schema $schema, Get $get) => BankAccountResource::form($schema)->fill([
                                                 'partner_id' => $get('partner_id'),
                                             ]))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
 
                                         Group::make()
                                             ->schema([
@@ -169,7 +169,7 @@ class BillForm
                                                     ->default(now())
                                                     ->native(false)
                                                     ->live()
-                                                    ->hidden(fn (Get $get) => $get('invoice_payment_term_id') !== null)
+                                                    ->hidden(fn (Get $get): bool => $get('invoice_payment_term_id') !== null)
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.due-date')),
                                                 Select::make('invoice_payment_term_id')
                                                     ->relationship(
@@ -177,12 +177,12 @@ class BillForm
                                                         'name',
                                                         modifyQueryUsing: fn (Builder $query, Get $get) => $query->where(owned_by_company($get('company_id'))),
                                                     )
-                                                    ->required(fn (Get $get) => $get('invoice_date_due') === null)
+                                                    ->required(fn (Get $get): bool => $get('invoice_date_due') === null)
                                                     ->live()
                                                     ->searchable()
                                                     ->preload()
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.payment-term'))
-                                                    ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                                    ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                             ])
                                             ->columns(2),
 
@@ -200,7 +200,7 @@ class BillForm
                                                     ->preload()
                                                     ->required()
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.journal'))
-                                                    ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL]))
+                                                    ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL]))
                                                     ->createOptionForm(function ($form) {
                                                         $schema = JournalResource::form($form);
 
@@ -214,14 +214,14 @@ class BillForm
                                                     })
                                                     ->createOptionAction(
                                                         fn (Action $action, Get $get) => $action
-                                                            ->fillForm(fn () => [
+                                                            ->fillForm(fn (): array => [
                                                                 'type'                     => JournalType::PURCHASE,
                                                                 'invoice_reference_type'   => CommunicationType::INVOICE,
                                                                 'invoice_reference_model'  => CommunicationStandard::AUREUS,
                                                                 'company_id'               => $get('company_id') ?? current_company_id(),
                                                             ])
                                                     )
-                                                    ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                                    ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
 
                                                 Select::make('currency_id')
                                                     ->label(__('accounts::filament/resources/bill.form.section.general.fields.currency'))
@@ -236,7 +236,7 @@ class BillForm
                                                     ->live()
                                                     ->reactive()
                                                     ->default(current_company()?->currency_id)
-                                                    ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                                    ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                             ])
                                             ->columns(2),
                                     ]),
@@ -268,7 +268,7 @@ class BillForm
                                 })
                                     ->key('invoiceSummary')
                                     ->reactive()
-                                    ->visible(fn (Get $get) => $get('currency_id') && ! empty($get('products'))),
+                                    ->visible(fn (Get $get): bool => $get('currency_id') && ! empty($get('products'))),
                             ]),
 
                         Tab::make(__('accounts::filament/resources/bill.form.tabs.other-information.title'))
@@ -304,7 +304,7 @@ class BillForm
                                             ->relationship('invoiceIncoterm', 'name')
                                             ->searchable()
                                             ->preload()
-                                            ->default(fn (CustomerInvoiceSettings $settings) => $settings->incoterm_id),
+                                            ->default(fn (CustomerInvoiceSettings $settings): ?int => $settings->incoterm_id),
                                         TextInput::make('incoterm_location')
                                             ->label(__('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.incoterm-location')),
                                         Select::make('preferred_payment_method_line_id')
@@ -327,7 +327,7 @@ class BillForm
                                             ->searchable()
                                             ->label(__('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.fiscal-position'))
                                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.fiscal-position-tooltip'))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         Select::make('invoice_cash_rounding_id')
                                             ->label(__('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.cash-rounding'))
                                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.cash-rounding-tooltip'))
@@ -337,8 +337,8 @@ class BillForm
                                             ->reactive()
                                             ->live()
                                             ->nullable()
-                                            ->visible(fn (CustomerInvoiceSettings $settings) => (bool) $settings->group_cash_rounding)
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->visible(fn (CustomerInvoiceSettings $settings): bool => (bool) $settings->group_cash_rounding)
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                         Toggle::make('checked')
                                             ->inline(false)
                                             ->label(__('accounts::filament/resources/bill.form.tabs.other-information.fieldset.accounting.fields.checked')),
@@ -454,7 +454,7 @@ class BillForm
                             ->contains($value);
                     })
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterProductUpdated($set, $get))
                     ->required(),
                 TextInput::make('quantity')
@@ -465,7 +465,7 @@ class BillForm
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterProductQtyUpdated($set, $get)),
                 Select::make('uom_id')
                     ->label(__('accounts::filament/resources/bill.form.tabs.invoice-lines.repeater.products.fields.unit'))
@@ -485,9 +485,9 @@ class BillForm
                     ->native(false)
                     ->selectablePlaceholder(false)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterUOMUpdated($set, $get))
-                    ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                    ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                 TextInput::make('price_unit')
                     ->label(__('accounts::filament/resources/bill.form.tabs.invoice-lines.repeater.products.fields.unit-price'))
                     ->numeric()
@@ -497,7 +497,7 @@ class BillForm
                     ->required()
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::calculateLineTotals($set, $get)),
                 TextInput::make('discount')
                     ->label(__('accounts::filament/resources/bill.form.tabs.invoice-lines.repeater.products.fields.discount-percentage'))
@@ -507,7 +507,7 @@ class BillForm
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::calculateLineTotals($set, $get)),
                 Select::make('taxes')
                     ->label(__('accounts::filament/resources/bill.form.tabs.invoice-lines.repeater.products.fields.taxes'))
@@ -522,7 +522,7 @@ class BillForm
                     ->searchable()
                     ->multiple()
                     ->preload()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateHydrated(fn (Get $get, Set $set) => self::calculateLineTotals($set, $get))
                     ->afterStateUpdated(fn (Get $get, Set $set) => self::calculateLineTotals($set, $get))
                     ->live(),
@@ -530,7 +530,7 @@ class BillForm
                     ->label(__('accounts::filament/resources/bill.form.tabs.invoice-lines.repeater.products.fields.sub-total'))
                     ->default(0)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Hidden::make('product_uom_qty')
                     ->default(0)
                     ->dehydrated(false),
@@ -540,8 +540,8 @@ class BillForm
                 Hidden::make('price_total')
                     ->default(0),
             ])
-            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data, $record) => static::mutateProductRelationship($data, $record))
-            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record) => static::mutateProductRelationship($data, $record));
+            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data, $record): array => static::mutateProductRelationship($data, $record))
+            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record): array => static::mutateProductRelationship($data, $record));
     }
 
     private static function mutateProductRelationship(array $data, $record): array
@@ -765,7 +765,7 @@ class BillForm
         }
 
         $mockLines = collect($products)
-            ->filter(fn ($productData) => ! empty($productData['product_id']))
+            ->filter(fn ($productData): bool => ! empty($productData['product_id']))
             ->map(function ($productData) use ($currency, $company, $mockMove) {
                 $product = Product::find($productData['product_id']);
 

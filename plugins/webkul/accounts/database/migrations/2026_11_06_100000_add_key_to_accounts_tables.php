@@ -245,7 +245,7 @@ return new class extends Migration
             ->get()
             ->reject(fn ($row) => $taken->contains($row->company_id))
             ->groupBy('company_id')
-            ->filter(fn ($rows) => $rows->count() === 1)
+            ->filter(fn ($rows): bool => $rows->count() === 1)
             ->map(fn ($rows) => $rows->first()->id)
             ->values();
 

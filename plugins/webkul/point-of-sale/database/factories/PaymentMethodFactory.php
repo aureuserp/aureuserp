@@ -33,22 +33,22 @@ class PaymentMethodFactory extends Factory
 
     public function cash(): static
     {
-        return $this->state(fn () => ['journal_id' => static::journalOfType(JournalType::CASH)]);
+        return $this->state(fn (): array => ['journal_id' => static::journalOfType(JournalType::CASH)]);
     }
 
     public function bank(): static
     {
-        return $this->state(fn () => ['journal_id' => static::journalOfType(JournalType::BANK)]);
+        return $this->state(fn (): array => ['journal_id' => static::journalOfType(JournalType::BANK)]);
     }
 
     public function payLater(): static
     {
-        return $this->state(fn () => ['journal_id' => null]);
+        return $this->state(fn (): array => ['journal_id' => null]);
     }
 
     public function splitTransactions(): static
     {
-        return $this->state(fn () => ['is_split_transaction' => true]);
+        return $this->state(fn (): array => ['is_split_transaction' => true]);
     }
 
     protected static function journalOfType(JournalType $type): ?int

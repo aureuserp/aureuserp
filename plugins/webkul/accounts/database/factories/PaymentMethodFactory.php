@@ -31,7 +31,7 @@ class PaymentMethodFactory extends Factory
 
     public function outbound(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_type' => PaymentType::SEND,
         ]);
     }

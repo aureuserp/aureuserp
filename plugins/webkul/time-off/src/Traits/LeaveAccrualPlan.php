@@ -82,7 +82,7 @@ trait LeaveAccrualPlan
                                                     ->default(Week::MONDAY->value)
                                                     ->required(),
                                             ])
-                                            ->visible(fn (Get $get) => $get('frequency') === Frequency::WEEKLY->value),
+                                            ->visible(fn (Get $get): bool => $get('frequency') === Frequency::WEEKLY->value),
                                         Group::make()
                                             ->schema([
                                                 Select::make('monthly_day')
@@ -91,7 +91,7 @@ trait LeaveAccrualPlan
                                                     ->default(CarryoverDay::DAY_1->value)
                                                     ->required(),
                                             ])
-                                            ->visible(fn (Get $get) => $get('frequency') === Frequency::MONTHLY->value),
+                                            ->visible(fn (Get $get): bool => $get('frequency') === Frequency::MONTHLY->value),
                                         Grid::make(2)
                                             ->schema([
                                                 Select::make('first_day')
@@ -105,7 +105,7 @@ trait LeaveAccrualPlan
                                                     ->default(CarryoverDay::DAY_15->value)
                                                     ->required(),
                                             ])
-                                            ->visible(fn (Get $get) => $get('frequency') === Frequency::BIMONTHLY->value),
+                                            ->visible(fn (Get $get): bool => $get('frequency') === Frequency::BIMONTHLY->value),
                                         Grid::make(2)
                                             ->schema([
                                                 Group::make()
@@ -135,7 +135,7 @@ trait LeaveAccrualPlan
                                                             ->required(),
                                                     ]),
                                             ])
-                                            ->visible(fn (Get $get) => $get('frequency') === Frequency::BIYEARLY->value),
+                                            ->visible(fn (Get $get): bool => $get('frequency') === Frequency::BIYEARLY->value),
                                         Grid::make(2)
                                             ->schema([
                                                 Group::make()
@@ -152,7 +152,7 @@ trait LeaveAccrualPlan
                                                             ->required(),
                                                     ]),
                                             ])
-                                            ->visible(fn (Get $get) => $get('frequency') === Frequency::YEARLY->value),
+                                            ->visible(fn (Get $get): bool => $get('frequency') === Frequency::YEARLY->value),
                                     ]),
                             ]),
                         Fieldset::make(__('time-off::traits/leave-accrual-plan.form.fields.cap-accrued-time'))
@@ -164,7 +164,7 @@ trait LeaveAccrualPlan
                                     ->label(__('time-off::traits/leave-accrual-plan.form.fields.cap-accrued-time')),
                                 TextInput::make('maximum_leave')
                                     ->label(__('time-off::traits/leave-accrual-plan.form.fields.days'))
-                                    ->visible(fn (Get $get) => $get('cap_accrued_time') === true)
+                                    ->visible(fn (Get $get): bool => $get('cap_accrued_time') === true)
                                     ->numeric(),
                             ])->columns(4),
                         Fieldset::make(__('time-off::traits/leave-accrual-plan.form.fields.start-count'))
@@ -193,7 +193,7 @@ trait LeaveAccrualPlan
                                         Toggle::make('cap_accrued_time_yearly')
                                             ->inline(false)
                                             ->live()
-                                            ->visible(fn (Get $get) => $get('action_with_unused_accruals') == CarryOverUnusedAccruals::ALL_ACCRUED_TIME_CARRIED_OVER->value)
+                                            ->visible(fn (Get $get): bool => $get('action_with_unused_accruals') == CarryOverUnusedAccruals::ALL_ACCRUED_TIME_CARRIED_OVER->value)
                                             ->default(false)
                                             ->label(__('time-off::traits/leave-accrual-plan.form.fields.milestone-cap')),
                                         TextInput::make('maximum_leave_yearly')
@@ -206,7 +206,7 @@ trait LeaveAccrualPlan
                                         Toggle::make('accrual_validity')
                                             ->inline(false)
                                             ->live()
-                                            ->visible(fn (Get $get) => $get('action_with_unused_accruals') == CarryOverUnusedAccruals::ALL_ACCRUED_TIME_CARRIED_OVER->value)
+                                            ->visible(fn (Get $get): bool => $get('action_with_unused_accruals') == CarryOverUnusedAccruals::ALL_ACCRUED_TIME_CARRIED_OVER->value)
                                             ->default(false)
                                             ->label(__('time-off::traits/leave-accrual-plan.form.fields.accrual-validity')),
                                         TextInput::make('accrual_validity_count')
@@ -367,11 +367,11 @@ trait LeaveAccrualPlan
                             ->schema([
                                 TextEntry::make('week_day')
                                     ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.accrual-day'))
-                                    ->visible(fn ($record) => $record->frequency === Frequency::WEEKLY->value)
+                                    ->visible(fn ($record): bool => $record->frequency === Frequency::WEEKLY->value)
                                     ->icon('heroicon-o-clock'),
                                 TextEntry::make('monthly_day')
                                     ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.day-of-month'))
-                                    ->visible(fn ($record) => $record->frequency === Frequency::MONTHLY->value)
+                                    ->visible(fn ($record): bool => $record->frequency === Frequency::MONTHLY->value)
                                     ->icon('heroicon-o-calendar-days'),
                                 Grid::make(2)
                                     ->schema([
@@ -382,7 +382,7 @@ trait LeaveAccrualPlan
                                             ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.second-day-of-month'))
                                             ->icon('heroicon-o-arrow-down-circle'),
                                     ])
-                                    ->visible(fn ($record) => $record->frequency === Frequency::BIMONTHLY->value),
+                                    ->visible(fn ($record): bool => $record->frequency === Frequency::BIMONTHLY->value),
                                 Grid::make(2)
                                     ->schema([
                                         TextEntry::make('first_month')
@@ -392,12 +392,12 @@ trait LeaveAccrualPlan
                                             ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.second-period-month'))
                                             ->icon('heroicon-o-arrow-down-on-square'),
                                     ])
-                                    ->visible(fn ($record) => $record->frequency === Frequency::BIYEARLY->value),
+                                    ->visible(fn ($record): bool => $record->frequency === Frequency::BIYEARLY->value),
                             ]),
                         IconEntry::make('cap_accrued_time')
                             ->boolean()
                             ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.cap-accrued-time'))
-                            ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle'),
+                            ->icon(fn ($state): string => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle'),
                         TextEntry::make('maximum_leave')
                             ->label(__('time-off::traits/leave-accrual-plan.infolist.entries.days'))
                             ->visible(fn ($record) => $record->cap_accrued_time)

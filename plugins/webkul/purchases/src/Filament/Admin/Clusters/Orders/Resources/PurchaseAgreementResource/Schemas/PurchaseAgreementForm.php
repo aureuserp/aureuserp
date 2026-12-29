@@ -172,7 +172,7 @@ class PurchaseAgreementForm
             ->hiddenLabel()
             ->relationship()
             ->compact()
-            ->table(fn (Get $get) => [
+            ->table(fn (Get $get): array => [
                 TableColumn::make('product_id')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.form.tabs.products.columns.product'))
                     ->width(300)

@@ -28,7 +28,7 @@ class PaymentDueTermFactory extends Factory
 
     public function fixed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'value'        => DueTermValue::FIXED,
             'value_amount' => fake()->randomFloat(2, 100, 1000),
         ]);
@@ -36,7 +36,7 @@ class PaymentDueTermFactory extends Factory
 
     public function endOfMonth(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'delay_type' => DelayType::DAYS_AFTER_END_OF_MONTH,
         ]);
     }

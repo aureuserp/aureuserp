@@ -40,7 +40,7 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 
         $load = fn ($builder) => $builder
             ->get(['name', 'payload'])
-            ->mapWithKeys(fn (object $row) => [$row->name => $this->decode($row->payload, true)])
+            ->mapWithKeys(fn (object $row): array => [$row->name => $this->decode($row->payload, true)])
             ->toArray();
 
         $base = $load(

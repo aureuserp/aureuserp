@@ -29,8 +29,8 @@ class TaskInfolist
                         InfolistProgressStepper::make('stage_id')
                             ->hiddenLabel()
                             ->inline()
-                            ->options(fn ($record) => TaskStage::where('project_id', $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name])->toArray())
-                            ->default(fn ($record) => TaskResource::getDefaultStageId($record?->project_id)),
+                            ->options(fn ($record) => TaskStage::where('project_id', $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage): array => [$stage->id => $stage->name])->toArray())
+                            ->default(fn ($record): ?int => TaskResource::getDefaultStageId($record?->project_id)),
 
                         Section::make(__('projects::filament/resources/task.infolist.sections.general.title'))
                             ->schema([
@@ -59,7 +59,7 @@ class TaskInfolist
                                     ->label(__('projects::filament/resources/task.infolist.sections.general.entries.tags'))
                                     ->badge()
                                     ->state(function (Task $record): array {
-                                        return $record->tags->map(fn ($tag) => [
+                                        return $record->tags->map(fn ($tag): array => [
                                             'label' => $tag->name,
                                             'color' => $tag->color ?? '#808080',
                                         ])->toArray();

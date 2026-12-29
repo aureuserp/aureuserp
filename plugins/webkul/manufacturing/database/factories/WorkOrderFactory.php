@@ -45,26 +45,26 @@ class WorkOrderFactory extends Factory
 
     public function pending(): static
     {
-        return $this->state(fn () => ['state' => WorkOrderState::PENDING]);
+        return $this->state(fn (): array => ['state' => WorkOrderState::PENDING]);
     }
 
     public function ready(): static
     {
-        return $this->state(fn () => ['state' => WorkOrderState::READY]);
+        return $this->state(fn (): array => ['state' => WorkOrderState::READY]);
     }
 
     public function progress(): static
     {
-        return $this->state(fn () => ['state' => WorkOrderState::PROGRESS]);
+        return $this->state(fn (): array => ['state' => WorkOrderState::PROGRESS]);
     }
 
     public function done(): static
     {
-        return $this->state(fn () => ['state' => WorkOrderState::DONE]);
+        return $this->state(fn (): array => ['state' => WorkOrderState::DONE]);
     }
 
     public function expectedDuration(float $minutes): static
     {
-        return $this->state(fn () => ['expected_duration' => $minutes]);
+        return $this->state(fn (): array => ['expected_duration' => $minutes]);
     }
 }

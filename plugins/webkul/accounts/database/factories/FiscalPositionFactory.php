@@ -33,7 +33,7 @@ class FiscalPositionFactory extends Factory
 
     public function withVat(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'vat_required' => true,
             'foreign_vat'  => fake()->bothify('??##########'),
         ]);

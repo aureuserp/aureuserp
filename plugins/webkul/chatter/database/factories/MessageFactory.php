@@ -34,35 +34,35 @@ class MessageFactory extends Factory
 
     public function email(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => 'email',
         ]);
     }
 
     public function notification(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => 'notification',
         ]);
     }
 
     public function withActivityType(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'activity_type_id' => ActivityType::factory(),
         ]);
     }
 
     public function withSummary(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'summary' => fake()->sentence(),
         ]);
     }
 
     public function messageable($messageable): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'messageable_id'   => $messageable->id,
             'messageable_type' => get_class($messageable),
         ]);

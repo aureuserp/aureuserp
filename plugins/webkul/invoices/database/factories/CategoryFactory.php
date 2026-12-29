@@ -34,7 +34,7 @@ class CategoryFactory extends AccountCategoryFactory
      */
     public function withProductProperties(?array $properties = null): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_properties_definition' => $properties ?? [
                 'property_1' => 'value_1',
                 'property_2' => 'value_2',

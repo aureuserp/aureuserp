@@ -23,11 +23,11 @@ class MoveReserver
 
         $ledger = new ReservationLedger;
 
-        $alreadyReserved = $moves->mapWithKeys(fn (Move $move) => [$move->id => $move->quantity]);
+        $alreadyReserved = $moves->mapWithKeys(fn (Move $move): array => [$move->id => $move->quantity]);
 
         $targets = $forceQty
             ? $moves
-            : $moves->filter(fn (Move $move) => ! $move->is_picked
+            : $moves->filter(fn (Move $move): bool => ! $move->is_picked
                 && in_array($move->state, [MoveState::CONFIRMED, MoveState::WAITING, MoveState::PARTIALLY_ASSIGNED]));
 
         foreach ($targets as $move) {
@@ -152,7 +152,7 @@ class MoveReserver
 
     protected function topUpPlainLine(ReservationLedger $ledger, Move $move, float $missing): void
     {
-        $reusable = $move->lines->first(fn (MoveLine $line) => $line->uom_id === $move->uom_id
+        $reusable = $move->lines->first(fn (MoveLine $line): bool => $line->uom_id === $move->uom_id
             && $line->source_location_id === $move->source_location_id
             && $line->destination_location_id === $move->destination_location_id
             && $line->operation_id === $move->operation_id

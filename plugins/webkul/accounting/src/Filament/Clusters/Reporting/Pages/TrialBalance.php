@@ -127,7 +127,7 @@ class TrialBalance extends Page implements HasForms
                         ])
                         ->alwaysShowCalendar()
                         ->live()
-                        ->afterStateUpdated(fn () => null),
+                        ->afterStateUpdated(fn (): null => null),
                     Select::make('journals')
                         ->label(__('accounting::filament/clusters/reporting.pages.trial-balance.filters.journals'))
                         ->multiple()
@@ -135,7 +135,7 @@ class TrialBalance extends Page implements HasForms
                         ->searchable()
                         ->preload()
                         ->live()
-                        ->afterStateUpdated(fn () => null),
+                        ->afterStateUpdated(fn (): null => null),
                 ])
                 ->columnSpanFull(),
         ];

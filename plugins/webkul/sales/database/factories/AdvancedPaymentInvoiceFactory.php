@@ -47,7 +47,7 @@ class AdvancedPaymentInvoiceFactory extends Factory
      */
     public function deductDownPayments(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'deduct_down_payments' => true,
         ]);
     }
@@ -57,7 +57,7 @@ class AdvancedPaymentInvoiceFactory extends Factory
      */
     public function consolidatedBilling(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'consolidated_billing' => true,
         ]);
     }

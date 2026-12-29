@@ -27,7 +27,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 it('hides the draft journal entry actions from a view-only user and refuses a crafted confirm', function () {

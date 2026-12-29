@@ -18,8 +18,8 @@ class MoveConfirmer
         }
 
         $pendingOperationGroups = $moves
-            ->filter(fn (Move $move) => $move->state == MoveState::DRAFT && $move->needsOperation())
-            ->groupBy(fn (Move $move) => implode('_', $move->operationGroupingKey()));
+            ->filter(fn (Move $move): bool => $move->state == MoveState::DRAFT && $move->needsOperation())
+            ->groupBy(fn (Move $move): string => implode('_', $move->operationGroupingKey()));
 
         $this->raiseProcurements($moves);
 
@@ -32,11 +32,11 @@ class MoveConfirmer
         }
 
         $returnMoves = $moves->filter(
-            fn (Move $move) => float_compare($move->product_uom_qty, 0, precisionRounding: $move->uom->rounding) < 0
+            fn (Move $move): bool => float_compare($move->product_uom_qty, 0, precisionRounding: $move->uom->rounding) < 0
         );
 
         $pushableReturns = $returnMoves->filter(
-            fn (Move $move) => $move->final_location_id && $move->destination_location_id !== $move->final_location_id
+            fn (Move $move): bool => $move->final_location_id && $move->destination_location_id !== $move->final_location_id
         );
 
         $pushedMoves = $pushableReturns->isNotEmpty()
@@ -47,7 +47,7 @@ class MoveConfirmer
 
         app(OperationAssembler::class)->assignMovesToOperations($returnMoves);
 
-        app(MoveReserver::class)->reserve($moves->filter(fn (Move $move) => $this->isReadyToReserve($move)));
+        app(MoveReserver::class)->reserve($moves->filter(fn (Move $move): bool => $this->isReadyToReserve($move)));
 
         $this->confirmPushedMoves($pushedMoves);
 
@@ -88,7 +88,7 @@ class MoveConfirmer
 
         $runner->run(
             $needsProcurement->zip($quantities)->map(
-                fn (Collection $pair) => $this->requestFor($pair->first(), $pair->last())
+                fn (Collection $pair): ProcurementRequest => $this->requestFor($pair->first(), $pair->last())
             )
         );
 
@@ -97,7 +97,7 @@ class MoveConfirmer
         $toWait->each(fn (Move $move) => $move->update(['state' => MoveState::WAITING]));
 
         $toConfirm->merge($toWait)
-            ->filter(fn (Move $move) => $move->operationType?->reservation_method === ReservationMethod::AT_CONFIRM)
+            ->filter(fn (Move $move): bool => $move->operationType?->reservation_method === ReservationMethod::AT_CONFIRM)
             ->each(fn (Move $move) => $move->update(['reservation_date' => now()]));
     }
 
@@ -176,7 +176,7 @@ class MoveConfirmer
         }
 
         $negative = $pushedMoves->filter(
-            fn (Move $move) => float_compare($move->product_uom_qty, 0, precisionRounding: $move->uom->rounding) < 0
+            fn (Move $move): bool => float_compare($move->product_uom_qty, 0, precisionRounding: $move->uom->rounding) < 0
         );
 
         $this->confirm($pushedMoves->diff($negative));

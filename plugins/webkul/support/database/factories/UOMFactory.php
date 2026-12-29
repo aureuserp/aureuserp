@@ -35,7 +35,7 @@ class UOMFactory extends Factory
 
     public function bigger(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'   => 'bigger',
             'factor' => fake()->randomFloat(2, 1, 100),
         ]);
@@ -43,7 +43,7 @@ class UOMFactory extends Factory
 
     public function reference(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'   => 'reference',
             'factor' => 1.0,
         ]);

@@ -442,7 +442,7 @@ class WorkOrder extends Model implements Sortable
         $blockedByWorkOrders = $this->blockedByWorkOrders;
 
         if ($this->production_availability === WorkOrderProductionAvailability::ASSIGNED) {
-            $this->state = $blockedByWorkOrders->every(fn ($wo) => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
+            $this->state = $blockedByWorkOrders->every(fn ($wo): bool => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
                 ? WorkOrderState::READY
                 : WorkOrderState::PENDING;
 
@@ -455,7 +455,7 @@ class WorkOrder extends Model implements Sortable
 
         if (
             $blockedByWorkOrders->isNotEmpty()
-            && ! $blockedByWorkOrders->every(fn ($wo) => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
+            && ! $blockedByWorkOrders->every(fn ($wo): bool => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
         ) {
             $this->state = WorkOrderState::PENDING;
         } else {
@@ -466,7 +466,7 @@ class WorkOrder extends Model implements Sortable
     public function computeWorkingUsers(): array
     {
         $workingUsers = $this->productivityLogs
-            ->filter(fn ($log) => ! $log->finished_at)
+            ->filter(fn ($log): bool => ! $log->finished_at)
             ->sortBy('started_at')
             ->pluck('assignedUser')
             ->unique('id');
@@ -486,7 +486,7 @@ class WorkOrder extends Model implements Sortable
         }
 
         $isUserWorking = $this->productivityLogs->some(
-            fn ($x) => $x->assigned_user_id === Auth::id()
+            fn ($x): bool => $x->assigned_user_id === Auth::id()
                 && ! $x->finished_at
                 && in_array($x->loss_type, ['productive', 'performance'])
         );
@@ -548,7 +548,7 @@ class WorkOrder extends Model implements Sortable
             throw new \Exception(__('manufacturing::system.work-order.unblock-work-center'));
         }
 
-        if ($this->productivityLogs->filter(fn ($time) => $time->user_id === Auth::id() && ! $time->finished_at)->isNotEmpty()) {
+        if ($this->productivityLogs->filter(fn ($time): bool => $time->user_id === Auth::id() && ! $time->finished_at)->isNotEmpty()) {
             return;
         }
 
@@ -714,7 +714,7 @@ class WorkOrder extends Model implements Sortable
         }
 
         $moves = $this->rawMaterialMoves->merge(
-            $this->manufacturingOrder->moveByproducts->filter(fn ($move) => $move->mo_operation_id === $this->operation_id)
+            $this->manufacturingOrder->moveByproducts->filter(fn ($move): bool => $move->mo_operation_id === $this->operation_id)
         );
 
         foreach ($moves as $move) {

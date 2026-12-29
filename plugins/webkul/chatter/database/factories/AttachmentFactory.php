@@ -35,7 +35,7 @@ class AttachmentFactory extends Factory
 
     public function image(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'name'               => fake()->words(2, true).'.jpg',
             'original_file_name' => fake()->words(2, true).'.jpg',
             'file_path'          => 'attachments/'.fake()->uuid().'.jpg',
@@ -45,7 +45,7 @@ class AttachmentFactory extends Factory
 
     public function withMessageable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'messageable' => fake()->sentence(),
         ]);
     }

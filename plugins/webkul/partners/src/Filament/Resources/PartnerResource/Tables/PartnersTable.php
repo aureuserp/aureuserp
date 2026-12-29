@@ -73,7 +73,7 @@ class PartnersTable
                             Stack::make([
                                 TextColumn::make('parent.name')
                                     ->label(__('partners::filament/resources/partner.table.columns.parent'))
-                                    ->icon(fn (Partner $record) => $record->parent->account_type === AccountType::INDIVIDUAL->value ? 'heroicon-o-user' : 'heroicon-o-building-office')
+                                    ->icon(fn (Partner $record): string => $record->parent->account_type === AccountType::INDIVIDUAL->value ? 'heroicon-o-user' : 'heroicon-o-building-office')
                                     ->color('gray')
                                     ->tooltip(__('partners::filament/resources/partner.table.columns.parent'))
                                     ->sortable(),

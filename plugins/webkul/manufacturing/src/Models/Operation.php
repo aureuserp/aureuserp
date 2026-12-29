@@ -111,7 +111,7 @@ class Operation extends Model implements Sortable
 
         $recent = $this->recentlyCompletedWorkOrders();
 
-        $cycles = $recent->sum(fn (WorkOrder $workOrder) => $this->cyclesRun($workOrder));
+        $cycles = $recent->sum(fn (WorkOrder $workOrder): float => $this->cyclesRun($workOrder));
 
         return $cycles ? $recent->sum('duration') / $cycles : $this->manual_cycle_time;
     }

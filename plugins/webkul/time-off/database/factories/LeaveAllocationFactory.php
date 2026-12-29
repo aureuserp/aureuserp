@@ -61,7 +61,7 @@ class LeaveAllocationFactory extends Factory
 
     public function accrual(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'allocation_type' => AllocationType::ACCRUAL,
             'accrual_plan_id' => LeaveAccrualPlan::factory(),
         ]);
@@ -69,7 +69,7 @@ class LeaveAllocationFactory extends Factory
 
     public function validated(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'       => State::VALIDATE_ONE,
             'approver_id' => User::query()->value('id') ?? User::factory(),
         ]);
@@ -77,7 +77,7 @@ class LeaveAllocationFactory extends Factory
 
     public function withDepartment(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'department_id' => Department::factory(),
         ]);
     }

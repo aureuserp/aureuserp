@@ -61,7 +61,7 @@ class PaymentRegisterFactory extends Factory
 
     public function writeoff(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_difference_handling' => 'reconcile',
             'writeoff_account_id'         => Account::factory(),
             'writeoff_label'              => 'Write-Off',

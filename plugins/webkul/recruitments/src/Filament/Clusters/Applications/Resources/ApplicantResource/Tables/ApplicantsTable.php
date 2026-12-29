@@ -124,7 +124,7 @@ class ApplicantsTable
                     ->state(function (Applicant $record): array {
                         $tags = $record->categories ?? $record->candidate->categories;
 
-                        return $tags->map(fn ($category) => [
+                        return $tags->map(fn ($category): array => [
                             'label' => $category->name,
                             'color' => $category->color ?? '#808080',
                         ])->toArray();

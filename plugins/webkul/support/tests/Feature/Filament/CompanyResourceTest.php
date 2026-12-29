@@ -17,7 +17,7 @@ beforeEach(function () {
 
     SecurityHelper::disableUserEvents();
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveState;
+use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveLine;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -21,7 +22,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -48,14 +49,14 @@ it('keeps a manual journal entry balanced so total debit equals total credit', f
 
     $lines = $entry->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(100.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(100.0);
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(100.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(100.0);
 });
 
 it('refuses to post a manual journal entry with no lines', function () {
     $entry = AccountHelper::journalEntry();
 
-    expect(fn () => AccountHelper::post($entry))
+    expect(fn (): Move => AccountHelper::post($entry))
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.lines-required'));
 });
 
@@ -64,7 +65,7 @@ it('refuses to post an unbalanced manual journal entry', function () {
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 60);
 
-    expect(fn () => AccountHelper::post($entry))
+    expect(fn (): Move => AccountHelper::post($entry))
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.unbalanced'));
 
     expect($entry->refresh()->state)->toBe(MoveState::DRAFT);

@@ -19,7 +19,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -39,7 +39,7 @@ it('reverses a posted entry so every account nets to zero', function () {
     $all = $entry->refresh()->lines->concat($reversal->refresh()->lines);
 
     foreach ($all->groupBy('account_id') as $lines) {
-        expect((float) $lines->sum(fn ($line) => (float) $line->debit - (float) $line->credit))->toBe(0.0);
+        expect((float) $lines->sum(fn ($line): float => (float) $line->debit - (float) $line->credit))->toBe(0.0);
     }
 });
 
@@ -52,7 +52,7 @@ it('swaps debit and credit on a reversed entry', function () {
 
     $reversal = AccountHelper::reverse($entry);
 
-    $line = $reversal->refresh()->lines->first(fn ($line) => (float) $line->balance === -100.0);
+    $line = $reversal->refresh()->lines->first(fn ($line): bool => (float) $line->balance === -100.0);
 
     expect((float) $line->debit)->toBe(0.0)
         ->and((float) $line->credit)->toBe(100.0);
@@ -69,7 +69,7 @@ it('keeps reversed debit and credit stable through a later recompute', function 
 
     AccountHelper::compute($reversal);
 
-    $line = $reversal->refresh()->lines->first(fn ($line) => (float) $line->balance === -100.0);
+    $line = $reversal->refresh()->lines->first(fn ($line): bool => (float) $line->balance === -100.0);
 
     expect((float) $line->debit)->toBe(0.0)
         ->and((float) $line->credit)->toBe(100.0);
@@ -84,7 +84,7 @@ it('reverses a storno entry so debit and credit follow the storno branch', funct
 
     $reversal = AccountHelper::reverse($entry);
 
-    $line = $reversal->refresh()->lines->first(fn ($line) => (float) $line->balance === -100.0);
+    $line = $reversal->refresh()->lines->first(fn ($line): bool => (float) $line->balance === -100.0);
 
     expect((float) $line->debit)->toBe(-100.0)
         ->and((float) $line->credit)->toBe(0.0);

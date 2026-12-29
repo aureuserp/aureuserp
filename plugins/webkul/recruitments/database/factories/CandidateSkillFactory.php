@@ -31,7 +31,7 @@ class CandidateSkillFactory extends Factory
 
     public function withUser(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }

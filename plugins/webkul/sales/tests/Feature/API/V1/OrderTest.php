@@ -91,7 +91,7 @@ function salesOrderPayload(int $lineCount = 2, array $overrides = []): array
         ->toArray();
 
     $order['lines'] = collect(range(1, $lineCount))
-        ->map(fn () => makeLinePayload([
+        ->map(fn (): array => makeLinePayload([
             'company_id'  => $order['company_id'],
             'currency_id' => $order['currency_id'],
             'partner_id'  => $order['partner_id'],

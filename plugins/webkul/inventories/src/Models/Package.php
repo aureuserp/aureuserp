@@ -111,11 +111,11 @@ class Package extends Model
     public function checkMoveLinesMapQuant($moveLines): bool
     {
         $groupedQuantities = $this->quantities
-            ->groupBy(fn ($quantity) => $quantity->product_id.'-'.$quantity->lot_id)
+            ->groupBy(fn ($quantity): string => $quantity->product_id.'-'.$quantity->lot_id)
             ->map(fn ($quantities) => $quantities->sum('quantity'));
 
         $groupedOps = $moveLines
-            ->groupBy(fn ($moveLine) => $moveLine->product_id.'-'.$moveLine->lot_id)
+            ->groupBy(fn ($moveLine): string => $moveLine->product_id.'-'.$moveLine->lot_id)
             ->map(fn ($moveLines) => $moveLines->sum('qty'));
 
         foreach ($groupedQuantities as $key => $quantity) {

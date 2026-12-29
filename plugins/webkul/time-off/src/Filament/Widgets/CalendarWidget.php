@@ -295,9 +295,9 @@ class CalendarWidget extends FullCalendarWidget
                                 ->label(__('time-off::filament/widgets/calendar-widget.infolist.entries.status'))
                                 ->badge()
                                 ->size('lg')
-                                ->formatStateUsing(fn ($state) => $this->getStateLabel($state))
-                                ->color(fn ($state) => $this->getStateColor($state, true))
-                                ->icon(fn ($state) => $this->getStateIcon($state)),
+                                ->formatStateUsing(fn ($state): string => $this->getStateLabel($state))
+                                ->color(fn ($state): string => $this->getStateColor($state, true))
+                                ->icon(fn ($state): string => $this->getStateIcon($state)),
                         ]),
 
                     Grid::make(2)

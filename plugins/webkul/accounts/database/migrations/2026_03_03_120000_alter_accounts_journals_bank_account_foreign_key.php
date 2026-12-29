@@ -73,7 +73,7 @@ return new class extends Migration
     {
         return array_values(array_filter(
             Schema::getForeignKeys('accounts_journals'),
-            fn (array $foreignKey) => in_array('bank_account_id', $foreignKey['columns'], true)
+            fn (array $foreignKey): bool => in_array('bank_account_id', $foreignKey['columns'], true)
         ));
     }
 };

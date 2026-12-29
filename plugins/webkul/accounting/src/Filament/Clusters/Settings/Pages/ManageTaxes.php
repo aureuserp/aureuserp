@@ -92,7 +92,7 @@ class ManageTaxes extends SettingsPage
                 Select::make('account_price_include')
                     ->label(__('accounting::filament/clusters/settings/pages/manage-taxes.form.prices.label'))
                     ->options(TaxIncludeOverride::class)
-                    ->disabled(fn () => Invoice::count() > 0),
+                    ->disabled(fn (): bool => Invoice::count() > 0),
 
                 Select::make('account_fiscal_country_id')
                     ->label(__('accounting::filament/clusters/settings/pages/manage-taxes.form.fiscal-country.label'))

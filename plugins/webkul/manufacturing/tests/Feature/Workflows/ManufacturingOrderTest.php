@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
+use Webkul\Inventory\Models\Lot;
+use Webkul\Inventory\Models\ProductQuantity;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
 use Webkul\Manufacturing\Enums\BillOfMaterialType;
 use Webkul\Manufacturing\Enums\ManufacturingOrderReservationState;
@@ -31,7 +33,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     ManufacturingHelper::actingAsAdmin();
 
@@ -54,8 +56,8 @@ it('explodes the bill of materials into raw and finished moves', function () {
         ->and($order->rawMaterialMoves)->toHaveCount(2)
         ->and($order->finishedMoves)->toHaveCount(1);
 
-    $rawA = $order->rawMaterialMoves->first(fn ($m) => $m->product_id === $this->componentA->id);
-    $rawB = $order->rawMaterialMoves->first(fn ($m) => $m->product_id === $this->componentB->id);
+    $rawA = $order->rawMaterialMoves->first(fn ($m): bool => $m->product_id === $this->componentA->id);
+    $rawB = $order->rawMaterialMoves->first(fn ($m): bool => $m->product_id === $this->componentB->id);
 
     expect((float) $rawA->product_uom_qty)->toBe(10.0)
         ->and((float) $rawB->product_uom_qty)->toBe(15.0)
@@ -382,9 +384,9 @@ it('expands a kit component into its parts in the kit line unit with strict mode
 it('checks that a component serial number is used only once in the order', function (bool $reuseSerial) {
     $component = InventoryHelper::product(['tracking' => ProductTracking::SERIAL]);
 
-    $lots = collect(['SN-1', 'SN-2'])->map(fn ($name) => InventoryHelper::lot($component, $name.'-'.uniqid()));
+    $lots = collect(['SN-1', 'SN-2'])->map(fn ($name): Lot => InventoryHelper::lot($component, $name.'-'.uniqid()));
 
-    $lots->each(fn ($lot) => InventoryHelper::addProductQuantity($component, $this->stock, 1, $lot->id));
+    $lots->each(fn ($lot): ProductQuantity => InventoryHelper::addProductQuantity($component, $this->stock, 1, $lot->id));
 
     $bom = ManufacturingHelper::bom($this->finished, [[$component, 2]]);
 

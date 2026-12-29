@@ -336,7 +336,7 @@ class InstallERP extends Command
         $input = $this->option('country');
 
         if (filled($input)) {
-            $match = collect($countries)->first(fn (array $country) => strcasecmp($country['code'], $input) === 0
+            $match = collect($countries)->first(fn (array $country): bool => strcasecmp($country['code'], $input) === 0
                 || strcasecmp($country['name'], $input) === 0);
 
             if (! $match) {
@@ -356,7 +356,7 @@ class InstallERP extends Command
             label: 'Which country is your business based in?',
             options: fn (string $value) => collect($countries)
                 ->when($value !== '', fn ($collection) => $collection->filter(
-                    fn (array $country) => str_contains(strtolower($country['name']), strtolower($value))
+                    fn (array $country): bool => str_contains(strtolower($country['name']), strtolower($value))
                 ))
                 ->sortBy('name')
                 ->take(20)
@@ -377,7 +377,7 @@ class InstallERP extends Command
         }
 
         $country = collect($this->countryData())
-            ->first(fn (array $country) => strcasecmp($country['code'], $countryCode) === 0);
+            ->first(fn (array $country): bool => strcasecmp($country['code'], $countryCode) === 0);
 
         $currencyId = (int) ($country['currency_id'] ?? 0);
 
@@ -542,7 +542,7 @@ class InstallERP extends Command
                 'Email address',
                 default: 'admin@example.com',
                 required: true,
-                validate: fn ($email) => $this->validateAdminEmail($email, $userModel)
+                validate: fn ($email): ?string => $this->validateAdminEmail($email, $userModel)
             );
         } else {
             $emailValidation = $this->validateAdminEmail($email, $userModel);
@@ -560,7 +560,7 @@ class InstallERP extends Command
             $passwordInput = password(
                 'Password',
                 required: true,
-                validate: fn ($value) => $this->validateAdminPassword($value)
+                validate: fn ($value): ?string => $this->validateAdminPassword($value)
             );
         } else {
             $passwordValidation = $this->validateAdminPassword($passwordInput);
@@ -654,7 +654,7 @@ class InstallERP extends Command
         ];
 
         collect($mappings)
-            ->filter(fn ($column) => ! is_null($column))
+            ->filter(fn ($column): bool => ! is_null($column))
             ->each(fn ($column, $table) => DB::table($table)->whereNull($column)->update([$column => $user->id]));
     }
 

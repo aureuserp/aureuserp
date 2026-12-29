@@ -39,7 +39,7 @@ class Reconciler
         foreach ($moves->zip($reverseMoves) as [$move, $reverseMove]) {
             $grouped = $move->lines->merge($reverseMove->lines)
                 ->reject(fn (MoveLine $line) => $line->reconciled)
-                ->groupBy(fn (MoveLine $line) => $line->account_id.'|'.($line->currency_id ?? 'null'));
+                ->groupBy(fn (MoveLine $line): string => $line->account_id.'|'.($line->currency_id ?? 'null'));
 
             foreach ($grouped as $key => $lines) {
                 [$accountId] = explode('|', $key);
@@ -120,7 +120,7 @@ class Reconciler
 
     protected function buildPlan(Collection $lines): array
     {
-        $sorted = $lines->sortBy(fn (MoveLine $line) => [
+        $sorted = $lines->sortBy(fn (MoveLine $line): array => [
             $line->date_maturity ?? $line->date,
             $line->currency_id,
             $line->amount_currency,
@@ -137,7 +137,7 @@ class Reconciler
         if ($currencies->count() > 1) {
             $plan['nodes'] = $currencies
                 ->map(function ($currencyId) use ($sorted) {
-                    $subset = $sorted->filter(fn (MoveLine $line) => $line->currency_id == $currencyId);
+                    $subset = $sorted->filter(fn (MoveLine $line): bool => $line->currency_id == $currencyId);
 
                     return ['lines' => $subset, 'line_ids' => $subset->pluck('id')->toArray()];
                 })
@@ -166,7 +166,7 @@ class Reconciler
             $settledIds = array_merge($settledIds, $childResults['fully_reconciled_ids']);
         }
 
-        $remaining = ($plan['lines'] ?? collect())->reject(fn (MoveLine $line) => in_array($line->id, $settledIds));
+        $remaining = ($plan['lines'] ?? collect())->reject(fn (MoveLine $line): bool => in_array($line->id, $settledIds));
 
         if ($remaining->isEmpty()) {
             return [
@@ -176,7 +176,7 @@ class Reconciler
             ];
         }
 
-        $openAmounts = $remaining->map(fn (MoveLine $line) => [
+        $openAmounts = $remaining->map(fn (MoveLine $line): array => [
             'line'                     => $line,
             'amount_residual'          => $line->amount_residual,
             'amount_residual_currency' => $line->amount_residual_currency,
@@ -262,12 +262,12 @@ class Reconciler
     {
         $debits = array_values(array_filter(
             $openAmounts,
-            fn ($values) => $values['line']->balance > 0.0 || $values['line']->amount_currency > 0.0
+            fn ($values): bool => $values['line']->balance > 0.0 || $values['line']->amount_currency > 0.0
         ));
 
         $credits = array_values(array_filter(
             $openAmounts,
-            fn ($values) => $values['line']->balance < 0.0 || $values['line']->amount_currency < 0.0
+            fn ($values): bool => $values['line']->balance < 0.0 || $values['line']->amount_currency < 0.0
         ));
 
         $debitIndex = $creditIndex = 0;
@@ -488,14 +488,14 @@ class Reconciler
         $groups = $lines->groupBy(fn (MoveLine $line) => $line->matching_number ?? 'auto_'.$line->id);
 
         foreach ($groups as $groupLines) {
-            if (! $groupLines->every(fn (MoveLine $line) => $this->isSettled($line))) {
+            if (! $groupLines->every(fn (MoveLine $line): bool => $this->isSettled($line))) {
                 continue;
             }
 
             $invoicesFullySettled = $groupLines->pluck('move')
                 ->filter(fn ($move) => $move->isInvoice(true))
                 ->unique()
-                ->every(fn ($move) => $move->paymentTermLines->every(fn (MoveLine $line) => $this->isSettled($line)));
+                ->every(fn ($move) => $move->paymentTermLines->every(fn (MoveLine $line): bool => $this->isSettled($line)));
 
             $exchangeMoveId = $this->exchangeMoveForUnsettled($groupLines);
 
@@ -535,8 +535,8 @@ class Reconciler
     protected function exchangeMoveForUnsettled(Collection $groupLines): ?int
     {
         $unsettled = $groupLines
-            ->reject(fn (MoveLine $line) => $this->isSettled($line))
-            ->map(fn (MoveLine $line) => [
+            ->reject(fn (MoveLine $line): bool => $this->isSettled($line))
+            ->map(fn (MoveLine $line): array => [
                 'line'            => $line,
                 'amount_residual' => ! $line->company->currency->isZero($line->amount_residual)
                     ? $line->amount_residual
@@ -561,7 +561,7 @@ class Reconciler
     {
         $lineIds = PartialReconcile::whereIn('id', $partialIds)
             ->get()
-            ->flatMap(fn (PartialReconcile $partial) => [$partial->debit_move_id, $partial->credit_move_id])
+            ->flatMap(fn (PartialReconcile $partial): array => [$partial->debit_move_id, $partial->credit_move_id])
             ->unique()
             ->values();
 
@@ -650,7 +650,7 @@ class Reconciler
             throw new Exception(__('You are trying to reconcile some entries that are already reconciled.'));
         }
 
-        if ($lines->contains(fn (MoveLine $line) => $line->parent_state != MoveState::POSTED)) {
+        if ($lines->contains(fn (MoveLine $line): bool => $line->parent_state != MoveState::POSTED)) {
             throw new Exception(__('You can only reconcile posted entries.'));
         }
 

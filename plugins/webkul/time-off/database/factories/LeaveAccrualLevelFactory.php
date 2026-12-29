@@ -53,14 +53,14 @@ class LeaveAccrualLevelFactory extends Factory
 
     public function monthly(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'frequency' => 'monthly',
         ]);
     }
 
     public function yearly(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'frequency' => 'yearly',
         ]);
     }

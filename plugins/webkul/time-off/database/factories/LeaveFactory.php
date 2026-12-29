@@ -66,7 +66,7 @@ class LeaveFactory extends Factory
 
     public function validated(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'             => State::VALIDATE_ONE,
             'first_approver_id' => User::query()->value('id') ?? User::factory(),
         ]);
@@ -74,14 +74,14 @@ class LeaveFactory extends Factory
 
     public function withDepartment(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'department_id' => Department::factory(),
         ]);
     }
 
     public function withCalendar(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'calendar_id' => Calendar::factory(),
         ]);
     }

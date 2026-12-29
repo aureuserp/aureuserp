@@ -660,7 +660,7 @@ class Move extends Model implements Sortable
         if ($needsPaymentState) {
             $matchings = array_filter(
                 $matchings,
-                fn (array $row) => in_array($row['source_line_account_type'], ['asset_receivable', 'liability_payable'])
+                fn (array $row): bool => in_array($row['source_line_account_type'], ['asset_receivable', 'liability_payable'])
             );
         }
 
@@ -691,7 +691,7 @@ class Move extends Model implements Sortable
     protected function settledPaymentState(array $matchings): PaymentState
     {
         $paidByPaymentOrStatement = collect($matchings)
-            ->contains(fn (array $row) => $row['has_payment'] || $row['has_statement_line']);
+            ->contains(fn (array $row): bool => $row['has_payment'] || $row['has_statement_line']);
 
         if ($paidByPaymentOrStatement) {
             return collect($matchings)->every(fn (array $row) => $row['all_payments_matched'])
@@ -707,7 +707,7 @@ class Move extends Model implements Sortable
     protected function outstandingPaymentState(array $matchings, PaymentState $fallback): PaymentState
     {
         $awaitingPayment = fn (PaymentStatus $status) => $this->matchedPayments
-            ->contains(fn ($payment) => ! $payment->move_id && $payment->state === $status);
+            ->contains(fn ($payment): bool => ! $payment->move_id && $payment->state === $status);
 
         return match (true) {
             $awaitingPayment(PaymentStatus::IN_PROCESS) => $this->getInvoiceInPaymentState(),
@@ -1007,7 +1007,7 @@ class Move extends Model implements Sortable
     protected function getAllReconciledInvoicePartials()
     {
         $lineIds = $this->lines
-            ->filter(fn ($line) => in_array($line->account?->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]))
+            ->filter(fn ($line): bool => in_array($line->account?->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]))
             ->pluck('id');
 
         if ($lineIds->isEmpty()) {
@@ -1016,7 +1016,7 @@ class Move extends Model implements Sortable
 
         $partials = $this->partialsFacing($lineIds);
 
-        $matched = $partials->map(fn ($partial) => [
+        $matched = $partials->map(fn ($partial): array => [
             'line_id'    => $partial->counterpart_line_id,
             'partial_id' => $partial->id,
             'amount'     => $partial->amount,

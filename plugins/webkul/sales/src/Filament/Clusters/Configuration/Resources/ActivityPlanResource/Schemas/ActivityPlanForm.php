@@ -27,8 +27,8 @@ class ActivityPlanForm
                             ->searchable()
                             ->preload()
                             ->default(current_company_id())
-                            ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
-                            ->editOptionForm(fn (Schema $schema) => CompanyResource::form($schema)),
+                            ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema))
+                            ->editOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema)),
                         Toggle::make('is_active')
                             ->label(__('sales::filament/clusters/configurations/resources/activity-plan.form.sections.general.fields.status'))
                             ->default(true)

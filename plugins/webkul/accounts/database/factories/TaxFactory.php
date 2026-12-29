@@ -45,14 +45,14 @@ class TaxFactory extends Factory
 
     public function purchase(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type_tax_use' => TypeTaxUse::PURCHASE,
         ]);
     }
 
     public function fixedAmount(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'amount_type' => AmountType::FIXED,
             'amount'      => 5.0,
         ]);
@@ -60,7 +60,7 @@ class TaxFactory extends Factory
 
     public function withCountry(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'country_id' => Country::factory(),
         ]);
     }

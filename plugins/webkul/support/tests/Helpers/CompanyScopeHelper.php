@@ -57,8 +57,8 @@ class CompanyScopeHelper
     public static function unexpectedlyShared(string $plugin, array $shared): array
     {
         return collect(static::companyModels($plugin))
-            ->reject(fn (string $model) => in_array($model, $shared, true))
-            ->reject(fn (string $model) => static::autoAssignsCompany($model))
+            ->reject(fn (string $model): bool => in_array($model, $shared, true))
+            ->reject(fn (string $model): bool => static::autoAssignsCompany($model))
             ->values()
             ->all();
     }
@@ -72,7 +72,7 @@ class CompanyScopeHelper
     public static function unexpectedlyScoped(array $shared): array
     {
         return collect($shared)
-            ->filter(fn (string $model) => static::autoAssignsCompany($model))
+            ->filter(fn (string $model): bool => static::autoAssignsCompany($model))
             ->values()
             ->all();
     }

@@ -82,11 +82,11 @@ class ReceiptPlanner
             ->pluck('operation')
             ->filter()
             ->unique('id')
-            ->filter(fn ($operation) => $this->isOpen($operation));
+            ->filter(fn ($operation): bool => $this->isOpen($operation));
 
         return $fromLine->isNotEmpty()
             ? $fromLine->first()
-            : $order->operations->filter(fn ($operation) => $this->isOpen($operation))->first();
+            : $order->operations->filter(fn ($operation): bool => $this->isOpen($operation))->first();
     }
 
     public function planForOrder(Order $record): void
@@ -99,14 +99,14 @@ class ReceiptPlanner
             return;
         }
 
-        if (! $record->lines->contains(fn ($line) => $line->product->type === ProductType::GOODS)) {
+        if (! $record->lines->contains(fn ($line): bool => $line->product->type === ProductType::GOODS)) {
             return;
         }
 
         $record->refresh();
 
         $operations = $record->operations->filter(
-            fn ($operation) => ! in_array($operation->state, static::SETTLED_STATES)
+            fn ($operation): bool => ! in_array($operation->state, static::SETTLED_STATES)
         );
 
         if ($operations->isEmpty()) {
@@ -120,7 +120,7 @@ class ReceiptPlanner
         }
 
         $moves = $this->createMoves($record->lines, $operation)
-            ->filter(fn ($move) => ! in_array($move->state, [InventoryEnums\MoveState::DONE, InventoryEnums\MoveState::CANCELED]));
+            ->filter(fn ($move): bool => ! in_array($move->state, [InventoryEnums\MoveState::DONE, InventoryEnums\MoveState::CANCELED]));
 
         $moves = InventoryFacade::confirmMoves($moves);
 
@@ -148,7 +148,7 @@ class ReceiptPlanner
     {
         $attributes = [];
 
-        foreach ($orderLines->filter(fn ($line) => ! $line->display_type) as $line) {
+        foreach ($orderLines->filter(fn ($line): bool => ! $line->display_type) as $line) {
             foreach ($this->buildMovesForLine($line, $operation) as $moveAttributes) {
                 $attributes[] = $moveAttributes;
             }
@@ -210,7 +210,7 @@ class ReceiptPlanner
         $moveDestinations = ($line->moveDestinations->isNotEmpty()
             ? $line->moveDestinations
             : $line->inventoryMoves->flatMap->moveDestinations
-        )->filter(fn ($move) => $move->state !== InventoryEnums\MoveState::CANCELED && ! $move->isPurchaseReturn());
+        )->filter(fn ($move): bool => $move->state !== InventoryEnums\MoveState::CANCELED && ! $move->isPurchaseReturn());
 
         $downstreamDemand = $this->downstreamInitialDemand($line, $moveDestinations);
 
@@ -347,7 +347,7 @@ class ReceiptPlanner
         $incoming = collect();
 
         $relevant = $line->inventoryMoves->filter(
-            fn ($move) => $move->state !== InventoryEnums\MoveState::CANCELED
+            fn ($move): bool => $move->state !== InventoryEnums\MoveState::CANCELED
                 && ! $move->is_scraped
                 && $line->product_id === $move->product_id
         );
@@ -368,7 +368,7 @@ class ReceiptPlanner
     public function downstreamInitialDemand(OrderLine $line, $moveDestinations): float
     {
         $totalQty = $moveDestinations
-            ->filter(fn ($move) => $move->state !== InventoryEnums\MoveState::CANCELED
+            ->filter(fn ($move): bool => $move->state !== InventoryEnums\MoveState::CANCELED
                 && $move->destinationLocation->type !== InventoryEnums\LocationType::SUPPLIER)
             ->sum('product_qty');
 

@@ -196,7 +196,7 @@ class ManageQuantities extends ManageRelatedRecords
                     ->numeric()
                     ->minValue(1)
                     ->maxValue(99999999999)
-                    ->maxValue(fn () => $this->getOwnerRecord()->tracking == ProductTracking::SERIAL ? 1 : 999999999)
+                    ->maxValue(fn (): int => $this->getOwnerRecord()->tracking == ProductTracking::SERIAL ? 1 : 999999999)
                     ->default(0)
                     ->suffix(fn () => $this->getOwnerRecord()->uom?->name)
                     ->required(),

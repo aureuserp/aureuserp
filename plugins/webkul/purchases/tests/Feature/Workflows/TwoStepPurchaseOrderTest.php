@@ -30,7 +30,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     PurchaseHelper::actingAsAdmin();
 
@@ -71,7 +71,7 @@ it('merges a decreased quantity into a single open receipt move', function () {
 
     $openMoves = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED);
 
     expect($openMoves)->toHaveCount(1)
         ->and((float) $openMoves->first()->product_uom_qty)->toBe(7.0);
@@ -86,10 +86,10 @@ it('creates a fresh receipt for the extra quantity after the first receipt is va
 
     $order->refresh()->load('operations.moves');
 
-    $open = $order->operations->filter(fn ($op) => $op->state !== OperationState::DONE);
+    $open = $order->operations->filter(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($open)->toHaveCount(1)
-        ->and((float) $open->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
+        ->and((float) $open->first()->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
 it('backorders the unreceived remainder in the two-step receipt', function () {
@@ -101,8 +101,8 @@ it('backorders the unreceived remainder in the two-step receipt', function () {
 
     expect((float) $order->lines->first()->qty_received)->toBe(6.0);
 
-    $backorder = $order->operations->first(fn ($op) => $op->state !== OperationState::DONE);
+    $backorder = $order->operations->first(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($backorder)->not->toBeNull()
-        ->and((float) $backorder->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(4.0);
+        ->and((float) $backorder->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(4.0);
 });

@@ -69,7 +69,7 @@ class MovesTable
                 TextColumn::make('uom_qty')
                     ->label(__('inventories::filament/clusters/products/resources/product/pages/manage-moves.table.columns.quantity'))
                     ->sortable()
-                    ->color(fn ($record) => $record->destinationLocation->type == LocationType::INTERNAL ? 'success' : 'danger'),
+                    ->color(fn ($record): string => $record->destinationLocation->type == LocationType::INTERNAL ? 'success' : 'danger'),
                 TextColumn::make('product.uom.name')
                     ->label(__('inventories::filament/clusters/products/resources/product/pages/manage-moves.table.columns.unit'))
                     ->sortable()

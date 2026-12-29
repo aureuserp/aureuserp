@@ -42,7 +42,7 @@ class LotFactory extends Factory
 
     public function withExpiration(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'expiration_date' => now()->addYear(),
             'use_date'        => now()->addMonths(11),
             'removal_date'    => now()->addYear(),
@@ -52,7 +52,7 @@ class LotFactory extends Factory
 
     public function withLocation(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'location_id' => Location::factory(),
         ]);
     }

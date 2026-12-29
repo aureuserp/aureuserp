@@ -151,7 +151,7 @@ class ListApplicants extends ListRecords
                                 ->searchable()
                                 ->preload()
                                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/list-applicant.header-actions.create-applicant.form.fields.candidate'))
-                                ->createOptionForm(fn (Schema $schema) => CandidateResource::form($schema))
+                                ->createOptionForm(fn (Schema $schema): Schema => CandidateResource::form($schema))
                                 ->createOptionAction(function (Action $action) {
                                     return $action
                                         ->modalIcon('heroicon-s-user-plus')

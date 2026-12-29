@@ -27,7 +27,7 @@ class FiscalPositionTaxFactory extends Factory
 
     public function mapping(int $sourceId, int $destinationId): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'tax_source_id'      => $sourceId,
             'tax_destination_id' => $destinationId,
         ]);

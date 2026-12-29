@@ -68,7 +68,7 @@ class JobPositionForm
                                                     $set('company_id', $department->company_id);
                                                 }
                                             })
-                                            ->createOptionForm(fn (Schema $schema) => DepartmentResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => DepartmentResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalHeading(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.employment-information.fields.department-modal-title'));
@@ -95,7 +95,7 @@ class JobPositionForm
                                                 'department_id' => Department::class,
                                                 'manager_id'    => Employee::class,
                                             ], $state))
-                                            ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalIcon('heroicon-o-building-office')
@@ -107,7 +107,7 @@ class JobPositionForm
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->createOptionForm(fn (Schema $schema) => UserResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => UserResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalIcon('heroicon-o-user')
@@ -120,13 +120,13 @@ class JobPositionForm
                                             ->multiple()
                                             ->preload()
                                             ->live()
-                                            ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
+                                            ->createOptionForm(fn (Schema $schema): Schema => UserResource::form($schema)),
                                         Select::make('address_id')
                                             ->label(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.employment-information.fields.job-location'))
                                             ->relationship(name: 'address', titleAttribute: 'name')
                                             ->searchable()
                                             ->preload()
-                                            ->createOptionForm(fn (Schema $schema) => AddressResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => AddressResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalHeading(__('recruitments::filament/clusters/configurations/resources/job-position.form.sections.employment-information.fields.job-location-modal-title'))

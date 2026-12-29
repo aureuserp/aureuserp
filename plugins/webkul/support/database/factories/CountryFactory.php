@@ -27,7 +27,7 @@ class CountryFactory extends Factory
 
     public function withCurrency(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'currency_id' => Currency::factory(),
         ]);
     }

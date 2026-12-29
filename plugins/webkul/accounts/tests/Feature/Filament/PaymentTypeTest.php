@@ -31,11 +31,11 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs(collect(['account', 'invoice', 'accounting'])
         ->crossJoin(['view_any', 'view', 'create', 'update'])
-        ->map(fn (array $pair) => "{$pair[1]}_{$pair[0]}_payment")
+        ->map(fn (array $pair): string => "{$pair[1]}_{$pair[0]}_payment")
         ->all());
 });
 
@@ -98,7 +98,7 @@ it('refuses to confirm a payment that has no payment type', function () {
 it('labels the partner by the page whatever the payment type', function (string $page, string $label) {
     $expected = __("accounts::filament/resources/payment.form.sections.fields.{$label}");
 
-    $hasLabel = fn ($field) => $field->getLabel() === $expected;
+    $hasLabel = fn ($field): bool => $field->getLabel() === $expected;
 
     Livewire::test($page)
         ->fillForm(['payment_type' => PaymentType::SEND])

@@ -275,7 +275,7 @@ it('keeps a card dropped into a full kanban column on the board', function () {
     $user = CRMHelper::actingAsCRMUser(['quotation']);
 
     $newer = collect(range(1, ListQuotations::KANBAN_RECORDS_PER_COLUMN + 1))
-        ->map(fn () => SaleHelper::order(['user_id' => $user->id, 'date_order' => now()]));
+        ->map(fn (): Order => SaleHelper::order(['user_id' => $user->id, 'date_order' => now()]));
 
     $old = SaleHelper::order(['user_id' => User::factory()->create()->id, 'date_order' => now()->subYear()]);
 
@@ -295,7 +295,7 @@ it('loads the cards of small kanban columns together instead of one query per co
 
     $partners = collect(range(1, 6))->map(fn () => Partner::factory()->create());
 
-    $partners->each(fn (Partner $partner) => SaleHelper::order(['user_id' => $actor->id, 'partner_id' => $partner->id, 'date_order' => now()]));
+    $partners->each(fn (Partner $partner): Order => SaleHelper::order(['user_id' => $actor->id, 'partner_id' => $partner->id, 'date_order' => now()]));
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListQuotations::class)->set('tableGrouping', 'partner.name');
 

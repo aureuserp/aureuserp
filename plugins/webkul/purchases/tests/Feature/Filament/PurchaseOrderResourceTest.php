@@ -41,7 +41,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
@@ -339,7 +339,7 @@ it('schedules every activity of a plan from the chosen plan date and the templat
             'date_deadline'    => $planDate->toDateString(),
         ]);
 
-    $deadlines = $order->activities()->get()->mapWithKeys(fn ($activity) => [$activity->summary => Carbon::parse($activity->date_deadline)->toDateString()]);
+    $deadlines = $order->activities()->get()->mapWithKeys(fn ($activity): array => [$activity->summary => Carbon::parse($activity->date_deadline)->toDateString()]);
 
     expect($deadlines->all())->toEqual([
         'On plan date'     => $planDate->toDateString(),

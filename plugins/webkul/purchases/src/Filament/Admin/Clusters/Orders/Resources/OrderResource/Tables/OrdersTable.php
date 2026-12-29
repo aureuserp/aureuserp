@@ -217,7 +217,7 @@ class OrdersTable
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()
-                        ->hidden(fn (Model $record) => $record->state == OrderState::DONE)
+                        ->hidden(fn (Model $record): bool => $record->state == OrderState::DONE)
                         ->action(function (DeleteAction $deleteAction, Model $record) {
                             try {
                                 $record->delete();

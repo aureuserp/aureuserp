@@ -39,14 +39,14 @@ class StorageCategoryCapacityFactory extends Factory
 
     public function forProduct(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_id' => Product::factory(),
         ]);
     }
 
     public function forPackageType(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'package_type_id' => PackageType::factory(),
         ]);
     }

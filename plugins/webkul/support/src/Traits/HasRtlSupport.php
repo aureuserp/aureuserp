@@ -18,7 +18,7 @@ trait HasRtlSupport
     {
         return array_keys(array_filter(
             static::supportedLocales(),
-            fn ($meta) => ! empty($meta['rtl']),
+            fn ($meta): bool => ! empty($meta['rtl']),
         ));
     }
 
@@ -31,12 +31,12 @@ trait HasRtlSupport
                 ->locales(array_keys($locales))
                 ->labels(
                     collect($locales)
-                        ->mapWithKeys(fn ($meta, $code) => [$code => $meta['native'] ?? $meta['label'] ?? $code])
+                        ->mapWithKeys(fn ($meta, $code): array => [$code => $meta['native'] ?? $meta['label'] ?? $code])
                         ->all()
                 )
                 ->flags(
                     collect(array_keys($locales))
-                        ->mapWithKeys(fn ($code) => [
+                        ->mapWithKeys(fn ($code): array => [
                             $code => asset('flags/'.$code.'.svg'),
                         ])
                         ->all()

@@ -26,7 +26,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs(['page_point_of_sale_session_report']);
 
@@ -39,7 +39,7 @@ it('shows the terminal and date in each session option', function () {
     $session->update(['started_at' => '2026-01-05 09:00:00']);
 
     Livewire::test(SessionReport::class)
-        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field) => $field->getOptions()[$session->id]
+        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field): bool => $field->getOptions()[$session->id]
             === $session->name.' — '.$session->config->name.' — Jan 5, 2026');
 });
 
@@ -49,7 +49,7 @@ it('finds a session older than the latest fifty by searching', function () {
     Session::factory()->count(50)->create(['config_id' => $oldest->config_id]);
 
     Livewire::test(SessionReport::class)
-        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field) => ! array_key_exists($oldest->id, $field->getOptions())
+        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field): bool => ! array_key_exists($oldest->id, $field->getOptions())
             && array_key_exists($oldest->id, $field->getSearchResults($oldest->name)));
 });
 
@@ -59,7 +59,7 @@ it('finds a session by the date shown in its option', function () {
     $session->update(['started_at' => '2026-11-26 09:00:00']);
 
     Livewire::test(SessionReport::class)
-        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field) => array_key_exists($session->id, $field->getSearchResults('Nov 26'))
+        ->assertFormFieldExists('sessionId', 'filtersForm', fn ($field): bool => array_key_exists($session->id, $field->getSearchResults('Nov 26'))
             && array_key_exists($session->id, $field->getSearchResults('Nov 26, 2026'))
             && ! array_key_exists($session->id, $field->getSearchResults('Nov 27')));
 });

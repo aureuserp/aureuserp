@@ -19,15 +19,15 @@ class PortalContributions
 {
     public static function register(): void
     {
-        PartnerSchemaRegistry::table('columns', fn () => [static::portalColumn()]);
+        PartnerSchemaRegistry::table('columns', fn (): array => [static::portalColumn()]);
 
-        PartnerSchemaRegistry::table('filters.append', fn () => [static::portalConstraint()]);
+        PartnerSchemaRegistry::table('filters.append', fn (): array => [static::portalConstraint()]);
 
-        PartnerSchemaRegistry::actions('view.header', fn () => [static::headerActionGroup()]);
+        PartnerSchemaRegistry::actions('view.header', fn (): array => [static::headerActionGroup()]);
 
-        PartnerSchemaRegistry::actions('edit.header', fn () => [static::headerActionGroup()]);
+        PartnerSchemaRegistry::actions('edit.header', fn (): array => [static::headerActionGroup()]);
 
-        PartnerSchemaRegistry::infolist('general.after', fn () => [static::portalSection()]);
+        PartnerSchemaRegistry::infolist('general.after', fn (): array => [static::portalSection()]);
     }
 
     protected static function headerActionGroup(): ActionGroup

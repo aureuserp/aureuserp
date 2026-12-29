@@ -41,7 +41,7 @@ class Range extends Summarizer
             return null;
         }
 
-        $values = $items->pluck($columnName)->filter(fn ($value) => ! is_null($value));
+        $values = $items->pluck($columnName)->filter(fn ($value): bool => ! is_null($value));
 
         if ($values->isEmpty()) {
             return null;

@@ -131,7 +131,7 @@ class CompaniesTable
                 ActionGroup::make([
                     ViewAction::make(),
                     EditAction::make()
-                        ->visible(fn ($record, $livewire = null) => ! $record->trashed() && ! static::isArchivedTab($livewire))
+                        ->visible(fn ($record, $livewire = null): bool => ! $record->trashed() && ! static::isArchivedTab($livewire))
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -139,7 +139,7 @@ class CompaniesTable
                                 ->body(__('support::filament/resources/company.table.actions.edit.notification.body')),
                         ),
                     DeleteAction::make()
-                        ->visible(fn ($record, $livewire = null) => ! $record->trashed() && ! static::isArchivedTab($livewire))
+                        ->visible(fn ($record, $livewire = null): bool => ! $record->trashed() && ! static::isArchivedTab($livewire))
                         ->before(fn ($record, $action) => static::cancelIfDefaultCompany($record->id, $action))
                         ->successNotification(
                             Notification::make()
@@ -148,7 +148,7 @@ class CompaniesTable
                                 ->body(__('support::filament/resources/company.table.actions.delete.notification.body')),
                         ),
                     RestoreAction::make()
-                        ->visible(fn ($record, $livewire = null) => $record->trashed() && static::isArchivedTab($livewire))
+                        ->visible(fn ($record, $livewire = null): bool => $record->trashed() && static::isArchivedTab($livewire))
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -156,7 +156,7 @@ class CompaniesTable
                                 ->body(__('support::filament/resources/company.table.actions.restore.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->visible(fn ($record, $livewire = null) => $record->trashed() && static::isArchivedTab($livewire))
+                        ->visible(fn ($record, $livewire = null): bool => $record->trashed() && static::isArchivedTab($livewire))
                         ->before(fn ($record, $action) => static::cancelIfDefaultCompany($record->id, $action))
                         ->action(function (ForceDeleteAction $action, Company $record) {
                             try {
@@ -182,7 +182,7 @@ class CompaniesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->visible(fn ($livewire = null) => ! static::isArchivedTab($livewire))
+                        ->visible(fn ($livewire = null): bool => ! static::isArchivedTab($livewire))
                         ->before(fn ($records, $action) => static::cancelIfDefaultCompany($records->pluck('id')->all(), $action))
                         ->successNotification(
                             Notification::make()
@@ -211,7 +211,7 @@ class CompaniesTable
                                 ->body(__('support::filament/resources/company.table.bulk-actions.force-delete.notification.body')),
                         ),
                     RestoreBulkAction::make()
-                        ->visible(fn ($livewire = null) => static::isArchivedTab($livewire))
+                        ->visible(fn ($livewire = null): bool => static::isArchivedTab($livewire))
                         ->successNotification(
                             Notification::make()
                                 ->success()

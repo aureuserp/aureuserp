@@ -196,7 +196,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function filtersAction(): FiltersAction
     {
         return FiltersAction::make('filters')
-            ->visible(fn () => $this->tab === 'messages')
+            ->visible(fn (): bool => $this->tab === 'messages')
             ->size('sm');
     }
 
@@ -366,7 +366,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             }
 
             if ($this->pinnedOnly) {
-                $state = $state->filter(fn ($m) => ! empty($m->pinned_at));
+                $state = $state->filter(fn ($m): bool => ! empty($m->pinned_at));
             }
 
             $state = $this->applySorting($state);

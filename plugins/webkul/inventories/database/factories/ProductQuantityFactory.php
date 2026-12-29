@@ -47,21 +47,21 @@ class ProductQuantityFactory extends Factory
 
     public function withLot(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'lot_id' => Lot::factory(),
         ]);
     }
 
     public function withPackage(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'package_id' => Package::factory(),
         ]);
     }
 
     public function withStorageCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'storage_category_id' => StorageCategory::factory(),
         ]);
     }

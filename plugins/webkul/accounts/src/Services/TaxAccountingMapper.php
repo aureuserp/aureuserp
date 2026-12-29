@@ -49,7 +49,7 @@ class TaxAccountingMapper
         if ($taxData['is_reverse_charge']) {
             return [
                 'lines' => $tax->{$relation}->filter(
-                    fn ($line) => $line->repartition_type === RepartitionType::TAX && $line->factor < 0.0
+                    fn ($line): bool => $line->repartition_type === RepartitionType::TAX && $line->factor < 0.0
                 ),
                 'sign' => -1.0,
             ];
@@ -57,7 +57,7 @@ class TaxAccountingMapper
 
         return [
             'lines' => $tax->{$relation}->filter(
-                fn ($line) => $line->repartition_type === RepartitionType::TAX && $line->factor >= 0.0
+                fn ($line): bool => $line->repartition_type === RepartitionType::TAX && $line->factor >= 0.0
             ),
             'sign' => 1.0,
         ];
@@ -205,7 +205,7 @@ class TaxAccountingMapper
             }
         }
 
-        $pending = array_filter($pending, fn ($entry) => $this->isMaterial($entry, $company));
+        $pending = array_filter($pending, fn ($entry): bool => $this->isMaterial($entry, $company));
 
         [$toUpdate, $toDelete, $pending] = $this->matchExistingTaxLines($taxLines, $pending);
 

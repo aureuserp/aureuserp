@@ -681,7 +681,7 @@ trait HasChatter
         return $this->attachments()
             ->createMany(
                 collect($files)
-                    ->map(fn ($filePath) => [
+                    ->map(fn ($filePath): array => [
                         'file_path'          => $filePath,
                         'original_file_name' => basename($filePath),
                         'mime_type'          => mime_content_type($storagePath = storage_path('app/public/'.$filePath)) ?: 'application/octet-stream',

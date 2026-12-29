@@ -36,7 +36,7 @@ class RouteFactory extends Factory
 
     public function withWarehouses(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'supplied_warehouse_id' => Warehouse::factory(),
             'supplier_warehouse_id' => Warehouse::factory(),
         ]);

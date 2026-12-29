@@ -179,7 +179,7 @@ class PurchaseHelper
     {
         return $order->operations()->get()
             ->first(fn (Operation $op) => $op->moves
-                ->contains(fn ($move) => $move->sourceLocation?->type === LocationType::SUPPLIER));
+                ->contains(fn ($move): bool => $move->sourceLocation?->type === LocationType::SUPPLIER));
     }
 
     public static function readyReceipt(Order $order): ?Operation
@@ -187,8 +187,8 @@ class PurchaseHelper
         $order->load('operations.moves');
 
         return $order->operations
-            ->first(fn (Operation $op) => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
-                && $op->moves->contains(fn ($move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED, MoveState::DRAFT])));
+            ->first(fn (Operation $op): bool => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
+                && $op->moves->contains(fn ($move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED, MoveState::DRAFT])));
     }
 
     public static function receiveNextLeg(Order $order): ?Operation
@@ -239,7 +239,7 @@ class PurchaseHelper
 
     public static function dispatchedOf(ArrayObject $dispatched, string $event): array
     {
-        return array_values(array_filter($dispatched->getArrayCopy(), fn ($payload) => $payload instanceof $event));
+        return array_values(array_filter($dispatched->getArrayCopy(), fn ($payload): bool => $payload instanceof $event));
     }
 
     public static function messageBodies($record): string

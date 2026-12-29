@@ -259,7 +259,7 @@ class ChatterNotificationService
             ->reject(fn ($follower) => $follower->partner?->trashed())
             ->map(fn ($follower) => $follower->partner?->user)
             ->filter()
-            ->reject(fn (User $user) => in_array((int) $user->id, array_map('intval', $excludedIds), true))
+            ->reject(fn (User $user): bool => in_array((int) $user->id, array_map('intval', $excludedIds), true))
             ->unique('id')
             ->values();
     }

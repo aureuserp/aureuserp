@@ -55,7 +55,7 @@ class CreatePurchaseAgreement extends CreateRecord
             ->label(__('filament-panels::resources/pages/create-record.form.actions.create.label'))
             ->action(fn () => $this->create())
             ->keyBindings(['mod+s'])
-            ->requiresConfirmation(fn () => $this->hasAnotherConfirmedAgreementForSelectedVendor())
+            ->requiresConfirmation(fn (): bool => $this->hasAnotherConfirmedAgreementForSelectedVendor())
             ->modalHeading(fn () => $this->hasAnotherConfirmedAgreementForSelectedVendor()
                 ? __('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/create-purchase-agreement.confirmation.heading')
                 : null

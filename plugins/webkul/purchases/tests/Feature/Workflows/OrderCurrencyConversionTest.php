@@ -30,7 +30,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     PurchaseHelper::actingAsAdmin();
 
@@ -232,7 +232,7 @@ function storedAmounts(Order $order): array
             'total'    => (float) $order->total_amount,
             'total_cc' => (float) $order->total_cc_amount,
         ],
-        'lines' => $lines->map(fn ($line) => [
+        'lines' => $lines->map(fn ($line): array => [
             'price_unit' => (float) $line->price_unit,
             'subtotal'   => (float) $line->price_subtotal,
             'tax'        => (float) $line->price_tax,
@@ -240,10 +240,10 @@ function storedAmounts(Order $order): array
             'total_cc'   => (float) $line->price_total_cc,
         ])->all(),
         'sums' => [
-            'subtotal' => $lines->sum(fn ($line) => (float) $line->price_subtotal),
-            'tax'      => $lines->sum(fn ($line) => (float) $line->price_tax),
-            'total'    => $lines->sum(fn ($line) => (float) $line->price_total),
-            'total_cc' => $lines->sum(fn ($line) => (float) $line->price_total_cc),
+            'subtotal' => $lines->sum(fn ($line): float => (float) $line->price_subtotal),
+            'tax'      => $lines->sum(fn ($line): float => (float) $line->price_tax),
+            'total'    => $lines->sum(fn ($line): float => (float) $line->price_total),
+            'total_cc' => $lines->sum(fn ($line): float => (float) $line->price_total_cc),
         ],
     ];
 }

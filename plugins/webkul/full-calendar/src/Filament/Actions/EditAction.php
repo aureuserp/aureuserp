@@ -11,10 +11,10 @@ class EditAction extends BaseEditAction
     {
         parent::setUp();
 
-        $this->schema(fn (FullCalendarWidget $livewire) => $livewire->getFormSchema())
+        $this->schema(fn (FullCalendarWidget $livewire): array => $livewire->getFormSchema())
             ->model(fn (FullCalendarWidget $livewire) => $livewire->getModel())
             ->record(fn (FullCalendarWidget $livewire) => $livewire->getRecord())
-            ->schema(fn (FullCalendarWidget $livewire) => $livewire->getFormSchema())
+            ->schema(fn (FullCalendarWidget $livewire): array => $livewire->getFormSchema())
             ->after(fn (FullCalendarWidget $livewire) => $livewire->refreshRecords())
             ->successNotification(null);
     }

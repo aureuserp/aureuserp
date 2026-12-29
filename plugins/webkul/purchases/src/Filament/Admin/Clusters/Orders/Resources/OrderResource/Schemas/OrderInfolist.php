@@ -105,7 +105,7 @@ class OrderInfolist
                                     ->columnManager()
                                     ->columnManagerColumns(2)
                                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.infolist.tabs.products.repeater.products.title'))
-                                    ->table(fn ($record) => [
+                                    ->table(fn ($record): array => [
                                         InfolistTableColumn::make('name')
                                             ->alignStart()
                                             ->toggleable()
@@ -195,7 +195,7 @@ class OrderInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })

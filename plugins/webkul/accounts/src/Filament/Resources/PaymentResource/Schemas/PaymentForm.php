@@ -27,7 +27,7 @@ class PaymentForm
     public static function configure(Schema $schema, array $customFormFields = []): Schema
     {
         return $schema
-            ->disabled(fn ($record) => $record && $record->state !== PaymentStatus::DRAFT)
+            ->disabled(fn ($record): bool => $record && $record->state !== PaymentStatus::DRAFT)
             ->components([
                 FormProgressStepper::make('state')
                     ->hiddenLabel()

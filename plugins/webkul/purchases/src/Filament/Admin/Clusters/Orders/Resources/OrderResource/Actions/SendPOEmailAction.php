@@ -29,10 +29,10 @@ class SendPOEmailAction extends Action
 
         $this
             ->label(fn (Order $record) => __('purchases::filament/admin/clusters/orders/resources/order/actions/send-po-email.label'))
-            ->schema(fn (Order $record) => [
+            ->schema(fn (Order $record): array => [
                 Select::make('vendors')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-po-email.form.fields.to'))
-                    ->options(fn (Order $record) => Partner::get()->push($record->partner)->filter()->mapWithKeys(fn ($partner) => [
+                    ->options(fn (Order $record) => Partner::get()->push($record->partner)->filter()->mapWithKeys(fn ($partner): array => [
                         $partner->id => $partner->email
                             ? "{$partner->name} <{$partner->email}>"
                             : $partner->name,
@@ -113,6 +113,6 @@ MD;
                     ->send();
             })
             ->color(fn (Order $record): string => $record->state === OrderState::DRAFT ? 'primary' : 'gray')
-            ->visible(fn (Order $record) => $record->state == OrderState::PURCHASE);
+            ->visible(fn (Order $record): bool => $record->state == OrderState::PURCHASE);
     }
 }

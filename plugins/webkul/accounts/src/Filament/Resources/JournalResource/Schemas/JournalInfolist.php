@@ -35,13 +35,13 @@ class JournalInfolist
                                                     ->schema([
                                                         IconEntry::make('refund_order')
                                                             ->boolean()
-                                                            ->visible(fn ($record) => in_array($record->type, [JournalType::SALE, JournalType::PURCHASE]))
+                                                            ->visible(fn ($record): bool => in_array($record->type, [JournalType::SALE, JournalType::PURCHASE]))
                                                             ->placeholder('-')
                                                             ->label(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.accounting-information.entries.dedicated-credit-note-sequence')),
                                                         IconEntry::make('payment_order')
                                                             ->boolean()
                                                             ->placeholder('-')
-                                                            ->visible(fn ($record) => in_array($record->type, [JournalType::BANK, JournalType::CASH, JournalType::CREDIT_CARD]))
+                                                            ->visible(fn ($record): bool => in_array($record->type, [JournalType::BANK, JournalType::CASH, JournalType::CREDIT_CARD]))
                                                             ->label(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.accounting-information.entries.dedicated-payment-sequence')),
                                                         TextEntry::make('code')
                                                             ->placeholder('-')
@@ -60,7 +60,7 @@ class JournalInfolist
                                                         TextEntry::make('profitAccount.name')
                                                             ->placeholder('-')
                                                             ->label(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.accounting-information.entries.profit-account'))
-                                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                                 JournalType::CASH,
                                                                 JournalType::SALE,
                                                                 JournalType::BANK,
@@ -69,7 +69,7 @@ class JournalInfolist
                                                         TextEntry::make('lossAccount.name')
                                                             ->placeholder('-')
                                                             ->label(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.accounting-information.entries.loss-account'))
-                                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                                 JournalType::CASH,
                                                                 JournalType::BANK,
                                                                 JournalType::PURCHASE,
@@ -78,7 +78,7 @@ class JournalInfolist
                                                         TextEntry::make('suspenseAccount.name')
                                                             ->placeholder('-')
                                                             ->label(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.accounting-information.entries.suspense-account'))
-                                                            ->visible(fn ($record) => in_array($record->type, [
+                                                            ->visible(fn ($record): bool => in_array($record->type, [
                                                                 JournalType::BANK,
                                                                 JournalType::CASH,
                                                                 JournalType::CREDIT_CARD,
@@ -86,7 +86,7 @@ class JournalInfolist
 
                                                     ])->columnSpanFull(),
                                                 Section::make(__('accounts::filament/resources/journal.infolist.tabs.journal-entries.field-set.bank-account-number.title'))
-                                                    ->visible(fn ($record) => $record->type === JournalType::BANK)
+                                                    ->visible(fn ($record): bool => $record->type === JournalType::BANK)
                                                     ->schema([
                                                         TextEntry::make('bankAccount.account_number')
                                                             ->placeholder('-')
@@ -95,7 +95,7 @@ class JournalInfolist
                                             ]),
 
                                         Tab::make(__('accounts::filament/resources/journal.form.tabs.incoming-payments.title'))
-                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                 JournalType::BANK,
                                                 JournalType::CASH,
                                                 JournalType::CREDIT_CARD,
@@ -128,7 +128,7 @@ class JournalInfolist
                                             ]),
 
                                         Tab::make(__('accounts::filament/resources/journal.form.tabs.outgoing-payments.title'))
-                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                 JournalType::BANK,
                                                 JournalType::CASH,
                                                 JournalType::CREDIT_CARD,
@@ -175,7 +175,7 @@ class JournalInfolist
                                                     ]),
 
                                                 Fieldset::make(__('accounts::filament/resources/journal.infolist.tabs.advanced-settings.payment-communication.title'))
-                                                    ->visible(fn ($record) => $record->type === JournalType::SALE)
+                                                    ->visible(fn ($record): bool => $record->type === JournalType::SALE)
                                                     ->schema([
                                                         TextEntry::make('invoice_reference_type')
                                                             ->placeholder('-')

@@ -339,12 +339,12 @@ class MoveLine extends Model implements Sortable
 
         $instalments = $this->move->lines
             ->merge(collect([$this]))
-            ->filter(fn (MoveLine $line) => $line->display_type === DisplayType::PAYMENT_TERM)
+            ->filter(fn (MoveLine $line): bool => $line->display_type === DisplayType::PAYMENT_TERM)
             ->sortBy(fn (MoveLine $line) => $line->date_maturity ?? '9999-12-31')
             ->groupBy('move_id')
             ->get($this->move->id, collect());
 
-        $position = $instalments->search(fn (MoveLine $line) => $line->id === $this->id) ?: 0;
+        $position = $instalments->search(fn (MoveLine $line): bool => $line->id === $this->id) ?: 0;
 
         return "{$baseName} - Installment #".($position + 1);
     }

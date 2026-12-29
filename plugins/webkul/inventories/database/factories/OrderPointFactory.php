@@ -45,7 +45,7 @@ class OrderPointFactory extends Factory
 
     public function manual(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'trigger'             => OrderPointTrigger::MANUAL,
             'qty_to_order_manual' => 10.0,
         ]);
@@ -53,14 +53,14 @@ class OrderPointFactory extends Factory
 
     public function withCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_category_id' => Category::factory(),
         ]);
     }
 
     public function withRoute(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'route_id' => Route::factory(),
         ]);
     }

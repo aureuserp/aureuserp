@@ -37,12 +37,12 @@ class PaymentFactory extends Factory
 
     public function amount(float $amount): static
     {
-        return $this->state(fn () => ['amount' => $amount]);
+        return $this->state(fn (): array => ['amount' => $amount]);
     }
 
     public function change(float $amount): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'amount'    => -1 * abs($amount),
             'is_change' => true,
         ]);

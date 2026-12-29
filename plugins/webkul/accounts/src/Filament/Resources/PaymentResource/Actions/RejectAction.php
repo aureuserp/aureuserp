@@ -28,6 +28,6 @@ class RejectAction extends Action
 
                 $livewire->refreshFormData(['state']);
             })
-            ->hidden(fn (Payment $record) => true || $record->state != PaymentStatus::IN_PROCESS);
+            ->hidden(fn (Payment $record): bool => true || $record->state != PaymentStatus::IN_PROCESS);
     }
 }

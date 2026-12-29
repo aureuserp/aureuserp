@@ -9,6 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
@@ -122,7 +123,7 @@ class ListOpportunities extends ListRecords
             ViewLayout::KANBAN => $this->configureKanbanLayoutTable($table),
             ViewLayout::GRAPH  => $table
                 ->paginated(false)
-                ->emptyState(fn () => RecordsChart::embedGraph($this->getRecordsGraph())),
+                ->emptyState(fn (): Htmlable => RecordsChart::embedGraph($this->getRecordsGraph())),
             default => $table,
         };
     }

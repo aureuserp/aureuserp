@@ -28,7 +28,7 @@ class OrderLineLotFactory extends Factory
 
     public function forLot(Lot|int $lot): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'lot_id'   => $lot instanceof Lot ? $lot->id : $lot,
             'lot_name' => $lot instanceof Lot ? $lot->name : Lot::query()->whereKey($lot)->value('name'),
         ]);

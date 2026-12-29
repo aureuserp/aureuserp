@@ -108,7 +108,7 @@ class CustomFilters extends Component
             'radio' => SelectFilter::make($field->code)
                 ->options(function () use ($field) {
                     return collect($field->options)
-                        ->mapWithKeys(fn ($option) => [$option => $option])
+                        ->mapWithKeys(fn ($option): array => [$option => $option])
                         ->toArray();
                 }),
 
@@ -116,7 +116,7 @@ class CustomFilters extends Component
                 ? SelectFilter::make($field->code)
                     ->options(function () use ($field) {
                         return collect($field->options)
-                            ->mapWithKeys(fn ($option) => [$option => $option])
+                            ->mapWithKeys(fn ($option): array => [$option => $option])
                             ->toArray();
                     })
                     ->query(function (Builder $query, $state) use ($field): Builder {
@@ -134,14 +134,14 @@ class CustomFilters extends Component
                 : SelectFilter::make($field->code)
                     ->options(function () use ($field) {
                         return collect($field->options)
-                            ->mapWithKeys(fn ($option) => [$option => $option])
+                            ->mapWithKeys(fn ($option): array => [$option => $option])
                             ->toArray();
                     }),
 
             'checkbox_list' => SelectFilter::make($field->code)
                 ->options(function () use ($field) {
                     return collect($field->options)
-                        ->mapWithKeys(fn ($option) => [$option => $option])
+                        ->mapWithKeys(fn ($option): array => [$option => $option])
                         ->toArray();
                 })
                 ->query(function (Builder $query, $state) use ($field): Builder {
@@ -180,21 +180,21 @@ class CustomFilters extends Component
                 ? SelectConstraint::make($field->code)
                     ->options(function () use ($field) {
                         return collect($field->options)
-                            ->mapWithKeys(fn ($option) => [$option => $option])
+                            ->mapWithKeys(fn ($option): array => [$option => $option])
                             ->toArray();
                     })
                     ->multiple()
                 : SelectConstraint::make($field->code)
                     ->options(function () use ($field) {
                         return collect($field->options)
-                            ->mapWithKeys(fn ($option) => [$option => $option])
+                            ->mapWithKeys(fn ($option): array => [$option => $option])
                             ->toArray();
                     }),
 
             'checkbox_list' => SelectConstraint::make($field->code)
                 ->options(function () use ($field) {
                     return collect($field->options)
-                        ->mapWithKeys(fn ($option) => [$option => $option])
+                        ->mapWithKeys(fn ($option): array => [$option => $option])
                         ->toArray();
                 })
                 ->multiple(),

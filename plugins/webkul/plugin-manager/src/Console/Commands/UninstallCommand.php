@@ -40,7 +40,7 @@ class UninstallCommand extends Command
         }
 
         $installedDependents = collect($this->package->getPlugin()->getDependentsFromConfig())
-            ->filter(fn ($dependent) => Package::isPluginInstalled($dependent))
+            ->filter(fn ($dependent): bool => Package::isPluginInstalled($dependent))
             ->values();
 
         if ($installedDependents->isNotEmpty()) {

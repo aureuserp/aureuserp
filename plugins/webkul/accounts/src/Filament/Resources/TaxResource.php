@@ -150,12 +150,12 @@ class TaxResource extends Resource
         }
 
         $positive = $invoice
-            ->filter(fn ($l) => $l['repartition_type'] === 'tax' && is_numeric($l['factor_percent'] ?? null) && $l['factor_percent'] > 0)
-            ->sum(fn ($l) => (float) $l['factor_percent']);
+            ->filter(fn ($l): bool => $l['repartition_type'] === 'tax' && is_numeric($l['factor_percent'] ?? null) && $l['factor_percent'] > 0)
+            ->sum(fn ($l): float => (float) $l['factor_percent']);
 
         $negative = $invoice
-            ->filter(fn ($l) => $l['repartition_type'] === 'tax' && is_numeric($l['factor_percent'] ?? null) && $l['factor_percent'] < 0)
-            ->sum(fn ($l) => (float) $l['factor_percent']);
+            ->filter(fn ($l): bool => $l['repartition_type'] === 'tax' && is_numeric($l['factor_percent'] ?? null) && $l['factor_percent'] < 0)
+            ->sum(fn ($l): float => (float) $l['factor_percent']);
 
         if (bccomp(number_format($positive, 2, '.', ''), '100', 2) !== 0) {
             throw new Exception("Invoice total positive TAX percentages must equal 100% (got {$positive}%).");

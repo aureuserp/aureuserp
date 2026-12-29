@@ -107,7 +107,7 @@ class SaleStatsOverview extends DashboardStatsWidget
             ->between(start: $start, end: $end)
             ->perDay()
             ->aggregate($column, $aggregate)
-            ->map(fn (TrendValue $value) => round((float) $value->aggregate, 2))
+            ->map(fn (TrendValue $value): float => round((float) $value->aggregate, 2))
             ->toArray();
     }
 }

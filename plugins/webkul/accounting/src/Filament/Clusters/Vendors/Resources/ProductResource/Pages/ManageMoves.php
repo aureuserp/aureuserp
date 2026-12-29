@@ -47,17 +47,17 @@ class ManageMoves extends ManageRelatedRecords
                 TextColumn::make('lot.name')
                     ->label(__('accounting::filament/clusters/vendors/resources/product/pages/manage-moves.table.columns.lot'))
                     ->sortable()
-                    ->visible(fn (TraceabilitySettings $traceabilitySettings) => $traceabilitySettings->enable_lots_serial_numbers && $this->getOwnerRecord()->tracking != ProductTracking::QTY),
+                    ->visible(fn (TraceabilitySettings $traceabilitySettings): bool => $traceabilitySettings->enable_lots_serial_numbers && $this->getOwnerRecord()->tracking != ProductTracking::QTY),
                 TextColumn::make('resultPackage.name')
                     ->label(__('accounting::filament/clusters/vendors/resources/product/pages/manage-moves.table.columns.package'))
                     ->sortable()
-                    ->visible(fn (OperationSettings $operationSettings) => $operationSettings->enable_packages),
+                    ->visible(fn (OperationSettings $operationSettings): bool => $operationSettings->enable_packages),
                 TextColumn::make('sourceLocation.full_name')
                     ->label(__('accounting::filament/clusters/vendors/resources/product/pages/manage-moves.table.columns.source-location'))
-                    ->visible(fn (WarehouseSettings $warehouseSettings) => $warehouseSettings->enable_locations),
+                    ->visible(fn (WarehouseSettings $warehouseSettings): bool => $warehouseSettings->enable_locations),
                 TextColumn::make('destinationLocation.full_name')
                     ->label(__('accounting::filament/clusters/vendors/resources/product/pages/manage-moves.table.columns.destination-location'))
-                    ->visible(fn (WarehouseSettings $warehouseSettings) => $warehouseSettings->enable_locations),
+                    ->visible(fn (WarehouseSettings $warehouseSettings): bool => $warehouseSettings->enable_locations),
                 TextColumn::make('qty')
                     ->label(__('accounting::filament/clusters/vendors/resources/product/pages/manage-moves.table.columns.quantity'))
                     ->sortable(),

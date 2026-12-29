@@ -21,7 +21,7 @@ class AccountTagInfolist
                             ->placeholder('—'),
                         TextEntry::make('color')
                             ->label(__('accounts::filament/resources/account-tag.infolist.entries.color'))
-                            ->formatStateUsing(fn ($state) => "<span style='display:inline-block;width:15px;height:15px;background-color:".e($state).";border-radius:50%;'></span> ".e($state))
+                            ->formatStateUsing(fn ($state): string => "<span style='display:inline-block;width:15px;height:15px;background-color:".e($state).";border-radius:50%;'></span> ".e($state))
                             ->html()
                             ->placeholder('—'),
                         TextEntry::make('applicability')

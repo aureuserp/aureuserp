@@ -30,7 +30,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -82,8 +82,8 @@ it('balances the journal entry so total debit equals total credit', function () 
 
     $lines = $invoice->refresh()->lines;
 
-    $debit = (float) $lines->sum(fn ($l) => (float) $l->debit);
-    $credit = (float) $lines->sum(fn ($l) => (float) $l->credit);
+    $debit = (float) $lines->sum(fn ($l): float => (float) $l->debit);
+    $credit = (float) $lines->sum(fn ($l): float => (float) $l->credit);
 
     expect($debit)->toBe(200.0)
         ->and($credit)->toBe(200.0);
@@ -146,8 +146,8 @@ it('creates a tax line and keeps the entry balanced when a taxed invoice is post
     $lines = $invoice->refresh()->lines;
     $taxLine = $lines->firstWhere('display_type', DisplayType::TAX);
 
-    $debit = (float) $lines->sum(fn ($l) => (float) $l->debit);
-    $credit = (float) $lines->sum(fn ($l) => (float) $l->credit);
+    $debit = (float) $lines->sum(fn ($l): float => (float) $l->debit);
+    $credit = (float) $lines->sum(fn ($l): float => (float) $l->credit);
 
     expect($taxLine)->not->toBeNull()
         ->and((float) abs($taxLine->balance))->toBe(20.0)
@@ -175,9 +175,9 @@ it('splits the receivable into two installment lines with distinct due dates for
     $termLines = $lines->where('display_type', DisplayType::PAYMENT_TERM)->values();
 
     expect($termLines)->toHaveCount(2)
-        ->and($termLines->pluck('date_maturity')->map(fn ($d) => (string) $d)->unique())->toHaveCount(2)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+        ->and($termLines->pluck('date_maturity')->map(fn ($d): string => (string) $d)->unique())->toHaveCount(2)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('creates a separate tax line per tax group', function () {
@@ -227,7 +227,7 @@ it('records the foreign amount and company balance separately on a foreign-curre
     $lines = $invoice->refresh()->lines;
 
     expect((float) $invoice->amount_total)->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });
 
 /*
@@ -343,7 +343,7 @@ it('splits a tax across two repartition lines', function () {
 
     expect($taxLines)->toHaveCount(2)
         ->and((float) $taxLines->sum(fn ($l) => abs((float) $l->balance)))->toBe(20.0)
-        ->and($taxLines->every(fn ($l) => $l->tax_repartition_line_id !== null))->toBeTrue();
+        ->and($taxLines->every(fn ($l): bool => $l->tax_repartition_line_id !== null))->toBeTrue();
 });
 
 it('nets a reverse-charge tax to zero across positive and negative repartition', function () {
@@ -359,7 +359,7 @@ it('nets a reverse-charge tax to zero across positive and negative repartition',
 
     expect($taxLines)->toHaveCount(2)
         ->and((float) $invoice->amount_tax)->toBe(0.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });
 
 it('sets an early-payment discount date on the receivable line', function () {
@@ -461,7 +461,7 @@ it('extracts an inclusive tax out of the unit price on post', function () {
         ->and((float) $invoice->amount_tax)->toBe(10.0)
         ->and((float) $invoice->amount_total)->toBe(110.0)
         ->and((float) abs($taxLine->balance))->toBe(10.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });
 
 it('marks the invoice paid after two partial payments cover the full amount', function () {
@@ -516,8 +516,8 @@ it('keeps section and note lines through post without affecting the balance', fu
         ->and($note)->not->toBeNull()
         ->and($note->account_id)->toBeNull()
         ->and((float) $invoice->amount_untaxed)->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('keeps the account of a posted product line when the product account changes later', function () {

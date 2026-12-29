@@ -47,21 +47,21 @@ class JournalFactory extends Factory
 
     public function sale(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => JournalType::SALE,
         ]);
     }
 
     public function purchase(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => JournalType::PURCHASE,
         ]);
     }
 
     public function bank(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'            => JournalType::BANK,
             'bank_account_id' => BankAccount::factory(),
         ]);

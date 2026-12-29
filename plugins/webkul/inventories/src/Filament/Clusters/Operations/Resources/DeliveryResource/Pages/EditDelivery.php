@@ -58,7 +58,7 @@ class EditDelivery extends EditRecord
                 ->color('gray')
                 ->button(),
             DeleteAction::make()
-                ->hidden(fn () => $this->getRecord()->state == OperationState::DONE)
+                ->hidden(fn (): bool => $this->getRecord()->state == OperationState::DONE)
                 ->action(function (DeleteAction $action, Delivery $record) {
                     try {
                         $record->delete();

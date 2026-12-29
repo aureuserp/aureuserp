@@ -39,8 +39,8 @@ class TaskForm
                             ->hiddenLabel()
                             ->inline()
                             ->required()
-                            ->options(fn (Get $get, ?Task $record) => TaskStage::where('project_id', $get('project_id') ?? $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name]))
-                            ->default(fn (Get $get) => TaskResource::getDefaultStageId($get('project_id'))),
+                            ->options(fn (Get $get, ?Task $record) => TaskStage::where('project_id', $get('project_id') ?? $record?->project_id)->orderBy('sort')->get()->mapWithKeys(fn ($stage): array => [$stage->id => $stage->name]))
+                            ->default(fn (Get $get): ?int => TaskResource::getDefaultStageId($get('project_id'))),
                         Section::make(__('projects::filament/resources/task.form.sections.general.title'))
                             ->schema([
                                 TextInput::make('title')
@@ -121,7 +121,7 @@ class TaskForm
                                     ->searchable()
                                     ->preload()
                                     ->hintIcon('heroicon-m-question-mark-circle', tooltip: __('projects::filament/resources/task.form.sections.settings.fields.milestone-hint-text'))
-                                    ->createOptionForm(fn ($get) => [
+                                    ->createOptionForm(fn ($get): array => [
                                         TextInput::make('name')
                                             ->label(__('projects::filament/resources/task.form.sections.settings.fields.name'))
                                             ->required()
@@ -163,7 +163,7 @@ class TaskForm
                                     ->searchable()
                                     ->multiple()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => UserResource::form($schema)),
                                 DateTimePicker::make('deadline')
                                     ->label(__('projects::filament/resources/task.form.sections.settings.fields.deadline'))
                                     ->native(false)

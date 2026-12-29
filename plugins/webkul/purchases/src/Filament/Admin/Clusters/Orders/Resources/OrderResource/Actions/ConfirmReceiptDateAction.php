@@ -36,7 +36,7 @@ class ConfirmReceiptDateAction extends Action
                     ->success()
                     ->send();
             })
-            ->hidden(fn () => ! in_array($this->getRecord()->state, [
+            ->hidden(fn (): bool => ! in_array($this->getRecord()->state, [
                 OrderState::PURCHASE,
                 OrderState::DONE,
             ])

@@ -28,7 +28,7 @@ class CashRoundingFactory extends Factory
 
     public function addInvoiceLines(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'strategy' => RoundingStrategy::ADD_INVOICE_LINE,
         ]);
     }

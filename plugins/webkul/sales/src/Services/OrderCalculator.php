@@ -155,7 +155,7 @@ class OrderCalculator
         [$outgoingMoves, $incomingMoves] = app(ProcurementRequester::class)->outgoingAndIncomingMoves($line);
 
         $delivered = fn ($moves) => $moves
-            ->filter(fn ($move) => $move->state == InventoryEnums\MoveState::DONE)
+            ->filter(fn ($move): bool => $move->state == InventoryEnums\MoveState::DONE)
             ->sum(fn ($move) => $move->uom->computeQuantity($move->quantity, $line->uom, true, 'HALF-UP'));
 
         $line->qty_delivered = $delivered($outgoingMoves) - $delivered($incomingMoves);
@@ -195,21 +195,21 @@ class OrderCalculator
 
         $operations = $order->operations;
 
-        $isCanceled = fn ($operation) => $operation->state == InventoryEnums\OperationState::CANCELED;
+        $isCanceled = fn ($operation): bool => $operation->state == InventoryEnums\OperationState::CANCELED;
 
-        $isSettled = fn ($operation) => in_array($operation->state, [
+        $isSettled = fn ($operation): bool => in_array($operation->state, [
             InventoryEnums\OperationState::DONE,
             InventoryEnums\OperationState::CANCELED,
         ]);
 
-        $hasDone = $operations->contains(fn ($operation) => $operation->state == InventoryEnums\OperationState::DONE);
+        $hasDone = $operations->contains(fn ($operation): bool => $operation->state == InventoryEnums\OperationState::DONE);
 
         $order->delivery_status = match (true) {
-            $operations->isEmpty() || $operations->every($isCanceled)                           => OrderDeliveryStatus::NO,
-            $operations->every($isSettled)                                                      => OrderDeliveryStatus::FULL,
-            $hasDone && $order->lines->contains(fn ($line) => (float) $line->qty_delivered > 0) => OrderDeliveryStatus::PARTIAL,
-            $hasDone                                                                            => OrderDeliveryStatus::STARTED,
-            default                                                                             => OrderDeliveryStatus::PENDING,
+            $operations->isEmpty() || $operations->every($isCanceled)                                 => OrderDeliveryStatus::NO,
+            $operations->every($isSettled)                                                            => OrderDeliveryStatus::FULL,
+            $hasDone && $order->lines->contains(fn ($line): bool => (float) $line->qty_delivered > 0) => OrderDeliveryStatus::PARTIAL,
+            $hasDone                                                                                  => OrderDeliveryStatus::STARTED,
+            default                                                                                   => OrderDeliveryStatus::PENDING,
         };
 
         return $order;
@@ -223,7 +223,7 @@ class OrderCalculator
             return $order;
         }
 
-        $lineHas = fn (array $statuses) => $order->lines->contains(fn ($line) => in_array($line->invoice_status, $statuses));
+        $lineHas = fn (array $statuses) => $order->lines->contains(fn ($line): bool => in_array($line->invoice_status, $statuses));
 
         $order->invoice_status = match (true) {
             $lineHas([InvoiceStatus::TO_INVOICE])                          => InvoiceStatus::TO_INVOICE,

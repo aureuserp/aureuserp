@@ -3,6 +3,7 @@
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\OperationState;
 use Webkul\Inventory\Facades\Inventory;
+use Webkul\Inventory\Settings\OperationSettings;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
@@ -17,7 +18,7 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-afterEach(fn () => InventoryHelper::returnSettings());
+afterEach(fn (): OperationSettings => InventoryHelper::returnSettings());
 
 function replicationDelivery($warehouse, $product, float $stock, float $demand, ?float $picked = null)
 {

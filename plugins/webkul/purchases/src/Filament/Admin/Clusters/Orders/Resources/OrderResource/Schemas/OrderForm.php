@@ -98,7 +98,7 @@ class OrderForm
                                     ->searchable()
                                     ->required()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => VendorResource::form($schema))
+                                    ->createOptionForm(fn (Schema $schema): Schema => VendorResource::form($schema))
                                     ->afterStateUpdated(fn ($state, Set $set, Get $get) => static::handleVendorChange($state, $set, $get))
                                     ->live()
                                     ->reactive()
@@ -205,7 +205,7 @@ class OrderForm
                                     ->searchable()
                                     ->preload()
                                     ->visible(fn (): bool => static::canUseInventoryWarehouses())
-                                    ->default(fn (Get $get) => static::getInventoryOperationTypeId($get('company_id') ?? current_company_id()))
+                                    ->default(fn (Get $get): ?int => static::getInventoryOperationTypeId($get('company_id') ?? current_company_id()))
                                     ->disabled(fn ($record): bool => $record && ! in_array($record?->state, [OrderState::DRAFT, OrderState::SENT])),
                             ]),
                     ])
@@ -228,7 +228,7 @@ class OrderForm
                                 })
                                     ->key('orderSummary')
                                     ->reactive()
-                                    ->visible(fn (Get $get) => $get('currency_id') && ! empty($get('products'))),
+                                    ->visible(fn (Get $get): bool => $get('currency_id') && ! empty($get('products'))),
                             ]),
 
                         Tab::make(__('purchases::filament/admin/clusters/orders/resources/order.form.tabs.additional.title'))
@@ -275,7 +275,7 @@ class OrderForm
                                             ->relationship('incoterm', 'name')
                                             ->searchable()
                                             ->preload()
-                                            ->createOptionForm(fn (Schema $schema) => IncotermResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => IncotermResource::form($schema))
                                             ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('purchases::filament/admin/clusters/orders/resources/order.form.tabs.additional.fields.incoterm-tooltip'))
                                             ->disabled(fn ($record): bool => $record && ! in_array($record?->state, [OrderState::DRAFT, OrderState::SENT, OrderState::PURCHASE])),
                                         TextInput::make('incoterm_location')
@@ -357,7 +357,7 @@ class OrderForm
             })
             ->deletable(fn ($record): bool => ! in_array($record?->state, [OrderState::DONE, OrderState::CANCELED]))
             ->addable(fn ($record): bool => ! in_array($record?->state, [OrderState::DONE, OrderState::CANCELED]))
-            ->table(fn ($record) => [
+            ->table(fn ($record): array => [
                 TableColumn::make('product_id')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.form.tabs.products.repeater.products.columns.product'))
                     ->width(300)
@@ -436,7 +436,7 @@ class OrderForm
                     ->wrapHeader(false)
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.form.tabs.products.repeater.products.columns.amount')),
             ])
-            ->schema(fn ($record) => [
+            ->schema(fn ($record): array => [
                 Select::make('product_id')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.form.tabs.products.repeater.products.fields.product'))
                     ->relationship(

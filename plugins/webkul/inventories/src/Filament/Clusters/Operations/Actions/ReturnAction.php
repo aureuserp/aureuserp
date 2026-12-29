@@ -57,7 +57,7 @@ class ReturnAction extends Action
                 }
 
                 $form->fill([
-                    'return_moves' => $returnableMoves->map(fn ($move) => [
+                    'return_moves' => $returnableMoves->map(fn ($move): array => [
                         'move_id'       => $move->id,
                         'move_quantity' => $move->returnableQuantity(),
                         'product_name'  => $move->product?->name ?? '—',
@@ -113,8 +113,8 @@ class ReturnAction extends Action
             ])
             ->action(function (Operation $record, array $data, Component $livewire): void {
                 $moveQuantities = collect($data['return_moves'] ?? [])
-                    ->filter(fn ($row) => (float) $row['qty'] > 0)
-                    ->mapWithKeys(fn ($row) => [(int) $row['move_id'] => (float) $row['qty']])
+                    ->filter(fn ($row): bool => (float) $row['qty'] > 0)
+                    ->mapWithKeys(fn ($row): array => [(int) $row['move_id'] => (float) $row['qty']])
                     ->all();
 
                 if (empty($moveQuantities)) {
@@ -152,7 +152,7 @@ class ReturnAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
-            ->visible(fn () => $this->getRecord()->state == OperationState::DONE)
+            ->visible(fn (): bool => $this->getRecord()->state == OperationState::DONE)
             ->disabled(fn (): bool => $this->isReturnOfReturnBlocked())
             ->tooltip(fn (): ?string => $this->isReturnOfReturnBlocked()
                 ? __('inventories::filament/clusters/operations/actions/return.return-of-return-disabled')
@@ -167,7 +167,7 @@ class ReturnAction extends Action
     private function getReturnableMoves(Operation $record): Collection
     {
         return $record->moves->filter(
-            fn ($move) => $move->state === MoveState::DONE && ! $move->is_scraped
+            fn ($move): bool => $move->state === MoveState::DONE && ! $move->is_scraped
                 && $move->returnableQuantity() > 0
         );
     }

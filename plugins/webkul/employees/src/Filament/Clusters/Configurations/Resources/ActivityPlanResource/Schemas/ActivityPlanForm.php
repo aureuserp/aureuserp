@@ -36,14 +36,14 @@ class ActivityPlanForm
                             )
                             ->searchable()
                             ->preload()
-                            ->createOptionForm(fn (Schema $schema) => DepartmentResource::form($schema))
-                            ->editOptionForm(fn (Schema $schema) => DepartmentResource::form($schema)),
+                            ->createOptionForm(fn (Schema $schema): Schema => DepartmentResource::form($schema))
+                            ->editOptionForm(fn (Schema $schema): Schema => DepartmentResource::form($schema)),
                         Select::make('company_id')
                             ->label(__('employees::filament/clusters/configurations/resources/activity-plan.form.sections.general.fields.company'))
                             ->relationship(name: 'company', titleAttribute: 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
                             ->searchable()
                             ->preload()
-                            ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
+                            ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema))
                             ->getOptionLabelFromRecordUsing(
                                 fn (Model $record): string => $record->name.trashed_label_suffix($record),
                             )

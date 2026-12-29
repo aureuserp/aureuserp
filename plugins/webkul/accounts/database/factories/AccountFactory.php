@@ -29,7 +29,7 @@ class AccountFactory extends Factory
 
     public function receivable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::ASSET_RECEIVABLE,
             'reconcile'    => true,
         ]);
@@ -37,7 +37,7 @@ class AccountFactory extends Factory
 
     public function payable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::LIABILITY_PAYABLE,
             'reconcile'    => true,
         ]);
@@ -45,14 +45,14 @@ class AccountFactory extends Factory
 
     public function expense(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::EXPENSE,
         ]);
     }
 
     public function income(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'account_type' => AccountType::INCOME,
         ]);
     }

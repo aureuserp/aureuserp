@@ -33,6 +33,6 @@ class ConfigFactory extends Factory
 
     public function restaurant(): static
     {
-        return $this->state(fn () => ['is_restaurant' => true]);
+        return $this->state(fn (): array => ['is_restaurant' => true]);
     }
 }

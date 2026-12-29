@@ -193,7 +193,7 @@ class TasksTable
                     ->label(__('projects::filament/resources/task.table.columns.tags'))
                     ->badge()
                     ->state(function (Task $record): array {
-                        return $record->tags->map(fn ($tag) => [
+                        return $record->tags->map(fn ($tag): array => [
                             'label' => $tag->name,
                             'color' => $tag->color ?? '#808080',
                         ])->toArray();
