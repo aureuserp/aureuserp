@@ -912,7 +912,7 @@ class OrderForm
         return (float) ($vendorPrice * $uomQty);
     }
 
-    private static function getBestPackaging($productId, $quantity)
+    private static function getBestPackaging($productId, $quantity): ?array
     {
         $packagings = Packaging::where('product_id', $productId)
             ->orderByDesc('qty')
