@@ -126,3 +126,30 @@ it('registers the change against the rounded total', function () {
         ->and((float) $order->amount_return)->toBe(10.0)
         ->and((float) $order->payments->where('is_change', true)->sum('amount'))->toBe(-10.0);
 });
+
+it('pays a back office cash refund at the rounded total when only cash methods round', function () {
+    $bank = PosHelper::bankMethod();
+
+    $this->config->paymentMethods()->attach($bank);
+
+    $this->config->forceFill([
+        'enable_cash_rounding'          => true,
+        'enable_only_round_cash_method' => true,
+        'cash_rounding_id'              => PosHelper::cashRounding(['rounding' => 0.5])->id,
+    ])->save();
+
+    $order = PointOfSale::syncOrder(PosHelper::orderPayload(
+        $this->config->refresh(),
+        $this->session,
+        [PosHelper::line($this->product->id, 1, 4.60)],
+        [PosHelper::payment($bank, 4.60)],
+    ));
+
+    $refund = PointOfSale::refundOrder($order, [$order->lines()->first()->id => 1]);
+
+    $refund = PointOfSale::settleRefund($refund, $this->cash->id);
+
+    expect((float) $refund->amount_total)->toBe(-4.5)
+        ->and((float) $refund->amount_paid)->toBe(-4.5)
+        ->and((float) $refund->payments()->sum('amount'))->toBe(-4.5);
+});
