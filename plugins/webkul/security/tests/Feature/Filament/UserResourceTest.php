@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -268,4 +269,24 @@ it('refuses an invitation from a user who is not an admin when new users get the
         ->assertNotified(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.error.title'));
 
     expect(Invitation::query()->where('email', 'invited-admin@example.com')->exists())->toBeFalse();
+});
+
+it('hides and refuses the invite action for a user who may only view users', function () {
+    Mail::fake();
+
+    FilamentHelper::actingAs(['view_any_security_user', 'view_security_user']);
+
+    $settings = app(UserSettings::class);
+    $settings->enable_user_invitation = true;
+    $settings->default_role_id = roleWithPermissions('Invited Viewer', ['view_any_security_user'])->id;
+    $settings->default_company_id = Company::query()->orderBy('id')->value('id');
+    $settings->save();
+
+    Livewire::test(ListUsers::class)
+        ->assertActionHidden('inviteUser')
+        ->call('mountAction', 'inviteUser')
+        ->set('mountedActions.0.data.email', 'invited-by-viewer@example.com')
+        ->call('callMountedAction');
+
+    expect(Invitation::query()->where('email', 'invited-by-viewer@example.com')->exists())->toBeFalse();
 });
