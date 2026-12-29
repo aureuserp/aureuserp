@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -13,6 +14,7 @@ use Webkul\PointOfSale\Exceptions\OrderAlreadyPaidException;
 use Webkul\PointOfSale\Exceptions\PosConfigurationException;
 use Webkul\PointOfSale\Facades\PointOfSale;
 use Webkul\PointOfSale\Models\Order;
+use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
@@ -365,4 +367,20 @@ it('drops a fiscal position the register does not allow', function () {
     ));
 
     expect($order->refresh()->fiscal_position_id)->toBeNull();
+});
+
+it('records the order under the cashier who takes it, not the session opener', function () {
+    $cashier = User::factory()->create();
+
+    Auth::login($cashier);
+
+    $order = PointOfSale::syncOrder(PosHelper::orderPayload(
+        $this->config,
+        $this->session,
+        [PosHelper::line($this->product->id, 1, 10.0)],
+        [PosHelper::payment($this->cash, 10.0)],
+    ));
+
+    expect($this->session->user_id)->not->toBe($cashier->id)
+        ->and($order->user_id)->toBe($cashier->id);
 });
