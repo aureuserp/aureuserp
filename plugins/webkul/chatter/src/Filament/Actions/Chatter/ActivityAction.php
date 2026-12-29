@@ -112,7 +112,7 @@ class ActivityAction extends Action
                                                 $planDate = $get('date_deadline') ? Carbon::parse($get('date_deadline'))->format('m/d/Y') : '';
                                                 $html .= '<div class="flex items-center space-x-2" style="margin-left: 20px;">
                                                             <span>•</span>
-                                                            <span style="margin-left:2px;">'.$activityPlanTemplate->summary.($planDate ? ' ('.$planDate.')' : '').'</span>
+                                                            <span style="margin-left:2px;">'.e($activityPlanTemplate->summary).($planDate ? ' ('.$planDate.')' : '').'</span>
                                                           </div>';
                                             }
                                             $html .= '</div>';
@@ -165,7 +165,7 @@ class ActivityAction extends Action
                     if (isset($data['activity_plan_id'])) {
                         $activityPlan = ActivityPlan::find($data['activity_plan_id']);
 
-                        $body = "The plan \"{$activityPlan->name}\" has been started";
+                        $body = 'The plan "'.e($activityPlan->name).'" has been started';
 
                         foreach ($activityPlan->activityPlanTemplates as $activityPlanTemplate) {
                             $data = [
@@ -180,7 +180,7 @@ class ActivityAction extends Action
                                 <div class="flex items-center space-x-2">
                                     <span>•</span>
                                     <span style="margin-left:2px;">'.
-                                $activityPlanTemplate->summary.
+                                e($activityPlanTemplate->summary).
                                 ' ('.(isset($data['date_deadline']) ? $data['date_deadline'] : now()->format('m/d/Y')).')'.
                                 '</span>
                                 </div>
