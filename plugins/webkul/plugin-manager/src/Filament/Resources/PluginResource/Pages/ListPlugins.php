@@ -59,6 +59,7 @@ class ListPlugins extends ListRecords
                 ->label(__('plugin-manager::filament/resources/plugin/pages/list-plugins.header-actions.sync.label'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('primary')
+                ->authorize(fn (): bool => PluginResource::canCreate())
                 ->requiresConfirmation()
                 ->modalHeading(__('plugin-manager::filament/resources/plugin/pages/list-plugins.header-actions.sync.modal-heading'))
                 ->modalDescription(__('plugin-manager::filament/resources/plugin/pages/list-plugins.header-actions.sync.modal-description'))
