@@ -117,6 +117,7 @@ class CancelQuotationAction extends Action
                     ]);
                 }
             )
+            ->authorize(fn ($record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->hidden(fn ($record) => ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT, OrderState::SALE]));
     }
 }

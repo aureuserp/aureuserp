@@ -16,9 +16,11 @@ use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\Bac
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\CancelQuotationAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\ConfirmAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\LockAndUnlockAction;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\SendByEmailAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\CreateQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\ListQuotations;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Pages\ViewQuotation;
 use Webkul\Sale\Mail\SaleOrderCancelQuotation;
 use Webkul\Sale\Models\Order;
 use Webkul\Support\Models\Currency;
@@ -146,6 +148,22 @@ it('offers the confirm action on a draft quotation', function () {
         ->assertOk()
         ->assertActionVisible(ConfirmAction::class)
         ->assertActionHidden(LockAndUnlockAction::class);
+});
+
+it('hides the quotation actions from a view-only user and refuses a crafted confirm', function () {
+    $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'view_sale_quotation']);
+
+    $quotation = quotationRecord($user->id);
+
+    Livewire::test(ViewQuotation::class, ['record' => $quotation->id])
+        ->assertOk()
+        ->assertActionHidden(ConfirmAction::class)
+        ->assertActionHidden(CancelQuotationAction::class)
+        ->assertActionHidden(SendByEmailAction::class)
+        ->call('mountAction', ConfirmAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
 });
 
 it('confirms a draft quotation into a sale order through the action', function () {

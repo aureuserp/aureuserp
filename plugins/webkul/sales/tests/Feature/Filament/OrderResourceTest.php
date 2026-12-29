@@ -12,6 +12,7 @@ use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\OrderResource\Pages\CreateOrder;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\OrderResource\Pages\ListOrders;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\OrderResource\Pages\ViewOrder;
+use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\CancelQuotationAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\ConfirmAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\CreateInvoiceAction;
 use Webkul\Sale\Filament\Clusters\Orders\Resources\QuotationResource\Actions\LockAndUnlockAction;
@@ -122,7 +123,7 @@ it('confirms a draft quotation into a sale order through the action', function (
 });
 
 it('creates an invoice from a confirmed sale order through the action', function () {
-    $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order']);
+    $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order', 'update_sale_order']);
 
     $order = saleOrderRecord($user->id);
 
@@ -161,7 +162,7 @@ it('lists the invoice status column of a sale order', function () {
 });
 
 it('offers the lock action on a confirmed sale order', function () {
-    $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order']);
+    $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order', 'update_sale_order']);
 
     $order = saleOrderRecord($user->id);
 
@@ -169,6 +170,22 @@ it('offers the lock action on a confirmed sale order', function () {
         ->assertOk()
         ->assertActionVisible(LockAndUnlockAction::class)
         ->assertActionHidden(ConfirmAction::class);
+});
+
+it('hides the sale order actions from a view-only user and refuses a crafted lock', function () {
+    $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order']);
+
+    $order = saleOrderRecord($user->id);
+
+    Livewire::test(ViewOrder::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionHidden(CreateInvoiceAction::class)
+        ->assertActionHidden(LockAndUnlockAction::class)
+        ->assertActionHidden(CancelQuotationAction::class)
+        ->call('mountAction', LockAndUnlockAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect((bool) $order->refresh()->locked)->toBeFalse();
 });
 
 it('lists a sale order to a user of the owning company', function () {
