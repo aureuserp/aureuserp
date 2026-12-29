@@ -260,7 +260,7 @@ if (! function_exists('parse_float_time')) {
 }
 
 if (! function_exists('float_is_zero')) {
-    function float_is_zero($value, $precisionDigits = null, $precisionRounding = null)
+    function float_is_zero($value, $precisionDigits = null, $precisionRounding = null): bool
     {
         $epsilon = float_check_precision($precisionDigits, $precisionRounding);
 
