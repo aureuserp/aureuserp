@@ -53,11 +53,15 @@ class TasksTable
                     ->label(__('projects::filament/resources/task.table.columns.priority'))
                     ->icon(fn (Task $record): string => $record->priority ? 'heroicon-s-star' : 'heroicon-o-star')
                     ->color(fn (Task $record): string => $record->priority ? 'warning' : 'gray')
-                    ->action(function (Task $record): void {
-                        $record->update([
-                            'priority' => ! $record->priority,
-                        ]);
-                    }),
+                    ->action(
+                        Action::make('togglePriority')
+                            ->authorize(fn (Task $record): bool => TaskResource::canEdit($record))
+                            ->action(function (Task $record): void {
+                                $record->update([
+                                    'priority' => ! $record->priority,
+                                ]);
+                            })
+                    ),
                 IconColumn::make('state')
                     ->label(__('projects::filament/resources/task.table.columns.state'))
                     ->sortable()
@@ -67,6 +71,7 @@ class TasksTable
                     ->tooltip(fn (TaskState $state): string => $state->getLabel())
                     ->action(
                         Action::make('updateState')
+                            ->authorize(fn (Task $record): bool => TaskResource::canEdit($record))
                             ->modalHeading(__('projects::filament/resources/task.table.actions.update-state.modal-heading'))
                             ->schema(fn (Task $record): array => [
                                 ToggleButtons::make('state')
