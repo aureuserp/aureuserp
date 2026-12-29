@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Webkul\Account\Enums\DisplayType;
 use Webkul\Account\Enums\MoveType;
+use Webkul\Account\Enums\RoundingMethod;
 use Webkul\Account\Enums\RoundingStrategy;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -73,6 +74,34 @@ it('does not add a rounding line when the total already lands on the step', func
     expect($roundingLine)->toBeNull()
         ->and((float) $invoice->amount_total)->toBe(200.0);
 });
+
+it('keeps a total that already lands on the step when rounding down', function () {
+    $rounding = AccountHelper::cashRounding(0.05, method: RoundingMethod::DOWN);
+
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_cash_rounding_id' => $rounding->id]);
+    AccountHelper::productLine($invoice, $this->income, qty: 1, priceUnit: 10.10);
+
+    AccountHelper::compute($invoice);
+    AccountHelper::post($invoice);
+
+    expect($invoice->refresh()->lines->firstWhere('display_type', DisplayType::ROUNDING))->toBeNull()
+        ->and((float) $invoice->amount_total)->toBe(10.1);
+});
+
+it('still rounds a total between two steps in the chosen direction', function (RoundingMethod $method, float $expected) {
+    $rounding = AccountHelper::cashRounding(0.05, method: $method);
+
+    $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_cash_rounding_id' => $rounding->id]);
+    AccountHelper::productLine($invoice, $this->income, qty: 1, priceUnit: 10.17);
+
+    AccountHelper::compute($invoice);
+    AccountHelper::post($invoice);
+
+    expect((float) $invoice->refresh()->amount_total)->toBe($expected);
+})->with([
+    'down' => [RoundingMethod::DOWN, 10.15],
+    'up'   => [RoundingMethod::UP, 10.2],
+]);
 
 it('folds the rounding into the biggest tax line under the biggest-tax strategy', function () {
     $tax = AccountHelper::taxWithAccounts(10);
