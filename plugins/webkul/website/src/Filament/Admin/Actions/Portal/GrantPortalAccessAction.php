@@ -28,6 +28,7 @@ class GrantPortalAccessAction extends Action
             ->requiresConfirmation()
             ->modalHeading(__('website::filament/admin/portal-access.grant.modal.heading'))
             ->modalDescription(fn (Partner $record): string => __('website::filament/admin/portal-access.grant.modal.description', ['email' => $record->email]))
+            ->authorize(fn (Partner $record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->visible(fn (Partner $record): bool => PortalAccess::isAvailable() && ! $record->trashed() && ! PortalAccess::hasAccess($record))
             ->action(function (Partner $record): void {
                 if (blank($record->email)) {
