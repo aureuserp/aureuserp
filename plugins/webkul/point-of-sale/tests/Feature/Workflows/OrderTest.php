@@ -159,6 +159,17 @@ it('is idempotent on the client uuid', function () {
         ->and($first->lines()->count())->toBe(1);
 });
 
+it('counts the session payments net of the change given', function () {
+    PointOfSale::syncOrder(PosHelper::orderPayload(
+        $this->config,
+        $this->session,
+        [PosHelper::line($this->product->id, 1, 40.25)],
+        [PosHelper::payment($this->cash, 100.0)],
+    ));
+
+    expect((float) $this->session->refresh()->total_payments_amount)->toBe(40.25);
+});
+
 it('stamps a receipt reference and tracking number', function () {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
