@@ -884,7 +884,7 @@ class OrderForm
         );
     }
 
-    private static function calculateUnitPrice($get)
+    private static function calculateUnitPrice($get): float
     {
         $product = Product::find($get('product_id'));
 
