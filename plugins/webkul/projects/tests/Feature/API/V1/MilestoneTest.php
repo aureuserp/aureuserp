@@ -140,6 +140,27 @@ it('sets and clears the completion date with the completion flag', function () {
     expect($milestone->refresh()->completed_at)->not->toBeNull();
 });
 
+it('replaces a stale completion date when an old reopened milestone is completed', function () {
+    actingAsMilestoneApiUser(['update_project_milestone']);
+
+    $this->travelTo(now()->startOfSecond());
+
+    $milestone = Milestone::factory()->create([
+        'is_completed' => true,
+        'completed_at' => now()->subWeek(),
+    ]);
+
+    $milestone->updateQuietly(['is_completed' => false]);
+
+    expect($milestone->refresh()->completed_at)->toEqual(now()->subWeek());
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->is_completed)->toBeTrue()
+        ->and($milestone->completed_at)->toEqual(now());
+});
+
 it('deletes a milestone for authorized users', function () {
     actingAsMilestoneApiUser(['delete_project_milestone']);
 

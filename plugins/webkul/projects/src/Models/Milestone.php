@@ -52,7 +52,11 @@ class Milestone extends Model
 
         static::saving(function ($milestone) {
             if ($milestone->isDirty('is_completed')) {
-                $milestone->completed_at = $milestone->is_completed ? ($milestone->completed_at ?? now()) : null;
+                if (! $milestone->is_completed) {
+                    $milestone->completed_at = null;
+                } elseif (! $milestone->isDirty('completed_at') || $milestone->completed_at === null) {
+                    $milestone->completed_at = now();
+                }
             }
         });
     }

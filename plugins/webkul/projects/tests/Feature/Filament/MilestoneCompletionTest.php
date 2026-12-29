@@ -83,6 +83,30 @@ it('sets the completion date when a milestone is completed in the edit form', fu
     expect($milestone->refresh()->completed_at)->toEqual(now());
 });
 
+it('replaces a stale completion date when an old reopened milestone is completed in the edit form', function () {
+    $milestone = projectMilestone($this->project, isCompleted: true);
+    $milestone->updateQuietly(['is_completed' => false]);
+
+    expect($milestone->refresh()->completed_at)->toEqual(now()->subWeek());
+
+    manageMilestones($this->project)
+        ->callAction(TestAction::make(EditAction::class)->table($milestone), ['is_completed' => true])
+        ->assertHasNoFormErrors();
+
+    expect($milestone->refresh()->completed_at)->toEqual(now());
+});
+
+it('preserves a new completion date explicitly supplied to the model', function () {
+    $milestone = projectMilestone($this->project, isCompleted: true);
+    $milestone->updateQuietly(['is_completed' => false]);
+
+    $completedAt = now()->subDay();
+
+    $milestone->update(['is_completed' => true, 'completed_at' => $completedAt]);
+
+    expect($milestone->refresh()->completed_at)->toEqual($completedAt);
+});
+
 it('clears the completion date when a milestone is reopened in the edit form', function () {
     $milestone = projectMilestone($this->project, isCompleted: true);
 
@@ -107,6 +131,9 @@ it('keeps the completion date when a completed milestone is edited', function ()
 
 it('sets and clears the completion date from the list switch', function () {
     $milestone = projectMilestone($this->project, isCompleted: false);
+    $milestone->updateQuietly(['completed_at' => now()->subWeek()]);
+
+    expect($milestone->refresh()->completed_at)->toEqual(now()->subWeek());
 
     $page = manageMilestones($this->project)
         ->call('updateTableColumnState', 'is_completed', (string) $milestone->getKey(), true);
