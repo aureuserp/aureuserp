@@ -111,6 +111,7 @@ class EditApplicant extends EditRecord
                 ->resource(static::$resource)
                 ->activityPlans($this->getRecord()->activityPlans()),
             Action::make('createEmployee')
+                ->authorize(fn ($record): bool => ApplicantResource::canEdit($record) && EmployeeResource::canCreate())
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.create-employee'))
                 ->hidden(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->action(function (Applicant $record) {
