@@ -49,6 +49,7 @@ class ConfirmAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->visible(function () {
                 $record = $this->getRecord();
 

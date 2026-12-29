@@ -62,6 +62,7 @@ class CreateBillAction extends Action
                     ->success()
                     ->send();
             })
+            ->authorize('update')
             ->visible(fn () => in_array($this->getRecord()->state, [
                 OrderState::PURCHASE,
                 OrderState::DONE,

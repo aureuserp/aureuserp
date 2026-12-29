@@ -34,6 +34,7 @@ class LockAction extends Action
                     ->success()
                     ->send();
             })
+            ->authorize('update')
             ->visible(fn () => $this->getRecord()->state === OrderState::PURCHASE);
     }
 }

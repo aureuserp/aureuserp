@@ -10,13 +10,19 @@ use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Purchase\Enums\OrderInvoiceStatus;
 use Webkul\Purchase\Enums\OrderState;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CancelAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\ConfirmAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CreateBillAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\LockAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\PrintRFQAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\SendEmailAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\SendPOEmailAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\ViewQuotation;
 use Webkul\Purchase\Models\Order;
 use Webkul\Support\Enums\ActivityResponsibleType;
 use Webkul\Support\Models\ActivityPlan;
@@ -154,7 +160,7 @@ it('hides the create-bill action on a draft rfq', function () {
 });
 
 it('shows the create-bill action once the purchase order is done', function () {
-    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order', 'update_purchase_purchase::order']);
 
     $order = PurchaseHelper::order([
         'state'   => OrderState::DONE,
@@ -164,6 +170,59 @@ it('shows the create-bill action once the purchase order is done', function () {
     Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
         ->assertOk()
         ->assertActionVisible(CreateBillAction::class);
+});
+
+it('hides the rfq actions from a view-only user and refuses a crafted confirm', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $warehouse = InventoryHelper::warehouse();
+
+    $order = PurchaseHelper::order([
+        'state'             => OrderState::DRAFT,
+        'operation_type_id' => $warehouse->in_type_id,
+        'user_id'           => $user->id,
+    ]);
+    PurchaseHelper::line($order, PurchaseHelper::product(), qty: 1, priceUnit: 100);
+
+    Livewire::test(ViewQuotation::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionVisible(PrintRFQAction::class)
+        ->assertActionHidden(SendEmailAction::class)
+        ->assertActionHidden(ConfirmAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', ConfirmAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($order->refresh()->state)->toBe(OrderState::DRAFT);
+});
+
+it('hides the purchase order actions from a view-only user and refuses a crafted cancel', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionHidden(SendPOEmailAction::class)
+        ->assertActionHidden(CreateBillAction::class)
+        ->assertActionHidden(LockAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', CancelAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($order->refresh()->state)->toBe(OrderState::PURCHASE);
+});
+
+it('offers the purchase order actions to a user who may update purchase orders', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order', 'update_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionVisible(CreateBillAction::class)
+        ->assertActionVisible(LockAction::class)
+        ->assertActionVisible(CancelAction::class);
 });
 
 it('requires a vendor to create a purchase order', function () {

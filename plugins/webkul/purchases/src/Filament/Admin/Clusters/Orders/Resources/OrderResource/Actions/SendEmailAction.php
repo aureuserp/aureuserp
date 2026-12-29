@@ -130,6 +130,7 @@ MD;
             ->color(
                 fn (Order $record): string => $record->state === OrderState::DRAFT ? 'primary' : 'gray'
             )
+            ->authorize('update')
             ->visible(fn (Order $record) => in_array($record->state, [
                 OrderState::DRAFT,
                 OrderState::SENT,
