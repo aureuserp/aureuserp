@@ -232,7 +232,7 @@ class PaymentForm
             ->columns(1);
     }
 
-    private static function computePayment($get)
+    private static function computePayment($get): Payment
     {
         $journal = Journal::find($get('journal_id'));
 
