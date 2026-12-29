@@ -64,7 +64,7 @@ class LeaveAccrualLevel extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($leaveAccrualLevel) {
+        static::creating(function ($leaveAccrualLevel): void {
             $leaveAccrualLevel->creator_id = Auth::id();
         });
     }

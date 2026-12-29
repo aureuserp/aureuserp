@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->string('email_normalized')->nullable()->after('email')->index()->comment('Lower-cased email, used to find similar leads');
             $table->string('phone_sanitized', 32)->nullable()->after('phone')->index()->comment('Phone digits only, used to find similar leads');
         });
@@ -35,7 +35,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->dropColumn(['email_normalized', 'phone_sanitized']);
         });
     }

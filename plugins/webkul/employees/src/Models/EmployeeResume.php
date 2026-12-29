@@ -57,11 +57,11 @@ class EmployeeResume extends Model
     {
         parent::boot();
 
-        static::creating(function ($employeeResume) {
+        static::creating(function ($employeeResume): void {
             $employeeResume->creator_id ??= Auth::id();
         });
 
-        static::deleting(function ($employeeResume) {
+        static::deleting(function ($employeeResume): void {
             // Deleted one by one on purpose. The database cascade would drop the rows
             // without firing model events, leaving the uploaded files on disk.
             $employeeResume->attachments->each->delete();

@@ -106,7 +106,7 @@ class UserForm
                                                 : null)
                                             ->preload()
                                             ->default(PermissionType::GLOBAL->value)
-                                            ->afterStateUpdated(function (Get $get, Set $set) {
+                                            ->afterStateUpdated(function (Get $get, Set $set): void {
                                                 if ($get('resource_permission') != PermissionType::GROUP) {
                                                     $set('teams', []);
                                                 }
@@ -188,7 +188,7 @@ class UserForm
                                             })
                                             ->disableOptionWhen(fn ($component, $value): bool => is_trashed_option($component, $value))
                                             ->required()
-                                            ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                            ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get): void {
                                                 $allowed = $get('allowed_companies') ?? [];
 
                                                 if (! empty($value) && ! in_array((string) $value, array_map('strval', (array) $allowed), true)) {
@@ -197,7 +197,7 @@ class UserForm
                                             })
                                             ->searchable()
                                             ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
-                                            ->createOptionAction(function (Action $action) {
+                                            ->createOptionAction(function (Action $action): void {
                                                 $action
                                                     ->fillForm(function (array $arguments): array {
                                                         return [
@@ -210,7 +210,7 @@ class UserForm
                                                         return $data;
                                                     });
                                             })
-                                            ->afterStateHydrated(function (Select $component, $state) {
+                                            ->afterStateHydrated(function (Select $component, $state): void {
                                                 if (empty($state)) {
                                                     $component->state(null);
 

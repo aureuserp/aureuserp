@@ -46,7 +46,7 @@ class ProductQuantityRelocation extends Model
     {
         parent::boot();
 
-        static::creating(function ($productQuantityRelocation) {
+        static::creating(function ($productQuantityRelocation): void {
             $productQuantityRelocation->creator_id ??= Auth::id();
         });
     }

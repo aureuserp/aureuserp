@@ -62,7 +62,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
         $rows = [];
         $rowIndex = 5;
 
-        collect($this->accounts)->each(function ($account) use (&$rows, &$rowIndex) {
+        collect($this->accounts)->each(function ($account) use (&$rows, &$rowIndex): void {
             $rows[] = [
                 '        '.($account['code'] ?? '').' '.($account['name'] ?? ''),
                 $account['initial_debit'] > 0 ? $account['initial_debit'] : 0,

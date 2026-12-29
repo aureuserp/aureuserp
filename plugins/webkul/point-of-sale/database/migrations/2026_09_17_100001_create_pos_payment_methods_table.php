@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_payment_methods', function (Blueprint $table) {
+        Schema::create('pos_payment_methods', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('type')->default(PaymentMethodType::CASH)->index();

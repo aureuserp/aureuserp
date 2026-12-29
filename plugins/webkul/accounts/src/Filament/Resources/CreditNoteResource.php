@@ -31,7 +31,7 @@ class CreditNoteResource extends InvoiceResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->when(Str::contains(static::class, 'CreditNoteResource'), function (Builder $query) {
+            ->when(Str::contains(static::class, 'CreditNoteResource'), function (Builder $query): void {
                 $query->where('move_type', MoveType::OUT_REFUND);
             });
     }

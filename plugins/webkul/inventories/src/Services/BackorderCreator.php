@@ -65,7 +65,7 @@ class BackorderCreator
                 fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
             );
 
-        $carriedOver->each(function (Move $move) {
+        $carriedOver->each(function (Move $move): void {
             $move->computeState();
 
             $move->save();

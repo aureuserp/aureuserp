@@ -31,7 +31,7 @@ const PRODUCTS_PRODUCT_REQUIRED_FIELDS = [
     'uom_po_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -73,38 +73,38 @@ function productsProductPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list products', function () {
+it('requires authentication to list products', function (): void {
     $this->getJson(productsProductRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a product', function () {
+it('requires authentication to create a product', function (): void {
     $this->postJson(productsProductRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a product', function () {
+it('requires authentication to show a product', function (): void {
     $product = Product::factory()->create();
 
     $this->getJson(productsProductRoute('show', $product))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a product', function () {
+it('requires authentication to update a product', function (): void {
     $product = Product::factory()->create();
 
     $this->patchJson(productsProductRoute('update', $product), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a product', function () {
+it('requires authentication to delete a product', function (): void {
     $product = Product::factory()->create();
 
     $this->deleteJson(productsProductRoute('destroy', $product))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a product', function () {
+it('requires authentication to restore a product', function (): void {
     $product = Product::factory()->create();
     $product->delete();
 
@@ -112,7 +112,7 @@ it('requires authentication to restore a product', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a product', function () {
+it('requires authentication to force-delete a product', function (): void {
     $product = Product::factory()->create();
     $product->delete();
 
@@ -122,21 +122,21 @@ it('requires authentication to force-delete a product', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing products without permission', function () {
+it('forbids listing products without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $this->getJson(productsProductRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a product without permission', function () {
+it('forbids creating a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $this->postJson(productsProductRoute('store'), productsProductPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a product without permission', function () {
+it('forbids showing a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $product = Product::factory()->create();
@@ -145,7 +145,7 @@ it('forbids showing a product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a product without permission', function () {
+it('forbids updating a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $product = Product::factory()->create();
@@ -154,7 +154,7 @@ it('forbids updating a product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a product without permission', function () {
+it('forbids deleting a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $product = Product::factory()->create();
@@ -163,7 +163,7 @@ it('forbids deleting a product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a product without permission', function () {
+it('forbids restoring a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $product = Product::factory()->create();
@@ -173,7 +173,7 @@ it('forbids restoring a product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a product without permission', function () {
+it('forbids force-deleting a product without permission', function (): void {
     actingAsProductsProductApiUser();
 
     $product = Product::factory()->create();
@@ -185,7 +185,7 @@ it('forbids force-deleting a product without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists products for authorized users', function () {
+it('lists products for authorized users', function (): void {
     actingAsProductsProductApiUser(['view_any_product_product']);
 
     Product::factory()->count(3)->create();
@@ -195,7 +195,7 @@ it('lists products for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters products by type', function () {
+it('filters products by type', function (): void {
     actingAsProductsProductApiUser(['view_any_product_product']);
 
     $goodsProduct = Product::factory()->create(['type' => ProductType::GOODS->value]);
@@ -210,7 +210,7 @@ it('filters products by type', function () {
     collect($response->json('data'))->each(fn ($item) => expect($item['type'])->toBe(ProductType::GOODS->value));
 });
 
-it('filters products by enable_sales', function () {
+it('filters products by enable_sales', function (): void {
     actingAsProductsProductApiUser(['view_any_product_product']);
 
     $enabled = Product::factory()->create(['enable_sales' => true]);
@@ -225,7 +225,7 @@ it('filters products by enable_sales', function () {
         ->and($ids)->not->toContain($disabled->id);
 });
 
-it('excludes soft-deleted products from default listing', function () {
+it('excludes soft-deleted products from default listing', function (): void {
     actingAsProductsProductApiUser(['view_any_product_product']);
 
     $active = Product::factory()->create();
@@ -241,7 +241,7 @@ it('excludes soft-deleted products from default listing', function () {
         ->and($ids)->not->toContain($deleted->id);
 });
 
-it('includes soft-deleted products when filter[trashed]=with', function () {
+it('includes soft-deleted products when filter[trashed]=with', function (): void {
     actingAsProductsProductApiUser(['view_any_product_product']);
 
     $deleted = Product::factory()->create();
@@ -257,7 +257,7 @@ it('includes soft-deleted products when filter[trashed]=with', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a product', function () {
+it('creates a product', function (): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $payload = productsProductPayload();
@@ -276,7 +276,7 @@ it('creates a product', function () {
     ]);
 });
 
-it('rejects creating a product in a company outside the user allowed companies', function () {
+it('rejects creating a product in a company outside the user allowed companies', function (): void {
     $foreignCompany = Company::factory()->create();
     $user = actingAsProductsProductApiUser(['create_product_product']);
 
@@ -294,7 +294,7 @@ it('rejects creating a product in a company outside the user allowed companies',
     ]);
 });
 
-it('allows creating a product in another company with bypass company scope permission', function () {
+it('allows creating a product in another company with bypass company scope permission', function (): void {
     $foreignCompany = Company::factory()->create();
 
     actingAsProductsProductApiUser(['create_product_product', 'bypass_company_scope']);
@@ -306,7 +306,7 @@ it('allows creating a product in another company with bypass company scope permi
         ->assertJsonPath('data.company_id', $foreignCompany->id);
 });
 
-it('assigns the authenticated user as creator when creating a product', function () {
+it('assigns the authenticated user as creator when creating a product', function (): void {
     $user = actingAsProductsProductApiUser(['create_product_product']);
     $otherUser = User::factory()->create();
 
@@ -326,7 +326,7 @@ it('assigns the authenticated user as creator when creating a product', function
     ]);
 });
 
-it('creates a product with optional fields', function () {
+it('creates a product with optional fields', function (): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $this->postJson(productsProductRoute('store'), productsProductPayload([
@@ -344,7 +344,7 @@ it('creates a product with optional fields', function () {
         ->assertJsonPath('data.enable_purchase', true);
 });
 
-it('creates a product with tags', function () {
+it('creates a product with tags', function (): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $tag1 = Tag::factory()->create();
@@ -356,7 +356,7 @@ it('creates a product with tags', function () {
         ->assertCreated();
 });
 
-it('validates required fields when creating a product', function (string $field) {
+it('validates required fields when creating a product', function (string $field): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $payload = productsProductPayload();
@@ -367,7 +367,7 @@ it('validates required fields when creating a product', function (string $field)
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_PRODUCT_REQUIRED_FIELDS);
 
-it('rejects an invalid product type', function () {
+it('rejects an invalid product type', function (): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $this->postJson(productsProductRoute('store'), productsProductPayload(['type' => 'invalid']))
@@ -375,7 +375,7 @@ it('rejects an invalid product type', function () {
         ->assertJsonValidationErrors(['type']);
 });
 
-it('rejects a non-existent category_id', function () {
+it('rejects a non-existent category_id', function (): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $this->postJson(productsProductRoute('store'), productsProductPayload(['category_id' => 999999]))
@@ -383,7 +383,7 @@ it('rejects a non-existent category_id', function () {
         ->assertJsonValidationErrors(['category_id']);
 });
 
-it('validates the units of measure when creating a product', function (array $overrides) {
+it('validates the units of measure when creating a product', function (array $overrides): void {
     actingAsProductsProductApiUser(['create_product_product']);
 
     $this->postJson(productsProductRoute('store'), productsProductPayload($overrides))
@@ -396,7 +396,7 @@ it('validates the units of measure when creating a product', function (array $ov
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a product for authorized users', function () {
+it('shows a product for authorized users', function (): void {
     actingAsProductsProductApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -409,7 +409,7 @@ it('shows a product for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_PRODUCT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent product', function () {
+it('returns 404 for a non-existent product', function (): void {
     actingAsProductsProductApiUser(['view_product_product']);
 
     $this->getJson(productsProductRoute('show', 999999))
@@ -418,7 +418,7 @@ it('returns 404 for a non-existent product', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('rejects moving a product to a company outside the user allowed companies', function () {
+it('rejects moving a product to a company outside the user allowed companies', function (): void {
     $foreignCompany = Company::factory()->create();
 
     actingAsProductsProductApiUser(['update_product_product']);
@@ -434,7 +434,7 @@ it('rejects moving a product to a company outside the user allowed companies', f
     expect($product->refresh()->company_id)->toBeNull();
 });
 
-it('does not change the creator when updating a product', function () {
+it('does not change the creator when updating a product', function (): void {
     $user = actingAsProductsProductApiUser(['update_product_product']);
     $otherUser = User::factory()->create();
     $product = Product::factory()->create();
@@ -450,7 +450,7 @@ it('does not change the creator when updating a product', function () {
     expect($product->refresh()->creator_id)->toBe($user->id);
 });
 
-it('updates a product name', function () {
+it('updates a product name', function (): void {
     actingAsProductsProductApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -466,7 +466,7 @@ it('updates a product name', function () {
     ]);
 });
 
-it('updates product price and cost', function () {
+it('updates product price and cost', function (): void {
     actingAsProductsProductApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -484,7 +484,7 @@ it('updates product price and cost', function () {
     ]);
 });
 
-it('syncs tags when updating a product', function () {
+it('syncs tags when updating a product', function (): void {
     actingAsProductsProductApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -502,7 +502,7 @@ it('syncs tags when updating a product', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent product', function () {
+it('returns 404 when updating a non-existent product', function (): void {
     actingAsProductsProductApiUser(['update_product_product']);
 
     $this->patchJson(productsProductRoute('update', 999999), ['name' => 'X'])
@@ -511,7 +511,7 @@ it('returns 404 when updating a non-existent product', function () {
 
 // ── Destroy (Soft Delete) ─────────────────────────────────────────────────────
 
-it('soft deletes a product', function () {
+it('soft deletes a product', function (): void {
     actingAsProductsProductApiUser(['delete_product_product']);
 
     $product = Product::factory()->create();
@@ -523,7 +523,7 @@ it('soft deletes a product', function () {
     $this->assertSoftDeleted('products_products', ['id' => $product->id]);
 });
 
-it('returns 404 when deleting a non-existent product', function () {
+it('returns 404 when deleting a non-existent product', function (): void {
     actingAsProductsProductApiUser(['delete_product_product']);
 
     $this->deleteJson(productsProductRoute('destroy', 999999))
@@ -532,7 +532,7 @@ it('returns 404 when deleting a non-existent product', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted product', function () {
+it('restores a soft-deleted product', function (): void {
     actingAsProductsProductApiUser(['restore_product_product']);
 
     $product = Product::factory()->create();
@@ -548,7 +548,7 @@ it('restores a soft-deleted product', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent product', function () {
+it('returns 404 when restoring a non-existent product', function (): void {
     actingAsProductsProductApiUser(['restore_product_product']);
 
     $this->postJson(productsProductRoute('restore', 999999))
@@ -557,7 +557,7 @@ it('returns 404 when restoring a non-existent product', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a product', function () {
+it('permanently deletes a product', function (): void {
     actingAsProductsProductApiUser(['force_delete_product_product']);
 
     $product = Product::factory()->create();
@@ -570,7 +570,7 @@ it('permanently deletes a product', function () {
     $this->assertDatabaseMissing('products_products', ['id' => $product->id]);
 });
 
-it('returns 404 when force-deleting a non-existent product', function () {
+it('returns 404 when force-deleting a non-existent product', function (): void {
     actingAsProductsProductApiUser(['force_delete_product_product']);
 
     $this->deleteJson(productsProductRoute('force-destroy', 999999))

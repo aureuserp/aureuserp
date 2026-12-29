@@ -11,14 +11,14 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
 
     InventoryHelper::actingAsAdmin();
 });
 
-it('provisions both point of sale operation types when a warehouse is created', function () {
+it('provisions both point of sale operation types when a warehouse is created', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     expect($warehouse->pos_type_id)->not->toBeNull()
@@ -35,7 +35,7 @@ it('provisions both point of sale operation types when a warehouse is created', 
         ->and($incoming->destination_location_id)->toBe($warehouse->lot_stock_location_id);
 });
 
-it('points the outgoing type at the customer location and back', function () {
+it('points the outgoing type at the customer location and back', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     $outgoing = OperationType::findOrFail($warehouse->pos_type_id);
@@ -47,7 +47,7 @@ it('points the outgoing type at the customer location and back', function () {
         ->and($incoming->source_location_id)->toBe($destination->id);
 });
 
-it('cross links the outgoing type to the return type', function () {
+it('cross links the outgoing type to the return type', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     $outgoing = OperationType::findOrFail($warehouse->pos_type_id);
@@ -55,21 +55,21 @@ it('cross links the outgoing type to the return type', function () {
     expect($outgoing->return_operation_type_id)->toBe($warehouse->pos_return_type_id);
 });
 
-it('enables lot capture on both point of sale operation types', function () {
+it('enables lot capture on both point of sale operation types', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     $types = OperationType::whereIn('id', [$warehouse->pos_type_id, $warehouse->pos_return_type_id])->get();
 
     expect($types)->toHaveCount(2);
 
-    $types->each(function (OperationType $type) {
+    $types->each(function (OperationType $type): void {
         expect($type->use_create_lots)->toBeTruthy()
             ->and($type->use_existing_lots)->toBeTruthy()
             ->and($type->create_backorder)->toBe(CreateBackorder::NEVER);
     });
 });
 
-it('keeps the point of sale flow single step on a multi step warehouse', function () {
+it('keeps the point of sale flow single step on a multi step warehouse', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse(delivery: DeliveryStep::THREE_STEPS));
 
     $outgoing = OperationType::findOrFail($warehouse->pos_type_id);
@@ -78,7 +78,7 @@ it('keeps the point of sale flow single step on a multi step warehouse', functio
         ->and($outgoing->destinationLocation->type)->toBe(LocationType::CUSTOMER);
 });
 
-it('does not provision a second set of operation types for the same warehouse', function () {
+it('does not provision a second set of operation types for the same warehouse', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     $outgoingId = $warehouse->pos_type_id;
@@ -90,7 +90,7 @@ it('does not provision a second set of operation types for the same warehouse', 
         ->and($warehouse->pos_return_type_id)->toBe($returnId);
 });
 
-it('numbers the first point of sale operation from the warehouse sequence', function () {
+it('numbers the first point of sale operation from the warehouse sequence', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     $outgoing = OperationType::findOrFail($warehouse->pos_type_id);
@@ -98,14 +98,14 @@ it('numbers the first point of sale operation from the warehouse sequence', func
     expect($outgoing->sequenceDefaults()['prefix'])->toBe($warehouse->code.'/POS/');
 });
 
-it('exposes the provisioned types through the warehouse relations', function () {
+it('exposes the provisioned types through the warehouse relations', function (): void {
     $warehouse = PosHelper::warehouse(InventoryHelper::warehouse());
 
     expect($warehouse->posType)->toBeInstanceOf(OperationType::class)
         ->and($warehouse->posReturnType)->toBeInstanceOf(OperationType::class);
 });
 
-it('resolves every warehouse through the point of sale model', function () {
+it('resolves every warehouse through the point of sale model', function (): void {
     InventoryHelper::warehouse();
 
     expect(Warehouse::query()->whereNotNull('pos_type_id')->count())->toBeGreaterThan(0);

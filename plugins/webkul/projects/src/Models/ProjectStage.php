@@ -66,7 +66,7 @@ class ProjectStage extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($projectStage) {
+        static::creating(function ($projectStage): void {
             $projectStage->creator_id ??= Auth::id();
         });
     }

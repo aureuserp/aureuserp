@@ -8,7 +8,7 @@ trait HasRouterMacros
 {
     protected function registerRouterMacros(): void
     {
-        Router::macro('softDeletableApiResource', function ($name, $controller, array $options = []) {
+        Router::macro('softDeletableApiResource', function ($name, $controller, array $options = []): void {
             $this->apiResource($name, $controller, $options);
 
             $segments = explode('.', $name);

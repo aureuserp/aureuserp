@@ -137,15 +137,15 @@ class PaymentMethod extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (PaymentMethod $paymentMethod) {
+        static::creating(function (PaymentMethod $paymentMethod): void {
             $paymentMethod->computeCreatorId();
         });
 
-        static::deleting(function (PaymentMethod $paymentMethod) {
+        static::deleting(function (PaymentMethod $paymentMethod): void {
             $paymentMethod->assertNotInOpenSession();
         });
 
-        static::saving(function (PaymentMethod $paymentMethod) {
+        static::saving(function (PaymentMethod $paymentMethod): void {
             $paymentMethod->unsetRelation('journal');
 
             $paymentMethod->computeType();

@@ -51,7 +51,7 @@ class ListTasks extends ListRecords
                 ->favorite()
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
-                        ->whereHas('users', function ($q) {
+                        ->whereHas('users', function ($q): void {
                             $q->where('user_id', Auth::id());
                         });
                 }),
@@ -73,7 +73,7 @@ class ListTasks extends ListRecords
             'followed_tasks' => PresetView::make(__('projects::filament/resources/task/pages/list-tasks.tabs.followed-tasks'))
                 ->icon('heroicon-s-bell')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->whereHas('followers', function ($q) {
+                    return $query->whereHas('followers', function ($q): void {
                         $q->where('chatter_followers.partner_id', Auth::user()->partner_id);
                     });
                 }),

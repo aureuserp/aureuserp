@@ -12,7 +12,7 @@ const SALES_ORDER_DELIVERY_JSON_STRUCTURE = [
     'sale_order_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
     SecurityHelper::disableUserEvents();
 });
@@ -45,14 +45,14 @@ function createOrderWithDeliveries(int $deliveryCount = 2): Order
     return $order->refresh();
 }
 
-it('requires authentication to list order deliveries', function () {
+it('requires authentication to list order deliveries', function (): void {
     $order = createOrderWithDeliveries();
 
     $this->getJson(salesOrderDeliveryRoute('index', $order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing order deliveries without permission', function () {
+it('forbids listing order deliveries without permission', function (): void {
     $order = createOrderWithDeliveries();
 
     actingAsSalesOrderDeliveryApiUser();
@@ -61,7 +61,7 @@ it('forbids listing order deliveries without permission', function () {
         ->assertForbidden();
 });
 
-it('lists order deliveries for authorized users', function () {
+it('lists order deliveries for authorized users', function (): void {
     $order = createOrderWithDeliveries();
 
     actingAsSalesOrderDeliveryApiUser(['view_sale_order']);
@@ -75,14 +75,14 @@ it('lists order deliveries for authorized users', function () {
     }
 });
 
-it('returns 404 for a non-existent order when listing deliveries', function () {
+it('returns 404 for a non-existent order when listing deliveries', function (): void {
     actingAsSalesOrderDeliveryApiUser(['view_sale_order']);
 
     $this->getJson(salesOrderDeliveryRoute('index', 999999))
         ->assertNotFound();
 });
 
-it('does not return deliveries from other orders', function () {
+it('does not return deliveries from other orders', function (): void {
     actingAsSalesOrderDeliveryApiUser(['view_sale_order']);
 
     $order = createOrderWithDeliveries(1);
@@ -103,7 +103,7 @@ it('does not return deliveries from other orders', function () {
     expect($returnedIds->intersect($otherOrderDeliveryIds))->toHaveCount(0);
 });
 
-it('filters deliveries by state when inventories plugin is installed', function () {
+it('filters deliveries by state when inventories plugin is installed', function (): void {
     actingAsSalesOrderDeliveryApiUser(['view_sale_order']);
 
     $order = createOrderWithDeliveries(0);
@@ -133,7 +133,7 @@ it('filters deliveries by state when inventories plugin is installed', function 
     expect($states)->toBe(['confirmed']);
 });
 
-it('includes operation type for deliveries when requested', function () {
+it('includes operation type for deliveries when requested', function (): void {
     actingAsSalesOrderDeliveryApiUser(['view_sale_order']);
 
     $order = createOrderWithDeliveries(1);

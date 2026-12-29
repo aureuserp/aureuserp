@@ -138,7 +138,7 @@ class ActivityTypesTable
                                 ->body(__('support::filament/resources/activity-type.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->action(function (ActivityType $record) {
+                        ->action(function (ActivityType $record): void {
                             try {
                                 $record->forceDelete();
 

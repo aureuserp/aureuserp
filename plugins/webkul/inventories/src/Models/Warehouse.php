@@ -232,21 +232,21 @@ class Warehouse extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Warehouse $warehouse) {
+        static::creating(function (Warehouse $warehouse): void {
             $warehouse->handleWarehouseCreation();
         });
 
-        static::created(function (Warehouse $warehouse) {
+        static::created(function (Warehouse $warehouse): void {
             $warehouse->finalizeWarehouseCreation();
 
             $warehouse->enableLocationsForMultiWarehouse();
         });
 
-        static::updated(function (Warehouse $warehouse) {
+        static::updated(function (Warehouse $warehouse): void {
             if ($warehouse->wasChanged('code')) {
                 $warehouse->viewLocation?->update(['name' => $warehouse->code]);
 
-                $warehouse->operationTypes()->withTrashed()->get()->each(function (OperationType $operationType) {
+                $warehouse->operationTypes()->withTrashed()->get()->each(function (OperationType $operationType): void {
                     $operationType->unsetRelation('warehouse');
 
                     $operationType->syncSequence();
@@ -260,7 +260,7 @@ class Warehouse extends Model implements Sortable
             $warehouse->syncWarehouseConfiguration();
         });
 
-        static::deleted(function (Warehouse $warehouse) {
+        static::deleted(function (Warehouse $warehouse): void {
             if ($warehouse->isForceDeleting()) {
                 return;
             }
@@ -319,11 +319,11 @@ class Warehouse extends Model implements Sortable
             $rules->each(fn ($rule) => $rule->delete());
         });
 
-        static::forceDeleted(function (Warehouse $warehouse) {
+        static::forceDeleted(function (Warehouse $warehouse): void {
             $warehouse->viewLocation()->withTrashed()->first()?->forceDelete();
         });
 
-        static::restoring(function (Warehouse $warehouse) {
+        static::restoring(function (Warehouse $warehouse): void {
             $warehouse->viewLocation()->withTrashed()->first()->restore();
 
             $rules = Rule::withTrashed()
@@ -340,7 +340,7 @@ class Warehouse extends Model implements Sortable
             $rules->each(fn ($rule) => $rule->restore());
         });
 
-        static::restored(function (Warehouse $warehouse) {
+        static::restored(function (Warehouse $warehouse): void {
             $warehouse->syncWarehouseConfiguration();
         });
     }

@@ -35,7 +35,7 @@ class OrderGroup extends Model
     {
         parent::boot();
 
-        static::creating(function ($order) {
+        static::creating(function ($order): void {
             $order->creator_id ??= Auth::id();
         });
     }

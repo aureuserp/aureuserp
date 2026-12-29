@@ -24,7 +24,7 @@ trait HasRtlSupport
 
     protected function registerLanguageSwitch(): void
     {
-        LanguageSwitch::configureUsing(function (LanguageSwitch $switch) {
+        LanguageSwitch::configureUsing(function (LanguageSwitch $switch): void {
             $locales = static::supportedLocales();
 
             $switch
@@ -49,7 +49,7 @@ trait HasRtlSupport
 
     protected function registerRtlSupport(): void
     {
-        view()->composer('*', function ($view) {
+        view()->composer('*', function ($view): void {
             $locale = app()->getLocale();
 
             $isRtl = in_array($locale, static::rtlLocales(), true);

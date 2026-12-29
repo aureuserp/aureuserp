@@ -305,14 +305,14 @@ class MoveCompleter
         $waiting = Move::query()
             ->whereIn('state', [MoveState::CONFIRMED, MoveState::PARTIALLY_ASSIGNED])
             ->where('procure_method', ProcureMethod::MAKE_TO_STOCK)
-            ->where(function ($query) use ($pairs) {
+            ->where(function ($query) use ($pairs): void {
                 foreach ($pairs as [$productId, $locationId]) {
                     $query->orWhere(fn ($nested) => $nested
                         ->where('product_id', $productId)
                         ->where('source_location_id', $locationId));
                 }
             })
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->whereDate('reservation_date', '<=', now())
                     ->orWhereHas('operationType', fn ($type) => $type->where('reservation_method', ReservationMethod::AT_CONFIRM));
             })

@@ -28,7 +28,7 @@ class ConfirmAction extends Action
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'gray' : 'primary')
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/confirm.title'))
             ->hidden(fn ($record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
-            ->action(function ($record, $livewire) {
+            ->action(function ($record, $livewire): void {
                 try {
                     $record = SaleOrder::confirmSaleOrder($record);
                 } catch (Exception $e) {

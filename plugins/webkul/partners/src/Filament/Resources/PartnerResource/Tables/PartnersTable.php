@@ -163,7 +163,7 @@ class PartnersTable
                                 ->body(__('partners::filament/resources/partner.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->action(function (ForceDeleteAction $action, Partner $record) {
+                        ->action(function (ForceDeleteAction $action, Partner $record): void {
                             try {
                                 $record->forceDelete();
                             } catch (QueryException $e) {
@@ -203,7 +203,7 @@ class PartnersTable
                                 ->body(__('partners::filament/resources/partner.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (ForceDeleteBulkAction $action, Collection $records) {
+                        ->action(function (ForceDeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {
@@ -223,7 +223,7 @@ class PartnersTable
                         ),
                 ], Registry::renderTable('bulkActions'))),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->with(['tags', 'parent'])->where('account_type', '!=', AccountType::ADDRESS);
             })
             ->recordClasses('fi-ta-card-select')

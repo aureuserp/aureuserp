@@ -6,7 +6,7 @@ use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 });
 
@@ -15,7 +15,7 @@ function makeTokenUser(): User
     return User::withoutEvents(fn (): User => User::factory()->create());
 }
 
-it('revokes every api token when revokeApiTokens is called', function () {
+it('revokes every api token when revokeApiTokens is called', function (): void {
     $user = makeTokenUser();
 
     $user->createToken('api-token');
@@ -28,7 +28,7 @@ it('revokes every api token when revokeApiTokens is called', function () {
     expect($user->tokens()->count())->toBe(0);
 });
 
-it('revokes api tokens when a password reset completes', function () {
+it('revokes api tokens when a password reset completes', function (): void {
     $user = makeTokenUser();
 
     $user->createToken('api-token');
@@ -38,7 +38,7 @@ it('revokes api tokens when a password reset completes', function () {
     expect($user->tokens()->count())->toBe(0);
 });
 
-it('keeps api tokens when the password column is rehashed on a normal save', function () {
+it('keeps api tokens when the password column is rehashed on a normal save', function (): void {
     $user = makeTokenUser();
 
     $this->actingAs($user);

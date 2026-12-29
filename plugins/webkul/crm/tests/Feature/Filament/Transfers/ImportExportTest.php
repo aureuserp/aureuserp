@@ -75,7 +75,7 @@ function transferExportRow(string $exporter, $record): array
     return array_combine(array_keys($columnMap), $row);
 }
 
-it('shows import and export next to the create button on the leads and pipeline lists', function (string $page) {
+it('shows import and export next to the create button on the leads and pipeline lists', function (string $page): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     Livewire::test($page)
@@ -87,7 +87,7 @@ it('shows import and export next to the create button on the leads and pipeline 
     'pipeline' => ListOpportunities::class,
 ]);
 
-it('shows import and export on the leads list and the pipeline board', function (string $page) {
+it('shows import and export on the leads list and the pipeline board', function (string $page): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity', 'stage']);
 
     Livewire::test($page)
@@ -99,7 +99,7 @@ it('shows import and export on the leads list and the pipeline board', function 
     'pipeline board' => ListOpportunities::class,
 ]);
 
-it('limits a kanban export to the board filters', function () {
+it('limits a kanban export to the board filters', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity', 'stage']);
 
     $mine = CRMHelper::opportunity(['name' => 'Board export mine', 'user_id' => $user->id]);
@@ -115,7 +115,7 @@ it('limits a kanban export to the board filters', function () {
         ->and($boardIds)->not->toContain($someoneElse->id);
 });
 
-it('hides import without the create permission', function () {
+it('hides import without the create permission', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['opportunity'], ['view_any', 'view']));
 
     Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class)
@@ -123,7 +123,7 @@ it('hides import without the create permission', function () {
         ->assertActionVisible('export');
 });
 
-it('offers export only on my quotations', function () {
+it('offers export only on my quotations', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     Livewire::test(ListQuotations::class)
@@ -131,7 +131,7 @@ it('offers export only on my quotations', function () {
         ->assertActionDoesNotExist('import');
 });
 
-it('pins an export to the records visible in the request', function () {
+it('pins an export to the records visible in the request', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $visible = CRMHelper::opportunity(['name' => 'Visible export opp']);
@@ -149,7 +149,7 @@ it('pins an export to the records visible in the request', function () {
         ->not->toContain($foreign->id);
 });
 
-it('creates an opportunity from an imported row with its related records', function () {
+it('creates an opportunity from an imported row with its related records', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
     $team = Team::factory()->create(['name' => 'Imported team (test)', 'company_id' => CRMHelper::companyId()]);
@@ -183,7 +183,7 @@ it('creates an opportunity from an imported row with its related records', funct
         ->and($lead->tags->pluck('name')->sort()->values()->all())->toBe(['Imported A', 'Imported B']);
 });
 
-it('creates a lead with the lead defaults when cells are empty', function () {
+it('creates a lead with the lead defaults when cells are empty', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = transferImportRow(LeadImporter::class, ['name' => 'Imported lead', 'contact_name' => 'Jo Doe']);
@@ -194,7 +194,7 @@ it('creates a lead with the lead defaults when cells are empty', function () {
         ->and($lead->stage_id)->not->toBeNull();
 });
 
-it('updates the record of a row that has its id', function () {
+it('updates the record of a row that has its id', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity(['name' => 'Before import', 'expected_revenue' => 100, 'city' => 'Pune']);
@@ -212,7 +212,7 @@ it('updates the record of a row that has its id', function () {
         ->and(Lead::query()->where('name', 'After import')->count())->toBe(1);
 });
 
-it('fails a row whose id is unknown, another type or another company', function (Closure $makeId) {
+it('fails a row whose id is unknown, another type or another company', function (Closure $makeId): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $id = $makeId();
@@ -231,14 +231,14 @@ it('fails a row whose id is unknown, another type or another company', function 
     ])->id,
 ]);
 
-it('fails a row that names an unknown team, salesperson, stage or customer', function (string $column) {
+it('fails a row that names an unknown team, salesperson, stage or customer', function (string $column): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Unknown relation', $column => 'Does not exist (test)']))
         ->toThrow(RowImportFailedException::class);
 })->with(['team', 'user', 'stage', 'partner', 'country', 'priority']);
 
-it('does not accept a team or customer of another company', function () {
+it('does not accept a team or customer of another company', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $otherCompany = transferOtherCompany();
@@ -249,14 +249,14 @@ it('does not accept a team or customer of another company', function () {
         ->toThrow(RowImportFailedException::class);
 });
 
-it('rejects an invalid email', function () {
+it('rejects an invalid email', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     expect(fn () => transferImportRow(OpportunityImporter::class, ['name' => 'Bad email', 'email' => 'not-an-email']))
         ->toThrow(ValidationException::class);
 });
 
-it('checks the create and update permissions of the user who started the import', function () {
+it('checks the create and update permissions of the user who started the import', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -269,7 +269,7 @@ it('checks the create and update permissions of the user who started the import'
         ->toThrow(RowImportFailedException::class);
 });
 
-it('exports an opportunity with labels that the importer reads back', function () {
+it('exports an opportunity with labels that the importer reads back', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity([
@@ -298,7 +298,7 @@ it('exports an opportunity with labels that the importer reads back', function (
         ->and($reimported->priority)->toBe(OpportunityPriority::HIGH);
 });
 
-it('exports a lead without opportunity-only columns', function () {
+it('exports a lead without opportunity-only columns', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $row = transferExportRow(LeadExporter::class, CRMHelper::lead(['name' => 'Exported lead']));
@@ -307,7 +307,7 @@ it('exports a lead without opportunity-only columns', function () {
         ->and($row)->not->toHaveKey('expected_revenue');
 });
 
-it('exports quotations with totals and translated statuses', function () {
+it('exports quotations with totals and translated statuses', function (): void {
     expect(collect(QuotationExporter::getColumns())->map->getName()->all())
         ->toContain('name', 'partner.name', 'amount_untaxed', 'amount_tax', 'amount_total', 'state', 'invoice_status');
 });

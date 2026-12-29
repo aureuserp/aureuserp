@@ -82,7 +82,7 @@ class JobPosition extends BaseJobPosition
             get: function () {
                 return once(function () {
                     return $this->applications()
-                        ->where(function ($query) {
+                        ->where(function ($query): void {
                             $query->whereNotNull('date_closed')
                                 ->where('is_active', true);
                         })
@@ -112,7 +112,7 @@ class JobPosition extends BaseJobPosition
     {
         parent::boot();
 
-        static::updated(function ($jobPosition) {
+        static::updated(function ($jobPosition): void {
             cache()->forget("job_position_{$jobPosition->id}_employee_count");
             cache()->forget("job_position_{$jobPosition->id}_hired_count");
         });

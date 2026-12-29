@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_order_line_lots', function (Blueprint $table) {
+        Schema::create('pos_order_line_lots', function (Blueprint $table): void {
             $table->id();
             $table->string('lot_name');
             $table->decimal('qty', 15, 4)->default(0);

@@ -11,7 +11,7 @@ trait BelongsToCompany
     {
         static::addGlobalScope(new CompanyScope);
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             if (empty($model->company_id) && static::autoAssignsCompany()) {
                 $model->company_id ??= app(CompanyContext::class)->currentId();
             }

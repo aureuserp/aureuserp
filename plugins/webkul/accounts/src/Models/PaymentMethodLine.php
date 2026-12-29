@@ -89,7 +89,7 @@ class PaymentMethodLine extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($paymentMethodLine) {
+        static::creating(function ($paymentMethodLine): void {
             $paymentMethodLine->creator_id ??= Auth::id();
         });
     }

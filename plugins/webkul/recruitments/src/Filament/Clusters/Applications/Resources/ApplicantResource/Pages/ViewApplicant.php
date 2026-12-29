@@ -70,7 +70,7 @@ class ViewApplicant extends ViewRecord
                         return RecruitmentState::NORMAL->getLabel();
                     }
                 })
-                ->action(function (Applicant $record, $data, $livewire) {
+                ->action(function (Applicant $record, $data, $livewire): void {
                     $record->update($data);
 
                     // Force refresh the record in the livewire component
@@ -179,7 +179,7 @@ class ViewApplicant extends ViewRecord
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()
                 ->color('gray')
-                ->action(function (Applicant $record) {
+                ->action(function (Applicant $record): void {
                     $record->reopen();
 
                     Notification::make()

@@ -12,7 +12,7 @@ use Webkul\Product\Support\ProductUsageRegistry;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
@@ -24,7 +24,7 @@ beforeEach(function () {
     ProductUsageRegistry::register(Lot::class);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(...$this->registeredModels);
 
@@ -77,7 +77,7 @@ function sell(Product $product, string $suffix): void
     Lot::factory()->create(['product_id' => $variant->id]);
 }
 
-it('refuses to delete an attribute option whose variant is in use', function () {
+it('refuses to delete an attribute option whose variant is in use', function (): void {
     [$product, , $options] = sharedAttributeProduct();
 
     sell($product, '- 24');
@@ -88,7 +88,7 @@ it('refuses to delete an attribute option whose variant is in use', function () 
         ->and($product->variants()->count())->toBe(2);
 });
 
-it('still deletes an attribute option whose variant is not in use', function () {
+it('still deletes an attribute option whose variant is not in use', function (): void {
     [$product, , $options] = sharedAttributeProduct();
 
     sell($product, '- 24');
@@ -98,7 +98,7 @@ it('still deletes an attribute option whose variant is not in use', function () 
     expect(AttributeOption::find($options['34']->id))->toBeNull();
 });
 
-it('refuses to force delete an attribute while a variant built from it is in use', function () {
+it('refuses to force delete an attribute while a variant built from it is in use', function (): void {
     [$product, $attribute] = sharedAttributeProduct();
 
     sell($product, '- 24');
@@ -110,7 +110,7 @@ it('refuses to force delete an attribute while a variant built from it is in use
         ->and($product->variants()->count())->toBe(2);
 });
 
-it('still allows soft deleting an attribute that is in use', function () {
+it('still allows soft deleting an attribute that is in use', function (): void {
     [$product, $attribute] = sharedAttributeProduct();
 
     sell($product, '- 24');
@@ -122,7 +122,7 @@ it('still allows soft deleting an attribute that is in use', function () {
         ->and($product->variants()->count())->toBe(2);
 });
 
-it('still force deletes an attribute when none of its variants is in use', function () {
+it('still force deletes an attribute when none of its variants is in use', function (): void {
     [$product, $attribute] = sharedAttributeProduct();
 
     $attribute->forceDelete();

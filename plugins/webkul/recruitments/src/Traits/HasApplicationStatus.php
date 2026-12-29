@@ -33,13 +33,13 @@ trait HasApplicationStatus
     {
         $statuses = is_array($status) ? $status : [$status];
 
-        return $query->where(function ($query) use ($statuses) {
+        return $query->where(function ($query) use ($statuses): void {
             foreach ($statuses as $status) {
                 match ($status) {
                     ApplicationStatus::REFUSED->value  => $query->orWhere('refuse_reason_id', '!=', null),
                     ApplicationStatus::HIRED->value    => $query->orWhere('date_closed', '!=', null),
                     ApplicationStatus::ARCHIVED->value => $query->onlyTrashed(),
-                    ApplicationStatus::ONGOING->value  => $query->orWhere(function ($q) {
+                    ApplicationStatus::ONGOING->value  => $query->orWhere(function ($q): void {
                         $q->whereNull('refuse_reason_id')
                             ->whereNull('date_closed');
                     }),

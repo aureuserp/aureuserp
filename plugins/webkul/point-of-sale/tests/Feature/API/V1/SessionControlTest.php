@@ -7,7 +7,7 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -25,13 +25,13 @@ beforeEach(function () {
     $this->actingAs($this->user, 'sanctum');
 });
 
-it('builds the closing control report over the api', function () {
+it('builds the closing control report over the api', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.sessions.closing-control.report', ['session' => $this->session->id]))
         ->assertOk()
         ->assertJsonStructure(['data' => ['orders_details', 'non_cash_payment_methods', 'amount_authorized_diff']]);
 });
 
-it('cancels the draft orders of a session over the api', function () {
+it('cancels the draft orders of a session over the api', function (): void {
     $draft = PointOfSale::saveDraftOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -45,7 +45,7 @@ it('cancels the draft orders of a session over the api', function () {
     expect($draft->refresh()->state)->toBe(OrderState::CANCELED);
 });
 
-it('streams the sales details pdf over the api', function () {
+it('streams the sales details pdf over the api', function (): void {
     $this->get(route('admin.api.v1.point-of-sale.sessions.sales-details', ['session' => $this->session->id]))
         ->assertStatus(200);
 });

@@ -29,7 +29,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -102,7 +102,7 @@ function rejectingValidator(PostingOperation $operation): PostingValidator
     };
 }
 
-it('creates and posts an entry from structured data', function () {
+it('creates and posts an entry from structured data', function (): void {
     $result = AccountFacade::posting()->post(postingEntry());
 
     $move = $result->move;
@@ -119,7 +119,7 @@ it('creates and posts an entry from structured data', function () {
         ->and((float) $move->lines->sum('credit'))->toBe(100.0);
 });
 
-it('returns the original entry when the same source is sent again', function () {
+it('returns the original entry when the same source is sent again', function (): void {
     $first = AccountFacade::posting()->post(postingEntry());
 
     $second = AccountFacade::posting()->post(postingEntry());
@@ -129,7 +129,7 @@ it('returns the original entry when the same source is sent again', function () 
         ->and(Move::where('source_document_key', 'batch-1')->count())->toBe(1);
 });
 
-it('rejects an unbalanced entry and leaves nothing behind', function () {
+it('rejects an unbalanced entry and leaves nothing behind', function (): void {
     $count = Move::count();
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -143,7 +143,7 @@ it('rejects an unbalanced entry and leaves nothing behind', function () {
         ->and(Move::count())->toBe($count);
 });
 
-it('rejects an unknown account and leaves nothing behind', function () {
+it('rejects an unknown account and leaves nothing behind', function (): void {
     $count = Move::count();
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -157,7 +157,7 @@ it('rejects an unknown account and leaves nothing behind', function () {
         ->and(Move::count())->toBe($count);
 });
 
-it('rejects a user who is not allowed in the company and restores the acting user', function () {
+it('rejects a user who is not allowed in the company and restores the acting user', function (): void {
     $outsider = CompanyHelper::actingAsCompanyUser(CompanyHelper::company());
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry(['userId' => $outsider->id])));
@@ -166,7 +166,7 @@ it('rejects a user who is not allowed in the company and restores the acting use
         ->and(Auth::id())->toBe($outsider->id);
 });
 
-it('lets a validator reject posting and rolls the entry back', function () {
+it('lets a validator reject posting and rolls the entry back', function (): void {
     AccountFacade::posting()->registerValidator(rejectingValidator(PostingOperation::POST));
 
     $count = Move::count();
@@ -177,7 +177,7 @@ it('lets a validator reject posting and rolls the entry back', function () {
         ->and(Move::count())->toBe($count);
 });
 
-it('runs validators when an entry is posted outside the service', function () {
+it('runs validators when an entry is posted outside the service', function (): void {
     AccountFacade::posting()->registerValidator(rejectingValidator(PostingOperation::POST));
 
     $entry = AccountHelper::journalEntry($this->journal);
@@ -188,7 +188,7 @@ it('runs validators when an entry is posted outside the service', function () {
         ->and($entry->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('refuses to post an entry whose persisted lines do not balance', function () {
+it('refuses to post an entry whose persisted lines do not balance', function (): void {
     $entry = AccountHelper::journalEntry($this->journal);
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 90);
@@ -197,7 +197,7 @@ it('refuses to post an entry whose persisted lines do not balance', function () 
         ->and($entry->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('reverses an entry so both entries net to zero after recomputation', function () {
+it('reverses an entry so both entries net to zero after recomputation', function (): void {
     $original = AccountFacade::posting()->post(postingEntry())->move;
 
     $reversal = AccountFacade::posting()->reverse(new ReversalData(
@@ -226,7 +226,7 @@ it('reverses an entry so both entries net to zero after recomputation', function
         ->and($net->unique()->values()->all())->toBe([0.0]);
 });
 
-it('refuses to reverse an entry twice', function () {
+it('refuses to reverse an entry twice', function (): void {
     $original = AccountFacade::posting()->post(postingEntry())->move;
 
     $reverse = fn (string $key) => AccountFacade::posting()->reverse(new ReversalData(
@@ -242,7 +242,7 @@ it('refuses to reverse an entry twice', function () {
     expect(postingErrorOf(fn () => $reverse('reversal-b')))->toBe(PostingError::MOVE_NOT_REVERSIBLE);
 });
 
-it('passes the reversal date to validators and lets them reject a reversal', function () {
+it('passes the reversal date to validators and lets them reject a reversal', function (): void {
     $original = AccountFacade::posting()->post(postingEntry())->move;
 
     $validator = rejectingValidator(PostingOperation::REVERSE);
@@ -264,7 +264,7 @@ it('passes the reversal date to validators and lets them reject a reversal', fun
         ->and(Move::where('reversed_entry_id', $original->id)->exists())->toBeFalse();
 });
 
-it('rejects the same source key when the lines differ', function () {
+it('rejects the same source key when the lines differ', function (): void {
     AccountFacade::posting()->post(postingEntry());
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -278,7 +278,7 @@ it('rejects the same source key when the lines differ', function () {
         ->and(Move::where('source_document_key', 'batch-1')->count())->toBe(1);
 });
 
-it('stores line amounts at currency precision so a sub-cent residue never reaches the ledger', function () {
+it('stores line amounts at currency precision so a sub-cent residue never reaches the ledger', function (): void {
     $move = AccountFacade::posting()->post(postingEntry([
         'lines' => [
             new LineData(accountId: $this->debitAccount->id, debit: 100),
@@ -290,7 +290,7 @@ it('stores line amounts at currency precision so a sub-cent residue never reache
         ->and((float) $move->lines->sum('credit'))->toBe(100.0);
 });
 
-it('refuses to post persisted lines that differ by a residue under half a cent', function () {
+it('refuses to post persisted lines that differ by a residue under half a cent', function (): void {
     $entry = AccountHelper::journalEntry($this->journal);
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100.004);
@@ -305,7 +305,7 @@ it('refuses to post persisted lines that differ by a residue under half a cent',
         ->and($entry->lines()->where('parent_state', MoveState::POSTED)->exists())->toBeFalse();
 });
 
-it('runs validators on exchange difference entries and leaves nothing behind when rejected', function () {
+it('runs validators on exchange difference entries and leaves nothing behind when rejected', function (): void {
     AccountFacade::posting()->registerValidator(rejectingValidator(PostingOperation::POST));
 
     $count = Move::count();
@@ -327,7 +327,7 @@ it('runs validators on exchange difference entries and leaves nothing behind whe
         ->and(Move::count())->toBe($count);
 });
 
-it('checks balance on the amounts that will be stored, before anything is written', function () {
+it('checks balance on the amounts that will be stored, before anything is written', function (): void {
     $count = Move::count();
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -342,7 +342,7 @@ it('checks balance on the amounts that will be stored, before anything is writte
         ->and(Move::count())->toBe($count);
 });
 
-it('authorizes the acting user before looking up an existing source key', function () {
+it('authorizes the acting user before looking up an existing source key', function (): void {
     AccountFacade::posting()->post(postingEntry());
 
     $outsider = CompanyHelper::actingAsCompanyUser(CompanyHelper::company());
@@ -353,7 +353,7 @@ it('authorizes the acting user before looking up an existing source key', functi
         ->and($exception->details)->toBe(['field' => 'company_id']);
 });
 
-it('authorizes the acting user before looking up an existing reversal source key', function () {
+it('authorizes the acting user before looking up an existing reversal source key', function (): void {
     $original = AccountFacade::posting()->post(postingEntry())->move;
 
     $reversal = fn (int $userId) => AccountFacade::posting()->reverse(new ReversalData(
@@ -371,7 +371,7 @@ it('authorizes the acting user before looking up an existing reversal source key
     expect(postingErrorOf(fn () => $reversal($outsider->id)))->toBe(PostingError::INVALID_ENTRY);
 });
 
-it('replays a request whose header and lines match the stored entry', function () {
+it('replays a request whose header and lines match the stored entry', function (): void {
     $partner = AccountHelper::partner();
 
     $entry = fn () => postingEntry([
@@ -390,14 +390,14 @@ it('replays a request whose header and lines match the stored entry', function (
         ->and($second->move->id)->toBe($first->move->id);
 });
 
-it('rejects the same source key when the date differs', function () {
+it('rejects the same source key when the date differs', function (): void {
     AccountFacade::posting()->post(postingEntry(['date' => '2026-03-10']));
 
     expect(postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry(['date' => '2026-03-11']))))->toBe(PostingError::DUPLICATE_SOURCE)
         ->and(Move::where('source_document_key', 'batch-1')->count())->toBe(1);
 });
 
-it('rejects the same source key when a line partner differs', function () {
+it('rejects the same source key when a line partner differs', function (): void {
     AccountFacade::posting()->post(postingEntry());
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -410,7 +410,7 @@ it('rejects the same source key when a line partner differs', function () {
     expect($error)->toBe(PostingError::DUPLICATE_SOURCE);
 });
 
-it('rejects the same source key when the journal differs', function () {
+it('rejects the same source key when the journal differs', function (): void {
     AccountFacade::posting()->post(postingEntry());
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -420,7 +420,7 @@ it('rejects the same source key when the journal differs', function () {
     expect($error)->toBe(PostingError::DUPLICATE_SOURCE);
 });
 
-it('posts a foreign-currency entry whose currency amounts balance', function () {
+it('posts a foreign-currency entry whose currency amounts balance', function (): void {
     $foreign = AccountHelper::otherCurrency();
 
     $move = AccountFacade::posting()->post(postingEntry([
@@ -435,7 +435,7 @@ it('posts a foreign-currency entry whose currency amounts balance', function () 
         ->and($move->lines->map(fn ($line) => (float) $line->amount_currency)->sort()->values()->all())->toBe([-100.0, 100.0]);
 });
 
-it('rejects a foreign-currency entry whose currency amounts do not balance and leaves nothing behind', function () {
+it('rejects a foreign-currency entry whose currency amounts do not balance and leaves nothing behind', function (): void {
     $foreign = AccountHelper::otherCurrency();
 
     $count = Move::count();
@@ -454,7 +454,7 @@ it('rejects a foreign-currency entry whose currency amounts do not balance and l
         ->and(Move::count())->toBe($count);
 });
 
-it('reports an unexpected failure with a generic reason instead of the raw error', function () {
+it('reports an unexpected failure with a generic reason instead of the raw error', function (): void {
     AccountFacade::posting()->registerValidator(new class implements PostingValidator
     {
         public function validate(PostingContext $context): void
@@ -474,7 +474,7 @@ it('reports an unexpected failure with a generic reason instead of the raw error
         ->and(Move::count())->toBe($count);
 });
 
-it('keeps the translated rule message when a posting rule refuses the entry', function () {
+it('keeps the translated rule message when a posting rule refuses the entry', function (): void {
     $entry = AccountHelper::journalEntry($this->journal);
 
     $exception = postingExceptionOf(fn () => AccountHelper::post($entry));
@@ -483,7 +483,7 @@ it('keeps the translated rule message when a posting rule refuses the entry', fu
         ->and($exception->getMessage())->toBe(__('accounts::account-manager.post-action-validate.lines-required'));
 });
 
-it('rejects a foreign-currency debit line whose currency amount is negative', function () {
+it('rejects a foreign-currency debit line whose currency amount is negative', function (): void {
     $error = postingExceptionOf(fn () => AccountFacade::posting()->post(postingEntry([
         'currencyId' => AccountHelper::otherCurrency()->id,
         'lines'      => [
@@ -496,7 +496,7 @@ it('rejects a foreign-currency debit line whose currency amount is negative', fu
         ->and($error->details)->toBe(['field' => 'lines.0']);
 });
 
-it('rejects a foreign-currency credit line whose currency amount is positive', function () {
+it('rejects a foreign-currency credit line whose currency amount is positive', function (): void {
     $error = postingExceptionOf(fn () => AccountFacade::posting()->post(postingEntry([
         'currencyId' => AccountHelper::otherCurrency()->id,
         'lines'      => [
@@ -509,7 +509,7 @@ it('rejects a foreign-currency credit line whose currency amount is positive', f
         ->and($error->details)->toBe(['field' => 'lines.1']);
 });
 
-it('accepts a foreign-currency line with a company amount and a zero currency amount', function () {
+it('accepts a foreign-currency line with a company amount and a zero currency amount', function (): void {
     $result = AccountFacade::posting()->post(postingEntry([
         'currencyId' => AccountHelper::otherCurrency()->id,
         'lines'      => [
@@ -521,7 +521,7 @@ it('accepts a foreign-currency line with a company amount and a zero currency am
     expect($result->move->state)->toBe(MoveState::POSTED);
 });
 
-it('reports a missing journal as an invalid journal with its own message', function () {
+it('reports a missing journal as an invalid journal with its own message', function (): void {
     $message = __('accounts::system.move.no-journal-found', ['company' => $this->company->name, 'types' => 'general']);
 
     AccountFacade::posting()->registerValidator(new class($message) implements PostingValidator
@@ -541,7 +541,7 @@ it('reports a missing journal as an invalid journal with its own message', funct
         ->and($exception->getMessage())->toBe($message);
 });
 
-it('reports a unique violation unrelated to the source key with a generic reason', function () {
+it('reports a unique violation unrelated to the source key with a generic reason', function (): void {
     AccountFacade::posting()->registerValidator(new class implements PostingValidator
     {
         public function validate(PostingContext $context): void
@@ -560,7 +560,7 @@ it('reports a unique violation unrelated to the source key with a generic reason
         ->and(Move::count())->toBe($count);
 });
 
-it('stores a line analytic distribution on the posted move line', function () {
+it('stores a line analytic distribution on the posted move line', function (): void {
     $move = AccountFacade::posting()->post(postingEntry([
         'lines' => [
             new LineData(accountId: $this->debitAccount->id, debit: 100, label: 'Cash', analyticDistribution: ['7' => 60, '8,9' => 40]),
@@ -572,7 +572,7 @@ it('stores a line analytic distribution on the posted move line', function () {
         ->and($move->lines->firstWhere('account_id', $this->creditAccount->id)->analytic_distribution)->toBeNull();
 });
 
-it('rejects a malformed line analytic distribution and leaves nothing behind', function (array $distribution) {
+it('rejects a malformed line analytic distribution and leaves nothing behind', function (array $distribution): void {
     $count = Move::count();
 
     $exception = postingExceptionOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -592,7 +592,7 @@ it('rejects a malformed line analytic distribution and leaves nothing behind', f
     'a key that is not an account id'   => [['store' => 100]],
 ]);
 
-it('rejects the same source key when a line analytic distribution differs', function () {
+it('rejects the same source key when a line analytic distribution differs', function (): void {
     AccountFacade::posting()->post(postingEntry());
 
     $error = postingErrorOf(fn () => AccountFacade::posting()->post(postingEntry([
@@ -614,7 +614,7 @@ function postedPostingInvoice(): Move
     return AccountHelper::post($invoice);
 }
 
-it('leaves no payment or entry behind when a validator refuses to post a registered payment', function () {
+it('leaves no payment or entry behind when a validator refuses to post a registered payment', function (): void {
     $invoice = postedPostingInvoice();
 
     AccountFacade::posting()->registerValidator(rejectingValidator(PostingOperation::POST));
@@ -631,7 +631,7 @@ it('leaves no payment or entry behind when a validator refuses to post a registe
         ->and($invoice->refresh()->payment_state)->toBe(PaymentState::NOT_PAID);
 });
 
-it('keeps a payment and its entry unchanged when a validator refuses reset to draft', function () {
+it('keeps a payment and its entry unchanged when a validator refuses reset to draft', function (): void {
     $invoice = AccountHelper::pay(postedPostingInvoice());
 
     $payment = $invoice->matchedPayments->first();
@@ -648,7 +648,7 @@ it('keeps a payment and its entry unchanged when a validator refuses reset to dr
         ->and($invoice->refresh()->payment_state)->toBe(PaymentState::PAID);
 });
 
-it('resets a payment and its entry to draft together', function () {
+it('resets a payment and its entry to draft together', function (): void {
     $invoice = AccountHelper::pay(postedPostingInvoice());
 
     $payment = AccountFacade::resetToDraftPayment($invoice->matchedPayments->first());

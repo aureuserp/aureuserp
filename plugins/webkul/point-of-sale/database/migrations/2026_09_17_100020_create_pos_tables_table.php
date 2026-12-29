@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_tables', function (Blueprint $table) {
+        Schema::create('pos_tables', function (Blueprint $table): void {
             $table->id();
             $table->string('table_number');
             $table->string('shape')->default(TableShape::SQUARE);

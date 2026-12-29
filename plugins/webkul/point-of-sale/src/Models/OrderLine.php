@@ -264,7 +264,7 @@ class OrderLine extends Model
     {
         parent::boot();
 
-        static::creating(function (OrderLine $line) {
+        static::creating(function (OrderLine $line): void {
             $line->computeCreatorId();
 
             $line->computeUuid();
@@ -272,17 +272,17 @@ class OrderLine extends Model
             $line->computeSort();
         });
 
-        static::saving(function (OrderLine $line) {
+        static::saving(function (OrderLine $line): void {
             $line->inheritFromOrder();
 
             $line->computeProductDefaults();
         });
 
-        static::saved(function (OrderLine $line) {
+        static::saved(function (OrderLine $line): void {
             $line->syncRefundedOrderLine();
         });
 
-        static::deleted(function (OrderLine $line) {
+        static::deleted(function (OrderLine $line): void {
             $line->syncRefundedOrderLine();
         });
     }

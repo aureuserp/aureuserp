@@ -35,7 +35,7 @@ class PublicHolidayForm
                                 ->required()
                                 ->minDate(now()->toDateString())
                                 ->live()
-                                ->afterStateUpdated(function (callable $set, $state) {
+                                ->afterStateUpdated(function (callable $set, $state): void {
                                     $set('date_to', null);
                                 })
                                 ->rules([

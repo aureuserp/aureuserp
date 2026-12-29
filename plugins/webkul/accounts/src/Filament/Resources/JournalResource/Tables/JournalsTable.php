@@ -46,7 +46,7 @@ class JournalsTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (Journal $record, DeleteAction $action) {
+                    ->action(function (Journal $record, DeleteAction $action): void {
                         try {
                             $record->delete();
 
@@ -71,7 +71,7 @@ class JournalsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records, DeleteBulkAction $action) {
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
 

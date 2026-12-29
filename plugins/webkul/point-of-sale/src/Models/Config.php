@@ -417,7 +417,7 @@ class Config extends Model implements Sortable
             ->where('scope_type', $this->getMorphClass())
             ->where('scope_id', $this->id)
             ->get()
-            ->each(function (Sequence $sequence) {
+            ->each(function (Sequence $sequence): void {
                 $defaults = $this->sequenceDefaults((string) $sequence->variant);
 
                 $sequence->update([
@@ -610,7 +610,7 @@ class Config extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Config $config) {
+        static::creating(function (Config $config): void {
             $config->computeCreatorId();
 
             $config->computeAccessToken();
@@ -624,7 +624,7 @@ class Config extends Model implements Sortable
             $config->computeReceivableAccountId();
         });
 
-        static::saving(function (Config $config) {
+        static::saving(function (Config $config): void {
             $config->computeCode();
 
             $config->computeJournalIds();
@@ -632,13 +632,13 @@ class Config extends Model implements Sortable
             $config->computeCurrencyId();
         });
 
-        static::created(function (Config $config) {
+        static::created(function (Config $config): void {
             $config->ensureSequences();
 
             $config->ensureDefaultPaymentMethods();
         });
 
-        static::updated(function (Config $config) {
+        static::updated(function (Config $config): void {
             if ($config->wasChanged(['name', 'code'])) {
                 $config->syncSequences();
             }

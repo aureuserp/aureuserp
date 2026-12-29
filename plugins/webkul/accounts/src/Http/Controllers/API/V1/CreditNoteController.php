@@ -363,7 +363,7 @@ class CreditNoteController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($paymentData, $lineIds) {
+            DB::transaction(function () use ($paymentData, $lineIds): void {
                 $paymentRegister = PaymentRegister::create($paymentData);
 
                 $paymentRegister->lines()->sync($lineIds);

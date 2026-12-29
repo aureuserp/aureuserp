@@ -39,7 +39,7 @@ function listedContact(array $attributes = []): Partner
     return Partner::query()->findOrFail($partner->id);
 }
 
-it('switches customers between list and kanban with the list by default', function (array $query, ViewLayout $active) {
+it('switches customers between list and kanban with the list by default', function (array $query, ViewLayout $active): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $contact = listedContact(['name' => 'Tabbed Contact']);
@@ -61,7 +61,7 @@ it('switches customers between list and kanban with the list by default', functi
     'bad'      => [['layout' => 'nope'], ViewLayout::LIST],
 ]);
 
-it('opens on the Customers tab and shows other contacts on the Default tab', function () {
+it('opens on the Customers tab and shows other contacts on the Default tab', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $customer = listedContact(['name' => 'Tab Customer Contact']);
@@ -75,7 +75,7 @@ it('opens on the Customers tab and shows other contacts on the Default tab', fun
         ->assertCanSeeTableRecords([$customer, $prospect]);
 });
 
-it('shows the customers in the list with their avatar, email and phone', function () {
+it('shows the customers in the list with their avatar, email and phone', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $contact = listedContact(['name' => 'Card Contact', 'email' => 'card.contact@example.com']);
@@ -88,7 +88,7 @@ it('shows the customers in the list with their avatar, email and phone', functio
         ->assertSee('card.contact@example.com');
 });
 
-it('opens the kanban grouped by the first group by and asks for one once it is cleared', function () {
+it('opens the kanban grouped by the first group by and asks for one once it is cleared', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListCustomers::class)
@@ -103,7 +103,7 @@ it('opens the kanban grouped by the first group by and asks for one once it is c
         ->and($component->instance()->getKanbanColumns())->toBe([]);
 });
 
-it('offers the full bulk menu', function () {
+it('offers the full bulk menu', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $component = Livewire::test(ListCustomers::class);
@@ -116,7 +116,7 @@ it('offers the full bulk menu', function () {
         ->assertTableBulkActionDoesNotExist('duplicateRecords');
 });
 
-it('shows a kanban board with one column per salesperson when grouped on the kanban view', function () {
+it('shows a kanban board with one column per salesperson when grouped on the kanban view', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $salesperson = listedSalesperson(['name' => 'Board Salesperson']);
@@ -134,7 +134,7 @@ it('shows a kanban board with one column per salesperson when grouped on the kan
         ->and($component->instance()->getTableRecords())->toHaveCount(0);
 });
 
-it('limits the cards in each customer kanban column and loads more on request', function () {
+it('limits the cards in each customer kanban column and loads more on request', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $salesperson = listedSalesperson();
@@ -174,7 +174,7 @@ it('limits the cards in each customer kanban column and loads more on request', 
         ->and(array_slice($column->records->modelKeys(), 0, ListCustomers::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
 });
 
-it('moves a contact to another salesperson on the board but not between company types', function () {
+it('moves a contact to another salesperson on the board but not between company types', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $from = listedSalesperson();
@@ -195,7 +195,7 @@ it('moves a contact to another salesperson on the board but not between company 
     expect($contact->refresh()->account_type)->toBe(AccountType::INDIVIDUAL);
 });
 
-it('merges contacts into the one kept and moves their opportunities', function () {
+it('merges contacts into the one kept and moves their opportunities', function (): void {
     CRMHelper::actingAsCRMUser(['customer', 'opportunity']);
 
     $kept = listedContact(['name' => 'Kept Contact', 'phone' => null]);
@@ -212,7 +212,7 @@ it('merges contacts into the one kept and moves their opportunities', function (
         ->and(Lead::query()->where('partner_id', $merged->id)->exists())->toBeFalse();
 });
 
-it('builds a vCard for a contact', function () {
+it('builds a vCard for a contact', function (): void {
     $company = listedContact(['name' => 'Card Company', 'account_type' => AccountType::COMPANY]);
     $contact = listedContact([
         'name'      => 'Card Person',
@@ -235,7 +235,7 @@ it('builds a vCard for a contact', function () {
         ->toEndWith("END:VCARD\r\n");
 });
 
-it('puts blank and missing job positions in one kanban column', function () {
+it('puts blank and missing job positions in one kanban column', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $blank = listedContact(['job_title' => '']);

@@ -17,7 +17,7 @@ use Webkul\Website\Settings\ContactSettings;
 
 require_once __DIR__.'/../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('website');
 
     Filament::setCurrentPanel(Filament::getPanel('customer'));
@@ -48,7 +48,7 @@ function contactFormData(array $overrides = []): array
     ];
 }
 
-it('emails the contact form to the configured mail address', function () {
+it('emails the contact form to the configured mail address', function (): void {
     Mail::fake();
     config(['mail.from.address' => 'sales@example.com']);
 
@@ -66,7 +66,7 @@ it('emails the contact form to the configured mail address', function () {
         && (blank($companyEmail) || $mail->hasCc($companyEmail)));
 });
 
-it('requires every field except company', function () {
+it('requires every field except company', function (): void {
     Mail::fake();
 
     Livewire::test(ContactUs::class)
@@ -78,7 +78,7 @@ it('requires every field except company', function () {
     Mail::assertNothingSent();
 });
 
-it('silently drops submissions that fill the honeypot field', function () {
+it('silently drops submissions that fill the honeypot field', function (): void {
     Mail::fake();
 
     Livewire::test(ContactUs::class)
@@ -89,7 +89,7 @@ it('silently drops submissions that fill the honeypot field', function () {
     Mail::assertNothingSent();
 });
 
-it('limits submissions per IP address', function () {
+it('limits submissions per IP address', function (): void {
     Mail::fake();
 
     foreach (range(1, ContactUs::MAX_ATTEMPTS + 1) as $attempt) {
@@ -101,7 +101,7 @@ it('limits submissions per IP address', function () {
     Mail::assertSentCount(ContactUs::MAX_ATTEMPTS);
 });
 
-it('is not reachable when the contact form is disabled', function () {
+it('is not reachable when the contact form is disabled', function (): void {
     contactSettings(enabled: false, action: ContactFormAction::EMAIL);
 
     expect(ContactUs::canAccess())->toBeFalse();
@@ -109,13 +109,13 @@ it('is not reachable when the contact form is disabled', function () {
     Livewire::test(ContactUs::class)->assertNotFound();
 });
 
-it('falls back to email when the saved action is not available', function () {
+it('falls back to email when the saved action is not available', function (): void {
     contactSettings(enabled: true, action: 'unknown');
 
     expect(ContactFormHandler::action())->toBe(ContactFormAction::EMAIL);
 });
 
-it('offers lead and opportunity actions only when the CRM plugin is installed', function () {
+it('offers lead and opportunity actions only when the CRM plugin is installed', function (): void {
     $options = array_keys(ContactFormHandler::actionOptions());
 
     expect($options)->toBe(ContactFormHandler::crmAvailable()
@@ -123,7 +123,7 @@ it('offers lead and opportunity actions only when the CRM plugin is installed', 
         : [ContactFormAction::EMAIL->value]);
 });
 
-it('creates a CRM record of the configured type', function (ContactFormAction $action) {
+it('creates a CRM record of the configured type', function (ContactFormAction $action): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     contactSettings(enabled: true, action: $action);
@@ -145,7 +145,7 @@ it('creates a CRM record of the configured type', function (ContactFormAction $a
         ->and($lead->medium?->name)->toBe(ContactFormHandler::LEAD_MEDIUM);
 })->with([ContactFormAction::LEAD, ContactFormAction::OPPORTUNITY]);
 
-it('reuses one website medium for every contact form lead', function () {
+it('reuses one website medium for every contact form lead', function (): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     contactSettings(enabled: true, action: ContactFormAction::OPPORTUNITY);
@@ -158,7 +158,7 @@ it('reuses one website medium for every contact form lead', function () {
         ->toBe([UTMMedium::query()->where('name', ContactFormHandler::LEAD_MEDIUM)->value('id')]);
 });
 
-it('does not assign a website lead to the logged-in admin user', function () {
+it('does not assign a website lead to the logged-in admin user', function (): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     contactSettings(enabled: true, action: ContactFormAction::LEAD);
@@ -176,7 +176,7 @@ it('does not assign a website lead to the logged-in admin user', function () {
         ->and($lead->type?->value ?? $lead->type)->toBe(ContactFormAction::LEAD->value);
 });
 
-it('rejects HTML, scripts and invalid phone numbers', function () {
+it('rejects HTML, scripts and invalid phone numbers', function (): void {
     Mail::fake();
 
     Livewire::test(ContactUs::class)
@@ -193,7 +193,7 @@ it('rejects HTML, scripts and invalid phone numbers', function () {
     Mail::assertNothingSent();
 });
 
-it('allows plain text that only looks like comparisons', function () {
+it('allows plain text that only looks like comparisons', function (): void {
     Mail::fake();
 
     Livewire::test(ContactUs::class)
@@ -204,7 +204,7 @@ it('allows plain text that only looks like comparisons', function () {
     Mail::assertSentCount(1);
 });
 
-it('strips markup, control characters and line breaks before saving or mailing', function () {
+it('strips markup, control characters and line breaks before saving or mailing', function (): void {
     $clean = ContactFormHandler::sanitize(contactFormData([
         'name'     => "Jane<script>x</script>\r\nBcc: spy@example.com",
         'phone'    => "+91 98765\x00 43210",
@@ -220,11 +220,11 @@ it('strips markup, control characters and line breaks before saving or mailing',
         ->and($clean['question'])->toBe("Hello\n\nworld");
 });
 
-it('refuses a submission that is empty after sanitizing', function () {
+it('refuses a submission that is empty after sanitizing', function (): void {
     ContactFormHandler::sanitize(contactFormData(['subject' => '<p></p>']));
 })->throws(InvalidArgumentException::class);
 
-it('stores SQL injection attempts as plain text', function () {
+it('stores SQL injection attempts as plain text', function (): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     contactSettings(enabled: true, action: ContactFormAction::LEAD);
@@ -248,7 +248,7 @@ it('stores SQL injection attempts as plain text', function () {
         ->and($lead->name)->toBe("1' UNION SELECT password FROM users--");
 });
 
-it('hides the lead action and creates opportunities when CRM leads are turned off', function () {
+it('hides the lead action and creates opportunities when CRM leads are turned off', function (): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     contactSettings(enabled: true, action: ContactFormAction::LEAD);

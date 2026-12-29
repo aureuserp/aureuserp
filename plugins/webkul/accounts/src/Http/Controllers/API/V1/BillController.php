@@ -366,7 +366,7 @@ class BillController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($paymentData, $lineIds) {
+            DB::transaction(function () use ($paymentData, $lineIds): void {
                 $paymentRegister = PaymentRegister::create($paymentData);
 
                 $paymentRegister->lines()->sync($lineIds);
@@ -439,7 +439,7 @@ class BillController extends Controller
                     collect([$invoice]),
                     [$defaultValues],
                     $isCancelNeeded
-                )->each(function ($move) use ($moveReversal) {
+                )->each(function ($move) use ($moveReversal): void {
                     $moveReversal->newMoves()->attach($move->id);
                 });
 

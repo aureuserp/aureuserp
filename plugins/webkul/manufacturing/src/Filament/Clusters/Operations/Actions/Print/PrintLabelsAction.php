@@ -82,7 +82,7 @@ class PrintLabelsAction extends Action
 
                 $pdf->setPaper($paperSize, 'portrait');
 
-                return response()->streamDownload(function () use ($pdf) {
+                return response()->streamDownload(function () use ($pdf): void {
                     echo $pdf->output();
                 }, 'Labels-'.str_replace('/', '_', $record->name).'.pdf');
             });

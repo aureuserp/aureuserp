@@ -14,7 +14,7 @@ use Webkul\Security\Settings\UserSettings;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
@@ -36,7 +36,7 @@ function makePasswordResetUser(): User
     return User::withoutEvents(fn (): User => User::factory()->create(['is_active' => true]));
 }
 
-it('shows the forgot password link on the admin login page when password reset is enabled', function () {
+it('shows the forgot password link on the admin login page when password reset is enabled', function (): void {
     setAdminPasswordReset(true);
 
     $response = $this->get('/admin/login')->assertOk();
@@ -44,7 +44,7 @@ it('shows the forgot password link on the admin login page when password reset i
     expect(str_contains($response->getContent(), 'admin/password-reset/request'))->toBeTrue();
 });
 
-it('hides the forgot password link on the admin login page when password reset is disabled', function () {
+it('hides the forgot password link on the admin login page when password reset is disabled', function (): void {
     setAdminPasswordReset(false);
 
     $response = $this->get('/admin/login')->assertOk();
@@ -52,7 +52,7 @@ it('hides the forgot password link on the admin login page when password reset i
     expect(str_contains($response->getContent(), 'admin/password-reset/request'))->toBeFalse();
 });
 
-it('opens the password reset pages when password reset is enabled', function () {
+it('opens the password reset pages when password reset is enabled', function (): void {
     setAdminPasswordReset(true);
 
     $url = Filament::getResetPasswordUrl('token', makePasswordResetUser());
@@ -62,13 +62,13 @@ it('opens the password reset pages when password reset is enabled', function () 
     $this->get($url)->assertOk();
 });
 
-it('returns not found for the password reset request page when password reset is disabled', function () {
+it('returns not found for the password reset request page when password reset is disabled', function (): void {
     setAdminPasswordReset(false);
 
     $this->get('/admin/password-reset/request')->assertNotFound();
 });
 
-it('returns not found for an already issued reset link when password reset is disabled', function () {
+it('returns not found for an already issued reset link when password reset is disabled', function (): void {
     $url = Filament::getResetPasswordUrl('token', makePasswordResetUser());
 
     setAdminPasswordReset(false);
@@ -76,7 +76,7 @@ it('returns not found for an already issued reset link when password reset is di
     $this->get($url)->assertNotFound();
 });
 
-it('sends a reset link when password reset is enabled', function () {
+it('sends a reset link when password reset is enabled', function (): void {
     Notification::fake();
 
     setAdminPasswordReset(true);
@@ -91,7 +91,7 @@ it('sends a reset link when password reset is enabled', function () {
     Notification::assertSentTo($user, ResetPasswordNotification::class);
 });
 
-it('sends no reset link from a request page that was open before password reset was disabled', function () {
+it('sends no reset link from a request page that was open before password reset was disabled', function (): void {
     Notification::fake();
 
     setAdminPasswordReset(true);
@@ -110,7 +110,7 @@ it('sends no reset link from a request page that was open before password reset 
     expect(Password::broker()->getRepository()->recentlyCreatedToken($user))->toBeFalse();
 });
 
-it('keeps the password when a reset form that was open is submitted after password reset was disabled', function () {
+it('keeps the password when a reset form that was open is submitted after password reset was disabled', function (): void {
     setAdminPasswordReset(true);
 
     $user = makePasswordResetUser();

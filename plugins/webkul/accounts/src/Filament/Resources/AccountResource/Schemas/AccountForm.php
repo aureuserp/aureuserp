@@ -44,7 +44,7 @@ class AccountForm
                                     ->required()
                                     ->label(__('accounts::filament/resources/account.form.sections.fields.account-type'))
                                     ->live()
-                                    ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                    ->afterStateUpdated(function ($state, Set $set, Get $get): void {
                                         $existing = $get('invoices_account_journals');
 
                                         if (! empty($existing)) {
@@ -62,7 +62,7 @@ class AccountForm
                                     ->relationship(
                                         name: 'parent',
                                         titleAttribute: 'name',
-                                        modifyQueryUsing: function (Builder $query, ?Account $record) {
+                                        modifyQueryUsing: function (Builder $query, ?Account $record): void {
                                             if ($record) {
                                                 $excludedIds = [
                                                     $record->id,

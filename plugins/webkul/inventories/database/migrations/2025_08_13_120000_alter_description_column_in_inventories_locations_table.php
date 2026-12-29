@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('inventories_locations', function (Blueprint $table) {
+        Schema::table('inventories_locations', function (Blueprint $table): void {
             $table->text('description')->nullable()->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('inventories_locations', function (Blueprint $table) {
+        Schema::table('inventories_locations', function (Blueprint $table): void {
             $table->string('description')->nullable()->change();
         });
     }

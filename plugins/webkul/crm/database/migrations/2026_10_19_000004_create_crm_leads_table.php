@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_leads', function (Blueprint $table) {
+        Schema::create('crm_leads', function (Blueprint $table): void {
             $table->id();
 
             $table->string('type')->default('opportunity')->index()->comment('Lead or Opportunity');
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('crm_lead_tags', function (Blueprint $table) {
+        Schema::create('crm_lead_tags', function (Blueprint $table): void {
             $table->foreignId('lead_id')->constrained('crm_leads')->cascadeOnDelete();
             $table->foreignId('tag_id')->constrained('crm_tags')->cascadeOnDelete();
 

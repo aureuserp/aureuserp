@@ -62,11 +62,11 @@ class ProductAttribute extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($attribute) {
+        static::creating(function ($attribute): void {
             $attribute->creator_id ??= Auth::id();
         });
 
-        static::deleting(function ($attribute) {
+        static::deleting(function ($attribute): void {
             if (! $attribute->product) {
                 return;
             }

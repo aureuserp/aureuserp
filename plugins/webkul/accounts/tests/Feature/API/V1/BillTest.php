@@ -32,7 +32,7 @@ const BILL_REQUIRED_FIELDS = [
     'invoice_lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -97,33 +97,33 @@ function billPayload(int $lineCount = 1, array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list bills', function () {
+it('requires authentication to list bills', function (): void {
     $this->getJson(billRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a bill', function () {
+it('requires authentication to create a bill', function (): void {
     $this->postJson(billRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing bills without permission', function () {
+it('forbids listing bills without permission', function (): void {
     actingAsBillApiUser();
 
     $this->getJson(billRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a bill without permission', function () {
+it('forbids creating a bill without permission', function (): void {
     actingAsBillApiUser();
 
     $this->postJson(billRoute('store'), billPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a bill without permission', function () {
+it('forbids updating a bill without permission', function (): void {
     actingAsBillApiUser();
 
     $bill = Move::factory()->vendorBill()->create();
@@ -132,7 +132,7 @@ it('forbids updating a bill without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a bill without permission', function () {
+it('forbids deleting a bill without permission', function (): void {
     actingAsBillApiUser();
 
     $bill = Move::factory()->vendorBill()->create();
@@ -143,7 +143,7 @@ it('forbids deleting a bill without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists bills for authorized users', function () {
+it('lists bills for authorized users', function (): void {
     actingAsBillApiUser(['view_any_account_bill']);
 
     Move::factory()->vendorBill()->count(3)->create();
@@ -153,7 +153,7 @@ it('lists bills for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns IN_INVOICE type records in the bill list', function () {
+it('only returns IN_INVOICE type records in the bill list', function (): void {
     actingAsBillApiUser(['view_any_account_bill']);
 
     Move::factory()->vendorBill()->count(2)->create();
@@ -162,14 +162,14 @@ it('only returns IN_INVOICE type records in the bill list', function () {
     $response = $this->getJson(billRoute('index'))
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['move_type'] ?? MoveType::IN_INVOICE->value)->toBe(MoveType::IN_INVOICE->value);
     });
 });
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a bill with lines', function () {
+it('creates a bill with lines', function (): void {
     actingAsBillApiUser(['create_account_bill']);
 
     $payload = billPayload(lineCount: 2);
@@ -192,7 +192,7 @@ it('creates a bill with lines', function () {
     ]);
 });
 
-it('validates required fields when creating a bill', function (string $field) {
+it('validates required fields when creating a bill', function (string $field): void {
     actingAsBillApiUser(['create_account_bill']);
 
     $payload = billPayload();
@@ -205,7 +205,7 @@ it('validates required fields when creating a bill', function (string $field) {
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a bill for authorized users', function () {
+it('shows a bill for authorized users', function (): void {
     actingAsBillApiUser(['view_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -216,14 +216,14 @@ it('shows a bill for authorized users', function () {
         ->assertJsonStructure(['data' => BILL_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent bill', function () {
+it('returns 404 for a non-existent bill', function (): void {
     actingAsBillApiUser(['view_account_bill']);
 
     $this->getJson(billRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show an invoice via the bills endpoint', function () {
+it('cannot show an invoice via the bills endpoint', function (): void {
     actingAsBillApiUser(['view_account_bill']);
 
     $invoice = Invoice::factory()->create();
@@ -234,7 +234,7 @@ it('cannot show an invoice via the bills endpoint', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a draft bill', function () {
+it('updates a draft bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -249,7 +249,7 @@ it('updates a draft bill', function () {
     ]);
 });
 
-it('cannot update a posted bill', function () {
+it('cannot update a posted bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->posted()->create();
@@ -261,7 +261,7 @@ it('cannot update a posted bill', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a draft bill', function () {
+it('deletes a draft bill', function (): void {
     actingAsBillApiUser(['delete_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -273,7 +273,7 @@ it('deletes a draft bill', function () {
     $this->assertDatabaseMissing('accounts_account_moves', ['id' => $bill->id]);
 });
 
-it('cannot delete a posted bill', function () {
+it('cannot delete a posted bill', function (): void {
     actingAsBillApiUser(['delete_account_bill']);
 
     $bill = Move::factory()->vendorBill()->posted()->create();
@@ -285,7 +285,7 @@ it('cannot delete a posted bill', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('rejects confirming a posted bill', function () {
+it('rejects confirming a posted bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->posted()->create();
@@ -295,7 +295,7 @@ it('rejects confirming a posted bill', function () {
         ->assertJsonPath('message', 'Only draft bills can be confirmed.');
 });
 
-it('rejects confirming a cancelled bill', function () {
+it('rejects confirming a cancelled bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->cancelled()->create();
@@ -307,7 +307,7 @@ it('rejects confirming a cancelled bill', function () {
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('rejects cancelling a posted bill', function () {
+it('rejects cancelling a posted bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->posted()->create();
@@ -317,7 +317,7 @@ it('rejects cancelling a posted bill', function () {
         ->assertJsonPath('message', 'Only draft bills can be cancelled.');
 });
 
-it('cancels a draft bill', function () {
+it('cancels a draft bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -329,7 +329,7 @@ it('cancels a draft bill', function () {
 
 // ── Reset to Draft ─────────────────────────────────────────────────────────────
 
-it('rejects resetting a draft bill to draft', function () {
+it('rejects resetting a draft bill to draft', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -339,7 +339,7 @@ it('rejects resetting a draft bill to draft', function () {
         ->assertJsonPath('message', 'Only posted or cancelled bills can be reset to draft.');
 });
 
-it('resets a cancelled bill to draft', function () {
+it('resets a cancelled bill to draft', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->cancelled()->create();
@@ -352,7 +352,7 @@ it('resets a cancelled bill to draft', function () {
 
 // ── Set As Checked ─────────────────────────────────────────────────────────────
 
-it('rejects setting a draft bill as checked', function () {
+it('rejects setting a draft bill as checked', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -362,7 +362,7 @@ it('rejects setting a draft bill as checked', function () {
         ->assertJsonPath('message', 'Only non-draft and unchecked bills can be marked as checked.');
 });
 
-it('rejects setting an already-checked bill as checked', function () {
+it('rejects setting an already-checked bill as checked', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->posted()->create(['checked' => true]);
@@ -374,7 +374,7 @@ it('rejects setting an already-checked bill as checked', function () {
 
 // ── Reverse ────────────────────────────────────────────────────────────────────
 
-it('rejects reversing a draft bill', function () {
+it('rejects reversing a draft bill', function (): void {
     actingAsBillApiUser(['update_account_bill']);
 
     $bill = Move::factory()->vendorBill()->create();

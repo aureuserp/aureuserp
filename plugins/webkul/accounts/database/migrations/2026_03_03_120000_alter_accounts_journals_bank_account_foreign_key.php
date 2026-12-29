@@ -23,7 +23,7 @@ return new class extends Migration
 
         DB::table('accounts_journals')
             ->whereNotNull('bank_account_id')
-            ->whereNotExists(function ($query) use ($referencedTable) {
+            ->whereNotExists(function ($query) use ($referencedTable): void {
                 $query->selectRaw('1')
                     ->from($referencedTable)
                     ->whereColumn("{$referencedTable}.id", 'accounts_journals.bank_account_id');
@@ -34,7 +34,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('accounts_journals', function (Blueprint $table) use ($referencedTable) {
+        Schema::table('accounts_journals', function (Blueprint $table) use ($referencedTable): void {
             $table->foreign('bank_account_id')
                 ->references('id')
                 ->on($referencedTable)
@@ -45,7 +45,7 @@ return new class extends Migration
     private function dropForeignKeysOnBankAccountId(): void
     {
         foreach ($this->foreignKeysOnBankAccountId() as $foreignKey) {
-            Schema::table('accounts_journals', function (Blueprint $table) use ($foreignKey) {
+            Schema::table('accounts_journals', function (Blueprint $table) use ($foreignKey): void {
                 $table->dropForeign($foreignKey['name']);
             });
         }

@@ -88,7 +88,7 @@ class ProductSupplier extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($productSupplier) {
+        static::creating(function ($productSupplier): void {
             $authUser = Auth::user();
 
             $productSupplier->creator_id ??= $authUser->id;

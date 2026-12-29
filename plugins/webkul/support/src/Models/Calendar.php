@@ -59,7 +59,7 @@ class Calendar extends Model
     {
         parent::boot();
 
-        static::creating(function ($calendar) {
+        static::creating(function ($calendar): void {
             $calendar->creator_id ??= Auth::id();
         });
     }
@@ -217,7 +217,7 @@ class Calendar extends Model
         $attendances = CalendarAttendance::query()
             ->when($filter, fn ($q) => $q->where($filter))
             ->where('calendar_id', $this->id)
-            ->where(function ($q) use ($resourcesByType) {
+            ->where(function ($q) use ($resourcesByType): void {
                 $q->whereNull('resource_id');
                 foreach ($resourcesByType as $type => $ids) {
                     $q->orWhere(fn ($q) => $q->where('resource_type', $type)->whereIn('resource_id', $ids));
@@ -392,7 +392,7 @@ class Calendar extends Model
         $allLeaves = CalendarLeave::query()
             ->where(fn ($q) => $filter($q))
             ->when(! $anyCalendar, fn ($q) => $q->where(fn ($q) => $q->whereNull('calendar_id')->orWhere('calendar_id', $this->id)))
-            ->where(function ($q) use ($resourcesByType) {
+            ->where(function ($q) use ($resourcesByType): void {
                 $q->whereNull('resource_id');
                 foreach ($resourcesByType as $type => $ids) {
                     $q->orWhere(fn ($q) => $q->where('resource_type', $type)->whereIn('resource_id', $ids));

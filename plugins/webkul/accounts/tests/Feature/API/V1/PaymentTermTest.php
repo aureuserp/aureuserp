@@ -16,7 +16,7 @@ const PAYMENT_TERM_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -43,33 +43,33 @@ function paymentTermRoute(string $action, mixed $paymentTerm = null): string
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list payment terms', function () {
+it('requires authentication to list payment terms', function (): void {
     $this->getJson(paymentTermRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a payment term', function () {
+it('requires authentication to create a payment term', function (): void {
     $this->postJson(paymentTermRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing payment terms without permission', function () {
+it('forbids listing payment terms without permission', function (): void {
     actingAsPaymentTermApiUser();
 
     $this->getJson(paymentTermRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a payment term without permission', function () {
+it('forbids creating a payment term without permission', function (): void {
     actingAsPaymentTermApiUser();
 
     $this->postJson(paymentTermRoute('store'), ['name' => 'Net 30'])
         ->assertForbidden();
 });
 
-it('forbids updating a payment term without permission', function () {
+it('forbids updating a payment term without permission', function (): void {
     actingAsPaymentTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -78,7 +78,7 @@ it('forbids updating a payment term without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a payment term without permission', function () {
+it('forbids deleting a payment term without permission', function (): void {
     actingAsPaymentTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -89,7 +89,7 @@ it('forbids deleting a payment term without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists payment terms for authorized users', function () {
+it('lists payment terms for authorized users', function (): void {
     actingAsPaymentTermApiUser(['view_any_account_payment::term']);
 
     PaymentTerm::factory()->count(3)->create();
@@ -101,7 +101,7 @@ it('lists payment terms for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a payment term', function () {
+it('creates a payment term', function (): void {
     actingAsPaymentTermApiUser(['create_account_payment::term']);
 
     $payload = ['name' => 'Net 30', 'note' => 'Payment due within 30 days'];
@@ -115,7 +115,7 @@ it('creates a payment term', function () {
     $this->assertDatabaseHas('accounts_payment_terms', ['name' => 'Net 30']);
 });
 
-it('sanitizes unsafe HTML/JavaScript in the note when creating a payment term', function () {
+it('sanitizes unsafe HTML/JavaScript in the note when creating a payment term', function (): void {
     actingAsPaymentTermApiUser(['create_account_payment::term']);
 
     $payload = [
@@ -133,7 +133,7 @@ it('sanitizes unsafe HTML/JavaScript in the note when creating a payment term', 
         ->and($paymentTerm->note)->toContain('Pay in 30 days');
 });
 
-it('validates required fields when creating a payment term', function (string $field) {
+it('validates required fields when creating a payment term', function (string $field): void {
     actingAsPaymentTermApiUser(['create_account_payment::term']);
 
     $payload = ['name' => 'Net 30'];
@@ -146,7 +146,7 @@ it('validates required fields when creating a payment term', function (string $f
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a payment term for authorized users', function () {
+it('shows a payment term for authorized users', function (): void {
     actingAsPaymentTermApiUser(['view_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -157,7 +157,7 @@ it('shows a payment term for authorized users', function () {
         ->assertJsonStructure(['data' => PAYMENT_TERM_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent payment term', function () {
+it('returns 404 for a non-existent payment term', function (): void {
     actingAsPaymentTermApiUser(['view_account_payment::term']);
 
     $this->getJson(paymentTermRoute('show', 999999))
@@ -166,7 +166,7 @@ it('returns 404 for a non-existent payment term', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a payment term', function () {
+it('updates a payment term', function (): void {
     actingAsPaymentTermApiUser(['update_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -184,7 +184,7 @@ it('updates a payment term', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('soft-deletes a payment term', function () {
+it('soft-deletes a payment term', function (): void {
     actingAsPaymentTermApiUser(['delete_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -198,7 +198,7 @@ it('soft-deletes a payment term', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted payment term', function () {
+it('restores a soft-deleted payment term', function (): void {
     actingAsPaymentTermApiUser(['restore_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -216,7 +216,7 @@ it('restores a soft-deleted payment term', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('force-deletes a payment term', function () {
+it('force-deletes a payment term', function (): void {
     actingAsPaymentTermApiUser(['force_delete_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();

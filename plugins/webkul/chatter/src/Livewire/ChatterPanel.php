@@ -457,7 +457,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                     ->icon('heroicon-o-arrow-uturn-right')
                     ->label(__('chatter::livewire/chatter-panel.mark-as-done.footer-actions.label'))
                     ->modalIcon('heroicon-o-arrow-uturn-right')
-                    ->action(function (array $data) use ($arguments) {
+                    ->action(function (array $data) use ($arguments): void {
                         $this->processMessage($arguments['id'], $this->mountedActions[0]['data']['feedback'] ?? null);
 
                         $this->replaceMountedAction('activity');
@@ -469,7 +469,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                             ->send();
                     })
                     ->cancelParentActions()
-                    ->after(function ($livewire) {
+                    ->after(function ($livewire): void {
                         if (method_exists($livewire, 'dispatch')) {
                             $livewire->dispatch('chatter.refresh');
                         }
@@ -478,7 +478,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                     ->icon('heroicon-o-check-circle')
                     ->label(__('chatter::livewire/chatter-panel.mark-as-done.actions.done.label'))
                     ->modalIcon('heroicon-o-check-circle')
-                    ->action(function (array $data) use ($arguments) {
+                    ->action(function (array $data) use ($arguments): void {
                         $this->processMessage($arguments['id'], $this->mountedActions[0]['data']['feedback'] ?? null);
 
                         Notification::make()
@@ -488,7 +488,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                             ->send();
                     })
                     ->cancelParentActions()
-                    ->after(function ($livewire) {
+                    ->after(function ($livewire): void {
                         if (method_exists($livewire, 'dispatch')) {
                             $livewire->dispatch('chatter.refresh');
                         }
@@ -524,7 +524,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             ->modalIcon('heroicon-o-pencil-square')
             ->color('primary')
             ->label(__('chatter::livewire/chatter-panel.edit-activity.title'))
-            ->mountUsing(function (Schema $schema, $arguments) {
+            ->mountUsing(function (Schema $schema, $arguments): void {
                 $activityId = $arguments['id'] ?? null;
                 $record = $this->record->activities()->find($activityId);
 
@@ -575,7 +575,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                         ]),
                 ]);
             })
-            ->action(function (array $data, $arguments) {
+            ->action(function (array $data, $arguments): void {
                 $activityId = $arguments['id'] ?? null;
 
                 $record = $this->record->activities()->find($activityId);
@@ -600,7 +600,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     {
         return Action::make('deleteMessage')
             ->requiresConfirmation()
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 $this->record->removeMessage($arguments['id']);
                 $this->refreshMessages();
             });
@@ -613,7 +613,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             ->label(__('chatter::livewire/chatter-panel.cancel-activity-plan-action.title'))
             ->color('danger')
             ->requiresConfirmation()
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 $this->record->removeMessage($arguments['id'], 'activities');
                 $this->refreshMessages();
             });

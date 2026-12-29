@@ -30,7 +30,7 @@ class GenerateVariantsAction extends Action
             ->icon('heroicon-o-cube')
             ->label(__('products::filament/resources/product/actions/generate-variants.label'))
             ->color('primary')
-            ->action(function (ManageAttributes $livewire) {
+            ->action(function (ManageAttributes $livewire): void {
                 $this->record = $livewire->getRecord();
 
                 try {

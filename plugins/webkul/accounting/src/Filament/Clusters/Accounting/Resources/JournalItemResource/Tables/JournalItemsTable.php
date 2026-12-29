@@ -266,7 +266,7 @@ class JournalItemsTable
                     ->icon('heroicon-o-arrow-up-tray')
                     ->exporter(JournalItemExporter::class),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->with(['currency', 'account', 'partner', 'journal', 'company', 'move']);
             })
             ->defaultSort('date', 'desc');

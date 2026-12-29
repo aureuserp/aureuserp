@@ -39,7 +39,7 @@ function bulkContact(array $attributes = []): Partner
     return Partner::query()->findOrFail($partner->id);
 }
 
-it('groups export with the core delete, restore and force delete on the configuration lists', function (string $page, string $resource, array $actions, array $missing) {
+it('groups export with the core delete, restore and force delete on the configuration lists', function (string $page, string $resource, array $actions, array $missing): void {
     CRMHelper::actingAsCRMUser([$resource]);
 
     $component = Livewire::test($page);
@@ -57,7 +57,7 @@ it('groups export with the core delete, restore and force delete on the configur
     'lost reasons' => [ManageLostReasons::class, 'lost::reason', ['export', 'delete', 'restore', 'forceDelete'], ['archiveRecords', 'duplicateRecords']],
 ]);
 
-it('soft-deletes a configuration row with the core delete action and then offers restore instead', function (string $page, string $resource, Closure $makeRecord) {
+it('soft-deletes a configuration row with the core delete action and then offers restore instead', function (string $page, string $resource, Closure $makeRecord): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor([$resource]));
 
     $record = $makeRecord();
@@ -80,7 +80,7 @@ it('soft-deletes a configuration row with the core delete action and then offers
     'lost reasons'    => [ManageLostReasons::class, 'lost::reason', fn (): LostReason => LostReason::factory()->create()],
 ]);
 
-it('soft-deletes, restores and permanently deletes lost reasons', function () {
+it('soft-deletes, restores and permanently deletes lost reasons', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $archived = LostReason::factory()->create();
@@ -97,7 +97,7 @@ it('soft-deletes, restores and permanently deletes lost reasons', function () {
         ->and(LostReason::withTrashed()->find($deleted->id))->toBeNull();
 });
 
-it('emails and texts the selected contacts and logs it on each contact', function () {
+it('emails and texts the selected contacts and logs it on each contact', function (): void {
     Mail::fake();
     Http::fake(['api.msg91.com/*' => Http::response('ok')]);
 
@@ -122,7 +122,7 @@ it('emails and texts the selected contacts and logs it on each contact', functio
     expect($contact->messages()->where('type', 'comment')->where('body', 'Hi there')->exists())->toBeTrue();
 });
 
-it('marks the selected activities as done', function () {
+it('marks the selected activities as done', function (): void {
     CRMHelper::actingAsCRMUser(['activity', 'opportunity', 'lead']);
 
     $lead = CRMHelper::opportunity();

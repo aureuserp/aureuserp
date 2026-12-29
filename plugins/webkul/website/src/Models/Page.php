@@ -58,7 +58,7 @@ class Page extends Model
     {
         parent::boot();
 
-        static::creating(function ($page) {
+        static::creating(function ($page): void {
             $page->creator_id ??= Auth::id();
         });
     }

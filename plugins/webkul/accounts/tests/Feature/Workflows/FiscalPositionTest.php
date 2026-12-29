@@ -11,7 +11,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('remaps the receivable account through the fiscal position on post', function () {
+it('remaps the receivable account through the fiscal position on post', function (): void {
     $mappedReceivable = AccountHelper::account('receivable');
 
     $fiscalPosition = AccountHelper::fiscalPositionRemappingAccount(
@@ -50,7 +50,7 @@ it('remaps the receivable account through the fiscal position on post', function
         ->and($termLine->account->account_type)->toBe(AccountType::ASSET_RECEIVABLE);
 });
 
-it('leaves the receivable account unchanged without a matching fiscal mapping', function () {
+it('leaves the receivable account unchanged without a matching fiscal mapping', function (): void {
     $otherSource = AccountHelper::account('receivable');
     $mappedReceivable = AccountHelper::account('receivable');
 

@@ -17,7 +17,7 @@ function stageTeam(): Team
     return Team::factory()->create(['company_id' => CRMHelper::companyId(), 'is_active' => true]);
 }
 
-it('links stages to sales teams through crm_stage_team_rel', function () {
+it('links stages to sales teams through crm_stage_team_rel', function (): void {
     CRMHelper::actingAs();
 
     $team = stageTeam();
@@ -32,7 +32,7 @@ it('links stages to sales teams through crm_stage_team_rel', function () {
     expect($stage->fresh()->teams->modelKeys())->toBe([$team->id]);
 });
 
-it('creates a stage with its sales teams from the stages page', function () {
+it('creates a stage with its sales teams from the stages page', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $team = stageTeam();
@@ -45,7 +45,7 @@ it('creates a stage with its sales teams from the stages page', function () {
     expect(Stage::query()->where('name', $name)->first()?->teams->modelKeys())->toBe([$team->id]);
 });
 
-it('saves the sales teams of a stage from the stage form without touching other companies\' teams', function () {
+it('saves the sales teams of a stage from the stage form without touching other companies\' teams', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $team = stageTeam();
@@ -65,7 +65,7 @@ it('saves the sales teams of a stage from the stage form without touching other 
         ->toBe(collect([$team->id, $otherCompanyTeam->id])->sort()->values()->all());
 });
 
-it('shows a team its own and the shared stages only', function () {
+it('shows a team its own and the shared stages only', function (): void {
     CRMHelper::actingAs();
 
     $team = stageTeam();
@@ -84,7 +84,7 @@ it('shows a team its own and the shared stages only', function () {
         ->and(Stage::hiddenColumnsForTeam(null))->toBe([]);
 });
 
-it('hides other teams\' stages on a team\'s pipeline board', function () {
+it('hides other teams\' stages on a team\'s pipeline board', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $team = stageTeam();
@@ -98,7 +98,7 @@ it('hides other teams\' stages on a team\'s pipeline board', function () {
     expect($columns)->not->toContain((string) $others->id);
 });
 
-it('links a stage added from a team\'s board to that team', function () {
+it('links a stage added from a team\'s board to that team', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity', 'stage']);
 
     $team = stageTeam();
@@ -111,7 +111,7 @@ it('links a stage added from a team\'s board to that team', function () {
     expect(Stage::query()->where('name', $name)->first()?->teams->modelKeys())->toBe([$team->id]);
 });
 
-it('pre-selects the board\'s team in the add stage modal and saves the chosen teams', function () {
+it('pre-selects the board\'s team in the add stage modal and saves the chosen teams', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity', 'stage']);
 
     $team = stageTeam();
@@ -129,7 +129,7 @@ it('pre-selects the board\'s team in the add stage modal and saves the chosen te
     expect(Stage::query()->where('name', $name)->first()?->teams->modelKeys())->toBe([$otherTeam->id]);
 });
 
-it('edits the teams of a stage from the board column settings', function () {
+it('edits the teams of a stage from the board column settings', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity', 'stage']);
 
     $team = stageTeam();

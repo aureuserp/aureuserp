@@ -43,7 +43,7 @@ class WebsiteServiceProvider extends PackageServiceProvider
             ])
             ->runsMigrations()
             ->hasSeeder('Webkul\\Website\\Database\Seeders\\DatabaseSeeder')
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations()
@@ -54,7 +54,7 @@ class WebsiteServiceProvider extends PackageServiceProvider
                 '2026_10_26_000003_add_contact_form_to_website_contact_settings',
             ])
             ->runsSettings()
-            ->hasUninstallCommand(function (UninstallCommand $command) {})
+            ->hasUninstallCommand(function (UninstallCommand $command): void {})
             ->icon('website');
     }
 

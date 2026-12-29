@@ -159,7 +159,7 @@ class ActivityAction extends Action
                         ]),
                 ]);
             })
-            ->action(function (array $data, ?Model $record = null) {
+            ->action(function (array $data, ?Model $record = null): void {
                 try {
                     $user = Filament::auth()->user() ?? Auth::user();
 
@@ -196,7 +196,7 @@ class ActivityAction extends Action
                     report($e);
                 }
             })
-            ->after(function ($livewire) {
+            ->after(function ($livewire): void {
                 if (method_exists($livewire, 'dispatch')) {
                     $livewire->dispatch('chatter.refresh');
                 }
@@ -204,7 +204,7 @@ class ActivityAction extends Action
             ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.title'))
             ->icon('heroicon-o-clock')
             ->modalIcon('heroicon-o-clock')
-            ->modalSubmitAction(function ($action) {
+            ->modalSubmitAction(function ($action): void {
                 $action->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.submit-action-title'));
                 $action->icon('heroicon-m-paper-airplane');
             })

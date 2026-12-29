@@ -89,14 +89,14 @@ class SaleServiceProvider extends PackageServiceProvider
                 'payments',
             ])
             ->hasSeeder('Webkul\\Sale\\Database\Seeders\\DatabaseSeeder')
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Order::class, Team::class]);
 
                     SequenceService::purge(['sales.order']);

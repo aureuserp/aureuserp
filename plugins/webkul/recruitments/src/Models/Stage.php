@@ -56,7 +56,7 @@ class Stage extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($stage) {
+        static::creating(function ($stage): void {
             $stage->creator_id ??= Auth::id();
         });
     }

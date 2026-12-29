@@ -109,7 +109,7 @@ trait ListsBlogPosts
         if (filled($this->search)) {
             $locales = array_unique([app()->getLocale(), config('app.fallback_locale', 'en')]);
 
-            $query->where(function (Builder $query) use ($locales) {
+            $query->where(function (Builder $query) use ($locales): void {
                 foreach ($locales as $locale) {
                     $query->orWhereLike("title->{$locale}", "%{$this->search}%")
                         ->orWhereLike("content->{$locale}", "%{$this->search}%");

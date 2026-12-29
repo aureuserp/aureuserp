@@ -8,13 +8,13 @@ use Webkul\Support\Support\CompanyConsistencyGuard;
 require_once __DIR__.'/../../Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('fails validation for a company outside the allowed set', function () {
+it('fails validation for a company outside the allowed set', function (): void {
     $allowed = CompanyHelper::company();
     $forbidden = CompanyHelper::company();
 
@@ -28,7 +28,7 @@ it('fails validation for a company outside the allowed set', function () {
     expect($validator->fails())->toBeTrue();
 });
 
-it('passes validation for a company inside the allowed set', function () {
+it('passes validation for a company inside the allowed set', function (): void {
     $allowed = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($allowed);
@@ -41,7 +41,7 @@ it('passes validation for a company inside the allowed set', function () {
     expect($validator->fails())->toBeFalse();
 });
 
-it('names a conflicting record the user is allowed to see', function () {
+it('names a conflicting record the user is allowed to see', function (): void {
     $active = CompanyHelper::company();
     $otherAllowed = CompanyHelper::company();
 
@@ -58,7 +58,7 @@ it('names a conflicting record the user is allowed to see', function () {
     expect($conflicts)->toBe(['Visible Campaign']);
 });
 
-it('only exposes the id of a conflicting record outside the allowed companies', function () {
+it('only exposes the id of a conflicting record outside the allowed companies', function (): void {
     $active = CompanyHelper::company();
     $forbidden = CompanyHelper::company();
 

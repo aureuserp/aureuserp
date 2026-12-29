@@ -9,7 +9,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -32,14 +32,14 @@ function purchaseOrderBillRoute(mixed $order): string
     return route('admin.api.v1.purchases.purchase-orders.bills.index', ['purchase_order' => $order]);
 }
 
-it('requires authentication to list purchase order bills', function () {
+it('requires authentication to list purchase order bills', function (): void {
     $order = Order::factory()->create();
 
     $this->getJson(purchaseOrderBillRoute($order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing purchase order bills without permission', function () {
+it('forbids listing purchase order bills without permission', function (): void {
     actingAsPurchaseOrderBillApiUser();
 
     $order = Order::factory()->create();
@@ -48,7 +48,7 @@ it('forbids listing purchase order bills without permission', function () {
         ->assertForbidden();
 });
 
-it('lists purchase order bills for authorized users', function () {
+it('lists purchase order bills for authorized users', function (): void {
     actingAsPurchaseOrderBillApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -63,14 +63,14 @@ it('lists purchase order bills for authorized users', function () {
         ->assertJsonStructure(['data']);
 });
 
-it('returns 404 for a non-existent purchase order when listing bills', function () {
+it('returns 404 for a non-existent purchase order when listing bills', function (): void {
     actingAsPurchaseOrderBillApiUser(['view_purchase_purchase::order']);
 
     $this->getJson(purchaseOrderBillRoute(999999))
         ->assertNotFound();
 });
 
-it('does not return bills from other purchase orders', function () {
+it('does not return bills from other purchase orders', function (): void {
     actingAsPurchaseOrderBillApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -91,7 +91,7 @@ it('does not return bills from other purchase orders', function () {
         ->not->toContain($otherOrderBill->id);
 });
 
-it('filters purchase order bills by state', function () {
+it('filters purchase order bills by state', function (): void {
     actingAsPurchaseOrderBillApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -115,7 +115,7 @@ it('filters purchase order bills by state', function () {
     expect($states)->toBe(['draft']);
 });
 
-it('includes company relationship for purchase order bills', function () {
+it('includes company relationship for purchase order bills', function (): void {
     actingAsPurchaseOrderBillApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();

@@ -16,7 +16,7 @@ class DeleteAction extends BaseDeleteAction
             ->model(fn (FullCalendarWidget $livewire) => $livewire->getModel())
             ->record(fn (FullCalendarWidget $livewire) => $livewire->getRecord())
             ->after(
-                function (FullCalendarWidget $livewire) {
+                function (FullCalendarWidget $livewire): void {
                     $livewire->record = null;
                     $livewire->refreshRecords();
                 }

@@ -7,7 +7,7 @@ use Webkul\Partner\Models\Partner;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -48,20 +48,20 @@ function addressRoute(string $action, Partner $partner, mixed $address = null): 
     return $address ? route($name, [$partner, $address]) : route($name, $partner);
 }
 
-it('requires authentication to list addresses', function () {
+it('requires authentication to list addresses', function (): void {
     $partner = createParentPartner();
 
     $this->getJson(addressRoute('index', $partner))->assertUnauthorized();
 });
 
-it('forbids listing addresses without view permission on parent partner', function () {
+it('forbids listing addresses without view permission on parent partner', function (): void {
     $partner = createParentPartner();
     actingAsAddressApiUser();
 
     $this->getJson(addressRoute('index', $partner))->assertForbidden();
 });
 
-it('lists addresses for authorized users', function () {
+it('lists addresses for authorized users', function (): void {
     actingAsAddressApiUser(['view_partner_partner']);
     $partner = createParentPartner();
     createAddressRecord($partner);
@@ -72,7 +72,7 @@ it('lists addresses for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates an address for authorized users', function () {
+it('creates an address for authorized users', function (): void {
     actingAsAddressApiUser(['update_partner_partner']);
     $partner = createParentPartner();
 
@@ -89,7 +89,7 @@ it('creates an address for authorized users', function () {
         ->assertJsonPath('message', 'Address created successfully.');
 });
 
-it('validates required fields when creating an address', function (string $field) {
+it('validates required fields when creating an address', function (string $field): void {
     actingAsAddressApiUser(['update_partner_partner']);
     $partner = createParentPartner();
 
@@ -107,7 +107,7 @@ it('validates required fields when creating an address', function (string $field
         ->assertJsonValidationErrors([$field]);
 })->with(['sub_type', 'name']);
 
-it('shows an address for authorized users', function () {
+it('shows an address for authorized users', function (): void {
     actingAsAddressApiUser(['view_partner_partner']);
     $partner = createParentPartner();
     $address = createAddressRecord($partner);
@@ -117,7 +117,7 @@ it('shows an address for authorized users', function () {
         ->assertJsonPath('data.id', $address->id);
 });
 
-it('returns 404 for a non-existent address', function () {
+it('returns 404 for a non-existent address', function (): void {
     actingAsAddressApiUser(['view_partner_partner']);
     $partner = createParentPartner();
 
@@ -125,7 +125,7 @@ it('returns 404 for a non-existent address', function () {
         ->assertNotFound();
 });
 
-it('updates an address for authorized users', function () {
+it('updates an address for authorized users', function (): void {
     actingAsAddressApiUser(['update_partner_partner']);
     $partner = createParentPartner();
     $address = createAddressRecord($partner);
@@ -136,7 +136,7 @@ it('updates an address for authorized users', function () {
         ->assertJsonPath('data.name', 'Updated Address');
 });
 
-it('deletes, restores and force deletes an address for authorized users', function () {
+it('deletes, restores and force deletes an address for authorized users', function (): void {
     actingAsAddressApiUser(['update_partner_partner']);
     $partner = createParentPartner();
     $address = createAddressRecord($partner);

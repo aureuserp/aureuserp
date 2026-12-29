@@ -110,7 +110,7 @@ class Role extends BaseRole
 
         $allPermissionIds = collect();
 
-        $permissionNames->chunk($chunkSize)->each(function ($chunk) use ($permissionModel, $guard, &$allPermissionIds) {
+        $permissionNames->chunk($chunkSize)->each(function ($chunk) use ($permissionModel, $guard, &$allPermissionIds): void {
             $existingPermissions = $permissionModel::whereIn('name', $chunk)
                 ->where('guard_name', $guard)
                 ->pluck('id', 'name');
@@ -184,7 +184,7 @@ class Role extends BaseRole
         if ($permissionIdsToInsert->isNotEmpty()) {
             $chunkSize = 1000;
 
-            $permissionIdsToInsert->chunk($chunkSize)->each(function ($chunk) use ($tableName, $roleColumn, $permissionColumn) {
+            $permissionIdsToInsert->chunk($chunkSize)->each(function ($chunk) use ($tableName, $roleColumn, $permissionColumn): void {
                 $insertData = $chunk->map(fn ($permissionId) => [
                     $roleColumn       => $this->id,
                     $permissionColumn => $permissionId,

@@ -60,7 +60,7 @@ class Bill extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Bill $bill) {
+        static::creating(function (Bill $bill): void {
             $bill->computeCreatorId();
         });
     }

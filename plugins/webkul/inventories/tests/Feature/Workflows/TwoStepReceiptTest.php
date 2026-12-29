@@ -11,7 +11,7 @@ use Webkul\Inventory\Models\Operation;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -45,7 +45,7 @@ function validatedReceiptLeg($warehouse, $product, float $demand, ?float $picked
     return $operation->refresh();
 }
 
-it('routes the receipt leg from the supplier into the input location', function () {
+it('routes the receipt leg from the supplier into the input location', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->operation_type_id)->toBe($this->warehouse->in_type_id)
@@ -53,7 +53,7 @@ it('routes the receipt leg from the supplier into the input location', function 
         ->and($operation->destination_location_id)->toBe($this->input->id);
 });
 
-it('assigns the receipt leg on confirm because the supplier bypasses reservation', function () {
+it('assigns the receipt leg on confirm because the supplier bypasses reservation', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -65,7 +65,7 @@ it('assigns the receipt leg on confirm because the supplier bypasses reservation
         ->and((float) $move->quantity)->toBe(10.0);
 });
 
-it('creates no storage operation before the receipt leg is validated', function () {
+it('creates no storage operation before the receipt leg is validated', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -73,14 +73,14 @@ it('creates no storage operation before the receipt leg is validated', function 
     expect(storageOperation($this->warehouse))->toBeNull();
 });
 
-it('lands the received quantity in input and not in stock', function () {
+it('lands the received quantity in input and not in stock', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     expect(InventoryHelper::onHand($this->product, $this->input))->toBe(10.0)
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('pushes a storage operation from input to stock when the receipt leg is validated', function () {
+it('pushes a storage operation from input to stock when the receipt leg is validated', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -97,7 +97,7 @@ it('pushes a storage operation from input to stock when the receipt leg is valid
         ->and((float) $move->product_uom_qty)->toBe(10.0);
 });
 
-it('links the storage move back to the receipt move as its origin', function () {
+it('links the storage move back to the receipt move as its origin', function (): void {
     $operation = validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $receiptMove = $operation->moves->first();
@@ -107,7 +107,7 @@ it('links the storage move back to the receipt move as its origin', function () 
         ->and($storageMove->moveOrigins->pluck('id')->all())->toContain($receiptMove->id);
 });
 
-it('reserves the storage move against the input location', function () {
+it('reserves the storage move against the input location', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $move = storageOperation($this->warehouse)->moves->first();
@@ -119,7 +119,7 @@ it('reserves the storage move against the input location', function () {
     expect(InventoryHelper::reserved($this->product, $this->input))->toBe(10.0);
 });
 
-it('moves the quantity from input into stock when the storage leg is validated', function () {
+it('moves the quantity from input into stock when the storage leg is validated', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -132,7 +132,7 @@ it('moves the quantity from input into stock when the storage leg is validated',
         ->and(InventoryHelper::reserved($this->product, $this->input))->toBe(0.0);
 });
 
-it('stops pushing once the goods reach stock', function () {
+it('stops pushing once the goods reach stock', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -143,7 +143,7 @@ it('stops pushing once the goods reach stock', function () {
         ->and(InventoryHelper::operationCount($this->warehouse))->toBe(2);
 });
 
-it('backorders the receipt leg and pushes only the received quantity', function () {
+it('backorders the receipt leg and pushes only the received quantity', function (): void {
     $operation = validatedReceiptLeg($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -156,7 +156,7 @@ it('backorders the receipt leg and pushes only the received quantity', function 
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(4.0);
 });
 
-it('merges the second push into the existing storage move when the receipt backorder is validated', function () {
+it('merges the second push into the existing storage move when the receipt backorder is validated', function (): void {
     $operation = validatedReceiptLeg($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -172,7 +172,7 @@ it('merges the second push into the existing storage move when the receipt backo
         ->and(InventoryHelper::reserved($this->product, $this->input))->toBe(10.0);
 });
 
-it('creates no receipt backorder when validating with cancelBackorder', function () {
+it('creates no receipt backorder when validating with cancelBackorder', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -185,7 +185,7 @@ it('creates no receipt backorder when validating with cancelBackorder', function
         ->and((float) storageOperation($this->warehouse)->moves->first()->product_uom_qty)->toBe(4.0);
 });
 
-it('backorders the storage leg when it is partially validated', function () {
+it('backorders the storage leg when it is partially validated', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -204,7 +204,7 @@ it('backorders the storage leg when it is partially validated', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(6.0);
 });
 
-it('cancels the receipt leg and pushes nothing', function () {
+it('cancels the receipt leg and pushes nothing', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -217,7 +217,7 @@ it('cancels the receipt leg and pushes nothing', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(0.0);
 });
 
-it('cancels the storage leg and releases the input reservation', function () {
+it('cancels the storage leg and releases the input reservation', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -231,7 +231,7 @@ it('cancels the storage leg and releases the input reservation', function () {
         ->and(InventoryHelper::reserved($this->product, $this->input))->toBe(0.0);
 });
 
-it('unreserves the storage move and drops it back to confirmed', function () {
+it('unreserves the storage move and drops it back to confirmed', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -248,7 +248,7 @@ it('unreserves the storage move and drops it back to confirmed', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(10.0);
 });
 
-it('returns the receipt leg back to the supplier and unreserves the storage move', function () {
+it('returns the receipt leg back to the supplier and unreserves the storage move', function (): void {
     $operation = validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storageMove = storageOperation($this->warehouse)->moves->first();
@@ -265,7 +265,7 @@ it('returns the receipt leg back to the supplier and unreserves the storage move
         ->and((float) $storageMove->quantity)->toBe(0.0);
 });
 
-it('removes the returned quantity from input when the receipt return is validated', function () {
+it('removes the returned quantity from input when the receipt return is validated', function (): void {
     $operation = validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 4]);
@@ -276,7 +276,7 @@ it('removes the returned quantity from input when the receipt return is validate
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(6.0);
 });
 
-it('returns the storage leg from stock back into input', function () {
+it('returns the storage leg from stock back into input', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -297,14 +297,14 @@ it('returns the storage leg from stock back into input', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(3.0);
 });
 
-it('receives more than the demanded quantity and pushes the whole received amount', function () {
+it('receives more than the demanded quantity and pushes the whole received amount', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10, 12);
 
     expect(InventoryHelper::onHand($this->product, $this->input))->toBe(12.0)
         ->and((float) storageOperation($this->warehouse)->moves->first()->product_uom_qty)->toBe(12.0);
 });
 
-it('creates one storage move per product on a multi product receipt', function () {
+it('creates one storage move per product on a multi product receipt', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [
@@ -329,14 +329,14 @@ it('creates one storage move per product on a multi product receipt', function (
         ->and(InventoryHelper::onHand($other, $this->input))->toBe(4.0);
 });
 
-it('pushes a decimal received quantity through to storage', function () {
+it('pushes a decimal received quantity through to storage', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 2.5, 1.25);
 
     expect((float) storageOperation($this->warehouse)->moves->first()->product_uom_qty)->toBe(1.25)
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(1.25);
 });
 
-it('pushes a dozen received as twelve units through to storage', function () {
+it('pushes a dozen received as twelve units through to storage', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 1, InventoryHelper::dozensUom()],
     ]);
@@ -349,7 +349,7 @@ it('pushes a dozen received as twelve units through to storage', function () {
         ->and((float) storageOperation($this->warehouse)->moves->first()->product_qty)->toBe(12.0);
 });
 
-it('creates the lot at the receipt leg and carries it into stock through storage', function () {
+it('creates the lot at the receipt leg and carries it into stock through storage', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -378,7 +378,7 @@ it('creates the lot at the receipt leg and carries it into stock through storage
         ->and((float) $stockQuant->quantity)->toBe(10.0);
 });
 
-it('keeps two lots apart as they flow through the storage leg into stock', function () {
+it('keeps two lots apart as they flow through the storage leg into stock', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -403,7 +403,7 @@ it('keeps two lots apart as they flow through the storage leg into stock', funct
         ->and(InventoryHelper::onHand($product, $this->input))->toBe(0.0);
 });
 
-it('explodes a serial tracked receipt leg into one move line per unit', function () {
+it('explodes a serial tracked receipt leg into one move line per unit', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -418,7 +418,7 @@ it('explodes a serial tracked receipt leg into one move line per unit', function
         ->and(InventoryHelper::lineQuantities($move))->toBe([1.0, 1.0, 1.0]);
 });
 
-it('stores each serial number in stock through the whole chain', function () {
+it('stores each serial number in stock through the whole chain', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
     InventoryHelper::trackLots($this->warehouse->storeType);
 
@@ -443,7 +443,7 @@ it('stores each serial number in stock through the whole chain', function () {
         ->and(InventoryHelper::onHand($product, $this->input))->toBe(0.0);
 });
 
-it('releases the freed reservation when the storage move line quantity is decreased', function () {
+it('releases the freed reservation when the storage move line quantity is decreased', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -458,7 +458,7 @@ it('releases the freed reservation when the storage move line quantity is decrea
     expect(InventoryHelper::reserved($this->product, $this->input))->toBe(6.0);
 });
 
-it('releases the reservation when a reserved storage move line is deleted', function () {
+it('releases the reservation when a reserved storage move line is deleted', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     $storage = storageOperation($this->warehouse);
@@ -473,7 +473,7 @@ it('releases the reservation when a reserved storage move line is deleted', func
     expect(InventoryHelper::reserved($this->product, $this->input))->toBe(0.0);
 });
 
-it('deletes the input quant when the storage leg empties it', function () {
+it('deletes the input quant when the storage leg empties it', function (): void {
     validatedReceiptLeg($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer(storageOperation($this->warehouse)->refresh());
@@ -482,7 +482,7 @@ it('deletes the input quant when the storage leg empties it', function () {
         ->and((float) InventoryHelper::quantOf($this->product, $this->stock)?->quantity)->toBe(10.0);
 });
 
-it('redirects the storage move line to the putaway sublocation', function () {
+it('redirects the storage move line to the putaway sublocation', function (): void {
     $shelf = InventoryHelper::sublocation($this->stock, 'Shelf A');
 
     InventoryHelper::putawayRule($this->stock, $shelf, $this->product);
@@ -494,7 +494,7 @@ it('redirects the storage move line to the putaway sublocation', function () {
     expect($storageLine->destination_location_id)->toBe($shelf->id);
 });
 
-it('lands the stored quantity in the putaway sublocation when validated', function () {
+it('lands the stored quantity in the putaway sublocation when validated', function (): void {
     $shelf = InventoryHelper::sublocation($this->stock, 'Shelf A');
 
     InventoryHelper::putawayRule($this->stock, $shelf, $this->product);
@@ -507,7 +507,7 @@ it('lands the stored quantity in the putaway sublocation when validated', functi
         ->and(InventoryHelper::quantOf($this->product, $this->stock))->toBeNull();
 });
 
-it('ignores a putaway rule that targets a different product', function () {
+it('ignores a putaway rule that targets a different product', function (): void {
     $shelf = InventoryHelper::sublocation($this->stock, 'Shelf A');
 
     InventoryHelper::putawayRule($this->stock, $shelf, InventoryHelper::product());
@@ -519,7 +519,7 @@ it('ignores a putaway rule that targets a different product', function () {
     expect($storageLine->destination_location_id)->toBe($this->stock->id);
 });
 
-it('applies a product agnostic putaway rule to any product', function () {
+it('applies a product agnostic putaway rule to any product', function (): void {
     $shelf = InventoryHelper::sublocation($this->stock, 'Shelf A');
 
     InventoryHelper::putawayRule($this->stock, $shelf);
@@ -531,7 +531,7 @@ it('applies a product agnostic putaway rule to any product', function () {
     expect($storageLine->destination_location_id)->toBe($shelf->id);
 });
 
-it('consolidates goods into a storage category location that has spare capacity', function () {
+it('consolidates goods into a storage category location that has spare capacity', function (): void {
     $category = InventoryHelper::storageCategory();
     $shelf = InventoryHelper::sublocation($this->stock, 'Cat Shelf', $category);
 
@@ -548,7 +548,7 @@ it('consolidates goods into a storage category location that has spare capacity'
     expect($storageLine->destination_location_id)->toBe($shelf->id);
 });
 
-it('skips a storage category location when the incoming quantity exceeds its capacity', function () {
+it('skips a storage category location when the incoming quantity exceeds its capacity', function (): void {
     $category = InventoryHelper::storageCategory();
     $shelf = InventoryHelper::sublocation($this->stock, 'Cat Shelf', $category);
 

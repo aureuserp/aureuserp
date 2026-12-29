@@ -43,7 +43,7 @@ class ViewDropship extends ViewRecord
                 ->button(),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == OperationState::DONE)
-                ->action(function (DeleteAction $action, Dropship $record) {
+                ->action(function (DeleteAction $action, Dropship $record): void {
                     try {
                         $record->delete();
 

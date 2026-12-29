@@ -64,7 +64,7 @@ class ActivityPlanTemplate extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($activityPlanTemplate) {
+        static::creating(function ($activityPlanTemplate): void {
             $activityPlanTemplate->creator_id ??= Auth::id();
         });
     }

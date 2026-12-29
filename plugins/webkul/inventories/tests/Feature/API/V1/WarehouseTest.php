@@ -22,7 +22,7 @@ const INVENTORY_WAREHOUSE_REQUIRED_FIELDS = [
     'company_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -60,38 +60,38 @@ function inventoryWarehousePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list warehouses', function () {
+it('requires authentication to list warehouses', function (): void {
     $this->getJson(inventoryWarehouseRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a warehouse', function () {
+it('requires authentication to create a warehouse', function (): void {
     $this->postJson(inventoryWarehouseRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a warehouse', function () {
+it('requires authentication to show a warehouse', function (): void {
     $warehouse = Warehouse::factory()->create();
 
     $this->getJson(inventoryWarehouseRoute('show', $warehouse))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a warehouse', function () {
+it('requires authentication to update a warehouse', function (): void {
     $warehouse = Warehouse::factory()->create();
 
     $this->patchJson(inventoryWarehouseRoute('update', $warehouse), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a warehouse', function () {
+it('requires authentication to delete a warehouse', function (): void {
     $warehouse = Warehouse::factory()->create();
 
     $this->deleteJson(inventoryWarehouseRoute('destroy', $warehouse))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a warehouse', function () {
+it('requires authentication to restore a warehouse', function (): void {
     $warehouse = Warehouse::factory()->create();
     $warehouse->delete();
 
@@ -99,7 +99,7 @@ it('requires authentication to restore a warehouse', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a warehouse', function () {
+it('requires authentication to force-delete a warehouse', function (): void {
     $warehouse = Warehouse::factory()->create();
     $warehouse->delete();
 
@@ -109,21 +109,21 @@ it('requires authentication to force-delete a warehouse', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing warehouses without permission', function () {
+it('forbids listing warehouses without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $this->getJson(inventoryWarehouseRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a warehouse without permission', function () {
+it('forbids creating a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $this->postJson(inventoryWarehouseRoute('store'), inventoryWarehousePayload())
         ->assertForbidden();
 });
 
-it('forbids showing a warehouse without permission', function () {
+it('forbids showing a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $warehouse = Warehouse::factory()->create();
@@ -132,7 +132,7 @@ it('forbids showing a warehouse without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a warehouse without permission', function () {
+it('forbids updating a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $warehouse = Warehouse::factory()->create();
@@ -141,7 +141,7 @@ it('forbids updating a warehouse without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a warehouse without permission', function () {
+it('forbids deleting a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $warehouse = Warehouse::factory()->create();
@@ -150,7 +150,7 @@ it('forbids deleting a warehouse without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a warehouse without permission', function () {
+it('forbids restoring a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $warehouse = Warehouse::factory()->create();
@@ -160,7 +160,7 @@ it('forbids restoring a warehouse without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a warehouse without permission', function () {
+it('forbids force-deleting a warehouse without permission', function (): void {
     actingAsInventoryWarehouseApiUser();
 
     $warehouse = Warehouse::factory()->create();
@@ -172,7 +172,7 @@ it('forbids force-deleting a warehouse without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists warehouses for authorized users', function () {
+it('lists warehouses for authorized users', function (): void {
     actingAsInventoryWarehouseApiUser(['view_any_inventory_warehouse']);
 
     Warehouse::factory()->count(3)->create();
@@ -182,7 +182,7 @@ it('lists warehouses for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters warehouses by name', function () {
+it('filters warehouses by name', function (): void {
     actingAsInventoryWarehouseApiUser(['view_any_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create(['name' => 'UniqueWarehouseXYZ']);
@@ -196,7 +196,7 @@ it('filters warehouses by name', function () {
     expect($ids)->toContain($warehouse->id);
 });
 
-it('excludes soft-deleted warehouses from default listing', function () {
+it('excludes soft-deleted warehouses from default listing', function (): void {
     actingAsInventoryWarehouseApiUser(['view_any_inventory_warehouse']);
 
     $active = Warehouse::factory()->create();
@@ -214,7 +214,7 @@ it('excludes soft-deleted warehouses from default listing', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a warehouse', function () {
+it('creates a warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['create_inventory_warehouse']);
 
     $payload = inventoryWarehousePayload();
@@ -230,7 +230,7 @@ it('creates a warehouse', function () {
     ]);
 });
 
-it('validates required fields when creating a warehouse', function (string $field) {
+it('validates required fields when creating a warehouse', function (string $field): void {
     actingAsInventoryWarehouseApiUser(['create_inventory_warehouse']);
 
     $payload = inventoryWarehousePayload();
@@ -241,7 +241,7 @@ it('validates required fields when creating a warehouse', function (string $fiel
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_WAREHOUSE_REQUIRED_FIELDS);
 
-it('rejects duplicate warehouse names', function () {
+it('rejects duplicate warehouse names', function (): void {
     actingAsInventoryWarehouseApiUser(['create_inventory_warehouse']);
 
     $existing = Warehouse::factory()->create(['name' => 'DuplicateWarehouse']);
@@ -256,7 +256,7 @@ it('rejects duplicate warehouse names', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('rejects duplicate warehouse codes', function () {
+it('rejects duplicate warehouse codes', function (): void {
     actingAsInventoryWarehouseApiUser(['create_inventory_warehouse']);
 
     $existing = Warehouse::factory()->create(['code' => 'DUPCODE']);
@@ -273,7 +273,7 @@ it('rejects duplicate warehouse codes', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a warehouse for authorized users', function () {
+it('shows a warehouse for authorized users', function (): void {
     actingAsInventoryWarehouseApiUser(['view_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create();
@@ -285,7 +285,7 @@ it('shows a warehouse for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_WAREHOUSE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent warehouse', function () {
+it('returns 404 for a non-existent warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['view_inventory_warehouse']);
 
     $this->getJson(inventoryWarehouseRoute('show', 999999))
@@ -294,7 +294,7 @@ it('returns 404 for a non-existent warehouse', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a warehouse', function () {
+it('updates a warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['update_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create();
@@ -310,7 +310,7 @@ it('updates a warehouse', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent warehouse', function () {
+it('returns 404 when updating a non-existent warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['update_inventory_warehouse']);
 
     $this->patchJson(inventoryWarehouseRoute('update', 999999), ['name' => 'X'])
@@ -319,7 +319,7 @@ it('returns 404 when updating a non-existent warehouse', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft deletes a warehouse', function () {
+it('soft deletes a warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['delete_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create();
@@ -331,7 +331,7 @@ it('soft deletes a warehouse', function () {
     $this->assertSoftDeleted('inventories_warehouses', ['id' => $warehouse->id]);
 });
 
-it('returns 404 when deleting a non-existent warehouse', function () {
+it('returns 404 when deleting a non-existent warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['delete_inventory_warehouse']);
 
     $this->deleteJson(inventoryWarehouseRoute('destroy', 999999))
@@ -340,7 +340,7 @@ it('returns 404 when deleting a non-existent warehouse', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted warehouse', function () {
+it('restores a soft-deleted warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['restore_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create();
@@ -356,7 +356,7 @@ it('restores a soft-deleted warehouse', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent warehouse', function () {
+it('returns 404 when restoring a non-existent warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['restore_inventory_warehouse']);
 
     $this->postJson(inventoryWarehouseRoute('restore', 999999))
@@ -365,7 +365,7 @@ it('returns 404 when restoring a non-existent warehouse', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a warehouse', function () {
+it('permanently deletes a warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['force_delete_inventory_warehouse']);
 
     $warehouse = Warehouse::factory()->create();
@@ -388,7 +388,7 @@ it('permanently deletes a warehouse', function () {
     $this->assertDatabaseMissing('inventories_warehouses', ['id' => $warehouse->id]);
 });
 
-it('returns 404 when force-deleting a non-existent warehouse', function () {
+it('returns 404 when force-deleting a non-existent warehouse', function (): void {
     actingAsInventoryWarehouseApiUser(['force_delete_inventory_warehouse']);
 
     $this->deleteJson(inventoryWarehouseRoute('force-destroy', 999999))

@@ -19,7 +19,7 @@ const VENDOR_REQUIRED_FIELDS = [
     'account_type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -59,33 +59,33 @@ function makeVendor(array $attributes = []): Partner
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list vendors', function () {
+it('requires authentication to list vendors', function (): void {
     $this->getJson(vendorRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a vendor', function () {
+it('requires authentication to create a vendor', function (): void {
     $this->postJson(vendorRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing vendors without permission', function () {
+it('forbids listing vendors without permission', function (): void {
     actingAsVendorApiUser();
 
     $this->getJson(vendorRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a vendor without permission', function () {
+it('forbids creating a vendor without permission', function (): void {
     actingAsVendorApiUser();
 
     $this->postJson(vendorRoute('store'), vendorPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a vendor without permission', function () {
+it('forbids updating a vendor without permission', function (): void {
     actingAsVendorApiUser();
 
     $vendor = makeVendor();
@@ -94,7 +94,7 @@ it('forbids updating a vendor without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a vendor without permission', function () {
+it('forbids deleting a vendor without permission', function (): void {
     actingAsVendorApiUser();
 
     $vendor = makeVendor();
@@ -105,7 +105,7 @@ it('forbids deleting a vendor without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists vendors for authorized users', function () {
+it('lists vendors for authorized users', function (): void {
     actingAsVendorApiUser(['view_any_account_partner']);
 
     makeVendor();
@@ -117,7 +117,7 @@ it('lists vendors for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns vendors with supplier_rank > 0 in the vendor list', function () {
+it('only returns vendors with supplier_rank > 0 in the vendor list', function (): void {
     actingAsVendorApiUser(['view_any_account_partner']);
 
     makeVendor();
@@ -136,7 +136,7 @@ it('only returns vendors with supplier_rank > 0 in the vendor list', function ()
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a vendor and auto-sets supplier_rank to 1', function () {
+it('creates a vendor and auto-sets supplier_rank to 1', function (): void {
     actingAsVendorApiUser(['create_account_partner']);
 
     $payload = vendorPayload();
@@ -158,7 +158,7 @@ it('creates a vendor and auto-sets supplier_rank to 1', function () {
     ]);
 });
 
-it('validates required fields when creating a vendor', function (string $field) {
+it('validates required fields when creating a vendor', function (string $field): void {
     actingAsVendorApiUser(['create_account_partner']);
 
     $payload = vendorPayload();
@@ -171,7 +171,7 @@ it('validates required fields when creating a vendor', function (string $field) 
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a vendor for authorized users', function () {
+it('shows a vendor for authorized users', function (): void {
     actingAsVendorApiUser(['view_account_partner']);
 
     $vendor = makeVendor();
@@ -182,14 +182,14 @@ it('shows a vendor for authorized users', function () {
         ->assertJsonStructure(['data' => VENDOR_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent vendor', function () {
+it('returns 404 for a non-existent vendor', function (): void {
     actingAsVendorApiUser(['view_account_partner']);
 
     $this->getJson(vendorRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show a non-vendor partner via the vendors endpoint', function () {
+it('cannot show a non-vendor partner via the vendors endpoint', function (): void {
     actingAsVendorApiUser(['view_account_partner']);
 
     $customer = Partner::factory()->create(['supplier_rank' => 0, 'customer_rank' => 1]);
@@ -200,7 +200,7 @@ it('cannot show a non-vendor partner via the vendors endpoint', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a vendor', function () {
+it('updates a vendor', function (): void {
     actingAsVendorApiUser(['update_account_partner']);
 
     $vendor = makeVendor();
@@ -217,7 +217,7 @@ it('updates a vendor', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('soft deletes a vendor', function () {
+it('soft deletes a vendor', function (): void {
     actingAsVendorApiUser(['delete_account_partner']);
 
     $vendor = makeVendor();
@@ -231,7 +231,7 @@ it('soft deletes a vendor', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('requires permission to restore a vendor', function () {
+it('requires permission to restore a vendor', function (): void {
     actingAsVendorApiUser();
 
     $vendor = makeVendor();
@@ -241,7 +241,7 @@ it('requires permission to restore a vendor', function () {
         ->assertForbidden();
 });
 
-it('restores a soft-deleted vendor', function () {
+it('restores a soft-deleted vendor', function (): void {
     actingAsVendorApiUser(['restore_account_partner']);
 
     $vendor = makeVendor();
@@ -259,7 +259,7 @@ it('restores a soft-deleted vendor', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('requires permission to force delete a vendor', function () {
+it('requires permission to force delete a vendor', function (): void {
     actingAsVendorApiUser();
 
     $vendor = makeVendor();
@@ -269,7 +269,7 @@ it('requires permission to force delete a vendor', function () {
         ->assertForbidden();
 });
 
-it('permanently deletes a vendor', function () {
+it('permanently deletes a vendor', function (): void {
     actingAsVendorApiUser(['force_delete_account_partner']);
 
     $vendor = makeVendor();

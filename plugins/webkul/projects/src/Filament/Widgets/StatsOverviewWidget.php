@@ -37,13 +37,13 @@ class StatsOverviewWidget extends DashboardStatsWidget
         }
 
         if (! empty($this->pageFilters['selectedAssignees'])) {
-            $query->whereHas('users', function ($q) {
+            $query->whereHas('users', function ($q): void {
                 $q->whereIn('users.id', $this->pageFilters['selectedAssignees']);
             });
         }
 
         if (! empty($this->pageFilters['selectedTags'])) {
-            $query->whereHas('tags', function ($q) {
+            $query->whereHas('tags', function ($q): void {
                 $q->whereIn('projects_task_tag.tag_id', $this->pageFilters['selectedTags']);
             });
         }

@@ -118,7 +118,7 @@ class PayAction extends Action
                                 ->required()
                                 ->live()
                                 ->default(fn () => $paymentRegister->available_journal_ids[0] ?? null)
-                                ->afterStateUpdated(function (Set $set, Get $get) use ($paymentRegister) {
+                                ->afterStateUpdated(function (Set $set, Get $get) use ($paymentRegister): void {
                                     $paymentRegister->journal_id = $get('journal_id');
                                     $paymentRegister->journal = Journal::find($get('journal_id'));
                                     $paymentRegister->computePaymentMethodLineId();
@@ -154,7 +154,7 @@ class PayAction extends Action
                                     }
                                 )
                                 ->getOptionLabelFromRecordUsing(fn ($record) => $record->display_name)
-                                ->afterStateUpdated(function (Set $set, Get $get) use ($paymentRegister) {
+                                ->afterStateUpdated(function (Set $set, Get $get) use ($paymentRegister): void {
                                     $paymentRegister->payment_method_line_id = $get('payment_method_line_id');
                                     $paymentRegister->paymentMethodLine = PaymentMethodLine::find($get('payment_method_line_id'));
                                     $paymentRegister->journal = Journal::find($get('journal_id'));
@@ -164,7 +164,7 @@ class PayAction extends Action
                                 ->relationship(
                                     'partnerBank',
                                     'account_number',
-                                    modifyQueryUsing: function (Builder $query, Get $get, $state) use ($paymentRegister) {
+                                    modifyQueryUsing: function (Builder $query, Get $get, $state) use ($paymentRegister): void {
                                         $query
                                             ->withTrashed()
                                             ->where(hide_deleted_unless_selected($state))
@@ -235,7 +235,7 @@ class PayAction extends Action
                                         ->default($paymentRegister->amount)
                                         ->required()
                                         ->live(onBlur: true)
-                                        ->afterStateUpdated(function (Set $set, $state) use ($paymentRegister) {
+                                        ->afterStateUpdated(function (Set $set, $state) use ($paymentRegister): void {
                                             $paymentRegister->amount = $state;
                                             $paymentRegister->computeInstallmentsMode();
                                             $set('installments_mode', $paymentRegister->installments_mode);
@@ -260,7 +260,7 @@ class PayAction extends Action
                                                     return $installmentsMode === 'full' ? 'installments' : 'full amount';
                                                 })
                                                 ->link()
-                                                ->action(function (Set $set, Get $get) use ($paymentRegister) {
+                                                ->action(function (Set $set, Get $get) use ($paymentRegister): void {
                                                     $switchValues = $paymentRegister->computeInstallmentsSwitchValues();
 
                                                     if ($switchValues['installments_switch_amount'] > 0) {

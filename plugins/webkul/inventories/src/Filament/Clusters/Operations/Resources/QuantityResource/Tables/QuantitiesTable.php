@@ -79,13 +79,13 @@ class QuantitiesTable
                     ->sortable()
                     ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules(['numeric', 'min:0'])
-                    ->beforeStateUpdated(function ($record, $state) {
+                    ->beforeStateUpdated(function ($record, $state): void {
                         $record->update([
                             'inventory_quantity_set'  => true,
                             'inventory_diff_quantity' => $state - $record->quantity,
                         ]);
                     })
-                    ->afterStateUpdated(function ($record, $state) {
+                    ->afterStateUpdated(function ($record, $state): void {
                         Notification::make()
                             ->success()
                             ->title(__('inventories::filament/clusters/operations/resources/quantity.table.columns.on-hand-before-state-updated.notification.title'))
@@ -295,7 +295,7 @@ class QuantitiesTable
                             ->title(__('inventories::filament/clusters/operations/resources/quantity.table.actions.apply.notification.title'))
                             ->body(__('inventories::filament/clusters/operations/resources/quantity.table.actions.apply.notification.body')),
                     )
-                    ->action(function (ProductQuantity $record) {
+                    ->action(function (ProductQuantity $record): void {
                         $countedQuantity = $record->counted_quantity;
 
                         $record->update([
@@ -317,7 +317,7 @@ class QuantitiesTable
                             ->title(__('inventories::filament/clusters/operations/resources/quantity.table.actions.clear.notification.title'))
                             ->body(__('inventories::filament/clusters/operations/resources/quantity.table.actions.clear.notification.body')),
                     )
-                    ->action(function (ProductQuantity $record) {
+                    ->action(function (ProductQuantity $record): void {
                         $record->update([
                             'inventory_quantity_set'  => false,
                             'counted_quantity'        => 0,
@@ -325,12 +325,12 @@ class QuantitiesTable
                         ]);
                     }),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
-                $query->whereHas('location', function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
+                $query->whereHas('location', function (Builder $query): void {
                     $query->whereIn('type', [LocationType::INTERNAL, LocationType::TRANSIT]);
                 });
 
-                $query->whereHas('product', function (Builder $query) {
+                $query->whereHas('product', function (Builder $query): void {
                     $query->whereNull('deleted_at');
                 });
             });

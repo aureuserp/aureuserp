@@ -143,7 +143,7 @@ class JournalEntryForm
                                     ->reactive()
                                     ->default(current_company_id())
                                     ->live()
-                                    ->afterStateUpdated(function (Get $get, Set $set) {
+                                    ->afterStateUpdated(function (Get $get, Set $set): void {
                                         $company = Company::find($get('company_id'));
 
                                         if ($company?->currency_id) {
@@ -197,7 +197,7 @@ class JournalEntryForm
             ->addActionLabel(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.add-item'))
             ->collapsible()
             ->defaultItems(0)
-            ->deleteAction(function (Action $action) {
+            ->deleteAction(function (Action $action): void {
                 $action
                     ->requiresConfirmation()
                     ->hidden(function (array $arguments, FilamentRepeater $component): bool {

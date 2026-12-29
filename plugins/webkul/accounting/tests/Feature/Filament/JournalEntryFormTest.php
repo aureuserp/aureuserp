@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->updateOrInsert(
@@ -33,13 +33,13 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('renders the journal entry create page', function () {
+it('renders the journal entry create page', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'create_accounting_journal::entry']);
 
     Livewire::test(CreateJournalEntry::class)->assertOk();
 });
 
-it('renders the edit form for an entry that includes auto-generated tax and balancing lines', function () {
+it('renders the edit form for an entry that includes auto-generated tax and balancing lines', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'update_accounting_journal::entry']);
 
     $entry = AccountHelper::journalEntry();
@@ -59,7 +59,7 @@ it('renders the edit form for an entry that includes auto-generated tax and bala
         ->assertFormComponentActionHidden('lines', 'delete', ['item' => 'record-'.$balancingLine->id]);
 });
 
-it('recalculates the balancing line when a line amount changes', function () {
+it('recalculates the balancing line when a line amount changes', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'update_accounting_journal::entry']);
 
     $journal = AccountHelper::generalJournal();
@@ -78,7 +78,7 @@ it('recalculates the balancing line when a line amount changes', function () {
     expect($names)->toContain('Automatic Balancing');
 });
 
-it('creates a journal entry with a taxed line through the create form with strict model writes', function () {
+it('creates a journal entry with a taxed line through the create form with strict model writes', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'create_accounting_journal::entry']);
 
     $journal = AccountHelper::generalJournal();

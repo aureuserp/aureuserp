@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('inventories_putaway_rule_package_types', function (Blueprint $table) {
+        Schema::create('inventories_putaway_rule_package_types', function (Blueprint $table): void {
             $table->foreignId('putaway_rule_id')
                 ->constrained('inventories_putaway_rules')
                 ->cascadeOnDelete();

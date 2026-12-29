@@ -31,7 +31,7 @@ class Degree extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($degree) {
+        static::creating(function ($degree): void {
             $degree->creator_id ??= Auth::id();
         });
     }

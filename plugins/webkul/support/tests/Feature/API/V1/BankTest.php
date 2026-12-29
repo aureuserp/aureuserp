@@ -26,7 +26,7 @@ const BANK_JSON_STRUCTURE = [
     'country',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     SecurityHelper::disableUserEvents();
@@ -46,19 +46,19 @@ function bankRoute(string $action, mixed $bank = null): string
     return $bank ? route($name, $bank) : route($name);
 }
 
-it('requires authentication to list banks', function () {
+it('requires authentication to list banks', function (): void {
     $this->getJson(bankRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing banks without permission', function () {
+it('forbids listing banks without permission', function (): void {
     actingAsBankApiUser([]);
 
     $this->getJson(bankRoute('index'))
         ->assertForbidden();
 });
 
-it('lists banks for authorized users', function () {
+it('lists banks for authorized users', function (): void {
     actingAsBankApiUser(['view_any_support_bank']);
 
     Bank::factory()->count(2)->create();
@@ -69,7 +69,7 @@ it('lists banks for authorized users', function () {
         ->assertJsonStructure(['data' => ['*' => BANK_JSON_STRUCTURE]]);
 });
 
-it('creates a bank with valid payload', function () {
+it('creates a bank with valid payload', function (): void {
     actingAsBankApiUser(['create_support_bank']);
 
     $state = State::factory()->create();
@@ -89,7 +89,7 @@ it('creates a bank with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a bank', function () {
+it('validates required fields when creating a bank', function (): void {
     actingAsBankApiUser(['create_support_bank']);
 
     $this->postJson(bankRoute('store'), [])
@@ -97,7 +97,7 @@ it('validates required fields when creating a bank', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('shows a bank for authorized users', function () {
+it('shows a bank for authorized users', function (): void {
     actingAsBankApiUser(['view_support_bank']);
 
     $bank = Bank::factory()->create();
@@ -108,14 +108,14 @@ it('shows a bank for authorized users', function () {
         ->assertJsonStructure(['data' => BANK_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent bank', function () {
+it('returns 404 for a non-existent bank', function (): void {
     actingAsBankApiUser(['view_support_bank']);
 
     $this->getJson(bankRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a bank for authorized users', function () {
+it('updates a bank for authorized users', function (): void {
     actingAsBankApiUser(['update_support_bank']);
 
     $bank = Bank::factory()->create();
@@ -132,7 +132,7 @@ it('updates a bank for authorized users', function () {
     ]);
 });
 
-it('deletes a bank for authorized users', function () {
+it('deletes a bank for authorized users', function (): void {
     actingAsBankApiUser(['delete_support_bank']);
 
     $bank = Bank::factory()->create();
@@ -144,7 +144,7 @@ it('deletes a bank for authorized users', function () {
     $this->assertSoftDeleted('banks', ['id' => $bank->id]);
 });
 
-it('restores a soft deleted bank for authorized users', function () {
+it('restores a soft deleted bank for authorized users', function (): void {
     actingAsBankApiUser(['restore_support_bank']);
 
     $bank = Bank::factory()->create();
@@ -160,7 +160,7 @@ it('restores a soft deleted bank for authorized users', function () {
     ]);
 });
 
-it('force deletes a bank for authorized users', function () {
+it('force deletes a bank for authorized users', function (): void {
     actingAsBankApiUser(['force_delete_support_bank']);
 
     $bank = Bank::factory()->create();
@@ -173,7 +173,7 @@ it('force deletes a bank for authorized users', function () {
     $this->assertDatabaseMissing('banks', ['id' => $bank->id]);
 });
 
-it('checks the bulk permissions by their real names', function (string $ability, string $permission) {
+it('checks the bulk permissions by their real names', function (string $ability, string $permission): void {
     actingAsBankApiUser([$permission]);
 
     expect(Gate::allows($ability, Bank::class))->toBeTrue();

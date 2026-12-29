@@ -121,7 +121,7 @@ class KitExpander
 
     protected function discard(Collection $moves): void
     {
-        $moves->each(function (Move $move) {
+        $moves->each(function (Move $move): void {
             $move->update(['quantity' => 0]);
 
             InventoryFacade::cancelMoves(collect([$move]));

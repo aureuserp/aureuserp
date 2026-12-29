@@ -58,7 +58,7 @@ class ManageOperations extends SettingsPage
             ->components([
                 Toggle::make('enable_work_orders')
                     ->label(__('manufacturing::filament/clusters/settings/pages/manage-operations.form.enable-work-orders.label'))
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if (! $get('enable_work_orders')) {
                             $set('enable_work_order_dependencies', false);
                         }
@@ -76,7 +76,7 @@ class ManageOperations extends SettingsPage
                     })
                     ->live(),
                 Toggle::make('enable_work_order_dependencies')
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if ($get('enable_work_order_dependencies')) {
                             $set('enable_work_orders', true);
                         }

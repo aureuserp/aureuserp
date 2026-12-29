@@ -160,7 +160,7 @@ class UsersTable
                                 ->body(__('security::filament/resources/user.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {
@@ -187,7 +187,7 @@ class UsersTable
                 ]),
             ])
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(function ($query) {
+            ->modifyQueryUsing(function ($query): void {
                 $query->with('roles', 'teams', 'defaultCompany', 'allowedCompanies');
             })
             ->checkIfRecordIsSelectableUsing(fn (User $record) => UserResource::canDeleteUser($record))

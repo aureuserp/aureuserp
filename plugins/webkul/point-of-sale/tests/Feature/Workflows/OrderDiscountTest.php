@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -43,7 +43,7 @@ function posDraftOrder($session, $config, $product, float $qty, float $price): O
     return $order->refresh();
 }
 
-it('adds a negative discount line for the percentage', function () {
+it('adds a negative discount line for the percentage', function (): void {
     $this->config->update([
         'enable_global_discount' => true,
         'discount_product_id'    => $this->discountProduct->id,
@@ -60,7 +60,7 @@ it('adds a negative discount line for the percentage', function () {
         ->and((float) $order->amount_total)->toBe(180.0);
 });
 
-it('replaces the discount line when applied twice', function () {
+it('replaces the discount line when applied twice', function (): void {
     $this->config->update([
         'enable_global_discount' => true,
         'discount_product_id'    => $this->discountProduct->id,
@@ -76,7 +76,7 @@ it('replaces the discount line when applied twice', function () {
         ->and((float) $order->amount_total)->toBe(75.0);
 });
 
-it('removes the discount line', function () {
+it('removes the discount line', function (): void {
     $this->config->update([
         'enable_global_discount' => true,
         'discount_product_id'    => $this->discountProduct->id,
@@ -92,14 +92,14 @@ it('removes the discount line', function () {
         ->and((float) $order->amount_total)->toBe(100.0);
 });
 
-it('refuses a global discount when the terminal has none configured', function () {
+it('refuses a global discount when the terminal has none configured', function (): void {
     $order = posDraftOrder($this->session, $this->config, $this->product, 1, 100.0);
 
     expect(fn () => PointOfSale::applyGlobalDiscount($order, 10))
         ->toThrow(PosConfigurationException::class);
 });
 
-it('maps a line tax through the fiscal position', function () {
+it('maps a line tax through the fiscal position', function (): void {
     $source = PosHelper::taxWithAccounts(10.0);
     $destination = PosHelper::taxWithAccounts(5.0);
 
@@ -132,7 +132,7 @@ it('maps a line tax through the fiscal position', function () {
         ->and((float) $order->amount_tax)->toBe(5.0);
 });
 
-it('prefers the takeaway fiscal position on a takeaway order', function () {
+it('prefers the takeaway fiscal position on a takeaway order', function (): void {
     $eatIn = FiscalPosition::create(['name' => 'Eat in', 'company_id' => PosHelper::company()->id]);
     $takeaway = FiscalPosition::create(['name' => 'Takeaway', 'company_id' => PosHelper::company()->id]);
 
@@ -155,7 +155,7 @@ it('prefers the takeaway fiscal position on a takeaway order', function () {
     expect($order->fiscal_position_id)->toBe($takeaway->id);
 });
 
-it('keeps a synced global discount line with its negative price', function () {
+it('keeps a synced global discount line with its negative price', function (): void {
     $this->config->update([
         'enable_global_discount' => true,
         'discount_product_id'    => $this->discountProduct->id,
@@ -177,7 +177,7 @@ it('keeps a synced global discount line with its negative price', function () {
         ->and((float) $order->amount_total)->toBe(90.0);
 });
 
-it('refuses to open a session while global discounts have no product', function () {
+it('refuses to open a session while global discounts have no product', function (): void {
     $this->config->update([
         'enable_global_discount' => true,
         'discount_product_id'    => null,

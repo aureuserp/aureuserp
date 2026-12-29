@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('website_visitors', function (Blueprint $table) {
+        Schema::create('website_visitors', function (Blueprint $table): void {
             $table->id();
 
             $table->unsignedBigInteger('website_id')->nullable()->comment('No websites table yet; always empty');
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('website_tracks', function (Blueprint $table) {
+        Schema::create('website_tracks', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('visitor_id')->constrained('website_visitors')->cascadeOnDelete();
@@ -34,14 +34,14 @@ return new class extends Migration
             $table->index(['visitor_id', 'visit_datetime']);
         });
 
-        Schema::table('website_pages', function (Blueprint $table) {
+        Schema::table('website_pages', function (Blueprint $table): void {
             $table->boolean('is_tracked')->default(true)->after('is_footer_visible')->comment('Record visitor page views');
         });
     }
 
     public function down(): void
     {
-        Schema::table('website_pages', function (Blueprint $table) {
+        Schema::table('website_pages', function (Blueprint $table): void {
             $table->dropColumn('is_tracked');
         });
 

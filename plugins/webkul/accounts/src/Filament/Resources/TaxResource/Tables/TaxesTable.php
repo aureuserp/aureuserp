@@ -115,7 +115,7 @@ class TaxesTable
                     EditAction::make(),
                     ViewAction::make(),
                     DeleteAction::make()
-                        ->action(function (Tax $record) {
+                        ->action(function (Tax $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -137,7 +137,7 @@ class TaxesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (QueryException $e) {

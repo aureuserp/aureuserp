@@ -53,7 +53,7 @@ class EmployeeSkill extends Model
     {
         parent::boot();
 
-        static::creating(function ($employeeSkill) {
+        static::creating(function ($employeeSkill): void {
             $employeeSkill->creator_id ??= Auth::id();
         });
     }

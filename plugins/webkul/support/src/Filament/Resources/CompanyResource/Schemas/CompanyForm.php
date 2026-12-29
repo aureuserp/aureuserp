@@ -79,7 +79,7 @@ class CompanyForm
                                                 Select::make('country_id')
                                                     ->label(__('support::filament/resources/company.form.sections.address-information.fields.country'))
                                                     ->relationship(name: 'country', titleAttribute: 'name')
-                                                    ->afterStateUpdated(function (Set $set, $state) {
+                                                    ->afterStateUpdated(function (Set $set, $state): void {
                                                         $set('state_id', null);
 
                                                         $currencyId = Country::find($state)?->currency_id;
@@ -117,7 +117,7 @@ class CompanyForm
                                                                     ->preload()
                                                                     ->live()
                                                                     ->default($get('country_id'))
-                                                                    ->afterStateUpdated(function (Get $get) use ($set) {
+                                                                    ->afterStateUpdated(function (Get $get) use ($set): void {
                                                                         $set('country_id', $get('country_id'));
                                                                     }),
                                                             ]);

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('purchases_orders', function (Blueprint $table) {
+        Schema::table('purchases_orders', function (Blueprint $table): void {
             $table->foreignId('destination_address_id')
                 ->nullable()
                 ->constrained('partners_partners')
@@ -24,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('purchases_orders', function (Blueprint $table) {
+        Schema::table('purchases_orders', function (Blueprint $table): void {
             $table->dropForeign(['destination_address_id']);
 
             $table->dropColumn('destination_address_id');

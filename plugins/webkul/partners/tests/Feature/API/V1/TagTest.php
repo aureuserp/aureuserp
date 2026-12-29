@@ -5,7 +5,7 @@ use Webkul\Partner\Models\Tag;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -19,17 +19,17 @@ function partnersTagRoute(string $action, mixed $tag = null): string
     return $tag ? route($name, $tag) : route($name);
 }
 
-it('requires authentication to list tags', function () {
+it('requires authentication to list tags', function (): void {
     $this->getJson(partnersTagRoute('index'))->assertUnauthorized();
 });
 
-it('forbids listing tags without permission', function () {
+it('forbids listing tags without permission', function (): void {
     SecurityHelper::actingAsTagApiUser();
 
     $this->getJson(partnersTagRoute('index'))->assertForbidden();
 });
 
-it('lists tags for authorized users', function () {
+it('lists tags for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_any_partner_tag']);
 
     Tag::factory()->count(2)->create();
@@ -39,7 +39,7 @@ it('lists tags for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a tag with valid payload', function () {
+it('creates a tag with valid payload', function (): void {
     SecurityHelper::actingAsTagApiUser(['create_partner_tag']);
 
     $payload = Tag::factory()->make()->toArray();
@@ -50,7 +50,7 @@ it('creates a tag with valid payload', function () {
         ->assertJsonPath('data.name', $payload['name']);
 });
 
-it('validates required fields when creating a tag', function () {
+it('validates required fields when creating a tag', function (): void {
     SecurityHelper::actingAsTagApiUser(['create_partner_tag']);
 
     $payload = Tag::factory()->make()->toArray();
@@ -61,7 +61,7 @@ it('validates required fields when creating a tag', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('shows a tag for authorized users', function () {
+it('shows a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_partner_tag']);
 
     $tag = Tag::factory()->create();
@@ -71,14 +71,14 @@ it('shows a tag for authorized users', function () {
         ->assertJsonPath('data.id', $tag->id);
 });
 
-it('returns 404 for a non-existent tag', function () {
+it('returns 404 for a non-existent tag', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_partner_tag']);
 
     $this->getJson(partnersTagRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a tag for authorized users', function () {
+it('updates a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['update_partner_tag']);
 
     $tag = Tag::factory()->create();
@@ -89,7 +89,7 @@ it('updates a tag for authorized users', function () {
         ->assertJsonPath('data.name', 'Updated Tag');
 });
 
-it('deletes a tag for authorized users', function () {
+it('deletes a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['delete_partner_tag']);
 
     $tag = Tag::factory()->create();
@@ -101,7 +101,7 @@ it('deletes a tag for authorized users', function () {
     $this->assertSoftDeleted('partners_tags', ['id' => $tag->id]);
 });
 
-it('restores a tag for authorized users', function () {
+it('restores a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['restore_partner_tag']);
 
     $tag = Tag::factory()->create();
@@ -112,7 +112,7 @@ it('restores a tag for authorized users', function () {
         ->assertJsonPath('message', 'Tag restored successfully.');
 });
 
-it('force deletes a tag for authorized users', function () {
+it('force deletes a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['force_delete_partner_tag']);
 
     $tag = Tag::factory()->create();

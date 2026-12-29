@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     SecurityHelper::disableUserEvents();
@@ -34,7 +34,7 @@ beforeEach(function () {
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('keeps a separate product account per company', function () {
+it('keeps a separate product account per company', function (): void {
     $product = ($this->sharedProduct)();
 
     CompanyHelper::setActive([$this->companyA->id]);
@@ -53,7 +53,7 @@ it('keeps a separate product account per company', function () {
     expect(Product::query()->findOrFail($product->id)->property_account_income_id)->toBe($this->accountB->id);
 });
 
-it('keeps a separate partner account per company', function () {
+it('keeps a separate partner account per company', function (): void {
     $partner = Partner::factory()->create();
 
     CompanyHelper::setActive([$this->companyA->id]);
@@ -72,7 +72,7 @@ it('keeps a separate partner account per company', function () {
     expect(Partner::query()->findOrFail($partner->id)->property_account_receivable_id)->toBe($this->accountB->id);
 });
 
-it('keeps a separate category account per company', function () {
+it('keeps a separate category account per company', function (): void {
     $category = ($this->category)();
 
     CompanyHelper::setActive([$this->companyA->id]);
@@ -91,7 +91,7 @@ it('keeps a separate category account per company', function () {
     expect(Category::query()->findOrFail($category->id)->property_account_income_id)->toBe($this->accountB->id);
 });
 
-it('does not leak a company account into a company that has none', function () {
+it('does not leak a company account into a company that has none', function (): void {
     $product = ($this->sharedProduct)();
 
     CompanyHelper::setActive([$this->companyA->id]);
@@ -103,7 +103,7 @@ it('does not leak a company account into a company that has none', function () {
     expect(Product::query()->findOrFail($product->id)->property_account_income_id)->toBeNull();
 });
 
-it('reads the same product account from the base and the accounts model class', function () {
+it('reads the same product account from the base and the accounts model class', function (): void {
     $product = ($this->sharedProduct)();
 
     $product->property_account_income_id = $this->accountA->id;
@@ -115,7 +115,7 @@ it('reads the same product account from the base and the accounts model class', 
         ->toBe($this->accountA->id);
 });
 
-it('reads the same partner account from the base and the accounts model class', function () {
+it('reads the same partner account from the base and the accounts model class', function (): void {
     $partner = Partner::factory()->create();
 
     $partner->property_account_receivable_id = $this->accountA->id;
@@ -127,7 +127,7 @@ it('reads the same partner account from the base and the accounts model class', 
         ->toBe($this->accountA->id);
 });
 
-it('reads the same category account from the base and the accounts model class', function () {
+it('reads the same category account from the base and the accounts model class', function (): void {
     $category = ($this->category)();
 
     $category->property_account_income_id = $this->accountA->id;
@@ -139,7 +139,7 @@ it('reads the same category account from the base and the accounts model class',
         ->toBe($this->accountA->id);
 });
 
-it('resolves the partner account through the belongs to relation', function () {
+it('resolves the partner account through the belongs to relation', function (): void {
     $partner = Partner::factory()->create();
 
     $partner->property_account_receivable_id = $this->accountA->id;
@@ -150,7 +150,7 @@ it('resolves the partner account through the belongs to relation', function () {
         ->toBe($this->accountA->id);
 });
 
-it('serialises the resolved account rather than the stored column', function () {
+it('serialises the resolved account rather than the stored column', function (): void {
     $product = ($this->sharedProduct)();
 
     $product->property_account_income_id = $this->accountA->id;
@@ -160,10 +160,10 @@ it('serialises the resolved account rather than the stored column', function () 
         ->toHaveKey('property_account_income_id', $this->accountA->id);
 });
 
-it('keeps the value on the record itself when no company is active', function () {
+it('keeps the value on the record itself when no company is active', function (): void {
     $product = ($this->sharedProduct)();
 
-    CompanyHelper::withoutCompanyContext(function () use ($product) {
+    CompanyHelper::withoutCompanyContext(function () use ($product): void {
         $product->property_account_income_id = $this->accountA->id;
         $product->save();
     });
@@ -174,10 +174,10 @@ it('keeps the value on the record itself when no company is active', function ()
         ->toBe(0);
 });
 
-it('falls back to the value on the record for a company without its own value', function () {
+it('falls back to the value on the record for a company without its own value', function (): void {
     $product = ($this->sharedProduct)();
 
-    CompanyHelper::withoutCompanyContext(function () use ($product) {
+    CompanyHelper::withoutCompanyContext(function () use ($product): void {
         $product->property_account_income_id = $this->accountA->id;
         $product->save();
     });
@@ -187,10 +187,10 @@ it('falls back to the value on the record for a company without its own value', 
     expect(Product::query()->findOrFail($product->id)->property_account_income_id)->toBe($this->accountA->id);
 });
 
-it('prefers the company value over the value on the record', function () {
+it('prefers the company value over the value on the record', function (): void {
     $product = ($this->sharedProduct)();
 
-    CompanyHelper::withoutCompanyContext(function () use ($product) {
+    CompanyHelper::withoutCompanyContext(function () use ($product): void {
         $product->property_account_income_id = $this->accountA->id;
         $product->save();
     });
@@ -207,7 +207,7 @@ it('prefers the company value over the value on the record', function () {
     expect(Product::query()->findOrFail($product->id)->property_account_income_id)->toBe($this->accountA->id);
 });
 
-it('resolves the account of a parent category when the child has none', function () {
+it('resolves the account of a parent category when the child has none', function (): void {
     $parent = ($this->category)();
     $child = ($this->category)(['parent_id' => $parent->id]);
 

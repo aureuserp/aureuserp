@@ -22,7 +22,7 @@ return new class extends Migration
 
         DB::table('blogs_posts')
             ->orderBy('id')
-            ->chunkById(100, function ($posts) use ($locale) {
+            ->chunkById(100, function ($posts) use ($locale): void {
                 foreach ($posts as $post) {
                     $updates = [];
 
@@ -53,7 +53,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE blogs_posts ALTER COLUMN {$column} TYPE jsonb USING {$column}::jsonb");
             }
         } else {
-            Schema::table('blogs_posts', function (Blueprint $table) {
+            Schema::table('blogs_posts', function (Blueprint $table): void {
                 $table->json('title')->change();
                 $table->json('sub_title')->nullable()->change();
                 $table->json('content')->change();
@@ -73,7 +73,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE blogs_posts ALTER COLUMN {$column} TYPE text USING {$column}::text");
             }
         } else {
-            Schema::table('blogs_posts', function (Blueprint $table) {
+            Schema::table('blogs_posts', function (Blueprint $table): void {
                 $table->text('title')->change();
                 $table->text('sub_title')->nullable()->change();
                 $table->text('content')->change();
@@ -85,7 +85,7 @@ return new class extends Migration
 
         DB::table('blogs_posts')
             ->orderBy('id')
-            ->chunkById(100, function ($posts) use ($locale) {
+            ->chunkById(100, function ($posts) use ($locale): void {
                 foreach ($posts as $post) {
                     $updates = [];
 
@@ -106,7 +106,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE blogs_posts ALTER COLUMN title TYPE varchar(255) USING title::varchar(255)');
         } else {
-            Schema::table('blogs_posts', function (Blueprint $table) {
+            Schema::table('blogs_posts', function (Blueprint $table): void {
                 $table->string('title')->change();
             });
         }

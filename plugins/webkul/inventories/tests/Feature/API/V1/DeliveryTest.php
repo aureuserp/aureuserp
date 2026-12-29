@@ -12,7 +12,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -59,19 +59,19 @@ function createDeliveryRecord(array $overrides = []): Delivery
     return Delivery::query()->findOrFail($operation->id);
 }
 
-it('requires authentication to list deliveries', function () {
+it('requires authentication to list deliveries', function (): void {
     $this->getJson(deliveryRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids creating a delivery without permission', function () {
+it('forbids creating a delivery without permission', function (): void {
     actingAsInventoryDeliveryApiUser();
 
     $this->postJson(deliveryRoute('store'), deliveryPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a delivery without permission', function () {
+it('forbids showing a delivery without permission', function (): void {
     actingAsInventoryDeliveryApiUser();
 
     $delivery = createDeliveryRecord();
@@ -80,14 +80,14 @@ it('forbids showing a delivery without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids listing deliveries without permission', function () {
+it('forbids listing deliveries without permission', function (): void {
     actingAsInventoryDeliveryApiUser();
 
     $this->getJson(deliveryRoute('index'))
         ->assertForbidden();
 });
 
-it('lists deliveries for authorized users', function () {
+it('lists deliveries for authorized users', function (): void {
     actingAsInventoryDeliveryApiUser(['view_any_inventory_delivery']);
 
     $delivery = createDeliveryRecord();
@@ -98,7 +98,7 @@ it('lists deliveries for authorized users', function () {
     expect(collect($response->json('data'))->pluck('id'))->toContain($delivery->id);
 });
 
-it('creates a delivery with valid payload', function () {
+it('creates a delivery with valid payload', function (): void {
     actingAsInventoryDeliveryApiUser(['create_inventory_delivery']);
 
     $response = $this->postJson(deliveryRoute('store'), deliveryPayload())
@@ -108,7 +108,7 @@ it('creates a delivery with valid payload', function () {
     expect(Delivery::query()->whereKey($response->json('data.id'))->exists())->toBeTrue();
 });
 
-it('shows a delivery for authorized users', function () {
+it('shows a delivery for authorized users', function (): void {
     actingAsInventoryDeliveryApiUser(['view_inventory_delivery']);
 
     $delivery = createDeliveryRecord();
@@ -118,14 +118,14 @@ it('shows a delivery for authorized users', function () {
         ->assertJsonPath('data.id', $delivery->id);
 });
 
-it('returns 404 for a non-existent delivery', function () {
+it('returns 404 for a non-existent delivery', function (): void {
     actingAsInventoryDeliveryApiUser(['view_inventory_delivery']);
 
     $this->getJson(deliveryRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('validates required move product_id when creating a delivery', function () {
+it('validates required move product_id when creating a delivery', function (): void {
     actingAsInventoryDeliveryApiUser(['create_inventory_delivery']);
 
     $payload = deliveryPayload([
@@ -140,7 +140,7 @@ it('validates required move product_id when creating a delivery', function () {
         ->assertJsonValidationErrors(['moves.0.product_id']);
 });
 
-it('returns 404 when showing a non-delivery operation id', function () {
+it('returns 404 when showing a non-delivery operation id', function (): void {
     actingAsInventoryDeliveryApiUser(['view_inventory_delivery']);
 
     $internalTransfer = InternalTransfer::query()->findOrFail(Operation::factory()->internal()->create()->id);
@@ -149,7 +149,7 @@ it('returns 404 when showing a non-delivery operation id', function () {
         ->assertNotFound();
 });
 
-it('rejects check availability when delivery is not confirmed or assigned', function () {
+it('rejects check availability when delivery is not confirmed or assigned', function (): void {
     actingAsInventoryDeliveryApiUser(['update_inventory_delivery']);
 
     $delivery = createDeliveryRecord();
@@ -159,7 +159,7 @@ it('rejects check availability when delivery is not confirmed or assigned', func
         ->assertJsonPath('message', 'Only waiting, confirmed or assigned operations can check availability.');
 });
 
-it('forbids check availability without update permission', function () {
+it('forbids check availability without update permission', function (): void {
     actingAsInventoryDeliveryApiUser();
 
     $delivery = createDeliveryRecord();
@@ -168,7 +168,7 @@ it('forbids check availability without update permission', function () {
         ->assertForbidden();
 });
 
-it('returns todo validation error when delivery has no moves', function () {
+it('returns todo validation error when delivery has no moves', function (): void {
     actingAsInventoryDeliveryApiUser(['update_inventory_delivery']);
 
     $delivery = createDeliveryRecord();
@@ -178,7 +178,7 @@ it('returns todo validation error when delivery has no moves', function () {
         ->assertJsonPath('message', 'Cannot set operation to todo without moves.');
 });
 
-it('returns validate validation error for done delivery', function () {
+it('returns validate validation error for done delivery', function (): void {
     actingAsInventoryDeliveryApiUser(['update_inventory_delivery']);
 
     $delivery = createDeliveryRecord(['state' => OperationState::DONE]);
@@ -188,7 +188,7 @@ it('returns validate validation error for done delivery', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be validated.');
 });
 
-it('returns cancel validation error for canceled delivery', function () {
+it('returns cancel validation error for canceled delivery', function (): void {
     actingAsInventoryDeliveryApiUser(['update_inventory_delivery']);
 
     $delivery = createDeliveryRecord(['state' => OperationState::CANCELED]);
@@ -198,7 +198,7 @@ it('returns cancel validation error for canceled delivery', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be canceled.');
 });
 
-it('returns return validation error when delivery is not done', function () {
+it('returns return validation error when delivery is not done', function (): void {
     actingAsInventoryDeliveryApiUser(['update_inventory_delivery']);
 
     $delivery = createDeliveryRecord(['state' => OperationState::DRAFT]);

@@ -134,13 +134,13 @@ class ProductQuantity extends Model
     {
         parent::boot();
 
-        static::creating(function (ProductQuantity $stock) {
+        static::creating(function (ProductQuantity $stock): void {
             $stock->creator_id ??= Auth::id();
 
             $stock->incoming_at ??= now();
         });
 
-        static::saving(function (ProductQuantity $stock) {
+        static::saving(function (ProductQuantity $stock): void {
             $stock->refreshCountSchedule();
 
             $stock->company_id = $stock->location?->company_id ?? $stock->company_id;
@@ -150,7 +150,7 @@ class ProductQuantity extends Model
             }
         });
 
-        static::created(function (ProductQuantity $stock) {
+        static::created(function (ProductQuantity $stock): void {
             if ($stock->package) {
                 $stock->package->update(['pack_date' => now()]);
 
@@ -164,7 +164,7 @@ class ProductQuantity extends Model
             }
         });
 
-        static::updated(function (ProductQuantity $stock) {
+        static::updated(function (ProductQuantity $stock): void {
             if (! $stock->inventory_quantity_set) {
                 $stock->applyCountedDifference();
             }

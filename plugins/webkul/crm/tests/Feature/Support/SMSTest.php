@@ -11,11 +11,11 @@ use Webkul\Crm\Settings\SMSSettings;
 use Webkul\Support\Filament\Clusters\Settings;
 use Webkul\Support\Models\Country;
 
-it('lists the SMS gateway page in the global settings', function () {
+it('lists the SMS gateway page in the global settings', function (): void {
     expect(ManageSMS::getCluster())->toBe(Settings::class);
 });
 
-it('saves the SMS gateway and keeps the auth key when left empty', function () {
+it('saves the SMS gateway and keeps the auth key when left empty', function (): void {
     CRMHelper::actingAs(['page_crm_manage_s_m_s']);
 
     Livewire::test(ManageSMS::class)
@@ -35,13 +35,13 @@ it('saves the SMS gateway and keeps the auth key when left empty', function () {
         ->and(app(SMSSender::class)->usesCustomGateway())->toBeTrue();
 });
 
-it('is forbidden without its page permission', function () {
+it('is forbidden without its page permission', function (): void {
     CRMHelper::actingAs([]);
 
     Livewire::test(ManageSMS::class)->assertForbidden();
 });
 
-it('normalizes numbers to international format', function (?string $number, ?string $phoneCode, ?string $expected) {
+it('normalizes numbers to international format', function (?string $number, ?string $phoneCode, ?string $expected): void {
     expect(SMSSender::normalize($number, $phoneCode))->toBe($expected);
 })->with([
     'plus prefix'       => ['+91 98765 43210', null, '919876543210'],
@@ -52,7 +52,7 @@ it('normalizes numbers to international format', function (?string $number, ?str
     'empty'             => [null, '91', null],
 ]);
 
-it('counts characters and SMS parts per encoding', function (string $message, array $expected) {
+it('counts characters and SMS parts per encoding', function (string $message, array $expected): void {
     expect(SMSSender::segments($message))->toBe($expected);
 })->with([
     'empty'       => ['', ['characters' => 0, 'parts' => 0, 'encoding' => 'GSM7']],
@@ -62,7 +62,7 @@ it('counts characters and SMS parts per encoding', function (string $message, ar
     'unicode'     => ['नमस्ते', ['characters' => 6, 'parts' => 1, 'encoding' => 'UCS2']],
 ]);
 
-it('sends an SMS from the lead page and logs it on the lead', function () {
+it('sends an SMS from the lead page and logs it on the lead', function (): void {
     Http::fake(['api.msg91.com/*' => Http::response('ok')]);
 
     CRMHelper::configureSMSGateway();
@@ -84,7 +84,7 @@ it('sends an SMS from the lead page and logs it on the lead', function () {
     expect($lead->messages()->where('type', 'comment')->where('body', 'Your quote is ready')->exists())->toBeTrue();
 });
 
-it('rejects a number without a country code when the lead has no country', function () {
+it('rejects a number without a country code when the lead has no country', function (): void {
     Http::fake();
 
     CRMHelper::configureSMSGateway();
@@ -99,7 +99,7 @@ it('rejects a number without a country code when the lead has no country', funct
     Http::assertNothingSent();
 });
 
-it('tells the gateway when a message needs unicode encoding', function (string $message, int $unicode) {
+it('tells the gateway when a message needs unicode encoding', function (string $message, int $unicode): void {
     Http::fake(['api.msg91.com/*' => Http::response('ok')]);
 
     CRMHelper::configureSMSGateway();
@@ -113,7 +113,7 @@ it('tells the gateway when a message needs unicode encoding', function (string $
     'unicode' => ['आपका कोटेशन तैयार है', 1],
 ]);
 
-it('uses the segment lengths of each SMS encoding', function () {
+it('uses the segment lengths of each SMS encoding', function (): void {
     expect([SMSEncoding::GSM7->getSinglePartLength(), SMSEncoding::GSM7->getMultiPartLength()])->toBe([160, 153])
         ->and([SMSEncoding::UCS2->getSinglePartLength(), SMSEncoding::UCS2->getMultiPartLength()])->toBe([70, 67])
         ->and(SMSEncoding::UCS2->isUnicode())->toBeTrue()

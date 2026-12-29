@@ -11,7 +11,7 @@ use Webkul\Inventory\Models\Operation;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -69,7 +69,7 @@ function validatedThreeStepQuality($warehouse, $product, float $demand, ?float $
     return $quality->refresh();
 }
 
-it('routes the receipt leg from the supplier into the input location', function () {
+it('routes the receipt leg from the supplier into the input location', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->operation_type_id)->toBe($this->warehouse->in_type_id)
@@ -77,7 +77,7 @@ it('routes the receipt leg from the supplier into the input location', function 
         ->and($operation->destination_location_id)->toBe($this->input->id);
 });
 
-it('creates no quality operation before the receipt leg is validated', function () {
+it('creates no quality operation before the receipt leg is validated', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -85,7 +85,7 @@ it('creates no quality operation before the receipt leg is validated', function 
     expect(qualityOperation($this->warehouse))->toBeNull();
 });
 
-it('pushes a quality operation from input to quality control when the receipt leg is validated', function () {
+it('pushes a quality operation from input to quality control when the receipt leg is validated', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $quality = qualityOperation($this->warehouse);
@@ -102,7 +102,7 @@ it('pushes a quality operation from input to quality control when the receipt le
         ->and((float) $move->product_uom_qty)->toBe(10.0);
 });
 
-it('does not push the storage operation until quality control is validated', function () {
+it('does not push the storage operation until quality control is validated', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     expect(threeStepStorageOperation($this->warehouse))->toBeNull();
@@ -112,7 +112,7 @@ it('does not push the storage operation until quality control is validated', fun
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('reserves the quality move against the input location', function () {
+it('reserves the quality move against the input location', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $move = qualityOperation($this->warehouse)->moves->first();
@@ -124,7 +124,7 @@ it('reserves the quality move against the input location', function () {
     expect(InventoryHelper::reserved($this->product, $this->input))->toBe(10.0);
 });
 
-it('parks the quantity in quality control after quality is validated', function () {
+it('parks the quantity in quality control after quality is validated', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     expect(InventoryHelper::onHand($this->product, $this->input))->toBe(0.0)
@@ -132,7 +132,7 @@ it('parks the quantity in quality control after quality is validated', function 
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('pushes a storage operation from quality control to stock when quality is validated', function () {
+it('pushes a storage operation from quality control to stock when quality is validated', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -151,7 +151,7 @@ it('pushes a storage operation from quality control to stock when quality is val
     expect(InventoryHelper::reserved($this->product, $this->quality))->toBe(10.0);
 });
 
-it('links the quality move back to the receipt move as its origin', function () {
+it('links the quality move back to the receipt move as its origin', function (): void {
     $receipt = validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $receiptMove = $receipt->moves->first();
@@ -161,7 +161,7 @@ it('links the quality move back to the receipt move as its origin', function () 
         ->and($qualityMove->moveOrigins->pluck('id')->all())->toContain($receiptMove->id);
 });
 
-it('links the storage move back to the quality move as its origin', function () {
+it('links the storage move back to the quality move as its origin', function (): void {
     $quality = validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $qualityMove = $quality->moves->first();
@@ -171,7 +171,7 @@ it('links the storage move back to the quality move as its origin', function () 
         ->and($storageMove->moveOrigins->pluck('id')->all())->toContain($qualityMove->id);
 });
 
-it('lands the quantity in stock only after all three legs are validated', function () {
+it('lands the quantity in stock only after all three legs are validated', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -185,7 +185,7 @@ it('lands the quantity in stock only after all three legs are validated', functi
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('stops pushing once the goods reach stock', function () {
+it('stops pushing once the goods reach stock', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -196,7 +196,7 @@ it('stops pushing once the goods reach stock', function () {
         ->and(InventoryHelper::operationCount($this->warehouse))->toBe(3);
 });
 
-it('backorders the receipt leg and pushes only the received quantity into quality', function () {
+it('backorders the receipt leg and pushes only the received quantity into quality', function (): void {
     $operation = validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -209,7 +209,7 @@ it('backorders the receipt leg and pushes only the received quantity into qualit
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(4.0);
 });
 
-it('merges the second push into the existing quality move when the receipt backorder is validated', function () {
+it('merges the second push into the existing quality move when the receipt backorder is validated', function (): void {
     $operation = validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -225,7 +225,7 @@ it('merges the second push into the existing quality move when the receipt backo
         ->and(InventoryHelper::reserved($this->product, $this->input))->toBe(10.0);
 });
 
-it('backorders the quality leg and pushes only the validated quantity into storage', function () {
+it('backorders the quality leg and pushes only the validated quantity into storage', function (): void {
     $quality = validatedThreeStepQuality($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($quality);
@@ -240,7 +240,7 @@ it('backorders the quality leg and pushes only the validated quantity into stora
         ->and(InventoryHelper::onHand($this->product, $this->quality))->toBe(4.0);
 });
 
-it('backorders the storage leg when it is partially validated', function () {
+it('backorders the storage leg when it is partially validated', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -259,7 +259,7 @@ it('backorders the storage leg when it is partially validated', function () {
         ->and(InventoryHelper::onHand($this->product, $this->quality))->toBe(6.0);
 });
 
-it('creates no receipt backorder when validating with cancelBackorder', function () {
+it('creates no receipt backorder when validating with cancelBackorder', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -272,7 +272,7 @@ it('creates no receipt backorder when validating with cancelBackorder', function
         ->and((float) qualityOperation($this->warehouse)->moves->first()->product_uom_qty)->toBe(4.0);
 });
 
-it('cancels the receipt leg and pushes nothing', function () {
+it('cancels the receipt leg and pushes nothing', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -284,7 +284,7 @@ it('cancels the receipt leg and pushes nothing', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(0.0);
 });
 
-it('cancels the quality leg and releases the input reservation', function () {
+it('cancels the quality leg and releases the input reservation', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $quality = qualityOperation($this->warehouse);
@@ -299,7 +299,7 @@ it('cancels the quality leg and releases the input reservation', function () {
         ->and(InventoryHelper::reserved($this->product, $this->input))->toBe(0.0);
 });
 
-it('cancels the storage leg and releases the quality reservation', function () {
+it('cancels the storage leg and releases the quality reservation', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -312,7 +312,7 @@ it('cancels the storage leg and releases the quality reservation', function () {
         ->and(InventoryHelper::reserved($this->product, $this->quality))->toBe(0.0);
 });
 
-it('unreserves the quality move and drops it back to confirmed', function () {
+it('unreserves the quality move and drops it back to confirmed', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $quality = qualityOperation($this->warehouse);
@@ -329,7 +329,7 @@ it('unreserves the quality move and drops it back to confirmed', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(10.0);
 });
 
-it('unreserves the storage move and drops it back to confirmed', function () {
+it('unreserves the storage move and drops it back to confirmed', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -344,7 +344,7 @@ it('unreserves the storage move and drops it back to confirmed', function () {
     expect(InventoryHelper::reserved($this->product, $this->quality))->toBe(0.0);
 });
 
-it('returns the receipt leg back to the supplier and unreserves the quality move', function () {
+it('returns the receipt leg back to the supplier and unreserves the quality move', function (): void {
     $operation = validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $qualityMove = qualityOperation($this->warehouse)->moves->first();
@@ -365,7 +365,7 @@ it('returns the receipt leg back to the supplier and unreserves the quality move
     expect(InventoryHelper::onHand($this->product, $this->input))->toBe(6.0);
 });
 
-it('returns the quality leg from quality control back into input', function () {
+it('returns the quality leg from quality control back into input', function (): void {
     $quality = validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($quality, [$quality->moves->first()->id => 3]);
@@ -380,7 +380,7 @@ it('returns the quality leg from quality control back into input', function () {
         ->and(InventoryHelper::onHand($this->product, $this->input))->toBe(3.0);
 });
 
-it('returns the storage leg from stock back into quality control', function () {
+it('returns the storage leg from stock back into quality control', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     $storage = threeStepStorageOperation($this->warehouse);
@@ -400,14 +400,14 @@ it('returns the storage leg from stock back into quality control', function () {
         ->and(InventoryHelper::onHand($this->product, $this->quality))->toBe(3.0);
 });
 
-it('receives more than the demanded quantity and pushes the whole received amount', function () {
+it('receives more than the demanded quantity and pushes the whole received amount', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10, 12);
 
     expect(InventoryHelper::onHand($this->product, $this->input))->toBe(12.0)
         ->and((float) qualityOperation($this->warehouse)->moves->first()->product_uom_qty)->toBe(12.0);
 });
 
-it('creates one quality move per product on a multi product receipt', function () {
+it('creates one quality move per product on a multi product receipt', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [
@@ -429,7 +429,7 @@ it('creates one quality move per product on a multi product receipt', function (
         ->and((float) $byProduct[$other->id]->product_uom_qty)->toBe(4.0);
 });
 
-it('pushes a dozen received as twelve units through the whole chain', function () {
+it('pushes a dozen received as twelve units through the whole chain', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 1, InventoryHelper::dozensUom()],
     ]);
@@ -451,7 +451,7 @@ it('pushes a dozen received as twelve units through the whole chain', function (
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(12.0);
 });
 
-it('creates the lot at the receipt leg and carries it into stock through quality and storage', function () {
+it('creates the lot at the receipt leg and carries it into stock through quality and storage', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -488,7 +488,7 @@ it('creates the lot at the receipt leg and carries it into stock through quality
         ->and(InventoryHelper::onHand($product, $this->quality))->toBe(0.0);
 });
 
-it('keeps two lots apart as they flow through quality and storage into stock', function () {
+it('keeps two lots apart as they flow through quality and storage into stock', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -519,7 +519,7 @@ it('keeps two lots apart as they flow through quality and storage into stock', f
         ->and(InventoryHelper::onHand($product, $this->quality))->toBe(0.0);
 });
 
-it('explodes a serial tracked receipt leg into one move line per unit', function () {
+it('explodes a serial tracked receipt leg into one move line per unit', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -534,7 +534,7 @@ it('explodes a serial tracked receipt leg into one move line per unit', function
         ->and(InventoryHelper::lineQuantities($move))->toBe([1.0, 1.0, 1.0]);
 });
 
-it('stores each serial number in stock through the whole three step chain', function () {
+it('stores each serial number in stock through the whole three step chain', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
     InventoryHelper::trackLots($this->warehouse->qcType);
     InventoryHelper::trackLots($this->warehouse->storeType);
@@ -567,7 +567,7 @@ it('stores each serial number in stock through the whole three step chain', func
         ->and(InventoryHelper::onHand($product, $this->quality))->toBe(0.0);
 });
 
-it('releases the reservation when a reserved quality move line is deleted', function () {
+it('releases the reservation when a reserved quality move line is deleted', function (): void {
     validatedThreeStepReceiptLeg($this->warehouse, $this->product, 10);
 
     $quality = qualityOperation($this->warehouse);
@@ -582,7 +582,7 @@ it('releases the reservation when a reserved quality move line is deleted', func
     expect(InventoryHelper::reserved($this->product, $this->input))->toBe(0.0);
 });
 
-it('deletes each intermediate quant as the goods move through receipt quality and storage', function () {
+it('deletes each intermediate quant as the goods move through receipt quality and storage', function (): void {
     validatedThreeStepQuality($this->warehouse, $this->product, 10);
 
     expect(InventoryHelper::quantOf($this->product, $this->input))->toBeNull()

@@ -50,7 +50,7 @@ class BankStatement extends Model
     {
         parent::boot();
 
-        static::creating(function ($bankStatement) {
+        static::creating(function ($bankStatement): void {
             $bankStatement->creator_id ??= Auth::id();
         });
     }

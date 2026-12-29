@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -39,18 +39,18 @@ beforeEach(function () {
     $this->warehouse = InventoryHelper::warehouse();
 });
 
-it('renders the terminal list page', function () {
+it('renders the terminal list page', function (): void {
     Livewire::test(ListConfigs::class)->assertOk();
 });
 
-it('lists an existing terminal', function () {
+it('lists an existing terminal', function (): void {
     $config = PosHelper::config($this->warehouse);
 
     Livewire::test(ListConfigs::class)
         ->assertCanSeeTableRecords([$config]);
 });
 
-it('searches a terminal by name', function () {
+it('searches a terminal by name', function (): void {
     $config = PosHelper::config($this->warehouse, ['name' => 'Bandra Counter']);
 
     Livewire::test(ListConfigs::class)
@@ -58,11 +58,11 @@ it('searches a terminal by name', function () {
         ->assertCanSeeTableRecords([$config]);
 });
 
-it('renders the payment method list page', function () {
+it('renders the payment method list page', function (): void {
     Livewire::test(ListPaymentMethods::class)->assertOk();
 });
 
-it('lists a cash payment method', function () {
+it('lists a cash payment method', function (): void {
     $cash = PosHelper::cashMethod();
 
     Livewire::test(ListPaymentMethods::class)

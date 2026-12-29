@@ -76,7 +76,7 @@ class EmployeeJobPosition extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($employeeJobPosition) {
+        static::creating(function ($employeeJobPosition): void {
             $employeeJobPosition->creator_id ??= Auth::id();
         });
     }

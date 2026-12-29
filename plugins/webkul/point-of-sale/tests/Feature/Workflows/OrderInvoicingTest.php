@@ -16,7 +16,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -34,7 +34,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('creates a posted customer invoice for an order', function () {
+it('creates a posted customer invoice for an order', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -51,7 +51,7 @@ it('creates a posted customer invoice for an order', function () {
         ->and($invoice->partner_id)->toBe($this->partner->id);
 });
 
-it('flags the order as invoiced', function () {
+it('flags the order as invoiced', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -69,7 +69,7 @@ it('flags the order as invoiced', function () {
         ->and($order->state)->toBe(OrderState::INVOICED);
 });
 
-it('links every order line to its invoice line', function () {
+it('links every order line to its invoice line', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -83,7 +83,7 @@ it('links every order line to its invoice line', function () {
     expect($order->refresh()->lines->every(fn ($line): bool => $line->account_move_line_id !== null))->toBeTrue();
 });
 
-it('refuses to invoice an order without a customer', function () {
+it('refuses to invoice an order without a customer', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -95,7 +95,7 @@ it('refuses to invoice an order without a customer', function () {
         ->toThrow(PosConfigurationException::class);
 });
 
-it('returns the same invoice when invoiced twice', function () {
+it('returns the same invoice when invoiced twice', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -111,7 +111,7 @@ it('returns the same invoice when invoiced twice', function () {
         ->and(Move::query()->where('invoice_origin', $order->name)->count())->toBe(1);
 });
 
-it('keeps invoiced orders out of the closing entry revenue', function () {
+it('keeps invoiced orders out of the closing entry revenue', function (): void {
     $invoiced = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -139,7 +139,7 @@ it('keeps invoiced orders out of the closing entry revenue', function () {
         ->and((float) $move->lines->where('account_id', $income->id)->sum('credit'))->toBe(40.0);
 });
 
-it('settles the invoice of an invoiced order when the session closes', function () {
+it('settles the invoice of an invoiced order when the session closes', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -159,7 +159,7 @@ it('settles the invoice of an invoiced order when the session closes', function 
         ->and((float) $receivable->amount_residual)->toBe(0.0);
 });
 
-it('settles two invoices of the same customer when the session closes', function () {
+it('settles two invoices of the same customer when the session closes', function (): void {
     $invoices = collect([100.0, 60.0])->map(function (float $price) {
         $order = PointOfSale::syncOrder(PosHelper::orderPayload(
             $this->config->refresh(),
@@ -178,7 +178,7 @@ it('settles two invoices of the same customer when the session closes', function
         ->toBeIn([PaymentState::PAID, PaymentState::IN_PAYMENT]));
 });
 
-it('invoices a shared draft when the paying till asks for an invoice', function () {
+it('invoices a shared draft when the paying till asks for an invoice', function (): void {
     $line = PosHelper::line($this->product->id, 1, 100.0);
 
     $draft = PosHelper::orderPayload($this->config->refresh(), $this->session, [$line], [], ['partner_id' => $this->partner->id]);

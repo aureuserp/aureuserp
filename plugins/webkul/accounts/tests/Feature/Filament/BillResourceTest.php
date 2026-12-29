@@ -46,7 +46,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -61,13 +61,13 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('forbids listing bills without permission', function () {
+it('forbids listing bills without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListBills::class)->assertForbidden();
 });
 
-it('lists bills with their key columns for authorized users', function () {
+it('lists bills with their key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill']);
 
     Livewire::test(ListBills::class)
@@ -76,13 +76,13 @@ it('lists bills with their key columns for authorized users', function () {
         ->assertCanRenderTableColumn('state');
 });
 
-it('renders the bill create page', function () {
+it('renders the bill create page', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'create_account_bill']);
 
     Livewire::test(CreateBill::class)->assertOk();
 });
 
-it('creates a draft bill with a number through the create form', function () {
+it('creates a draft bill with a number through the create form', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'create_account_bill']);
 
     $partner = AccountHelper::partner();
@@ -106,7 +106,7 @@ it('creates a draft bill with a number through the create form', function () {
         ->and($bill->name)->not->toBeNull();
 });
 
-it('posts a draft bill through the confirm action', function () {
+it('posts a draft bill through the confirm action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, null, null, ['invoice_date' => now()]);
@@ -121,7 +121,7 @@ it('posts a draft bill through the confirm action', function () {
     expect($bill->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('cancels a draft bill through the cancel action', function () {
+it('cancels a draft bill through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, null, null, ['invoice_date' => now()]);
@@ -142,7 +142,7 @@ function postedBillRecord(): Move
     return AccountHelper::post($bill);
 }
 
-it('reverses a posted bill into a refund through the action', function () {
+it('reverses a posted bill into a refund through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill', 'create_account_refund']);
 
     $bill = postedBillRecord();
@@ -163,7 +163,7 @@ it('reverses a posted bill into a refund through the action', function () {
     )->toBeTrue();
 });
 
-it('resets a posted bill to draft through the action', function () {
+it('resets a posted bill to draft through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     $bill = postedBillRecord();
@@ -175,7 +175,7 @@ it('resets a posted bill to draft through the action', function () {
     expect($bill->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('marks a posted bill as checked through the action', function () {
+it('marks a posted bill as checked through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     $bill = postedBillRecord();
@@ -187,7 +187,7 @@ it('marks a posted bill as checked through the action', function () {
     expect($bill->refresh()->checked)->toBeTrue();
 });
 
-it('registers a full payment and marks the bill paid through the action', function () {
+it('registers a full payment and marks the bill paid through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill', 'create_account_payment']);
 
     AccountHelper::bankJournal();
@@ -201,7 +201,7 @@ it('registers a full payment and marks the bill paid through the action', functi
     expect($bill->refresh()->payment_state)->toBe(PaymentState::PAID);
 });
 
-it('creates a bill with a taxed product line through the create form with strict model writes', function () {
+it('creates a bill with a taxed product line through the create form with strict model writes', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'create_account_bill']);
 
     $partner = AccountHelper::partner();
@@ -244,7 +244,7 @@ it('creates a bill with a taxed product line through the create form with strict
         ->and($line->taxes->pluck('id')->all())->toBe([$tax->id]);
 });
 
-it('changes the taxes of an existing bill line through the edit form with strict model writes', function () {
+it('changes the taxes of an existing bill line through the edit form with strict model writes', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     $originalTax = AccountHelper::tax(type: TypeTaxUse::PURCHASE);
@@ -278,7 +278,7 @@ function pageSwapRoutes(): array
     ];
 }
 
-it('serves the host page on the route of a swapped record page', function () {
+it('serves the host page on the route of a swapped record page', function (): void {
     $route = Route::get('/page-swap-check/{record}', ViewBill::class);
 
     PanelCustomizer::replacePage(ViewBill::class, EditBill::class);
@@ -293,7 +293,7 @@ it('serves the host page on the route of a swapped record page', function () {
     }
 });
 
-it('swaps only the routes of the exact registered pages', function () {
+it('swaps only the routes of the exact registered pages', function (): void {
     $routes = pageSwapRoutes();
 
     PanelCustomizer::replacePage(ViewBill::class, HostInvoiceViewBill::class);
@@ -311,7 +311,7 @@ it('swaps only the routes of the exact registered pages', function () {
     }
 });
 
-it('serves a host page on each concrete page registered for it, keeping route and resource', function () {
+it('serves a host page on each concrete page registered for it, keeping route and resource', function (): void {
     $routes = pageSwapRoutes();
 
     PanelCustomizer::replacePage(AccountingViewBill::class, HostAccountingViewBill::class);
@@ -333,7 +333,7 @@ it('serves a host page on each concrete page registered for it, keeping route an
     }
 });
 
-it('adds host header actions to every page that extends the registered page, once', function () {
+it('adds host header actions to every page that extends the registered page, once', function (): void {
     FilamentHelper::bootAdminPanel();
 
     PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('baseHostAction')]);
@@ -358,7 +358,7 @@ it('adds host header actions to every page that extends the registered page, onc
     }
 });
 
-it('collects host header actions in registration order across a page and its parents', function () {
+it('collects host header actions in registration order across a page and its parents', function (): void {
     PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('firstBaseAction')]);
     PanelCustomizer::headerActions(AccountingViewBill::class, fn (?Move $record) => [Action::make('subclassAction')]);
     PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('secondBaseAction')]);
@@ -371,7 +371,7 @@ it('collects host header actions in registration order across a page and its par
     }
 });
 
-it('registers the header actions render hook once per panel however often it is customized', function () {
+it('registers the header actions render hook once per panel however often it is customized', function (): void {
     $hookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER][''] ?? []))
         ->call(app(ViewManager::class));
 
@@ -403,7 +403,7 @@ it('registers the header actions render hook once per panel however often it is 
     }
 });
 
-it('shows host header actions on a page that extends the registered page', function () {
+it('shows host header actions on a page that extends the registered page', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     PanelCustomizer::headerActions(EditBill::class, fn (?Move $record) => [
@@ -424,7 +424,7 @@ it('shows host header actions on a page that extends the registered page', funct
     }
 });
 
-it('shows host header actions on a page without changing the page', function () {
+it('shows host header actions on a page without changing the page', function (): void {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
     PanelCustomizer::headerActions(EditBill::class, fn (?Move $record) => [

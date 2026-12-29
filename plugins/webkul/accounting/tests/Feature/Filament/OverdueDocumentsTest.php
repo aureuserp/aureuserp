@@ -13,7 +13,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -44,7 +44,7 @@ function partlyPaidPastDueDocument(MoveType $type, string $accountType): Move
     return AccountHelper::pay($move, 40);
 }
 
-it('lists a partly paid past due invoice on the overdue tab', function () {
+it('lists a partly paid past due invoice on the overdue tab', function (): void {
     $invoice = partlyPaidPastDueDocument(MoveType::OUT_INVOICE, 'income');
 
     $page = Livewire::test(ListInvoices::class)->set('activeTableView', 'overdue');
@@ -52,7 +52,7 @@ it('lists a partly paid past due invoice on the overdue tab', function () {
     expect($page->instance()->getFilteredTableQuery()->whereKey($invoice->id)->exists())->toBeTrue();
 });
 
-it('counts a partly paid past due document as late on the journal card', function (MoveType $type, string $accountType) {
+it('counts a partly paid past due document as late on the journal card', function (MoveType $type, string $accountType): void {
     $move = partlyPaidPastDueDocument($type, $accountType);
 
     $widget = new JournalChartWidget;

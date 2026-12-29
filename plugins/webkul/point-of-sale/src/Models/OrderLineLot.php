@@ -56,7 +56,7 @@ class OrderLineLot extends Model
     {
         parent::boot();
 
-        static::creating(function (OrderLineLot $lot) {
+        static::creating(function (OrderLineLot $lot): void {
             $lot->computeCreatorId();
         });
     }

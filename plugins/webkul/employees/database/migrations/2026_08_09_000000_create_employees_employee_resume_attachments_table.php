@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('employees_employee_resume_attachments', function (Blueprint $table) {
+        Schema::create('employees_employee_resume_attachments', function (Blueprint $table): void {
             $table->id();
 
             $table->unsignedBigInteger('employee_resume_id');

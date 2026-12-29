@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/ReportHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -33,11 +33,11 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('renders the profit and loss page', function () {
+it('renders the profit and loss page', function (): void {
     Livewire::test(ProfitLoss::class)->assertOk();
 });
 
-it('reports posted revenue in the revenue section', function () {
+it('reports posted revenue in the revenue section', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(ProfitLoss::class, 'profitLossData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -45,7 +45,7 @@ it('reports posted revenue in the revenue section', function () {
     expect((float) $data['sections'][0]['total'])->toBe(200.0);
 });
 
-it('reports a profit equal to revenue when there are no expenses', function () {
+it('reports a profit equal to revenue when there are no expenses', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(ProfitLoss::class, 'profitLossData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -54,7 +54,7 @@ it('reports a profit equal to revenue when there are no expenses', function () {
         ->and($data['is_profit'])->toBeTrue();
 });
 
-it('nets expenses against revenue', function () {
+it('nets expenses against revenue', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
     ReportHelper::postedBill('2026-03-12', 1, 60, $this->expense, $this->partner);
 
@@ -68,7 +68,7 @@ it('nets expenses against revenue', function () {
         ->and((float) $data['net_income'])->toBe($revenue - $expenses);
 });
 
-it('reports a loss when expenses exceed revenue', function () {
+it('reports a loss when expenses exceed revenue', function (): void {
     ReportHelper::postedSale('2026-03-10', 1, 50, $this->income, $this->partner);
     ReportHelper::postedBill('2026-03-12', 1, 300, $this->expense, $this->partner);
 
@@ -78,7 +78,7 @@ it('reports a loss when expenses exceed revenue', function () {
         ->and($data['is_profit'])->toBeFalse();
 });
 
-it('shows a credit on an expense account as less expense', function () {
+it('shows a credit on an expense account as less expense', function (): void {
     $refunded = AccountHelper::account('expense');
     $bank = AccountHelper::account('receivable');
 
@@ -94,7 +94,7 @@ it('shows a credit on an expense account as less expense', function () {
         ->and((float) $data['net_income'])->toBe(-50.0);
 });
 
-it('shows a debit on an income account as negative revenue', function () {
+it('shows a debit on an income account as negative revenue', function (): void {
     ReportHelper::postedEntry('2026-03-12', $this->income, AccountHelper::account('receivable'), 30);
 
     $data = ReportHelper::data(ProfitLoss::class, 'profitLossData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -105,7 +105,7 @@ it('shows a debit on an income account as negative revenue', function () {
         ->and($data['is_profit'])->toBeFalse();
 });
 
-it('matches the current year earnings of the balance sheet', function () {
+it('matches the current year earnings of the balance sheet', function (): void {
     $bank = AccountHelper::account('receivable');
 
     ReportHelper::postedEntry('2025-02-12', $this->expense, $bank, 100);
@@ -122,7 +122,7 @@ it('matches the current year earnings of the balance sheet', function () {
         ->and((float) $currentYear['balance'])->toBe(-50.0);
 });
 
-it('excludes revenue posted outside the period', function () {
+it('excludes revenue posted outside the period', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-06-10', 9, 100, $this->income, $this->partner);
 
@@ -131,7 +131,7 @@ it('excludes revenue posted outside the period', function () {
     expect((float) $data['sections'][0]['total'])->toBe(200.0);
 });
 
-it('excludes draft revenue that was never posted', function () {
+it('excludes draft revenue that was never posted', function (): void {
     ReportHelper::draftSale('2026-03-10', 7, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
@@ -140,7 +140,7 @@ it('excludes draft revenue that was never posted', function () {
     expect((float) $data['sections'][0]['total'])->toBe(200.0);
 });
 
-it('drops revenue when filtering on an unrelated journal', function () {
+it('drops revenue when filtering on an unrelated journal', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner, AccountHelper::saleJournal());
 
     $data = ReportHelper::data(ProfitLoss::class, 'profitLossData', [

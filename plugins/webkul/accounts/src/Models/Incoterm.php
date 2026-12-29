@@ -32,7 +32,7 @@ class Incoterm extends Model
     {
         parent::boot();
 
-        static::creating(function ($incoterm) {
+        static::creating(function ($incoterm): void {
             $incoterm->creator_id ??= Auth::id();
         });
     }

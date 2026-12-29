@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('lists the pipeline stages', function () {
+it('lists the pipeline stages', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $qualified = Stage::factory()->create(['name' => 'Qualified (test)']);
@@ -19,7 +19,7 @@ it('lists the pipeline stages', function () {
         ->assertCanSeeTableRecords([$qualified, $won]);
 });
 
-it('creates a stage with the won flag and requirements', function () {
+it('creates a stage with the won flag and requirements', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     Livewire::test(ManageStages::class)
@@ -37,7 +37,7 @@ it('creates a stage with the won flag and requirements', function () {
         ->and($stage->requirements)->toBe('Signed NDA and budget confirmed');
 });
 
-it('requires a name to create a stage', function () {
+it('requires a name to create a stage', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     Livewire::test(ManageStages::class)
@@ -45,7 +45,7 @@ it('requires a name to create a stage', function () {
         ->assertHasActionErrors(['name' => 'required']);
 });
 
-it('edits a stage', function () {
+it('edits a stage', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $stage = Stage::factory()->create(['name' => 'Proposition (test)', 'is_won' => false]);
@@ -65,7 +65,7 @@ it('edits a stage', function () {
         ->and($stage->requirements)->toBe('Quotation sent');
 });
 
-it('deletes a stage', function () {
+it('deletes a stage', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $stage = Stage::factory()->create(['name' => 'Obsolete (test)']);
@@ -76,7 +76,7 @@ it('deletes a stage', function () {
     expect(Stage::query()->whereKey($stage->id)->exists())->toBeFalse();
 });
 
-it('hides edit and delete without the update and delete permissions', function () {
+it('hides edit and delete without the update and delete permissions', function (): void {
     CRMHelper::actingAs(['view_any_crm_stage', 'view_crm_stage']);
 
     $stage = Stage::factory()->create(['name' => 'Read only (test)']);
@@ -87,7 +87,7 @@ it('hides edit and delete without the update and delete permissions', function (
         ->assertActionHidden(TestAction::make('delete')->table($stage));
 });
 
-it('reorders stages with the reorder permission', function () {
+it('reorders stages with the reorder permission', function (): void {
     CRMHelper::actingAsCRMUser(['stage']);
 
     $first = Stage::factory()->create(['name' => 'First (test)']);
@@ -104,7 +104,7 @@ it('reorders stages with the reorder permission', function () {
     expect($second->refresh()->sort)->toBeLessThan($first->refresh()->sort);
 });
 
-it('does not allow reordering stages without the reorder permission', function () {
+it('does not allow reordering stages without the reorder permission', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['stage'], ['view_any', 'view', 'create', 'update']));
 
     $first = Stage::factory()->create(['name' => 'First (test)']);
@@ -119,13 +119,13 @@ it('does not allow reordering stages without the reorder permission', function (
     expect($first->refresh()->sort)->toBeLessThan($second->refresh()->sort);
 });
 
-it('forbids the stages page without crm stage permissions', function () {
+it('forbids the stages page without crm stage permissions', function (): void {
     CRMHelper::actingAs(['view_any_sale_team', 'view_any_crm_tag']);
 
     Livewire::test(ManageStages::class)->assertForbidden();
 });
 
-it('refuses to delete a stage that still has records from the stages page', function () {
+it('refuses to delete a stage that still has records from the stages page', function (): void {
     CRMHelper::actingAsCRMUser(['stage', 'opportunity']);
 
     $stage = Stage::factory()->create(['name' => 'Used stage (test)']);
@@ -138,7 +138,7 @@ it('refuses to delete a stage that still has records from the stages page', func
     expect(Stage::query()->whereKey($stage->id)->exists())->toBeTrue();
 });
 
-it('keeps a stage that still has records, even a lost one, when it is deleted', function () {
+it('keeps a stage that still has records, even a lost one, when it is deleted', function (): void {
     CRMHelper::actingAs();
 
     $stage = Stage::factory()->create();

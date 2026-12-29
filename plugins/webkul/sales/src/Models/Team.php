@@ -88,7 +88,7 @@ class Team extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($team) {
+        static::creating(function ($team): void {
             $team->creator_id ??= Auth::id();
         });
     }

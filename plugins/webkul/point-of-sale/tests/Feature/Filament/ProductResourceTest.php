@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -38,11 +38,11 @@ beforeEach(function () {
     ]);
 });
 
-it('renders the point of sale product list page', function () {
+it('renders the point of sale product list page', function (): void {
     Livewire::test(ListProducts::class)->assertOk();
 });
 
-it('defaults to the pos tab listing only products available in the point of sale', function () {
+it('defaults to the pos tab listing only products available in the point of sale', function (): void {
     $available = InventoryHelper::product(['name' => 'Counter Croissant', 'price' => 2.5]);
     $hidden = InventoryHelper::product(['name' => 'Warehouse Pallet', 'price' => 120.0]);
 
@@ -54,7 +54,7 @@ it('defaults to the pos tab listing only products available in the point of sale
         ->assertCanNotSeeTableRecords([$hidden]);
 });
 
-it('lists products not available in the point of sale outside the pos tab', function () {
+it('lists products not available in the point of sale outside the pos tab', function (): void {
     $hidden = InventoryHelper::product(['name' => 'Warehouse Pallet', 'price' => 120.0]);
 
     Livewire::test(ListProducts::class)
@@ -62,14 +62,14 @@ it('lists products not available in the point of sale outside the pos tab', func
         ->assertCanSeeTableRecords([$hidden]);
 });
 
-it('opens a product that is not available in the point of sale', function () {
+it('opens a product that is not available in the point of sale', function (): void {
     $hidden = InventoryHelper::product(['name' => 'Warehouse Pallet', 'price' => 120.0]);
 
     Livewire::test(ViewProduct::class, ['record' => $hidden->getRouteKey()])
         ->assertOk();
 });
 
-it('prefills the product defaults on the point of sale create page', function () {
+it('prefills the product defaults on the point of sale create page', function (): void {
     Livewire::test(CreateProduct::class)
         ->assertOk()
         ->assertSchemaStateSet([

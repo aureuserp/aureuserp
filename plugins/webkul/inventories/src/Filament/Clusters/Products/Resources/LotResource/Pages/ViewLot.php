@@ -32,12 +32,12 @@ class ViewLot extends ViewRecord
 
                     $pdf->setPaper('a4', 'portrait');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'Lot-'.str_replace('/', '_', $record->name).'.pdf');
                 }),
             DeleteAction::make()
-                ->action(function (DeleteAction $action, Lot $record) {
+                ->action(function (DeleteAction $action, Lot $record): void {
                     try {
                         $record->delete();
 

@@ -33,7 +33,7 @@ class EditVendorPrice extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make()
-                ->action(function (DeleteAction $action, ProductSupplier $record) {
+                ->action(function (DeleteAction $action, ProductSupplier $record): void {
                     try {
                         $record->delete();
 

@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_lead_conversions', function (Blueprint $table) {
+        Schema::create('crm_lead_conversions', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('lead_id')->nullable()->comment('The converted lead; empty once merged away')->constrained('crm_leads')->nullOnDelete();
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('crm_lead_conversion_duplicates', function (Blueprint $table) {
+        Schema::create('crm_lead_conversion_duplicates', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('conversion_id')->constrained('crm_lead_conversions')->cascadeOnDelete();

@@ -65,7 +65,7 @@ class LocationForm
                                     ->required()
                                     ->default(LocationType::INTERNAL)
                                     ->live()
-                                    ->afterStateUpdated(function (Set $set, Get $get) {
+                                    ->afterStateUpdated(function (Set $set, Get $get): void {
                                         if (! $get('type') === in_array($get('type'), [LocationType::INTERNAL, LocationType::INVENTORY])) {
                                             $set('is_scrap', false);
                                         }

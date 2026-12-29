@@ -229,7 +229,7 @@ class VendorPricesTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (ProductSupplier $record) {
+                    ->action(function (ProductSupplier $record): void {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {
@@ -249,7 +249,7 @@ class VendorPricesTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->action(function (Collection $records) {
+                    ->action(function (Collection $records): void {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
                         } catch (QueryException $e) {

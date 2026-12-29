@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('accounts_payment_terms', function (Blueprint $table) {
+        Schema::table('accounts_payment_terms', function (Blueprint $table): void {
             $table->text('note')->nullable()->comment('Note')->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('accounts_payment_terms', function (Blueprint $table) {
+        Schema::table('accounts_payment_terms', function (Blueprint $table): void {
             $table->string('note')->nullable()->comment('Note')->change();
         });
     }

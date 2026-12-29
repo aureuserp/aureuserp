@@ -78,7 +78,7 @@ class EditProduct extends BaseEditProduct
                 )
             ) {
                 $hasStockWithoutLot = $record->quantities()
-                    ->whereHas('location', function ($query) {
+                    ->whereHas('location', function ($query): void {
                         $query->where('type', LocationType::INTERNAL);
                     })
                     ->where('quantity', '>', 0)

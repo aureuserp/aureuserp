@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/ReportHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -31,11 +31,11 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('renders the trial balance page', function () {
+it('renders the trial balance page', function (): void {
     Livewire::test(TrialBalance::class)->assertOk();
 });
 
-it('reports the posted revenue for the period', function () {
+it('reports the posted revenue for the period', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(TrialBalance::class, 'trialBalanceData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -47,7 +47,7 @@ it('reports the posted revenue for the period', function () {
         ->and((float) $row->end_credit)->toBe(200.0);
 });
 
-it('keeps total debits equal to total credits', function () {
+it('keeps total debits equal to total credits', function (): void {
     ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(TrialBalance::class, 'trialBalanceData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -58,7 +58,7 @@ it('keeps total debits equal to total credits', function () {
         ->and((float) $totals['end_debit'])->toBe(200.0);
 });
 
-it('sums several invoices posted inside the period', function () {
+it('sums several invoices posted inside the period', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-05', 1, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-03-20', 3, 50, $this->income, $this->partner);
 
@@ -69,7 +69,7 @@ it('sums several invoices posted inside the period', function () {
     expect((float) $row->period_credit)->toBe(250.0);
 });
 
-it('excludes invoices posted after the period', function () {
+it('excludes invoices posted after the period', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-05-10', 5, 100, $this->income, $this->partner);
 
@@ -81,7 +81,7 @@ it('excludes invoices posted after the period', function () {
         ->and((float) $row->end_credit)->toBe(200.0);
 });
 
-it('carries an earlier invoice into the initial balance', function () {
+it('carries an earlier invoice into the initial balance', function (): void {
     ReportHelper::postedSale('2026-01-15', 1, 400, $this->income, $this->partner);
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
@@ -94,7 +94,7 @@ it('carries an earlier invoice into the initial balance', function () {
         ->and((float) $row->end_credit)->toBe(600.0);
 });
 
-it('excludes draft invoices that were never posted', function () {
+it('excludes draft invoices that were never posted', function (): void {
     ReportHelper::draftSale('2026-03-10', 9, 100, $this->income, $this->partner);
 
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
@@ -106,7 +106,7 @@ it('excludes draft invoices that were never posted', function () {
     expect((float) $row->period_credit)->toBe(200.0);
 });
 
-it('keeps the revenue when filtering on the journal that posted it', function () {
+it('keeps the revenue when filtering on the journal that posted it', function (): void {
     $journal = AccountHelper::saleJournal();
 
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner, $journal);
@@ -121,7 +121,7 @@ it('keeps the revenue when filtering on the journal that posted it', function ()
     expect((float) $row->period_credit)->toBe(200.0);
 });
 
-it('drops the revenue when filtering on an unrelated journal', function () {
+it('drops the revenue when filtering on an unrelated journal', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner, AccountHelper::saleJournal());
 
     $other = AccountHelper::generalJournal();

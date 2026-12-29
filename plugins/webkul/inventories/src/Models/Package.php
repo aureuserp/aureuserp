@@ -99,7 +99,7 @@ class Package extends Model
     {
         parent::boot();
 
-        static::creating(function ($package) {
+        static::creating(function ($package): void {
             $authUser = Auth::user();
 
             $package->creator_id ??= $authUser?->id;

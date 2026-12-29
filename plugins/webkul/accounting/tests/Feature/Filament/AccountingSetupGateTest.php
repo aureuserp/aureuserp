@@ -14,7 +14,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -47,7 +47,7 @@ function callAccountingSetupAction()
         ->callAction(TestAction::make('setupAccounting')->schemaComponent('accountingNotSetUp', schema: 'form'));
 }
 
-it('shows a notification that matches the setup result', function (AccountingSetupResult $result, string $key, string $status) {
+it('shows a notification that matches the setup result', function (AccountingSetupResult $result, string $key, string $status): void {
     mockAccountingSetup(fn ($expectation) => $expectation->andReturn($result));
 
     callAccountingSetupAction()
@@ -65,7 +65,7 @@ it('shows a notification that matches the setup result', function (AccountingSet
     'incomplete'     => [AccountingSetupResult::INCOMPLETE, 'incomplete', 'danger'],
 ]);
 
-it('shows a failure notification instead of an error page when the setup throws', function () {
+it('shows a failure notification instead of an error page when the setup throws', function (): void {
     mockAccountingSetup(fn ($expectation) => $expectation->andThrow(new RuntimeException('Setup exploded.')));
 
     callAccountingSetupAction()

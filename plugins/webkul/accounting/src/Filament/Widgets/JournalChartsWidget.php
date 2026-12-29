@@ -17,7 +17,7 @@ class JournalChartsWidget extends Widget
     {
         return Journal::where('show_on_dashboard', true)
             ->orderBy('id', 'asc')
-            ->when($this->activeTab !== 'all', function ($query) {
+            ->when($this->activeTab !== 'all', function ($query): void {
                 $query->where('type', $this->activeTab);
             })
             ->get();

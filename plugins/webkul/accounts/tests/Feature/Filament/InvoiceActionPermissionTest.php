@@ -23,7 +23,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -44,7 +44,7 @@ function postedInvoiceForActions(): Move
     return AccountHelper::post($invoice);
 }
 
-it('hides the draft invoice actions from a view-only user and refuses a crafted confirm', function () {
+it('hides the draft invoice actions from a view-only user and refuses a crafted confirm', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice']);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE);
@@ -60,7 +60,7 @@ it('hides the draft invoice actions from a view-only user and refuses a crafted 
     expect($invoice->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('hides the posted invoice actions from a view-only user and refuses a crafted reset', function () {
+it('hides the posted invoice actions from a view-only user and refuses a crafted reset', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice']);
 
     AccountHelper::bankJournal();
@@ -78,7 +78,7 @@ it('hides the posted invoice actions from a view-only user and refuses a crafted
     expect($invoice->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('offers pay and credit note only to a user who may create payments and credit notes', function () {
+it('offers pay and credit note only to a user who may create payments and credit notes', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice', 'update_account_invoice']);
 
     AccountHelper::bankJournal();
@@ -91,7 +91,7 @@ it('offers pay and credit note only to a user who may create payments and credit
         ->assertActionHidden(ReverseAction::class);
 });
 
-it('offers confirm and cancel on an app invoice page to a user who may update its invoices', function (string $model, string $permission, string $account) {
+it('offers confirm and cancel on an app invoice page to a user who may update its invoices', function (string $model, string $permission, string $account): void {
     FilamentHelper::actingAs([$permission]);
 
     $invoice = AccountHelper::invoice($account === 'expense' ? MoveType::IN_INVOICE : MoveType::OUT_INVOICE);
@@ -111,7 +111,7 @@ it('offers confirm and cancel on an app invoice page to a user who may update it
     'purchase'      => [PurchaseBill::class, 'update_purchase_vendor::bill', 'expense'],
 ]);
 
-it('offers pay to a user who may create payments in the invoicing or accounting app', function (string $permission) {
+it('offers pay to a user who may create payments in the invoicing or accounting app', function (string $permission): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'view_account_invoice', $permission]);
 
     AccountHelper::bankJournal();

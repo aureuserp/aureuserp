@@ -19,7 +19,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     foreach (['accounts', 'invoices', 'accounting'] as $plugin) {
@@ -56,14 +56,14 @@ function paymentFormData(array $overrides = []): array
     ];
 }
 
-it('refuses to create a payment without a payment type', function () {
+it('refuses to create a payment without a payment type', function (): void {
     Livewire::test(InvoiceCustomerPayment::class)
         ->fillForm(paymentFormData(['payment_type' => null]))
         ->call('create')
         ->assertHasFormErrors(['payment_type' => 'required']);
 });
 
-it('saves the partner type of the page whatever the payment type', function (string $page, PaymentType $type, string $partnerType) {
+it('saves the partner type of the page whatever the payment type', function (string $page, PaymentType $type, string $partnerType): void {
     $data = paymentFormData(['payment_type' => $type]);
 
     Livewire::test($page)
@@ -79,7 +79,7 @@ it('saves the partner type of the page whatever the payment type', function (str
     'accounting vendor refund'   => [AccountingVendorPayment::class, PaymentType::RECEIVE, 'supplier'],
 ]);
 
-it('refuses to confirm a payment that has no payment type', function () {
+it('refuses to confirm a payment that has no payment type', function (): void {
     Livewire::test(InvoiceCustomerPayment::class)
         ->fillForm(paymentFormData(['payment_type' => PaymentType::RECEIVE]))
         ->call('create');
@@ -95,7 +95,7 @@ it('refuses to confirm a payment that has no payment type', function () {
         ->and($payment->move_id)->toBeNull();
 });
 
-it('labels the partner by the page whatever the payment type', function (string $page, string $label) {
+it('labels the partner by the page whatever the payment type', function (string $page, string $label): void {
     $expected = __("accounts::filament/resources/payment.form.sections.fields.{$label}");
 
     $hasLabel = fn ($field) => $field->getLabel() === $expected;
@@ -112,7 +112,7 @@ it('labels the partner by the page whatever the payment type', function (string 
     'accounting vendor'   => [AccountingVendorPayment::class, 'vendor'],
 ]);
 
-it('labels the partner of a customer refund as customer on the payment page', function () {
+it('labels the partner of a customer refund as customer on the payment page', function (): void {
     Livewire::test(InvoiceCustomerPayment::class)
         ->fillForm(paymentFormData(['payment_type' => PaymentType::SEND]))
         ->call('create');

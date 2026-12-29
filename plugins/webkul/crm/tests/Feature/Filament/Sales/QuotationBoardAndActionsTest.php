@@ -45,7 +45,7 @@ function boardQuotation(array $attributes = []): Order
     return $order->refresh();
 }
 
-it('switches quotations between list, kanban and graph without leaving the page', function () {
+it('switches quotations between list, kanban and graph without leaving the page', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $component = Livewire::test(ListQuotations::class)
@@ -66,7 +66,7 @@ it('switches quotations between list, kanban and graph without leaving the page'
     expect($component->instance()->getBoardGroup())->toBeNull();
 });
 
-it('shows the board with one column per status on the kanban page', function () {
+it('shows the board with one column per status on the kanban page', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     boardQuotation();
@@ -81,7 +81,7 @@ it('shows the board with one column per status on the kanban page', function () 
         ->and($component->instance()->getTableRecords())->toHaveCount(0);
 });
 
-it('shows a kanban grouped by salesperson and moves cards between salespeople', function () {
+it('shows a kanban grouped by salesperson and moves cards between salespeople', function (): void {
     $user = CRMHelper::actingAsCRMUser(['quotation']);
 
     $other = User::factory()->create();
@@ -100,7 +100,7 @@ it('shows a kanban grouped by salesperson and moves cards between salespeople', 
     expect($quotation->refresh()->user_id)->toBe($user->id);
 });
 
-it('does not move cards on a status board', function () {
+it('does not move cards on a status board', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = boardQuotation();
@@ -111,7 +111,7 @@ it('does not move cards on a status board', function () {
     expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
 });
 
-it('counts quotations per status in the graph when grouped by status', function () {
+it('counts quotations per status in the graph when grouped by status', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     boardQuotation();
@@ -124,7 +124,7 @@ it('counts quotations per status in the graph when grouped by status', function 
     expect($chart['labels'])->toContain(OrderState::DRAFT->getLabel());
 });
 
-it('offers the quotation bulk actions on the list', function () {
+it('offers the quotation bulk actions on the list', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $component = Livewire::test(ListQuotations::class);
@@ -136,7 +136,7 @@ it('offers the quotation bulk actions on the list', function () {
     $component->assertTableBulkActionDoesNotExist('duplicateQuotations');
 });
 
-it('marks only draft quotations as sent in bulk', function () {
+it('marks only draft quotations as sent in bulk', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $draft = boardQuotation();
@@ -149,7 +149,7 @@ it('marks only draft quotations as sent in bulk', function () {
         ->and($order->refresh()->state)->toBe(OrderState::SALE);
 });
 
-it('shows the sales header actions on the quotation page without an actions menu', function () {
+it('shows the sales header actions on the quotation page without an actions menu', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = boardQuotation();
@@ -160,7 +160,7 @@ it('shows the sales header actions on the quotation page without an actions menu
         ->assertActionDoesNotExist('markQuotationAsSent');
 });
 
-it('shows the opportunity as a record tab that opens on the quotation like the deliveries tab', function () {
+it('shows the opportunity as a record tab that opens on the quotation like the deliveries tab', function (): void {
     CRMHelper::actingAsCRMUser(['quotation', 'opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -172,7 +172,7 @@ it('shows the opportunity as a record tab that opens on the quotation like the d
         ->assertSeeHtml(e(QuotationResource::getUrl('opportunity', ['record' => $quotation])));
 });
 
-it('lists the quotation\'s opportunity on the opportunity tab and links it to the opportunity page', function () {
+it('lists the quotation\'s opportunity on the opportunity tab and links it to the opportunity page', function (): void {
     CRMHelper::actingAsCRMUser(['quotation', 'opportunity']);
 
     $opportunity = CRMHelper::opportunity(['name' => 'Quotation tab opportunity']);
@@ -187,13 +187,13 @@ it('lists the quotation\'s opportunity on the opportunity tab and links it to th
         ->assertSeeHtml(e(OpportunityResource::getUrl('view', ['record' => $opportunity])));
 });
 
-it('forbids the opportunity tab when the quotation has no opportunity', function () {
+it('forbids the opportunity tab when the quotation has no opportunity', function (): void {
     CRMHelper::actingAsCRMUser(['quotation', 'opportunity']);
 
     Livewire::test(ManageOpportunity::class, ['record' => boardQuotation()->id])->assertForbidden();
 });
 
-it('hides the opportunity tab when the quotation has no opportunity', function () {
+it('hides the opportunity tab when the quotation has no opportunity', function (): void {
     CRMHelper::actingAsCRMUser(['quotation', 'opportunity']);
 
     $quotation = boardQuotation();
@@ -203,7 +203,7 @@ it('hides the opportunity tab when the quotation has no opportunity', function (
         ->assertDontSeeHtml(e(QuotationResource::getUrl('opportunity', ['record' => $quotation])));
 });
 
-it('limits the quotations to one sales team from the team card links', function () {
+it('limits the quotations to one sales team from the team card links', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -233,7 +233,7 @@ it('limits the quotations to one sales team from the team card links', function 
         ->assertCanSeeTableRecords([$teamQuotation, $teamOrder, $otherQuotation]);
 });
 
-it('limits the cards in each kanban column and loads more on request', function () {
+it('limits the cards in each kanban column and loads more on request', function (): void {
     $user = CRMHelper::actingAsCRMUser(['quotation']);
 
     $total = ListQuotations::KANBAN_RECORDS_PER_COLUMN + 5;
@@ -271,7 +271,7 @@ it('limits the cards in each kanban column and loads more on request', function 
         ->and(array_slice($draft->records->modelKeys(), 0, ListQuotations::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
 });
 
-it('keeps a card dropped into a full kanban column on the board', function () {
+it('keeps a card dropped into a full kanban column on the board', function (): void {
     $user = CRMHelper::actingAsCRMUser(['quotation']);
 
     $newer = collect(range(1, ListQuotations::KANBAN_RECORDS_PER_COLUMN + 1))
@@ -290,7 +290,7 @@ it('keeps a card dropped into a full kanban column on the board', function () {
     expect($column->records->modelKeys())->toContain($old->id);
 });
 
-it('loads the cards of small kanban columns together instead of one query per column', function () {
+it('loads the cards of small kanban columns together instead of one query per column', function (): void {
     $actor = CRMHelper::actingAsCRMUser(['quotation']);
 
     $partners = collect(range(1, 6))->map(fn () => Partner::factory()->create());

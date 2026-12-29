@@ -3,11 +3,11 @@
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/EmployeeHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('employees');
 });
 
-it('builds a resume from its factory', function () {
+it('builds a resume from its factory', function (): void {
     $resume = EmployeeHelper::resume();
 
     expect($resume->exists)->toBeTrue()
@@ -15,7 +15,7 @@ it('builds a resume from its factory', function () {
         ->and($resume->display_type)->not->toBeNull();
 });
 
-it('associates the resume with its employee and type', function () {
+it('associates the resume with its employee and type', function (): void {
     $employee = EmployeeHelper::employee(['name' => 'Ada Lovelace']);
 
     $resume = EmployeeHelper::resume([], $employee);

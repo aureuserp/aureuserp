@@ -27,7 +27,7 @@ class MoveObserver
 
         $rawMaterialOrder->saveQuietly();
 
-        $rawMaterialOrder->workOrders->each(function ($workOrder) use ($rawMaterialOrder) {
+        $rawMaterialOrder->workOrders->each(function ($workOrder) use ($rawMaterialOrder): void {
             $workOrder->production_availability = $rawMaterialOrder->reservation_state ? WorkOrderProductionAvailability::from($rawMaterialOrder->reservation_state->value) : null;
 
             $workOrder->save();

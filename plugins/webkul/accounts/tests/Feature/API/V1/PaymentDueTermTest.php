@@ -25,7 +25,7 @@ const PAYMENT_DUE_TERM_REQUIRED_FIELDS = [
     'nb_days',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -66,14 +66,14 @@ function paymentDueTermPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list payment due terms', function () {
+it('requires authentication to list payment due terms', function (): void {
     $paymentTerm = PaymentTerm::factory()->create();
 
     $this->getJson(paymentDueTermRoute('index', $paymentTerm))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a payment due term', function () {
+it('requires authentication to create a payment due term', function (): void {
     $paymentTerm = PaymentTerm::factory()->create();
 
     $this->postJson(paymentDueTermRoute('store', $paymentTerm), [])
@@ -82,7 +82,7 @@ it('requires authentication to create a payment due term', function () {
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing payment due terms without permission', function () {
+it('forbids listing payment due terms without permission', function (): void {
     actingAsPaymentDueTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -91,7 +91,7 @@ it('forbids listing payment due terms without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids creating a payment due term without permission', function () {
+it('forbids creating a payment due term without permission', function (): void {
     actingAsPaymentDueTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -100,7 +100,7 @@ it('forbids creating a payment due term without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a payment due term without permission', function () {
+it('forbids updating a payment due term without permission', function (): void {
     actingAsPaymentDueTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -110,7 +110,7 @@ it('forbids updating a payment due term without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a payment due term without permission', function () {
+it('forbids deleting a payment due term without permission', function (): void {
     actingAsPaymentDueTermApiUser();
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -122,7 +122,7 @@ it('forbids deleting a payment due term without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists payment due terms for authorized users', function () {
+it('lists payment due terms for authorized users', function (): void {
     actingAsPaymentDueTermApiUser(['view_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -133,7 +133,7 @@ it('lists payment due terms for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only lists due terms for the specified payment term', function () {
+it('only lists due terms for the specified payment term', function (): void {
     actingAsPaymentDueTermApiUser(['view_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -152,7 +152,7 @@ it('only lists due terms for the specified payment term', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a payment due term', function () {
+it('creates a payment due term', function (): void {
     actingAsPaymentDueTermApiUser(['update_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -172,7 +172,7 @@ it('creates a payment due term', function () {
     ]);
 });
 
-it('validates required fields when creating a payment due term', function (string $field) {
+it('validates required fields when creating a payment due term', function (string $field): void {
     actingAsPaymentDueTermApiUser(['update_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -184,7 +184,7 @@ it('validates required fields when creating a payment due term', function (strin
         ->assertJsonValidationErrors([$field]);
 })->with(PAYMENT_DUE_TERM_REQUIRED_FIELDS);
 
-it('returns 404 when creating a due term for a non-existent payment term', function () {
+it('returns 404 when creating a due term for a non-existent payment term', function (): void {
     actingAsPaymentDueTermApiUser(['update_account_payment::term']);
 
     $fakePaymentTerm = PaymentTerm::factory()->make(['id' => 999999]);
@@ -195,7 +195,7 @@ it('returns 404 when creating a due term for a non-existent payment term', funct
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a payment due term for authorized users', function () {
+it('shows a payment due term for authorized users', function (): void {
     actingAsPaymentDueTermApiUser(['view_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -207,7 +207,7 @@ it('shows a payment due term for authorized users', function () {
         ->assertJsonStructure(['data' => PAYMENT_DUE_TERM_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent payment due term', function () {
+it('returns 404 for a non-existent payment due term', function (): void {
     actingAsPaymentDueTermApiUser(['view_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -219,7 +219,7 @@ it('returns 404 for a non-existent payment due term', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a payment due term', function () {
+it('updates a payment due term', function (): void {
     actingAsPaymentDueTermApiUser(['update_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();
@@ -238,7 +238,7 @@ it('updates a payment due term', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a payment due term', function () {
+it('deletes a payment due term', function (): void {
     actingAsPaymentDueTermApiUser(['update_account_payment::term']);
 
     $paymentTerm = PaymentTerm::factory()->create();

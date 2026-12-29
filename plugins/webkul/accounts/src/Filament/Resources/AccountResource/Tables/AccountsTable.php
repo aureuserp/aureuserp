@@ -88,7 +88,7 @@ class AccountsTable
                             ->body(__('accounts::filament/resources/account.table.actions.edit.notification.body'))
                     ),
                 DeleteAction::make()
-                    ->action(function (Account $record, DeleteAction $action) {
+                    ->action(function (Account $record, DeleteAction $action): void {
                         if ($record->moveLines()->count() > 0) {
                             $action->failure();
 
@@ -115,7 +115,7 @@ class AccountsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records, DeleteBulkAction $action) {
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
                             $hasMoveLines = $records->contains(function ($record) {
                                 return $record->moveLines()->exists();
                             });

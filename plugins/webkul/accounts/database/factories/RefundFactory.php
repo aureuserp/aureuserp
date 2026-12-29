@@ -16,9 +16,9 @@ class RefundFactory extends MoveFactory
      */
     public function configure(): static
     {
-        return $this->afterMaking(function (Move $move) {
+        return $this->afterMaking(function (Move $move): void {
             //
-        })->afterCreating(function (Move $move) {
+        })->afterCreating(function (Move $move): void {
             //
         })->refund();
     }

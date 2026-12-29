@@ -16,7 +16,7 @@ const PURCHASE_AGREEMENT_LINE_JSON_STRUCTURE = [
     'price_unit',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -59,14 +59,14 @@ function createAgreementWithLines(int $lineCount = 2): Requisition
     return $agreement->refresh();
 }
 
-it('requires authentication to list purchase agreement lines', function () {
+it('requires authentication to list purchase agreement lines', function (): void {
     $agreement = createAgreementWithLines();
 
     $this->getJson(purchaseAgreementLineRoute('index', $agreement->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing purchase agreement lines without permission', function () {
+it('forbids listing purchase agreement lines without permission', function (): void {
     actingAsPurchaseAgreementLineApiUser();
 
     $agreement = createAgreementWithLines();
@@ -75,7 +75,7 @@ it('forbids listing purchase agreement lines without permission', function () {
         ->assertForbidden();
 });
 
-it('lists purchase agreement lines for authorized users', function () {
+it('lists purchase agreement lines for authorized users', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(2);
@@ -86,7 +86,7 @@ it('lists purchase agreement lines for authorized users', function () {
         ->assertJsonStructure(['data' => ['*' => PURCHASE_AGREEMENT_LINE_JSON_STRUCTURE]]);
 });
 
-it('shows a purchase agreement line for authorized users', function () {
+it('shows a purchase agreement line for authorized users', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(1);
@@ -99,14 +99,14 @@ it('shows a purchase agreement line for authorized users', function () {
         ->assertJsonStructure(['data' => PURCHASE_AGREEMENT_LINE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent purchase agreement when listing lines', function () {
+it('returns 404 for a non-existent purchase agreement when listing lines', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $this->getJson(purchaseAgreementLineRoute('index', 999999))
         ->assertNotFound();
 });
 
-it('returns 404 for a non-existent agreement line', function () {
+it('returns 404 for a non-existent agreement line', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(1);
@@ -115,7 +115,7 @@ it('returns 404 for a non-existent agreement line', function () {
         ->assertNotFound();
 });
 
-it('filters purchase agreement lines by product id', function () {
+it('filters purchase agreement lines by product id', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(2);
@@ -130,7 +130,7 @@ it('filters purchase agreement lines by product id', function () {
     expect($productIds)->toBe([$matchingLine->product_id]);
 });
 
-it('sorts purchase agreement lines by id descending', function () {
+it('sorts purchase agreement lines by id descending', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(2);
@@ -144,7 +144,7 @@ it('sorts purchase agreement lines by id descending', function () {
     expect($ids)->toBe($sortedIds);
 });
 
-it('includes related product for purchase agreement lines', function () {
+it('includes related product for purchase agreement lines', function (): void {
     actingAsPurchaseAgreementLineApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = createAgreementWithLines(1);

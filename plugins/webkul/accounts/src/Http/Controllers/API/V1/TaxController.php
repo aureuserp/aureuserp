@@ -177,7 +177,7 @@ class TaxController extends Controller
         $refundRepartitionLines = $data['refund_repartition_lines'] ?? [];
         unset($data['invoice_repartition_lines'], $data['refund_repartition_lines']);
 
-        DB::transaction(function () use ($tax, $data, $invoiceRepartitionLines, $refundRepartitionLines, $hasInvoiceLines, $hasRefundLines) {
+        DB::transaction(function () use ($tax, $data, $invoiceRepartitionLines, $refundRepartitionLines, $hasInvoiceLines, $hasRefundLines): void {
             $tax->update($data);
 
             if ($hasInvoiceLines) {

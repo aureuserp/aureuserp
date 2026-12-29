@@ -48,7 +48,7 @@ class TestBootstrapHelper
 
         $table = static::$pluginTables[$pluginName] ?? null;
 
-        static::onCommittedConnection(function () use ($pluginName, $table) {
+        static::onCommittedConnection(function () use ($pluginName, $table): void {
             $isInstalled = $table
                 ? Schema::hasTable($table)
                 : DB::table('plugins')->where('name', $pluginName)->where('is_installed', true)->exists();

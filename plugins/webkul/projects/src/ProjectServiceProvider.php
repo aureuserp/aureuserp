@@ -41,13 +41,13 @@ class ProjectServiceProvider extends PackageServiceProvider
             ])
             ->runsSettings()
             ->hasSeeder('Webkul\\Project\\Database\Seeders\\DatabaseSeeder')
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Project::class, Task::class]);
                 });
             })

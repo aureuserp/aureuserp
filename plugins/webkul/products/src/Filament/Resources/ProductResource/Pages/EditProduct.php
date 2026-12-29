@@ -75,7 +75,7 @@ class EditProduct extends EditRecord
 
                     $pdf->setPaper($paperSize, 'portrait');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'Product-'.$record->name.'.pdf');
                 }),

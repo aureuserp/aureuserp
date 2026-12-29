@@ -22,7 +22,7 @@ class ViewCurrency extends ViewRecord
         return [
             EditAction::make(),
             DeleteAction::make()
-                ->action(function (Currency $record, DeleteAction $action) {
+                ->action(function (Currency $record, DeleteAction $action): void {
                     try {
                         $record->delete();
 

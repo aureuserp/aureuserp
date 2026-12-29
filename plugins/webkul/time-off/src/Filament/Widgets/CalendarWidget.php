@@ -141,7 +141,7 @@ class CalendarWidget extends FullCalendarWidget
                 ->label(__('time-off::filament/widgets/calendar-widget.modal-actions.edit.title'))
                 ->icon('heroicon-o-pencil-square')
                 ->color('warning')
-                ->action(function (array $data, $record, EditAction $action) {
+                ->action(function (array $data, $record, EditAction $action): void {
                     try {
                         $employee = Auth::user()?->employee;
 
@@ -183,7 +183,7 @@ class CalendarWidget extends FullCalendarWidget
                     }
                 })
                 ->mountUsing(
-                    function (Schema $schema, array $arguments, $livewire) {
+                    function (Schema $schema, array $arguments, $livewire): void {
                         $leave = $livewire->record;
 
                         $schema->fill([
@@ -229,7 +229,7 @@ class CalendarWidget extends FullCalendarWidget
                 ->label(__('time-off::filament/widgets/calendar-widget.header-actions.create.title'))
                 ->modalDescription(__('time-off::filament/widgets/calendar-widget.header-actions.create.description'))
                 ->color('success')
-                ->action(function (array $data, CreateAction $action) {
+                ->action(function (array $data, CreateAction $action): void {
                     try {
                         $employee = Auth::user()?->employee;
 
@@ -363,7 +363,7 @@ class CalendarWidget extends FullCalendarWidget
             ->where('user_id', $user->id)
             ->orWhere('employee_id', $user?->employee?->id)
             ->where('request_date_from', '>=', $fetchInfo['start'])
-            ->where(function ($query) use ($fetchInfo) {
+            ->where(function ($query) use ($fetchInfo): void {
                 $query->where('request_date_to', '<=', $fetchInfo['end'])
                     ->orWhereNull('request_date_to');
             })

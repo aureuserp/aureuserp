@@ -23,7 +23,7 @@ class EditCategory extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make()
-                ->action(function (DeleteAction $action, Category $record) {
+                ->action(function (DeleteAction $action, Category $record): void {
                     try {
                         $record->delete();
 

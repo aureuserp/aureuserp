@@ -142,7 +142,7 @@ class TaxPartition extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($taxPartition) {
+        static::creating(function ($taxPartition): void {
             $taxPartition->creator_id ??= Auth::id();
         });
     }

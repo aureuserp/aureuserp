@@ -29,7 +29,7 @@ class CompanyScope implements Scope
 
         $table = $model->getTable();
 
-        $builder->where(function (Builder $query) use ($ids, $table) {
+        $builder->where(function (Builder $query) use ($ids, $table): void {
             $query->whereIn($table.'.company_id', $ids)
                 ->orWhereNull($table.'.company_id');
         });

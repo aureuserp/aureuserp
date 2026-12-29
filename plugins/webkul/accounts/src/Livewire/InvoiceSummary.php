@@ -74,7 +74,7 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
             ->record($this->record)
             ->authorize('update')
             ->requiresConfirmation()
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 abort_unless(in_array($arguments['lineId'], array_column($this->record->getReconcilablePayments()['lines'], 'id')), 404);
 
                 $lines = MoveLine::where('id', $arguments['lineId'])->get();
@@ -96,7 +96,7 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
             ->record($this->record)
             ->authorize('update')
             ->requiresConfirmation()
-            ->action(function (array $arguments, Action $action) {
+            ->action(function (array $arguments, Action $action): void {
                 abort_unless(in_array($arguments['partial_id'], array_column($this->record->getReconciledPayments()['lines'], 'partial_id')), 404);
 
                 $partialReconcile = PartialReconcile::find($arguments['partial_id']);

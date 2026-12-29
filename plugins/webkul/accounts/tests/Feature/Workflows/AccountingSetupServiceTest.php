@@ -17,7 +17,7 @@ use Webkul\Support\Models\Company;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 });
 
@@ -154,7 +154,7 @@ function setupWarningsFor(TestHandler $handler, Company $company): array
     ));
 }
 
-it('reports no usable template and provisions nothing when the template company resolves to the target itself', function () {
+it('reports no usable template and provisions nothing when the template company resolves to the target itself', function (): void {
     $target = Company::factory()->create();
 
     pointGlobalDefaultCompanyAt($target);
@@ -167,7 +167,7 @@ it('reports no usable template and provisions nothing when the template company 
         ->and(companyJournalCount($target))->toBe(0);
 });
 
-it('reports why the setup was skipped instead of failing silently', function () {
+it('reports why the setup was skipped instead of failing silently', function (): void {
     $handler = captureSetupLogRecords();
 
     $target = Company::factory()->create();
@@ -179,7 +179,7 @@ it('reports why the setup was skipped instead of failing silently', function () 
     expect(setupWarningsFor($handler, $target))->not->toBeEmpty();
 });
 
-it('completes the setup from a template that has sale and purchase journals and every required setting', function () {
+it('completes the setup from a template that has sale and purchase journals and every required setting', function (): void {
     $source = templateWithAccounting();
 
     $target = Company::factory()->create();
@@ -203,7 +203,7 @@ it('completes the setup from a template that has sale and purchase journals and 
         ->and((int) DB::table('accounts_taxes')->where('id', $saleTaxId)->value('company_id'))->toBe($target->id);
 });
 
-it('copies the payment method lines of the template journals onto the new company journals', function () {
+it('copies the payment method lines of the template journals onto the new company journals', function (): void {
     $source = templateWithAccounting();
 
     $bank = Journal::factory()->bank()->company($source['template'])->create(['default_account_id' => $source['account']->id]);
@@ -230,7 +230,7 @@ it('copies the payment method lines of the template journals onto the new compan
         ->and($lines->every(fn ($line) => DB::table('accounts_account_companies')->where('account_id', $line->payment_account_id)->where('company_id', $target->id)->exists()))->toBeTrue();
 });
 
-it('copies tax distribution lines and group tax children onto the new company records', function () {
+it('copies tax distribution lines and group tax children onto the new company records', function (): void {
     $source = templateWithAccounting();
 
     $target = Company::factory()->create();
@@ -265,7 +265,7 @@ it('copies tax distribution lines and group tax children onto the new company re
         ->and($childIds)->toBe(collect([$saleTaxId, $purchaseTaxId])->sort()->values()->all());
 });
 
-it('copies settings the template inherits from the shared defaults and points them at the new company records', function () {
+it('copies settings the template inherits from the shared defaults and points them at the new company records', function (): void {
     $source = templateWithAccounting();
 
     DB::table('settings')
@@ -291,7 +291,7 @@ it('copies settings the template inherits from the shared defaults and points th
         ->and(DB::table('accounts_account_companies')->where('account_id', $accountId)->where('company_id', $target->id)->exists())->toBeTrue();
 });
 
-it('rolls back and reports an incomplete setup when the template has no sale or purchase journal', function () {
+it('rolls back and reports an incomplete setup when the template has no sale or purchase journal', function (): void {
     $handler = captureSetupLogRecords();
 
     templateWithAccounting(withSaleAndPurchaseJournals: false);
@@ -312,7 +312,7 @@ it('rolls back and reports an incomplete setup when the template has no sale or 
         ->and(end($warnings)['context']['missing'])->toContain('journal.'.JournalType::SALE->value, 'journal.'.JournalType::PURCHASE->value);
 });
 
-it('rolls back and reports an incomplete setup when the template lacks a required default setting', function () {
+it('rolls back and reports an incomplete setup when the template lacks a required default setting', function (): void {
     templateWithAccounting(settingOverrides: ['accounts_accounts.income_account_id' => null]);
 
     $target = Company::factory()->create();
@@ -325,7 +325,7 @@ it('rolls back and reports an incomplete setup when the template lacks a require
         ->and(companyAccountingSettingCount($target))->toBe(0);
 });
 
-it('rolls back and reports an incomplete setup when a template setting points at an account the template does not own', function () {
+it('rolls back and reports an incomplete setup when a template setting points at an account the template does not own', function (): void {
     $handler = captureSetupLogRecords();
 
     $foreignAccount = accountOwnedBy(Company::factory()->create());
@@ -344,7 +344,7 @@ it('rolls back and reports an incomplete setup when a template setting points at
         ->and(end($warnings)['context']['missing'])->toContain('accounts_accounts.income_account_id');
 });
 
-it('reports an already set up company without copying anything again', function () {
+it('reports an already set up company without copying anything again', function (): void {
     templateWithAccounting();
 
     $target = Company::factory()->create();
@@ -360,7 +360,7 @@ it('reports an already set up company without copying anything again', function 
         ->and(companyAccountingSettingCount($target))->toBe(0);
 });
 
-it('reports the company as already set up when the setup runs a second time', function () {
+it('reports the company as already set up when the setup runs a second time', function (): void {
     templateWithAccounting();
 
     $target = Company::factory()->create();
@@ -378,7 +378,7 @@ it('reports the company as already set up when the setup runs a second time', fu
         ->and(companyAccountingSettingCount($target))->toBe($settingCount);
 });
 
-it('rolls back every copied record and rethrows when a copy step fails', function () {
+it('rolls back every copied record and rethrows when a copy step fails', function (): void {
     templateWithAccounting();
 
     $target = Company::factory()->create();

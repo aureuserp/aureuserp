@@ -404,7 +404,7 @@ class InventoryHelper
 
     public static function nameLines(Move $move, array $names): void
     {
-        $move->refresh()->lines->values()->each(function (MoveLine $line, int $index) use ($names) {
+        $move->refresh()->lines->values()->each(function (MoveLine $line, int $index) use ($names): void {
             if (! array_key_exists($index, $names)) {
                 return;
             }

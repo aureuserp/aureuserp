@@ -41,7 +41,7 @@ class TimesheetForm
                     ->searchable()
                     ->preload()
                     ->live()
-                    ->afterStateUpdated(function (Set $set) {
+                    ->afterStateUpdated(function (Set $set): void {
                         $set('task_id', null);
                     }),
                 Select::make('task_id')

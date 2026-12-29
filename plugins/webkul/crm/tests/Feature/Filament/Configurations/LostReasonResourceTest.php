@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('shows only active lost reasons on the active tab', function () {
+it('shows only active lost reasons on the active tab', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $active = LostReason::factory()->create(['name' => 'Too expensive (test)']);
@@ -21,7 +21,7 @@ it('shows only active lost reasons on the active tab', function () {
         ->assertCanNotSeeTableRecords([$archived]);
 });
 
-it('shows only archived lost reasons on the archived tab', function () {
+it('shows only archived lost reasons on the archived tab', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $active = LostReason::factory()->create(['name' => 'Too expensive (test)']);
@@ -33,7 +33,7 @@ it('shows only archived lost reasons on the archived tab', function () {
         ->assertCanNotSeeTableRecords([$active]);
 });
 
-it('counts active and archived lost reasons in the tab badges', function () {
+it('counts active and archived lost reasons in the tab badges', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     LostReason::factory()->archived()->create();
@@ -45,7 +45,7 @@ it('counts active and archived lost reasons in the tab badges', function () {
         ->and((int) $tabs['archived']->getBadge())->toBeGreaterThanOrEqual(1);
 });
 
-it('creates a lost reason', function () {
+it('creates a lost reason', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lost::reason']);
 
     Livewire::test(ManageLostReasons::class)
@@ -59,7 +59,7 @@ it('creates a lost reason', function () {
         ->and($lostReason->trashed())->toBeFalse();
 });
 
-it('requires a name to create a lost reason', function () {
+it('requires a name to create a lost reason', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     Livewire::test(ManageLostReasons::class)
@@ -67,7 +67,7 @@ it('requires a name to create a lost reason', function () {
         ->assertHasActionErrors(['name' => 'required']);
 });
 
-it('edits an active lost reason', function () {
+it('edits an active lost reason', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $lostReason = LostReason::factory()->create(['name' => 'No budget (test)']);
@@ -79,7 +79,7 @@ it('edits an active lost reason', function () {
     expect($lostReason->refresh()->name)->toBe('No budget this year (test)');
 });
 
-it('soft-deletes a lost reason with the core delete action', function () {
+it('soft-deletes a lost reason with the core delete action', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $lostReason = LostReason::factory()->create();
@@ -93,7 +93,7 @@ it('soft-deletes a lost reason with the core delete action', function () {
         ->and($lostReason->trashed())->toBeTrue();
 });
 
-it('hides edit and delete and shows restore on a deleted lost reason', function () {
+it('hides edit and delete and shows restore on a deleted lost reason', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $archived = LostReason::factory()->archived()->create();
@@ -106,7 +106,7 @@ it('hides edit and delete and shows restore on a deleted lost reason', function 
         ->assertActionVisible(TestAction::make('forceDelete')->table($archived));
 });
 
-it('restores an archived lost reason', function () {
+it('restores an archived lost reason', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $archived = LostReason::factory()->archived()->create();
@@ -118,7 +118,7 @@ it('restores an archived lost reason', function () {
     expect(LostReason::query()->whereKey($archived->id)->exists())->toBeTrue();
 });
 
-it('force deletes an archived lost reason', function () {
+it('force deletes an archived lost reason', function (): void {
     CRMHelper::actingAsCRMUser(['lost::reason']);
 
     $archived = LostReason::factory()->archived()->create();
@@ -130,7 +130,7 @@ it('force deletes an archived lost reason', function () {
     expect(LostReason::withTrashed()->whereKey($archived->id)->exists())->toBeFalse();
 });
 
-it('hides restore and force delete without those permissions', function () {
+it('hides restore and force delete without those permissions', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['lost::reason'], ['view_any', 'view', 'create', 'update', 'delete']));
 
     $archived = LostReason::factory()->archived()->create();
@@ -141,7 +141,7 @@ it('hides restore and force delete without those permissions', function () {
         ->assertActionHidden(TestAction::make('forceDelete')->table($archived));
 });
 
-it('forbids the lost reasons page without crm lost reason permissions', function () {
+it('forbids the lost reasons page without crm lost reason permissions', function (): void {
     CRMHelper::actingAs(['view_any_crm_tag', 'view_any_crm_stage']);
 
     Livewire::test(ManageLostReasons::class)->assertForbidden();

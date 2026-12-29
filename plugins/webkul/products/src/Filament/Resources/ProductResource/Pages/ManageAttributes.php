@@ -64,7 +64,7 @@ class ManageAttributes extends ManageRelatedRecords
                     ->preload()
                     ->disabledOn('edit')
                     ->createOptionForm(fn (Schema $schema): Schema => AttributeResource::form($schema))
-                    ->afterStateUpdated(function ($state, Set $set) {
+                    ->afterStateUpdated(function ($state, Set $set): void {
                         $set('options', []);
                     }),
                 Select::make('options')
@@ -94,7 +94,7 @@ class ManageAttributes extends ManageRelatedRecords
 
                     return $data;
                 })
-                ->before(function (CreateAction $action) {
+                ->before(function (CreateAction $action): void {
                     $product = $this->getOwnerRecord();
 
                     if ($product->is_configurable || ! $product->isInUse()) {
@@ -105,7 +105,7 @@ class ManageAttributes extends ManageRelatedRecords
 
                     $action->cancel();
                 })
-                ->after(function (ProductAttribute $record) {
+                ->after(function (ProductAttribute $record): void {
                     $this->updateOrCreateVariants($record);
                 })
                 ->successNotification(
@@ -131,7 +131,7 @@ class ManageAttributes extends ManageRelatedRecords
             ])
             ->recordActions([
                 EditAction::make()
-                    ->before(function (EditAction $action, ProductAttribute $record) {
+                    ->before(function (EditAction $action, ProductAttribute $record): void {
                         $keptOptionIds = array_map('intval', $action->getRawData()['options'] ?? []);
 
                         $removedValueIds = $record->values()
@@ -143,7 +143,7 @@ class ManageAttributes extends ManageRelatedRecords
                             $this->refuse($action, 'values');
                         }
                     })
-                    ->after(function (ProductAttribute $record) {
+                    ->after(function (ProductAttribute $record): void {
                         $this->updateOrCreateVariants($record);
                     })
                     ->successNotification(
@@ -153,7 +153,7 @@ class ManageAttributes extends ManageRelatedRecords
                             ->body(__('products::filament/resources/product/pages/manage-attributes.table.actions.edit.notification.body')),
                     ),
                 DeleteAction::make()
-                    ->before(function (DeleteAction $action, ProductAttribute $record) {
+                    ->before(function (DeleteAction $action, ProductAttribute $record): void {
                         if (VariantUsage::productHasVariantsInUse($record->product_id)) {
                             $this->refuse($action, 'attribute');
                         }
@@ -177,7 +177,7 @@ class ManageAttributes extends ManageRelatedRecords
 
     protected function updateOrCreateVariants(ProductAttribute $record): void
     {
-        $record->values->each(function ($value) use ($record) {
+        $record->values->each(function ($value) use ($record): void {
             $value->update([
                 'extra_price'  => $value->attributeOption->extra_price,
                 'attribute_id' => $record->attribute_id,

@@ -75,26 +75,26 @@ class ManageQuantities extends ManageRelatedRecords
                 ->favorite()
                 ->setAsDefault()
                 ->icon('heroicon-s-building-office')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('location', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('location', function (Builder $query): void {
                         $query->where('type', LocationType::INTERNAL);
                     });
                 }),
             'transit_locations' => PresetView::make(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.tabs.transit-locations'))
                 ->favorite()
                 ->icon('heroicon-s-truck')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('location', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('location', function (Builder $query): void {
                         $query->where('type', LocationType::TRANSIT);
                     });
                 }),
             'on_hand' => PresetView::make(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.tabs.on-hand'))
                 ->favorite()
                 ->icon('heroicon-s-clipboard-document-list')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query
                         ->where('quantity', '>', 0)
-                        ->whereHas('location', function (Builder $query) {
+                        ->whereHas('location', function (Builder $query): void {
                             $query->where('is_scrap', false);
                         });
                 }),
@@ -124,7 +124,7 @@ class ManageQuantities extends ManageRelatedRecords
                     ->preload()
                     ->required()
                     ->live()
-                    ->afterStateUpdated(function (Set $set) {
+                    ->afterStateUpdated(function (Set $set): void {
                         $set('package_id', null);
                     })
                     ->visible((bool) $this->getOwnerRecord()->is_configurable),
@@ -142,7 +142,7 @@ class ManageQuantities extends ManageRelatedRecords
                     ->required()
                     ->default(fn (): ?int => $this->defaultStockLocationId())
                     ->live()
-                    ->afterStateUpdated(function (Set $set) {
+                    ->afterStateUpdated(function (Set $set): void {
                         $set('package_id', null);
                     })
                     ->visible(static::getWarehouseSettings()->enable_locations),
@@ -161,7 +161,7 @@ class ManageQuantities extends ManageRelatedRecords
                     ->searchable()
                     ->preload()
                     ->createOptionForm(fn (Schema $schema): Schema => LotResource::form($schema))
-                    ->createOptionAction(function (Action $action, Get $get) {
+                    ->createOptionAction(function (Action $action, Get $get): void {
                         $action
                             ->mutateDataUsing(function (array $data) use ($get) {
                                 $data['product_id'] = $get('product_id') ?? $this->getOwnerRecord()->id;
@@ -221,7 +221,7 @@ class ManageQuantities extends ManageRelatedRecords
 
                     return $data;
                 })
-                ->before(function (array $data) {
+                ->before(function (array $data): void {
                     $productId = $data['product_id'] ?? $this->getOwnerRecord()->id;
 
                     $existingQuantity = ProductQuantity::where('location_id', $data['location_id'] ?? $this->defaultStockLocationId())
@@ -301,7 +301,7 @@ class ManageQuantities extends ManageRelatedRecords
                         'min:1',
                         'max:'.($this->getOwnerRecord()->tracking == ProductTracking::SERIAL ? '1' : '999999999'),
                     ])
-                    ->beforeStateUpdated(function ($record, $state) {
+                    ->beforeStateUpdated(function ($record, $state): void {
                         $previousQuantity = $record->quantity;
 
                         if ($previousQuantity == $state) {
@@ -313,7 +313,7 @@ class ManageQuantities extends ManageRelatedRecords
                             'inventory_diff_quantity' => $state - $previousQuantity,
                         ]);
                     })
-                    ->afterStateUpdated(function ($record, $state) {
+                    ->afterStateUpdated(function ($record, $state): void {
                         Notification::make()
                             ->success()
                             ->title(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.table.columns.on-hand-before-state-updated.notification.title'))

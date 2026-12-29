@@ -19,7 +19,7 @@ const INVENTORY_LOCATION_REQUIRED_FIELDS = [
     'type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -54,38 +54,38 @@ function inventoryLocationPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list locations', function () {
+it('requires authentication to list locations', function (): void {
     $this->getJson(inventoryLocationRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a location', function () {
+it('requires authentication to create a location', function (): void {
     $this->postJson(inventoryLocationRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a location', function () {
+it('requires authentication to show a location', function (): void {
     $location = Location::factory()->create();
 
     $this->getJson(inventoryLocationRoute('show', $location))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a location', function () {
+it('requires authentication to update a location', function (): void {
     $location = Location::factory()->create();
 
     $this->patchJson(inventoryLocationRoute('update', $location), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a location', function () {
+it('requires authentication to delete a location', function (): void {
     $location = Location::factory()->create();
 
     $this->deleteJson(inventoryLocationRoute('destroy', $location))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a location', function () {
+it('requires authentication to restore a location', function (): void {
     $location = Location::factory()->create();
     $location->delete();
 
@@ -93,7 +93,7 @@ it('requires authentication to restore a location', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a location', function () {
+it('requires authentication to force-delete a location', function (): void {
     $location = Location::factory()->create();
     $location->delete();
 
@@ -103,21 +103,21 @@ it('requires authentication to force-delete a location', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing locations without permission', function () {
+it('forbids listing locations without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $this->getJson(inventoryLocationRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a location without permission', function () {
+it('forbids creating a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $this->postJson(inventoryLocationRoute('store'), inventoryLocationPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a location without permission', function () {
+it('forbids showing a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $location = Location::factory()->create();
@@ -126,7 +126,7 @@ it('forbids showing a location without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a location without permission', function () {
+it('forbids updating a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $location = Location::factory()->create();
@@ -135,7 +135,7 @@ it('forbids updating a location without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a location without permission', function () {
+it('forbids deleting a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $location = Location::factory()->create();
@@ -144,7 +144,7 @@ it('forbids deleting a location without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a location without permission', function () {
+it('forbids restoring a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $location = Location::factory()->create();
@@ -154,7 +154,7 @@ it('forbids restoring a location without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a location without permission', function () {
+it('forbids force-deleting a location without permission', function (): void {
     actingAsInventoryLocationApiUser();
 
     $location = Location::factory()->create();
@@ -166,7 +166,7 @@ it('forbids force-deleting a location without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists locations for authorized users', function () {
+it('lists locations for authorized users', function (): void {
     actingAsInventoryLocationApiUser(['view_any_inventory_location']);
 
     Location::factory()->count(3)->create();
@@ -176,7 +176,7 @@ it('lists locations for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters locations by name', function () {
+it('filters locations by name', function (): void {
     actingAsInventoryLocationApiUser(['view_any_inventory_location']);
 
     $location = Location::factory()->create(['name' => 'UniqueLocationXYZ']);
@@ -190,7 +190,7 @@ it('filters locations by name', function () {
     expect($ids)->toContain($location->id);
 });
 
-it('filters locations by type', function () {
+it('filters locations by type', function (): void {
     actingAsInventoryLocationApiUser(['view_any_inventory_location']);
 
     $internal = Location::factory()->create(['type' => LocationType::INTERNAL]);
@@ -204,7 +204,7 @@ it('filters locations by type', function () {
     expect($ids)->toContain($internal->id);
 });
 
-it('excludes soft-deleted locations from default listing', function () {
+it('excludes soft-deleted locations from default listing', function (): void {
     actingAsInventoryLocationApiUser(['view_any_inventory_location']);
 
     $active = Location::factory()->create();
@@ -222,7 +222,7 @@ it('excludes soft-deleted locations from default listing', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a location', function () {
+it('creates a location', function (): void {
     actingAsInventoryLocationApiUser(['create_inventory_location']);
 
     $payload = inventoryLocationPayload();
@@ -238,7 +238,7 @@ it('creates a location', function () {
     ]);
 });
 
-it('validates required fields when creating a location', function (string $field) {
+it('validates required fields when creating a location', function (string $field): void {
     actingAsInventoryLocationApiUser(['create_inventory_location']);
 
     $payload = inventoryLocationPayload();
@@ -249,7 +249,7 @@ it('validates required fields when creating a location', function (string $field
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_LOCATION_REQUIRED_FIELDS);
 
-it('rejects an invalid location type', function () {
+it('rejects an invalid location type', function (): void {
     actingAsInventoryLocationApiUser(['create_inventory_location']);
 
     $this->postJson(inventoryLocationRoute('store'), inventoryLocationPayload(['type' => 'invalid_type']))
@@ -257,7 +257,7 @@ it('rejects an invalid location type', function () {
         ->assertJsonValidationErrors(['type']);
 });
 
-it('creates a location with a parent', function () {
+it('creates a location with a parent', function (): void {
     actingAsInventoryLocationApiUser(['create_inventory_location']);
 
     $parent = Location::factory()->create();
@@ -274,7 +274,7 @@ it('creates a location with a parent', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a location for authorized users', function () {
+it('shows a location for authorized users', function (): void {
     actingAsInventoryLocationApiUser(['view_inventory_location']);
 
     $location = Location::factory()->create();
@@ -286,7 +286,7 @@ it('shows a location for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_LOCATION_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent location', function () {
+it('returns 404 for a non-existent location', function (): void {
     actingAsInventoryLocationApiUser(['view_inventory_location']);
 
     $this->getJson(inventoryLocationRoute('show', 999999))
@@ -295,7 +295,7 @@ it('returns 404 for a non-existent location', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a location', function () {
+it('updates a location', function (): void {
     actingAsInventoryLocationApiUser(['update_inventory_location']);
 
     $location = Location::factory()->create();
@@ -311,7 +311,7 @@ it('updates a location', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent location', function () {
+it('returns 404 when updating a non-existent location', function (): void {
     actingAsInventoryLocationApiUser(['update_inventory_location']);
 
     $this->patchJson(inventoryLocationRoute('update', 999999), ['name' => 'X'])
@@ -320,7 +320,7 @@ it('returns 404 when updating a non-existent location', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft deletes a location', function () {
+it('soft deletes a location', function (): void {
     actingAsInventoryLocationApiUser(['delete_inventory_location']);
 
     $location = Location::factory()->create();
@@ -332,7 +332,7 @@ it('soft deletes a location', function () {
     $this->assertSoftDeleted('inventories_locations', ['id' => $location->id]);
 });
 
-it('returns 404 when deleting a non-existent location', function () {
+it('returns 404 when deleting a non-existent location', function (): void {
     actingAsInventoryLocationApiUser(['delete_inventory_location']);
 
     $this->deleteJson(inventoryLocationRoute('destroy', 999999))
@@ -341,7 +341,7 @@ it('returns 404 when deleting a non-existent location', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted location', function () {
+it('restores a soft-deleted location', function (): void {
     actingAsInventoryLocationApiUser(['restore_inventory_location']);
 
     $location = Location::factory()->create();
@@ -357,7 +357,7 @@ it('restores a soft-deleted location', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent location', function () {
+it('returns 404 when restoring a non-existent location', function (): void {
     actingAsInventoryLocationApiUser(['restore_inventory_location']);
 
     $this->postJson(inventoryLocationRoute('restore', 999999))
@@ -366,7 +366,7 @@ it('returns 404 when restoring a non-existent location', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a location', function () {
+it('permanently deletes a location', function (): void {
     actingAsInventoryLocationApiUser(['force_delete_inventory_location']);
 
     $location = Location::factory()->create();
@@ -379,7 +379,7 @@ it('permanently deletes a location', function () {
     $this->assertDatabaseMissing('inventories_locations', ['id' => $location->id]);
 });
 
-it('returns 404 when force-deleting a non-existent location', function () {
+it('returns 404 when force-deleting a non-existent location', function (): void {
     actingAsInventoryLocationApiUser(['force_delete_inventory_location']);
 
     $this->deleteJson(inventoryLocationRoute('force-destroy', 999999))

@@ -16,7 +16,7 @@ const PURCHASE_ORDER_LINE_JSON_STRUCTURE = [
     'price_unit',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -62,14 +62,14 @@ function createPurchaseOrderWithLines(int $lineCount = 2): Order
     return $order->refresh();
 }
 
-it('requires authentication to list purchase order lines', function () {
+it('requires authentication to list purchase order lines', function (): void {
     $order = createPurchaseOrderWithLines();
 
     $this->getJson(purchaseOrderLineRoute('index', $order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing purchase order lines without permission', function () {
+it('forbids listing purchase order lines without permission', function (): void {
     actingAsPurchaseOrderLineApiUser();
 
     $order = createPurchaseOrderWithLines();
@@ -78,7 +78,7 @@ it('forbids listing purchase order lines without permission', function () {
         ->assertForbidden();
 });
 
-it('lists purchase order lines for authorized users', function () {
+it('lists purchase order lines for authorized users', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(2);
@@ -89,7 +89,7 @@ it('lists purchase order lines for authorized users', function () {
         ->assertJsonStructure(['data' => ['*' => PURCHASE_ORDER_LINE_JSON_STRUCTURE]]);
 });
 
-it('shows a purchase order line for authorized users', function () {
+it('shows a purchase order line for authorized users', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(1);
@@ -102,14 +102,14 @@ it('shows a purchase order line for authorized users', function () {
         ->assertJsonStructure(['data' => PURCHASE_ORDER_LINE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent purchase order when listing lines', function () {
+it('returns 404 for a non-existent purchase order when listing lines', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $this->getJson(purchaseOrderLineRoute('index', 999999))
         ->assertNotFound();
 });
 
-it('returns 404 for a non-existent purchase order line', function () {
+it('returns 404 for a non-existent purchase order line', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(1);
@@ -118,7 +118,7 @@ it('returns 404 for a non-existent purchase order line', function () {
         ->assertNotFound();
 });
 
-it('filters purchase order lines by product id', function () {
+it('filters purchase order lines by product id', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(2);
@@ -133,7 +133,7 @@ it('filters purchase order lines by product id', function () {
     expect($productIds)->toBe([$matchingLine->product_id]);
 });
 
-it('sorts purchase order lines by id descending', function () {
+it('sorts purchase order lines by id descending', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(2);
@@ -147,7 +147,7 @@ it('sorts purchase order lines by id descending', function () {
     expect($ids)->toBe($sortedIds);
 });
 
-it('includes related product for purchase order lines', function () {
+it('includes related product for purchase order lines', function (): void {
     actingAsPurchaseOrderLineApiUser(['view_purchase_purchase::order']);
 
     $order = createPurchaseOrderWithLines(1);

@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -49,7 +49,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('cancels a draft order from the orders page', function () {
+it('cancels a draft order from the orders page', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $order = Order::create([
@@ -66,7 +66,7 @@ it('cancels a draft order from the orders page', function () {
     expect($order->refresh()->state)->toBe(OrderState::CANCELED);
 });
 
-it('leaves a paid order alone when cancel is triggered from the orders page', function () {
+it('leaves a paid order alone when cancel is triggered from the orders page', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -83,7 +83,7 @@ it('leaves a paid order alone when cancel is triggered from the orders page', fu
     expect($order->refresh()->state)->not->toBe(OrderState::CANCELED);
 });
 
-it('hands a refund to the till instead of saving a draft order', function () {
+it('hands a refund to the till instead of saving a draft order', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -110,7 +110,7 @@ it('hands a refund to the till instead of saving a draft order', function () {
         ->and($pending['lines'][0]['refunded_order_line_id'])->toBe($line->id);
 });
 
-it('shows the refund prompt while an order still has something to refund', function () {
+it('shows the refund prompt while an order still has something to refund', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -128,7 +128,7 @@ it('shows the refund prompt while an order still has something to refund', funct
         ->assertSeeHtml('refundOrder(payload())');
 });
 
-it('hides the refund prompt once every line is refunded', function () {
+it('hides the refund prompt once every line is refunded', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(

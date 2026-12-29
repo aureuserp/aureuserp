@@ -38,13 +38,13 @@ class ListInvoices extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('inalterable_hash')),
             'to_check' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.to-check'))
                 ->icon('heroicon-s-check-badge')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query->whereNot('state', MoveState::DRAFT)
                         ->where('checked', false);
                 }),
             'to_pay' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.to-pay'))
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query->where('state', MoveState::POSTED)
                         ->whereIn('payment_state', [
                             PaymentState::NOT_PAID,
@@ -53,7 +53,7 @@ class ListInvoices extends ListRecords
                 }),
             'unpaid' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.unpaid'))
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query->where('state', MoveState::POSTED)
                         ->where('amount_residual', '>', 0)
                         ->whereNotIn('payment_state', [
@@ -63,13 +63,13 @@ class ListInvoices extends ListRecords
                 }),
             'in_payment' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.in-payment'))
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query->where('state', MoveState::POSTED)
                         ->where('payment_state', PaymentState::IN_PAYMENT);
                 }),
             'overdue' => PresetView::make(__('accounts::filament/resources/invoice/pages/list-invoice.tabs.overdue'))
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
                     $query->where('state', MoveState::POSTED)
                         ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today());

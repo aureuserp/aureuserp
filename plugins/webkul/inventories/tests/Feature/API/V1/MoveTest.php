@@ -22,7 +22,7 @@ const MOVE_LINE_JSON_STRUCTURE = [
     'state',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -65,19 +65,19 @@ function createMoveLineRecord(array $moveOverrides = [], array $lineOverrides = 
     ], $lineOverrides));
 }
 
-it('requires authentication to list moves', function () {
+it('requires authentication to list moves', function (): void {
     $this->getJson(inventoryMoveRoute())
         ->assertUnauthorized();
 });
 
-it('forbids listing moves without permission', function () {
+it('forbids listing moves without permission', function (): void {
     actingAsInventoryMoveApiUser();
 
     $this->getJson(inventoryMoveRoute())
         ->assertForbidden();
 });
 
-it('lists move lines for authorized users', function () {
+it('lists move lines for authorized users', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     createMoveLineRecord();
@@ -89,7 +89,7 @@ it('lists move lines for authorized users', function () {
         ->assertJsonStructure(['data' => ['*' => MOVE_LINE_JSON_STRUCTURE]]);
 });
 
-it('filters move lines by product id', function () {
+it('filters move lines by product id', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     $matching = createMoveLineRecord();
@@ -107,7 +107,7 @@ it('filters move lines by product id', function () {
     expect($productIds)->toBe([$matching->product_id]);
 });
 
-it('filters move lines by location id across source and destination', function () {
+it('filters move lines by location id across source and destination', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     $matching = createMoveLineRecord();
@@ -121,7 +121,7 @@ it('filters move lines by location id across source and destination', function (
     expect($returnedIds)->toContain($matching->id);
 });
 
-it('filters move lines by scrap id through move relation', function () {
+it('filters move lines by scrap id through move relation', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     $scrap = Scrap::factory()->create();
@@ -136,7 +136,7 @@ it('filters move lines by scrap id through move relation', function () {
     expect($returnedIds)->toContain($matching->id);
 });
 
-it('filters move lines by warehouse id through move relation', function () {
+it('filters move lines by warehouse id through move relation', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     $warehouse = Warehouse::query()->first() ?? Warehouse::factory()->create();
@@ -151,7 +151,7 @@ it('filters move lines by warehouse id through move relation', function () {
     expect($returnedIds)->toContain($matching->id);
 });
 
-it('supports includes on move listing', function () {
+it('supports includes on move listing', function (): void {
     actingAsInventoryMoveApiUser(['view_any_inventory_move']);
 
     createMoveLineRecord();

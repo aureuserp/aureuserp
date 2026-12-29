@@ -8,13 +8,13 @@ use Webkul\Support\Services\CompanyContext;
 require_once __DIR__.'/../../Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides utm campaigns owned by another company', function () {
+it('hides utm campaigns owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -29,7 +29,7 @@ it('hides utm campaigns owned by another company', function () {
         ->not->toContain($otherCampaign->id);
 });
 
-it('never resolves a current company outside the allowed set', function () {
+it('never resolves a current company outside the allowed set', function (): void {
     $allowed = CompanyHelper::company();
     $forbidden = CompanyHelper::company();
 
@@ -46,7 +46,7 @@ it('never resolves a current company outside the allowed set', function () {
         ->and($context->activeIds())->not->toContain($forbidden->id);
 });
 
-it('shows records from every active company when several are switched on', function () {
+it('shows records from every active company when several are switched on', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
     $companyC = CompanyHelper::company();
@@ -64,7 +64,7 @@ it('shows records from every active company when several are switched on', funct
         ->not->toContain($inC->id);
 });
 
-it('narrows visibility when an active company is switched off', function () {
+it('narrows visibility when an active company is switched off', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -81,7 +81,7 @@ it('narrows visibility when an active company is switched off', function () {
         ->not->toContain($inB->id);
 });
 
-it('ignores an active company the user is not allowed to access', function () {
+it('ignores an active company the user is not allowed to access', function (): void {
     $allowed = CompanyHelper::company();
     $forbidden = CompanyHelper::company();
 
@@ -96,7 +96,7 @@ it('ignores an active company the user is not allowed to access', function () {
         ->not->toContain($hiddenCampaign->id);
 });
 
-it('shows records with no company to every active company', function () {
+it('shows records with no company to every active company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -116,7 +116,7 @@ it('shows records with no company to every active company', function () {
         ->not->toContain($owned->id);
 });
 
-it('leaves a new working calendar shared across companies', function () {
+it('leaves a new working calendar shared across companies', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -132,7 +132,7 @@ it('leaves a new working calendar shared across companies', function () {
     expect(Calendar::query()->pluck('id'))->toContain($calendar->id);
 });
 
-it('leaves a new activity plan shared across companies', function () {
+it('leaves a new activity plan shared across companies', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -148,7 +148,7 @@ it('leaves a new activity plan shared across companies', function () {
     expect(ActivityPlan::query()->pluck('id'))->toContain($plan->id);
 });
 
-it('leaves a new utm campaign shared across companies', function () {
+it('leaves a new utm campaign shared across companies', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -163,7 +163,7 @@ it('leaves a new utm campaign shared across companies', function () {
     expect(UtmCampaign::query()->pluck('id'))->toContain($campaign->id);
 });
 
-it('shows only the branch records and shared records when only the branch is active', function () {
+it('shows only the branch records and shared records when only the branch is active', function (): void {
     $parent = CompanyHelper::company();
     $branch = CompanyHelper::company();
     $branch->forceFill(['parent_id' => $parent->id])->saveQuietly();
@@ -183,7 +183,7 @@ it('shows only the branch records and shared records when only the branch is act
         ->not->toContain($inParent->id);
 });
 
-it('shows nesting from the inline start of the company switcher', function (string $locale, string $marker) {
+it('shows nesting from the inline start of the company switcher', function (string $locale, string $marker): void {
     app()->setLocale($locale);
 
     $parent = CompanyHelper::company(['name' => 'Acme Group']);

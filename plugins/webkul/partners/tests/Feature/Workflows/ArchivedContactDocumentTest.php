@@ -25,7 +25,7 @@ use Webkul\Support\Services\EmailService;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['accounts', 'sales', 'purchases', 'inventories', 'point-of-sale'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -33,7 +33,7 @@ beforeEach(function () {
     AccountHelper::actingAsAdmin();
 });
 
-it('keeps showing an archived contact on an existing document', function (string $document) {
+it('keeps showing an archived contact on an existing document', function (string $document): void {
     $partner = Partner::factory()->create();
 
     $record = (new $document)->forceFill(['partner_id' => $partner->id]);
@@ -53,7 +53,7 @@ it('keeps showing an archived contact on an existing document', function (string
     'point of sale payment'  => PointOfSalePayment::class,
 ]);
 
-it('does not offer an archived contact on a new document', function (string $page) {
+it('does not offer an archived contact on a new document', function (string $page): void {
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
 
     $active = Partner::factory()->create(['name' => 'Picker Active Contact']);
@@ -73,7 +73,7 @@ it('does not offer an archived contact on a new document', function (string $pag
     'receipt' => CreateReceipt::class,
 ]);
 
-it('emails an invoice to an archived customer', function () {
+it('emails an invoice to an archived customer', function (): void {
     Mail::fake();
 
     $partner = Partner::factory()->create(['email' => 'archived@example.com']);
@@ -87,7 +87,7 @@ it('emails an invoice to an archived customer', function () {
     Mail::assertSent(InvoiceEmail::class, fn ($mail) => $mail->hasTo('archived@example.com'));
 });
 
-it('warns instead of reporting success when no invoice email can be sent', function () {
+it('warns instead of reporting success when no invoice email can be sent', function (): void {
     Mail::fake();
 
     $partner = Partner::factory()->create(['email' => null]);
@@ -103,7 +103,7 @@ it('warns instead of reporting success when no invoice email can be sent', funct
     Notification::assertNotified('Invoice Not Sent');
 });
 
-it('shows an error instead of crashing when the invoice email fails', function () {
+it('shows an error instead of crashing when the invoice email fails', function (): void {
     $this->mock(EmailService::class, fn ($mock) => $mock->shouldReceive('send')->andThrow(new Exception('Connection refused')));
 
     $partner = Partner::factory()->create(['email' => 'archived@example.com']);
@@ -117,7 +117,7 @@ it('shows an error instead of crashing when the invoice email fails', function (
     Notification::assertNotified('Unable to Send Invoice');
 });
 
-it('emails a sales order cancellation to an archived customer', function () {
+it('emails a sales order cancellation to an archived customer', function (): void {
     Mail::fake();
 
     $partner = Partner::factory()->create(['email' => 'archived@example.com']);
@@ -131,7 +131,7 @@ it('emails a sales order cancellation to an archived customer', function () {
     Mail::assertSent(SaleOrderCancelQuotation::class, fn ($mail) => $mail->hasTo('archived@example.com'));
 });
 
-it('emails a purchase order to an archived vendor', function () {
+it('emails a purchase order to an archived vendor', function (): void {
     Mail::fake();
 
     $partner = Partner::factory()->create(['email' => 'archived@example.com']);

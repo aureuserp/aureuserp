@@ -11,7 +11,7 @@ use Webkul\Sale\Models\Team;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     app()->setLocale('en');
@@ -47,7 +47,7 @@ function latestCRMComment(Lead $lead): ?Message
         ->first();
 }
 
-it('only includes activity messages scheduled on leads', function () {
+it('only includes activity messages scheduled on leads', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -62,7 +62,7 @@ it('only includes activity messages scheduled on leads', function () {
     expect($ids)->toBe([$activity->id]);
 });
 
-it('loads the lead an activity belongs to', function () {
+it('loads the lead an activity belongs to', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -70,7 +70,7 @@ it('loads the lead an activity belongs to', function () {
     expect(scheduleCRMActivity($opportunity)->lead->id)->toBe($opportunity->id);
 });
 
-it('filters activities by due status', function () {
+it('filters activities by due status', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -99,13 +99,13 @@ it('filters activities by due status', function () {
         ->and($scoped('dueStatus', 'planned'))->toBe(collect([$upcoming->id, $undated->id])->sort()->values()->all());
 });
 
-it('rejects an unknown due status', function () {
+it('rejects an unknown due status', function (): void {
     CRMHelper::actingAs();
 
     Activity::query()->dueStatus('someday')->get();
 })->throws(ValueError::class);
 
-it('returns the due status of an activity', function (int $daysFromToday, ActivityDueStatus $expected) {
+it('returns the due status of an activity', function (int $daysFromToday, ActivityDueStatus $expected): void {
     CRMHelper::actingAs();
 
     $activity = scheduleCRMActivity(CRMHelper::opportunity(), [
@@ -119,14 +119,14 @@ it('returns the due status of an activity', function (int $daysFromToday, Activi
     'upcoming' => [5, ActivityDueStatus::PLANNED],
 ]);
 
-it('treats an activity without a deadline as planned', function () {
+it('treats an activity without a deadline as planned', function (): void {
     expect(ActivityDueStatus::fromDate(null))->toBe(ActivityDueStatus::PLANNED)
         ->and(ActivityDueStatus::fromDate(Carbon::yesterday()))->toBe(ActivityDueStatus::OVERDUE)
         ->and(ActivityDueStatus::fromDate(Carbon::today()))->toBe(ActivityDueStatus::TODAY)
         ->and(ActivityDueStatus::fromDate(Carbon::tomorrow()))->toBe(ActivityDueStatus::PLANNED);
 });
 
-it('posts a done note on the lead and removes the activity when marked as done', function () {
+it('posts a done note on the lead and removes the activity when marked as done', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -150,7 +150,7 @@ it('posts a done note on the lead and removes the activity when marked as done',
         ->and(Message::query()->find($activity->id))->toBeNull();
 });
 
-it('does not echo an empty body as the original note', function (string $emptyBody) {
+it('does not echo an empty body as the original note', function (string $emptyBody): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -169,7 +169,7 @@ it('does not echo an empty body as the original note', function (string $emptyBo
     'empty string'       => '',
 ]);
 
-it('names the done note after the activity type only when there is no summary or feedback', function () {
+it('names the done note after the activity type only when there is no summary or feedback', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -184,7 +184,7 @@ it('names the done note after the activity type only when there is no summary or
     expect(latestCRMComment($opportunity)->body)->toBe('Meeting done');
 });
 
-it('labels and colours every due status', function (ActivityDueStatus $status, string $label, string $color) {
+it('labels and colours every due status', function (ActivityDueStatus $status, string $label, string $color): void {
     app()->setLocale('en');
 
     expect($status->getLabel())->toBe($label)
@@ -196,7 +196,7 @@ it('labels and colours every due status', function (ActivityDueStatus $status, s
     'planned' => [ActivityDueStatus::PLANNED, 'Planned', 'success'],
 ]);
 
-it('labels and colours every opportunity priority', function (OpportunityPriority $priority, string $label, string $color) {
+it('labels and colours every opportunity priority', function (OpportunityPriority $priority, string $label, string $color): void {
     app()->setLocale('en');
 
     expect($priority->getLabel())->toBe($label)
@@ -208,7 +208,7 @@ it('labels and colours every opportunity priority', function (OpportunityPriorit
     'very high' => [OpportunityPriority::VERY_HIGH, 'Very High', 'danger'],
 ]);
 
-it('translates every enum label in every supported language', function (string $locale) {
+it('translates every enum label in every supported language', function (string $locale): void {
     app()->setLocale($locale);
 
     foreach ([...ActivityDueStatus::cases(), ...OpportunityPriority::cases()] as $case) {

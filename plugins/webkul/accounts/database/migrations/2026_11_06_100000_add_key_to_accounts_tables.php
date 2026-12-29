@@ -74,14 +74,14 @@ return new class extends Migration
     public function up(): void
     {
         foreach (['accounts_journals', 'accounts_tax_groups'] as $tableName) {
-            Schema::table($tableName, function (Blueprint $table) {
+            Schema::table($tableName, function (Blueprint $table): void {
                 $table->string('key')->nullable()->index();
 
                 $table->unique(['key', 'company_id']);
             });
         }
 
-        Schema::table('accounts_accounts', function (Blueprint $table) {
+        Schema::table('accounts_accounts', function (Blueprint $table): void {
             $table->string('key')->nullable()->index();
         });
 
@@ -101,7 +101,7 @@ return new class extends Migration
     {
         foreach (['accounts_journals', 'accounts_tax_groups'] as $tableName) {
             if (Schema::hasColumn($tableName, 'key')) {
-                Schema::table($tableName, function (Blueprint $table) {
+                Schema::table($tableName, function (Blueprint $table): void {
                     $table->dropUnique(['key', 'company_id']);
 
                     $table->dropIndex(['key']);
@@ -112,7 +112,7 @@ return new class extends Migration
         }
 
         if (Schema::hasColumn('accounts_accounts', 'key')) {
-            Schema::table('accounts_accounts', function (Blueprint $table) {
+            Schema::table('accounts_accounts', function (Blueprint $table): void {
                 $table->dropIndex(['key']);
 
                 $table->dropColumn('key');

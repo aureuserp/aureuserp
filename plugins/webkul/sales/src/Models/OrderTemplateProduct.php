@@ -56,7 +56,7 @@ class OrderTemplateProduct extends Model
     {
         parent::boot();
 
-        static::creating(function ($orderTemplateProduct) {
+        static::creating(function ($orderTemplateProduct): void {
             $orderTemplateProduct->company_id ??= current_company_id();
             $orderTemplateProduct->product_id ??= Product::first()?->id;
             $orderTemplateProduct->product_uom_id ??= UOM::first()?->id;

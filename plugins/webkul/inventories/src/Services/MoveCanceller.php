@@ -30,7 +30,7 @@ class MoveCanceller
             $this->propagate($move);
         }
 
-        $cancellable->each(function (Move $move) {
+        $cancellable->each(function (Move $move): void {
             $move->update(['procure_method' => ProcureMethod::MAKE_TO_STOCK]);
 
             $move->moveOrigins()->detach();
@@ -64,7 +64,7 @@ class MoveCanceller
             return;
         }
 
-        $move->moveDestinations->each(function (Move $destination) use ($move) {
+        $move->moveDestinations->each(function (Move $destination) use ($move): void {
             $destination->update(['procure_method' => ProcureMethod::MAKE_TO_STOCK]);
 
             $destination->moveOrigins()->detach($move->id);

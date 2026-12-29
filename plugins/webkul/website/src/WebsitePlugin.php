@@ -39,7 +39,7 @@ class WebsitePlugin implements Plugin
         }
 
         $panel
-            ->when($panel->getId() == 'customer', function (Panel $panel) {
+            ->when($panel->getId() == 'customer', function (Panel $panel): void {
                 $panel
                     ->login(Login::class)
                     ->registration(Register::class)
@@ -86,7 +86,7 @@ class WebsitePlugin implements Plugin
                         ])->render(),
                     );
             })
-            ->when($panel->getId() == 'admin', function (Panel $panel) {
+            ->when($panel->getId() == 'admin', function (Panel $panel): void {
                 $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Admin/Resources',
@@ -135,7 +135,7 @@ class WebsitePlugin implements Plugin
             'is_published'      => true,
         ])->get();
 
-        $pages->each(function ($page) use ($navigationItems) {
+        $pages->each(function ($page) use ($navigationItems): void {
             $navigationItems->push(
                 NavigationItem::make($page->slug)
                     ->label(fn () => $this->getTranslatedPageTitle($page))
@@ -166,7 +166,7 @@ class WebsitePlugin implements Plugin
             'is_published'      => true,
         ])->get();
 
-        $pages->each(function ($page) use ($navigationItems) {
+        $pages->each(function ($page) use ($navigationItems): void {
             $navigationItems->push(
                 NavigationItem::make($page->slug)
                     ->label(fn () => $this->getTranslatedPageTitle($page))

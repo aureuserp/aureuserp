@@ -211,15 +211,15 @@ class UOM extends Model
     {
         parent::boot();
 
-        static::creating(function ($uom) {
+        static::creating(function ($uom): void {
             $uom->creator_id ??= Auth::id();
         });
 
-        static::saving(function (self $uom) {
+        static::saving(function (self $uom): void {
             $uom->applyPendingRatio();
         });
 
-        static::deleting(function (self $uom) {
+        static::deleting(function (self $uom): void {
             if ($uom->type !== UOMType::REFERENCE) {
                 return;
             }

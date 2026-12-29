@@ -44,7 +44,7 @@ class ViewInternal extends ViewRecord
                 ->button(),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == OperationState::DONE)
-                ->action(function (DeleteAction $action, InternalTransfer $record) {
+                ->action(function (DeleteAction $action, InternalTransfer $record): void {
                     try {
                         $record->delete();
 

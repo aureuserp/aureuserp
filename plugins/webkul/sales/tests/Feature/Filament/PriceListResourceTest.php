@@ -21,7 +21,7 @@ use Webkul\Sale\Filament\Clusters\Products\Resources\ProductResource;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'sales'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -35,18 +35,18 @@ beforeEach(function () {
     $settings->save();
 });
 
-it('names a single record in the singular', function () {
+it('names a single record in the singular', function (): void {
     expect(PriceListResource::getModelLabel())->toBe('Price List')
         ->and(PriceListResource::getPluralModelLabel())->toBe('Price Lists');
 });
 
-it('sorts below products in the cluster navigation', function () {
+it('sorts below products in the cluster navigation', function (): void {
     expect(PriceListResource::getNavigationSort())->toBeGreaterThan(
         ProductResource::getNavigationSort()
     );
 });
 
-it('lists price lists for an authorized user', function () {
+it('lists price lists for an authorized user', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -58,13 +58,13 @@ it('lists price lists for an authorized user', function () {
         ->assertCanRenderTableColumn('currency.name');
 });
 
-it('forbids listing price lists without permission', function () {
+it('forbids listing price lists without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListPriceLists::class)->assertForbidden();
 });
 
-it('keeps the cluster sidebar on the create page', function () {
+it('keeps the cluster sidebar on the create page', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'create_product_price::list']);
 
     $page = Livewire::test(CreatePriceList::class)->assertOk();
@@ -72,7 +72,7 @@ it('keeps the cluster sidebar on the create page', function () {
     expect($page->instance()->getSubNavigation())->not->toBeEmpty();
 });
 
-it('offers view and edit navigation on an existing record', function () {
+it('offers view and edit navigation on an existing record', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -82,7 +82,7 @@ it('offers view and edit navigation on an existing record', function () {
     expect(PriceListResource::getRecordSubNavigation($page->instance()))->toHaveCount(2);
 });
 
-it('creates a price list with a fixed price rule', function () {
+it('creates a price list with a fixed price rule', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'create_product_price::list']);
 
     Livewire::test(CreatePriceList::class)
@@ -97,7 +97,7 @@ it('creates a price list with a fixed price rule', function () {
     expect(PriceList::query()->where('name', 'Wholesale')->exists())->toBeTrue();
 });
 
-it('renders the rules repeater for a price list that already has rules', function () {
+it('renders the rules repeater for a price list that already has rules', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -114,7 +114,7 @@ it('renders the rules repeater for a price list that already has rules', functio
         ->assertFormSet(fn (array $state): bool => $state['items'] !== []);
 });
 
-it('adds a rule through the add-rule modal', function () {
+it('adds a rule through the add-rule modal', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -138,7 +138,7 @@ it('adds a rule through the add-rule modal', function () {
         ->and($rule->display_apply_to)->not->toBeNull();
 });
 
-it('records a rule left without a product as covering all products', function () {
+it('records a rule left without a product as covering all products', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -159,7 +159,7 @@ it('records a rule left without a product as covering all products', function ()
         ->and($rule->display_apply_to)->toBe(PriceRuleApplyTo::PRODUCT->value);
 });
 
-it('records a rule scoped to a chosen product', function () {
+it('records a rule scoped to a chosen product', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -182,7 +182,7 @@ it('records a rule scoped to a chosen product', function () {
         ->and($rule->product_id)->toBe($product->id);
 });
 
-it('records a category rule and clears any product', function () {
+it('records a category rule and clears any product', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -207,7 +207,7 @@ it('records a category rule and clears any product', function () {
         ->and($rule->display_apply_to)->toBe(PriceRuleApplyTo::CATEGORY->value);
 });
 
-it('keeps a variant rule pinned to its variant across a re-save', function () {
+it('keeps a variant rule pinned to its variant across a re-save', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -244,7 +244,7 @@ it('keeps a variant rule pinned to its variant across a re-save', function () {
         ->and($rule->product_id)->toBe($variant->id);
 });
 
-it('leaves a rule product scoped when the product has a single variant', function () {
+it('leaves a rule product scoped when the product has a single variant', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -269,7 +269,7 @@ it('leaves a rule product scoped when the product has a single variant', functio
         ->and($rule->product_id)->toBe($template->id);
 });
 
-it('keeps a variant rule pinned when the product has only one variant', function () {
+it('keeps a variant rule pinned when the product has only one variant', function (): void {
     FilamentHelper::actingAs(['view_any_product_price::list', 'view_product_price::list', 'update_product_price::list']);
 
     $priceList = PriceList::factory()->create();

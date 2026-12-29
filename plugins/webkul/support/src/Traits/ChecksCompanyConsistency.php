@@ -8,7 +8,7 @@ trait ChecksCompanyConsistency
 {
     public static function bootChecksCompanyConsistency(): void
     {
-        $check = function ($model) {
+        $check = function ($model): void {
             if (app()->runningInConsole()) {
                 return;
             }

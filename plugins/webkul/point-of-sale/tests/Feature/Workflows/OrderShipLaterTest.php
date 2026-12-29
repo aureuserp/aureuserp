@@ -16,7 +16,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -51,7 +51,7 @@ beforeEach(function () {
     ]);
 });
 
-it('creates a procurement group instead of an immediate operation', function () {
+it('creates a procurement group instead of an immediate operation', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -65,7 +65,7 @@ it('creates a procurement group instead of an immediate operation', function () 
         ->and($order->procurement_group_id)->not->toBeNull();
 });
 
-it('leaves the delivery open for the back office', function () {
+it('leaves the delivery open for the back office', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -82,7 +82,7 @@ it('leaves the delivery open for the back office', function () {
         ->and($operations->every(fn (Operation $operation): bool => $operation->state !== OperationState::DONE))->toBeTrue();
 });
 
-it('keeps stock on hand until the delivery is validated', function () {
+it('keeps stock on hand until the delivery is validated', function (): void {
     $before = PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation);
 
     PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -96,7 +96,7 @@ it('keeps stock on hand until the delivery is validated', function () {
     expect(PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation))->toBe($before);
 });
 
-it('stamps the shipping date on the order', function () {
+it('stamps the shipping date on the order', function (): void {
     $date = now()->addDays(5)->toDateString();
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -110,7 +110,7 @@ it('stamps the shipping date on the order', function () {
     expect($order->shipped_at->toDateString())->toBe($date);
 });
 
-it('refuses to settle a ship later order without a customer', function () {
+it('refuses to settle a ship later order without a customer', function (): void {
     expect(fn () => PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -120,7 +120,7 @@ it('refuses to settle a ship later order without a customer', function () {
     )))->toThrow(CustomerRequiredException::class, __('point-of-sale::system.order-workflow.customer.required-to-ship'));
 });
 
-it('refuses to settle a ship later order for a customer without a delivery address', function () {
+it('refuses to settle a ship later order for a customer without a delivery address', function (): void {
     $partnerWithoutAddress = Partner::factory()->create([
         'account_type' => AccountType::INDIVIDUAL,
         'company_id'   => null,
@@ -137,7 +137,7 @@ it('refuses to settle a ship later order for a customer without a delivery addre
     )))->toThrow(CustomerRequiredException::class, __('point-of-sale::system.order-workflow.customer.shipping-address-required'));
 });
 
-it('still delivers immediately when no shipping date is set', function () {
+it('still delivers immediately when no shipping date is set', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -149,7 +149,7 @@ it('still delivers immediately when no shipping date is set', function () {
         ->and($order->procurement_group_id)->toBeNull();
 });
 
-it('runs the ship later procurement on the route configured for the terminal', function () {
+it('runs the ship later procurement on the route configured for the terminal', function (): void {
     $this->warehouse->update(['delivery_steps' => DeliveryStep::TWO_STEPS]);
 
     $route = $this->warehouse->refresh()->deliveryRoute;
@@ -179,7 +179,7 @@ it('runs the ship later procurement on the route configured for the terminal', f
         ->and($ruleRouteIds)->toContain($route->id);
 });
 
-it('groups the session stock into one operation when stock updates at closing', function () {
+it('groups the session stock into one operation when stock updates at closing', function (): void {
     PosHelper::stockUpdateMode(StockUpdateMode::AT_CLOSING);
 
     $config = PosHelper::configWithCashMethod(InventoryHelper::warehouse());
@@ -208,7 +208,7 @@ it('groups the session stock into one operation when stock updates at closing', 
         ->and((float) $operation->moves()->first()->product_uom_qty)->toBe(3.0);
 });
 
-it('does not create an immediate operation in closing stock mode', function () {
+it('does not create an immediate operation in closing stock mode', function (): void {
     PosHelper::stockUpdateMode(StockUpdateMode::AT_CLOSING);
 
     $config = PosHelper::configWithCashMethod(InventoryHelper::warehouse());

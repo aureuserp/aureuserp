@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('inventories_procurement_groups', function (Blueprint $table) {
+        Schema::create('inventories_procurement_groups', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();
             $table->string('move_type')->nullable();

@@ -105,7 +105,7 @@ class TaskForm
                                     ->preload()
                                     ->live()
                                     ->createOptionForm(fn (Schema $schema): Schema => ProjectResource::form($schema))
-                                    ->afterStateUpdated(function (Set $set, $state) {
+                                    ->afterStateUpdated(function (Set $set, $state): void {
                                         $set('milestone_id', null);
                                         $set('stage_id', TaskResource::getDefaultStageId($state));
                                         $project = $state ? Project::find($state) : null;

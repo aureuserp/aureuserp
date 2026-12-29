@@ -18,7 +18,7 @@ use Webkul\Support\Models\UOM;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['inventories', 'purchases'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -81,7 +81,7 @@ function seller(array $overrides): ProductSupplier
     ], $overrides));
 }
 
-it('keeps the product cost as is when the order currency is the company currency', function () {
+it('keeps the product cost as is when the order currency is the company currency', function (): void {
     $price = unitPriceFor([
         'product_id'         => $this->product->id,
         'product_qty'        => 1,
@@ -94,7 +94,7 @@ it('keeps the product cost as is when the order currency is the company currency
     expect($price)->toEqualWithDelta(100.0, 0.01);
 });
 
-it('converts the product cost into the order currency', function () {
+it('converts the product cost into the order currency', function (): void {
     $price = unitPriceFor([
         'product_id'         => $this->product->id,
         'product_qty'        => 1,
@@ -107,7 +107,7 @@ it('converts the product cost into the order currency', function () {
     expect($price)->toEqualWithDelta(8800.0, 0.01);
 });
 
-it('falls back to the product sales price when the cost is zero', function () {
+it('falls back to the product sales price when the cost is zero', function (): void {
     $this->product->update(['cost' => 0]);
 
     $price = unitPriceFor([
@@ -122,7 +122,7 @@ it('falls back to the product sales price when the cost is zero', function () {
     expect($price)->toEqualWithDelta(250.0, 0.01);
 });
 
-it('converts a vendor price from the vendor currency into the order currency', function () {
+it('converts a vendor price from the vendor currency into the order currency', function (): void {
     seller([
         'product_id'  => $this->product->id,
         'partner_id'  => $this->partner->id,
@@ -142,7 +142,7 @@ it('converts a vendor price from the vendor currency into the order currency', f
     expect($price)->toEqualWithDelta(7920.0, 0.01);
 });
 
-it('uses a vendor price stated in another currency instead of falling back to the product cost', function () {
+it('uses a vendor price stated in another currency instead of falling back to the product cost', function (): void {
     seller([
         'product_id'  => $this->product->id,
         'partner_id'  => $this->partner->id,
@@ -162,7 +162,7 @@ it('uses a vendor price stated in another currency instead of falling back to th
     expect($price)->not->toEqualWithDelta(8800.0, 0.01);
 });
 
-it('leaves a vendor price already stated in the order currency untouched', function () {
+it('leaves a vendor price already stated in the order currency untouched', function (): void {
     seller([
         'product_id'  => $this->product->id,
         'partner_id'  => $this->partner->id,
@@ -182,7 +182,7 @@ it('leaves a vendor price already stated in the order currency untouched', funct
     expect($price)->toEqualWithDelta(7000.0, 0.01);
 });
 
-it('ignores vendor prices belonging to another vendor', function () {
+it('ignores vendor prices belonging to another vendor', function (): void {
     seller([
         'product_id'  => $this->product->id,
         'partner_id'  => $this->partner->id,
@@ -204,7 +204,7 @@ it('ignores vendor prices belonging to another vendor', function () {
     expect($price)->toEqualWithDelta(8800.0, 0.01);
 });
 
-it('applies the uom factor on top of the currency conversion', function () {
+it('applies the uom factor on top of the currency conversion', function (): void {
     $dozens = UOM::query()->where('name', 'Dozens')->firstOrFail();
 
     $price = unitPriceFor([
@@ -255,7 +255,7 @@ function expectAtCurrencyPrecision(array $amounts, Currency $currency): void
     }
 }
 
-it('stores header totals equal to the sum of the stored lines and keeps them on recompute', function (int $decimalPlaces, float $rounding) {
+it('stores header totals equal to the sum of the stored lines and keeps them on recompute', function (int $decimalPlaces, float $rounding): void {
     $currency = Currency::factory()->create([
         'decimal_places' => $decimalPlaces,
         'rounding'       => $rounding,
@@ -303,7 +303,7 @@ it('stores header totals equal to the sum of the stored lines and keeps them on 
     'three decimals' => [3, 0.001],
 ]);
 
-it('fills a missing currency rate from the rate on the order date', function () {
+it('fills a missing currency rate from the rate on the order date', function (): void {
     CurrencyRate::factory()->create([
         'currency_id' => $this->orderCurrency->id,
         'company_id'  => null,
@@ -321,7 +321,7 @@ it('fills a missing currency rate from the rate on the order date', function () 
     expect((float) $order->refresh()->currency_rate)->toEqualWithDelta(70.0, 0.000001);
 });
 
-it('refreshes the currency rate of a request for quotation when its order date changes', function (OrderState $state) {
+it('refreshes the currency rate of a request for quotation when its order date changes', function (OrderState $state): void {
     CurrencyRate::factory()->create([
         'currency_id' => $this->orderCurrency->id,
         'company_id'  => null,
@@ -346,7 +346,7 @@ it('refreshes the currency rate of a request for quotation when its order date c
     'sent'  => [OrderState::SENT],
 ]);
 
-it('keeps the currency rate and totals of a confirmed order when its order date changes', function () {
+it('keeps the currency rate and totals of a confirmed order when its order date changes', function (): void {
     CurrencyRate::factory()->create([
         'currency_id' => $this->orderCurrency->id,
         'company_id'  => null,
@@ -377,7 +377,7 @@ it('keeps the currency rate and totals of a confirmed order when its order date 
     expect(storedAmounts($order))->toEqualWithDelta($confirmed, 0.000001);
 });
 
-it('does not mark a whole unit price as changed when a confirmed order is recomputed', function () {
+it('does not mark a whole unit price as changed when a confirmed order is recomputed', function (): void {
     $order = PurchaseHelper::order([
         'partner_id' => $this->partner->id,
     ]);
@@ -388,7 +388,7 @@ it('does not mark a whole unit price as changed when a confirmed order is recomp
 
     $changedPriceUnits = [];
 
-    Event::listen('eloquent.updated: '.OrderLine::class, function (OrderLine $line) use (&$changedPriceUnits) {
+    Event::listen('eloquent.updated: '.OrderLine::class, function (OrderLine $line) use (&$changedPriceUnits): void {
         if ($line->wasChanged('price_unit')) {
             $changedPriceUnits[] = $line->id;
         }

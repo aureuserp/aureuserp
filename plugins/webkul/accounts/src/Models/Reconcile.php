@@ -70,7 +70,7 @@ class Reconcile extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($reconcile) {
+        static::creating(function ($reconcile): void {
             $reconcile->creator_id ??= Auth::id();
         });
     }

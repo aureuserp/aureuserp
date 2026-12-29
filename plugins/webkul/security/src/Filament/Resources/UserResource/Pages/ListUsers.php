@@ -53,7 +53,7 @@ class ListUsers extends ListRecords
                         ->label(__('security::filament/resources/user/pages/list-user.header-actions.invite.form.email'))
                         ->required(),
                 ])
-                ->action(function ($data) {
+                ->action(function ($data): void {
                     if (! isset(settings(UserSettings::class)->default_company_id)) {
                         Notification::make('invitedFailed')
                             ->title(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.default-company-error.title'))

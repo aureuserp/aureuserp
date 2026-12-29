@@ -55,7 +55,7 @@ class EditTransfer extends EditRecord
                 ->button(),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == OperationState::DONE)
-                ->action(function (DeleteAction $action, Operation $record) {
+                ->action(function (DeleteAction $action, Operation $record): void {
                     try {
                         $record->delete();
 

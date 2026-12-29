@@ -21,13 +21,13 @@ use Webkul\Support\Services\CompanyContext;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
 });
 
-it('one step reception keeps only the receipt type active and archives storage and quality', function () {
+it('one step reception keeps only the receipt type active and archives storage and quality', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->in_type_id))->toBeFalse()
@@ -39,7 +39,7 @@ it('one step reception keeps only the receipt type active and archives storage a
     expect(OperationType::find($wh->in_type_id)->destination_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('two step reception activates storage, restores input, and routes receipt into input', function () {
+it('two step reception activates storage, restores input, and routes receipt into input', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::TWO_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->in_type_id))->toBeFalse()
@@ -56,7 +56,7 @@ it('two step reception activates storage, restores input, and routes receipt int
         ->and($store->destination_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('three step reception activates quality and routes receipt through input then quality then stock', function () {
+it('three step reception activates quality and routes receipt through input then quality then stock', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::THREE_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->in_type_id))->toBeFalse()
@@ -76,7 +76,7 @@ it('three step reception activates quality and routes receipt through input then
         ->and($store->destination_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('downgrading reception from three to one archives quality, storage, input and quality locations', function () {
+it('downgrading reception from three to one archives quality, storage, input and quality locations', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::THREE_STEPS);
 
     $wh->update(['reception_steps' => ReceptionStep::ONE_STEP]);
@@ -91,7 +91,7 @@ it('downgrading reception from three to one archives quality, storage, input and
     expect(OperationType::find($wh->in_type_id)->destination_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('upgrading reception from one to three restores quality and storage', function () {
+it('upgrading reception from one to three restores quality and storage', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->qc_type_id))->toBeTrue();
@@ -105,7 +105,7 @@ it('upgrading reception from one to three restores quality and storage', functio
         ->and(InventoryHelper::locationArchived($wh->qc_stock_location_id))->toBeFalse();
 });
 
-it('keeps the storage rule active only when reception has two or three steps', function () {
+it('keeps the storage rule active only when reception has two or three steps', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::TWO_STEPS);
 
     expect(InventoryHelper::activeRuleExists($wh->input_stock_location_id, $wh->lot_stock_location_id, $wh->store_type_id))->toBeTrue();
@@ -115,7 +115,7 @@ it('keeps the storage rule active only when reception has two or three steps', f
 
     expect(InventoryHelper::activeRuleExists($wh->input_stock_location_id, $wh->lot_stock_location_id, $wh->store_type_id))->toBeFalse();
 });
-it('one step delivery keeps only the delivery type active and archives pick and pack', function () {
+it('one step delivery keeps only the delivery type active and archives pick and pack', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->out_type_id))->toBeFalse()
@@ -127,7 +127,7 @@ it('one step delivery keeps only the delivery type active and archives pick and 
     expect(OperationType::find($wh->out_type_id)->source_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('two step delivery activates pick, restores output, and routes stock through output', function () {
+it('two step delivery activates pick, restores output, and routes stock through output', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::TWO_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->pick_type_id))->toBeFalse()
@@ -144,7 +144,7 @@ it('two step delivery activates pick, restores output, and routes stock through 
         ->and($out->source_location_id)->toBe($wh->output_stock_location_id);
 });
 
-it('three step delivery activates pack and routes stock through pack then output then customer', function () {
+it('three step delivery activates pack and routes stock through pack then output then customer', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::THREE_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->pick_type_id))->toBeFalse()
@@ -164,7 +164,7 @@ it('three step delivery activates pack and routes stock through pack then output
         ->and($out->source_location_id)->toBe($wh->output_stock_location_id);
 });
 
-it('downgrading delivery from three to one archives pick, pack and their locations', function () {
+it('downgrading delivery from three to one archives pick, pack and their locations', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::THREE_STEPS);
 
     $wh->update(['delivery_steps' => DeliveryStep::ONE_STEP]);
@@ -178,7 +178,7 @@ it('downgrading delivery from three to one archives pick, pack and their locatio
     expect(OperationType::find($wh->out_type_id)->source_location_id)->toBe($wh->lot_stock_location_id);
 });
 
-it('upgrading delivery from one to three restores pick and pack', function () {
+it('upgrading delivery from one to three restores pick and pack', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->pick_type_id))->toBeTrue();
@@ -191,28 +191,28 @@ it('upgrading delivery from one to three restores pick and pack', function () {
         ->and(InventoryHelper::locationArchived($wh->output_stock_location_id))->toBeFalse()
         ->and(InventoryHelper::locationArchived($wh->pack_stock_location_id))->toBeFalse();
 });
-it('activates cross dock only when both reception and delivery are multi step', function () {
+it('activates cross dock only when both reception and delivery are multi step', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::TWO_STEPS, DeliveryStep::TWO_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->xdock_type_id))->toBeFalse()
         ->and(InventoryHelper::routeArchived($wh->crossdock_route_id))->toBeFalse();
 });
 
-it('archives cross dock when reception is single step', function () {
+it('archives cross dock when reception is single step', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::TWO_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->xdock_type_id))->toBeTrue()
         ->and(InventoryHelper::routeArchived($wh->crossdock_route_id))->toBeTrue();
 });
 
-it('archives cross dock when delivery is single step', function () {
+it('archives cross dock when delivery is single step', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::TWO_STEPS, DeliveryStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->xdock_type_id))->toBeTrue()
         ->and(InventoryHelper::routeArchived($wh->crossdock_route_id))->toBeTrue();
 });
 
-it('archives cross dock when a multi step warehouse drops reception back to one step', function () {
+it('archives cross dock when a multi step warehouse drops reception back to one step', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::TWO_STEPS, DeliveryStep::TWO_STEPS);
 
     expect(InventoryHelper::opTypeArchived($wh->xdock_type_id))->toBeFalse();
@@ -224,7 +224,7 @@ it('archives cross dock when a multi step warehouse drops reception back to one 
         ->and(InventoryHelper::routeArchived($wh->crossdock_route_id))->toBeTrue();
 });
 
-it('restores cross dock when a single step warehouse becomes multi step on both sides', function () {
+it('restores cross dock when a single step warehouse becomes multi step on both sides', function (): void {
     $wh = InventoryHelper::warehouse(ReceptionStep::ONE_STEP, DeliveryStep::ONE_STEP);
 
     expect(InventoryHelper::opTypeArchived($wh->xdock_type_id))->toBeTrue();
@@ -239,7 +239,7 @@ it('restores cross dock when a single step warehouse becomes multi step on both 
         ->and(InventoryHelper::routeArchived($wh->crossdock_route_id))->toBeFalse();
 });
 
-it('throws when converting a stock location that holds products into a view', function () {
+it('throws when converting a stock location that holds products into a view', function (): void {
     $wh = InventoryHelper::warehouse();
     $product = InventoryHelper::product();
 
@@ -249,7 +249,7 @@ it('throws when converting a stock location that holds products into a view', fu
         ->toThrow(Exception::class, 'type can not be changed to view');
 });
 
-it('throws when converting an internal location that holds stock', function () {
+it('throws when converting an internal location that holds stock', function (): void {
     $wh = InventoryHelper::warehouse();
     $product = InventoryHelper::product();
     $shelf = InventoryHelper::sublocation($wh->lotStockLocation, 'Shelf A');
@@ -260,7 +260,7 @@ it('throws when converting an internal location that holds stock', function () {
         ->toThrow(Exception::class, "Internal locations having stock can't be converted");
 });
 
-it('throws when changing the company of a location', function () {
+it('throws when changing the company of a location', function (): void {
     $wh = InventoryHelper::warehouse();
     $otherCompany = Company::factory()->create();
 
@@ -268,14 +268,14 @@ it('throws when changing the company of a location', function () {
         ->toThrow(Exception::class, 'Changing the company of this record is forbidden');
 });
 
-it('throws when archiving a location that is used by a warehouse', function () {
+it('throws when archiving a location that is used by a warehouse', function (): void {
     $wh = InventoryHelper::warehouse();
 
     expect(fn () => $wh->lotStockLocation->delete())
         ->toThrow(Exception::class, 'is used by warehouse');
 });
 
-it('throws when archiving a warehouse that has an ongoing operation', function () {
+it('throws when archiving a warehouse that has an ongoing operation', function (): void {
     $wh = InventoryHelper::warehouse();
     $product = InventoryHelper::product();
 
@@ -337,7 +337,7 @@ function totalWarehouseCount(): int
     return Warehouse::query()->withoutGlobalScope(CompanyScope::class)->count();
 }
 
-it('counts warehouses per company rather than globally', function () {
+it('counts warehouses per company rather than globally', function (): void {
     $baseline = Warehouse::maxPerCompany();
     $totalBefore = totalWarehouseCount();
 
@@ -348,7 +348,7 @@ it('counts warehouses per company rather than globally', function () {
         ->and(Warehouse::maxPerCompany())->toBe($baseline);
 });
 
-it('reports the highest per company warehouse count', function () {
+it('reports the highest per company warehouse count', function (): void {
     $target = Warehouse::maxPerCompany() + 2;
 
     $company = Company::factory()->create();
@@ -361,7 +361,7 @@ it('reports the highest per company warehouse count', function () {
         ->and(Warehouse::maxPerCompany())->toBe($target);
 });
 
-it('counts warehouses for a company ignoring the active company scope', function () {
+it('counts warehouses for a company ignoring the active company scope', function (): void {
     $company = Company::factory()->create();
 
     warehouseFor($company, 'Hidden WH', 'HWH');
@@ -375,7 +375,7 @@ it('counts warehouses for a company ignoring the active company scope', function
         ->and($unscoped)->toBe(1);
 });
 
-it('excludes archived warehouses from the per company count', function () {
+it('excludes archived warehouses from the per company count', function (): void {
     $company = Company::factory()->create();
 
     warehouseFor($company, 'Kept WH', 'KWH');
@@ -388,7 +388,7 @@ it('excludes archived warehouses from the per company count', function () {
     expect(Warehouse::countForCompany($company->id))->toBe(1);
 });
 
-it('leaves storage locations disabled for the first warehouse of a company', function () {
+it('leaves storage locations disabled for the first warehouse of a company', function (): void {
     setWarehouseStorageLocations(false);
 
     $company = Company::factory()->create();
@@ -399,7 +399,7 @@ it('leaves storage locations disabled for the first warehouse of a company', fun
         ->and(warehouseStorageLocationsEnabled())->toBeFalse();
 });
 
-it('enables storage locations once a company owns a second warehouse', function () {
+it('enables storage locations once a company owns a second warehouse', function (): void {
     setWarehouseStorageLocations(false);
 
     $company = Company::factory()->create();
@@ -414,7 +414,7 @@ it('enables storage locations once a company owns a second warehouse', function 
         ->and(warehouseStorageLocationsEnabled())->toBeTrue();
 });
 
-it('does not enable storage locations when warehouses are spread across companies', function () {
+it('does not enable storage locations when warehouses are spread across companies', function (): void {
     setWarehouseStorageLocations(false);
 
     warehouseFor(Company::factory()->create(), 'Split A', 'SPA');
@@ -423,7 +423,7 @@ it('does not enable storage locations when warehouses are spread across companie
     expect(warehouseStorageLocationsEnabled())->toBeFalse();
 });
 
-it('enables storage locations when a warehouse moves into a company that already has one', function () {
+it('enables storage locations when a warehouse moves into a company that already has one', function (): void {
     setWarehouseStorageLocations(false);
 
     $target = Company::factory()->create();
@@ -439,7 +439,7 @@ it('enables storage locations when a warehouse moves into a company that already
         ->and(warehouseStorageLocationsEnabled())->toBeTrue();
 });
 
-it('keeps storage locations enabled after a company drops back to one warehouse', function () {
+it('keeps storage locations enabled after a company drops back to one warehouse', function (): void {
     setWarehouseStorageLocations(false);
 
     $company = Company::factory()->create();
@@ -455,7 +455,7 @@ it('keeps storage locations enabled after a company drops back to one warehouse'
         ->and(warehouseStorageLocationsEnabled())->toBeTrue();
 });
 
-it('allows two companies to own warehouses with the same name and code', function () {
+it('allows two companies to own warehouses with the same name and code', function (): void {
     $first = warehouseFor(Company::factory()->create(), 'Shared WH', 'SHR');
     $second = warehouseFor(Company::factory()->create(), 'Shared WH', 'SHR');
 
@@ -464,7 +464,7 @@ it('allows two companies to own warehouses with the same name and code', functio
         ->and($first->company_id)->not->toBe($second->company_id);
 });
 
-it('provisions keyed locations, operation types, routes and rules unique per warehouse', function () {
+it('provisions keyed locations, operation types, routes and rules unique per warehouse', function (): void {
     $first = InventoryHelper::warehouse();
 
     $second = InventoryHelper::warehouse();
@@ -483,7 +483,7 @@ it('provisions keyed locations, operation types, routes and rules unique per war
         ->and(DB::table('inventories_routes')->where('id', $first->reception_route_id)->value('key'))->toBe('route.reception');
 });
 
-it('names provisioned rows in the active locale', function () {
+it('names provisioned rows in the active locale', function (): void {
     App::setLocale('fr');
 
     $warehouse = InventoryHelper::warehouse();
@@ -494,7 +494,7 @@ it('names provisioned rows in the active locale', function () {
         ->and(DB::table('inventories_operation_types')->where('id', $warehouse->in_type_id)->value('name'))->toBe('Réceptions');
 });
 
-it('keeps a renamed route when the warehouse is saved without step changes', function () {
+it('keeps a renamed route when the warehouse is saved without step changes', function (): void {
     $warehouse = InventoryHelper::warehouse();
 
     Route::withTrashed()->whereKey($warehouse->reception_route_id)->update(['name' => 'Inbound']);
@@ -504,7 +504,7 @@ it('keeps a renamed route when the warehouse is saved without step changes', fun
     expect(Route::withTrashed()->whereKey($warehouse->reception_route_id)->value('name'))->toBe('Inbound');
 });
 
-it('restores inventory keys from the seeded ids and the warehouse structure when names are translated', function () {
+it('restores inventory keys from the seeded ids and the warehouse structure when names are translated', function (): void {
     InventoryHelper::warehouse(ReceptionStep::THREE_STEPS, DeliveryStep::THREE_STEPS);
 
     $otherCompany = Company::factory()->create();
@@ -548,7 +548,7 @@ it('restores inventory keys from the seeded ids and the warehouse structure when
     }
 });
 
-it('keeps user changes, stock and other warehouses when the inventory seeders run again', function () {
+it('keeps user changes, stock and other warehouses when the inventory seeders run again', function (): void {
     $seededWarehouse = Warehouse::query()->findOrFail(1);
 
     $quantity = InventoryHelper::addProductQuantity(InventoryHelper::product(), Location::query()->findOrFail($seededWarehouse->lot_stock_location_id), 5);

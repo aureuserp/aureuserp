@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -43,7 +43,7 @@ function cardSale(float $amount = 100.0, array $overrides = [])
     ));
 }
 
-it('posts a payment in the bank journal for card takings when the session closes', function () {
+it('posts a payment in the bank journal for card takings when the session closes', function (): void {
     cardSale();
 
     PointOfSale::closeSessionWithAccounting($this->session->refresh());
@@ -60,7 +60,7 @@ it('posts a payment in the bank journal for card takings when the session closes
         ->and((float) $lines->firstWhere('account_id', $this->config->receivable_account_id)->credit)->toBe(100.0);
 });
 
-it('reconciles the intermediary account against the bank payment', function () {
+it('reconciles the intermediary account against the bank payment', function (): void {
     cardSale();
 
     $session = PointOfSale::closeSessionWithAccounting($this->session->refresh());
@@ -74,7 +74,7 @@ it('reconciles the intermediary account against the bank payment', function () {
         ->and($open)->toBe(0);
 });
 
-it('leaves outstanding receipts at the counted amount when the card is counted short', function () {
+it('leaves outstanding receipts at the counted amount when the card is counted short', function (): void {
     cardSale();
 
     $session = PointOfSale::closeSessionWithAccounting($this->session->refresh(), null, null, null, [$this->bank->id => -10.0]);
@@ -88,7 +88,7 @@ it('leaves outstanding receipts at the counted amount when the card is counted s
     expect((float) $outstanding)->toBe(90.0);
 });
 
-it('pays out a net card refund with an outbound payment method line', function () {
+it('pays out a net card refund with an outbound payment method line', function (): void {
     $outbound = PaymentMethodLine::create(['name' => 'Manual Refund', 'payment_method_id' => 2, 'journal_id' => $this->bank->journal_id]);
 
     PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -106,7 +106,7 @@ it('pays out a net card refund with an outbound payment method line', function (
         ->and($payment->payment_method_line_id)->toBe($outbound->id);
 });
 
-it('clears the intermediary account when a card order was invoiced', function () {
+it('clears the intermediary account when a card order was invoiced', function (): void {
     $order = cardSale(100.0, ['partner_id' => Partner::factory()->create(['company_id' => PosHelper::company()->id])->id]);
 
     PointOfSale::invoiceOrder($order);

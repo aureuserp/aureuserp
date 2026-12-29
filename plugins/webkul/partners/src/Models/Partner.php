@@ -199,7 +199,7 @@ class Partner extends Authenticatable implements FilamentUser
     {
         parent::boot();
 
-        static::creating(function ($partner) {
+        static::creating(function ($partner): void {
             $partner->creator_id ??= Auth::id();
         });
     }

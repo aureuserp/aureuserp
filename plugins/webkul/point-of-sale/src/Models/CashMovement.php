@@ -101,7 +101,7 @@ class CashMovement extends Model
     {
         parent::boot();
 
-        static::creating(function (CashMovement $cashMovement) {
+        static::creating(function (CashMovement $cashMovement): void {
             $cashMovement->computeCreatorId();
 
             $cashMovement->computeUserId();

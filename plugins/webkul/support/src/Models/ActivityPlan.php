@@ -142,7 +142,7 @@ class ActivityPlan extends Model
     {
         parent::boot();
 
-        static::creating(function ($activityPlan) {
+        static::creating(function ($activityPlan): void {
             $authUser = Auth::user();
 
             $activityPlan->creator_id ??= $authUser->id;

@@ -22,7 +22,7 @@ class ApplicantCategory extends Model
     {
         parent::boot();
 
-        static::creating(function ($applicantCategory) {
+        static::creating(function ($applicantCategory): void {
             $applicantCategory->creator_id ??= Auth::id();
         });
     }

@@ -21,7 +21,7 @@ use Webkul\Sale\Models\Team;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     Storage::fake('public');
@@ -56,8 +56,8 @@ function inboundRawEmail(array $headers, string $body = 'Hello'): string
     return collect($headers)->map(fn (string $value, string $name): string => "{$name}: {$value}")->implode("\r\n")."\r\n\r\n".$body;
 }
 
-describe('parsing', function () {
-    it('reads encoded headers, html and text bodies and attachments', function () {
+describe('parsing', function (): void {
+    it('reads encoded headers, html and text bodies and attachments', function (): void {
         $raw = implode("\r\n", [
             'From: =?UTF-8?B?SsO8cmdlbiBNw7xsbGVy?= <Juergen@Customer.test>',
             'To: "Sales" <sales@example.com>',
@@ -105,7 +105,7 @@ describe('parsing', function () {
             ->and($email->isAutoReply)->toBeFalse();
     });
 
-    it('detects automatic replies and reads reply headers', function () {
+    it('detects automatic replies and reads reply headers', function (): void {
         $email = ParsedEmail::fromRaw(inboundRawEmail([
             'Auto-Submitted' => 'auto-replied',
             'In-Reply-To'    => '<a@x.test>',
@@ -117,8 +117,8 @@ describe('parsing', function () {
     });
 });
 
-describe('processing', function () {
-    it('creates a lead in the alias team from an email', function () {
+describe('processing', function (): void {
+    it('creates a lead in the alias team from an email', function (): void {
         $team = inboundAliasTeam();
 
         $result = app(InboundEmailProcessor::class)->process(inboundRawEmail([
@@ -138,7 +138,7 @@ describe('processing', function () {
             ->and($lead->messages()->where('type', 'comment')->value('subject'))->toBe('Need 50 chairs');
     });
 
-    it('creates an opportunity when the leads setting is off', function () {
+    it('creates an opportunity when the leads setting is off', function (): void {
         inboundAliasTeam();
 
         $settings = app(CRMSettings::class);
@@ -150,7 +150,7 @@ describe('processing', function () {
         expect(Lead::query()->withoutGlobalScopes()->find($result->lead_id)->type)->toBe(LeadType::OPPORTUNITY);
     });
 
-    it('adds a reply to the lead it answers instead of creating a new one', function () {
+    it('adds a reply to the lead it answers instead of creating a new one', function (): void {
         inboundAliasTeam();
 
         $processor = app(InboundEmailProcessor::class);
@@ -168,7 +168,7 @@ describe('processing', function () {
             ->and(Lead::query()->withoutGlobalScopes()->where('email', 'jane@customer.test')->count())->toBe(1);
     });
 
-    it('accepts a [Lead #id] subject tag only from the lead email address', function () {
+    it('accepts a [Lead #id] subject tag only from the lead email address', function (): void {
         inboundAliasTeam();
 
         $processor = app(InboundEmailProcessor::class);
@@ -179,7 +179,7 @@ describe('processing', function () {
             ->and($processor->process(inboundRawEmail(['From' => 'stranger@evil.test', 'To' => 'x@y.test', 'Subject' => "Update [Lead #{$leadId}]"]))->status)->toBe(InboundEmailStatus::IGNORED);
     });
 
-    it('skips duplicates, automatic replies, unknown addresses and mail loops', function () {
+    it('skips duplicates, automatic replies, unknown addresses and mail loops', function (): void {
         inboundAliasTeam();
 
         $processor = app(InboundEmailProcessor::class);
@@ -195,7 +195,7 @@ describe('processing', function () {
             ->and($processor->process(inboundRawEmail(['From' => 'sales@example.com']))->status)->toBe(InboundEmailStatus::IGNORED);
     });
 
-    it('matches aliases case-insensitively, with plus-addressing, in cc, and on any domain when none is set', function () {
+    it('matches aliases case-insensitively, with plus-addressing, in cc, and on any domain when none is set', function (): void {
         $team = inboundAliasTeam(domain: null);
 
         $result = app(InboundEmailProcessor::class)->process(inboundRawEmail(['To' => 'info@customer.test', 'Cc' => 'SALES+web@anything.test']));
@@ -204,7 +204,7 @@ describe('processing', function () {
             ->and($result->alias->team_id)->toBe($team->id);
     });
 
-    it('applies "Accept emails from"', function () {
+    it('applies "Accept emails from"', function (): void {
         $team = inboundAliasTeam(MailAliasContact::PARTNERS);
 
         $processor = app(InboundEmailProcessor::class);
@@ -229,7 +229,7 @@ describe('processing', function () {
             ->and($member->status)->toBe(InboundEmailStatus::LEAD_CREATED);
     });
 
-    it('saves attachments in the lead chatter', function () {
+    it('saves attachments in the lead chatter', function (): void {
         inboundAliasTeam();
 
         $raw = implode("\r\n", [
@@ -262,7 +262,7 @@ describe('processing', function () {
     });
 });
 
-it('renames attachments a browser or server could run', function (string $name, string $stored) {
+it('renames attachments a browser or server could run', function (string $name, string $stored): void {
     expect(InboundEmailProcessor::safeAttachmentName($name))->toBe($stored);
 })->with([
     ['quote.pdf', 'quote.pdf'],
@@ -274,8 +274,8 @@ it('renames attachments a browser or server could run', function (string $name, 
     ['README', 'README'],
 ]);
 
-describe('fetching', function () {
-    it('processes every unread email of a server and records the last check', function () {
+describe('fetching', function (): void {
+    it('processes every unread email of a server and records the last check', function (): void {
         inboundAliasTeam();
 
         $server = MailServer::query()->create(['name' => 'Box', 'host' => 'imap.test', 'username' => 'u', 'password' => 'p']);
@@ -305,7 +305,7 @@ describe('fetching', function () {
             ->and($server->fresh()->last_error)->toBeNull();
     });
 
-    it('stores the password encrypted', function () {
+    it('stores the password encrypted', function (): void {
         $server = MailServer::query()->create(['name' => 'Box', 'host' => 'imap.test', 'username' => 'u', 'password' => 'secret']);
 
         expect($server->fresh()->password)->toBe('secret')
@@ -313,23 +313,23 @@ describe('fetching', function () {
     });
 });
 
-describe('screens', function () {
-    it('shows the mail servers and received emails with their permissions', function () {
+describe('screens', function (): void {
+    it('shows the mail servers and received emails with their permissions', function (): void {
         CRMHelper::actingAs(['view_any_crm_mail::server', 'view_any_crm_inbound::email']);
 
         Livewire::test(ManageMailServers::class)->assertOk();
         Livewire::test(ManageInboundEmails::class)->assertOk();
     });
 
-    it('forbids the mail servers without permission', function () {
+    it('forbids the mail servers without permission', function (): void {
         CRMHelper::actingAs([]);
 
         Livewire::test(ManageMailServers::class)->assertForbidden();
     });
 });
 
-describe('imap mailbox', function () {
-    it('builds the mailbox reference from the encryption and certificate settings', function (MailServerEncryption $encryption, bool $validate, string $flags) {
+describe('imap mailbox', function (): void {
+    it('builds the mailbox reference from the encryption and certificate settings', function (MailServerEncryption $encryption, bool $validate, string $flags): void {
         $server = new MailServer([
             'host'                 => 'imap.test',
             'port'                 => 993,

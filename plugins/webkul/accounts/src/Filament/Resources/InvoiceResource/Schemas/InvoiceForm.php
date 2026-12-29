@@ -107,7 +107,7 @@ class InvoiceForm
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state): void {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('invoice_user_id', $partner?->user_id);
@@ -262,7 +262,7 @@ class InvoiceForm
                                             ->relationship(
                                                 'partnerBank',
                                                 'account_number',
-                                                modifyQueryUsing: function (Builder $query, Get $get, $state) {
+                                                modifyQueryUsing: function (Builder $query, Get $get, $state): void {
                                                     $partnerId = Move::resolveBankPartnerId(
                                                         $get('move_type'),
                                                         $get('company_id'),
@@ -272,7 +272,7 @@ class InvoiceForm
                                                     $query
                                                         ->withTrashed()
                                                         ->where(hide_deleted_unless_selected($state))
-                                                        ->where(function (Builder $query) use ($partnerId, $state) {
+                                                        ->where(function (Builder $query) use ($partnerId, $state): void {
                                                             $query->where('partner_id', $partnerId);
 
                                                             if ($state) {
@@ -319,7 +319,7 @@ class InvoiceForm
                                             ->reactive()
                                             ->default(current_company_id())
                                             ->live()
-                                            ->afterStateUpdated(function (Get $get, Set $set) {
+                                            ->afterStateUpdated(function (Get $get, Set $set): void {
                                                 $company = Company::find($get('company_id'));
 
                                                 if ($company?->currency_id) {
@@ -426,10 +426,10 @@ class InvoiceForm
             ->addActionLabel(__('accounts::filament/resources/invoice.form.tabs.invoice-lines.repeater.products.add-product'))
             ->collapsible()
             ->defaultItems(0)
-            ->deleteAction(function (Action $action) {
+            ->deleteAction(function (Action $action): void {
                 $action->requiresConfirmation();
 
-                $action->after(function (Get $get, $livewire) {
+                $action->after(function (Get $get, $livewire): void {
                     $totals = self::calculateMoveTotals($get, $livewire);
 
                     $livewire->dispatch('itemUpdated', $totals);

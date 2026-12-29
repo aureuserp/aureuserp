@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_work_centers', function (Blueprint $table) {
+        Schema::create('manufacturing_work_centers', function (Blueprint $table): void {
             $table->id();
             $table->integer('sort');
             $table->string('color')->nullable();

@@ -39,7 +39,7 @@ const INVOICE_REQUIRED_FIELDS = [
     'invoice_lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -104,33 +104,33 @@ function invoicePayload(int $lineCount = 1, array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list invoices', function () {
+it('requires authentication to list invoices', function (): void {
     $this->getJson(invoiceRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an invoice', function () {
+it('requires authentication to create an invoice', function (): void {
     $this->postJson(invoiceRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing invoices without permission', function () {
+it('forbids listing invoices without permission', function (): void {
     actingAsInvoiceApiUser();
 
     $this->getJson(invoiceRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an invoice without permission', function () {
+it('forbids creating an invoice without permission', function (): void {
     actingAsInvoiceApiUser();
 
     $this->postJson(invoiceRoute('store'), invoicePayload())
         ->assertForbidden();
 });
 
-it('forbids updating an invoice without permission', function () {
+it('forbids updating an invoice without permission', function (): void {
     actingAsInvoiceApiUser();
 
     $invoice = Invoice::factory()->create();
@@ -139,7 +139,7 @@ it('forbids updating an invoice without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an invoice without permission', function () {
+it('forbids deleting an invoice without permission', function (): void {
     actingAsInvoiceApiUser();
 
     $invoice = Invoice::factory()->create();
@@ -150,7 +150,7 @@ it('forbids deleting an invoice without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists invoices for authorized users', function () {
+it('lists invoices for authorized users', function (): void {
     actingAsInvoiceApiUser(['view_any_account_invoice']);
 
     Invoice::factory()->count(3)->create();
@@ -160,7 +160,7 @@ it('lists invoices for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns OUT_INVOICE type records in the invoice list', function () {
+it('only returns OUT_INVOICE type records in the invoice list', function (): void {
     actingAsInvoiceApiUser(['view_any_account_invoice']);
 
     Invoice::factory()->count(2)->create();
@@ -169,14 +169,14 @@ it('only returns OUT_INVOICE type records in the invoice list', function () {
     $response = $this->getJson(invoiceRoute('index'))
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['move_type'] ?? MoveType::OUT_INVOICE->value)->toBe(MoveType::OUT_INVOICE->value);
     });
 });
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates an invoice with lines', function () {
+it('creates an invoice with lines', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice']);
 
     $payload = invoicePayload(lineCount: 2);
@@ -200,7 +200,7 @@ it('creates an invoice with lines', function () {
     ]);
 });
 
-it('validates required fields when creating an invoice', function (string $field) {
+it('validates required fields when creating an invoice', function (string $field): void {
     actingAsInvoiceApiUser(['create_account_invoice']);
 
     $payload = invoicePayload();
@@ -211,7 +211,7 @@ it('validates required fields when creating an invoice', function (string $field
         ->assertJsonValidationErrors([$field]);
 })->with(INVOICE_REQUIRED_FIELDS);
 
-it('validates that either invoice_date_due or invoice_payment_term_id is required', function () {
+it('validates that either invoice_date_due or invoice_payment_term_id is required', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice']);
 
     $payload = invoicePayload();
@@ -224,7 +224,7 @@ it('validates that either invoice_date_due or invoice_payment_term_id is require
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows an invoice for authorized users', function () {
+it('shows an invoice for authorized users', function (): void {
     actingAsInvoiceApiUser(['view_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -235,14 +235,14 @@ it('shows an invoice for authorized users', function () {
         ->assertJsonStructure(['data' => INVOICE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent invoice', function () {
+it('returns 404 for a non-existent invoice', function (): void {
     actingAsInvoiceApiUser(['view_account_invoice']);
 
     $this->getJson(invoiceRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show a bill via the invoices endpoint', function () {
+it('cannot show a bill via the invoices endpoint', function (): void {
     actingAsInvoiceApiUser(['view_account_invoice']);
 
     $bill = Move::factory()->vendorBill()->create();
@@ -253,7 +253,7 @@ it('cannot show a bill via the invoices endpoint', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a draft invoice', function () {
+it('updates a draft invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -268,7 +268,7 @@ it('updates a draft invoice', function () {
     ]);
 });
 
-it('cannot update a posted invoice', function () {
+it('cannot update a posted invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->posted()->create();
@@ -280,7 +280,7 @@ it('cannot update a posted invoice', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a draft invoice', function () {
+it('deletes a draft invoice', function (): void {
     actingAsInvoiceApiUser(['delete_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -292,7 +292,7 @@ it('deletes a draft invoice', function () {
     $this->assertDatabaseMissing('accounts_account_moves', ['id' => $invoice->id]);
 });
 
-it('cannot delete a posted invoice', function () {
+it('cannot delete a posted invoice', function (): void {
     actingAsInvoiceApiUser(['delete_account_invoice']);
 
     $invoice = Invoice::factory()->posted()->create();
@@ -304,7 +304,7 @@ it('cannot delete a posted invoice', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('rejects confirming a posted invoice', function () {
+it('rejects confirming a posted invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->posted()->create();
@@ -314,7 +314,7 @@ it('rejects confirming a posted invoice', function () {
         ->assertJsonPath('message', 'Only draft invoices can be confirmed.');
 });
 
-it('rejects confirming a cancelled invoice', function () {
+it('rejects confirming a cancelled invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->cancelled()->create();
@@ -326,7 +326,7 @@ it('rejects confirming a cancelled invoice', function () {
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('rejects cancelling a posted invoice', function () {
+it('rejects cancelling a posted invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->posted()->create();
@@ -336,7 +336,7 @@ it('rejects cancelling a posted invoice', function () {
         ->assertJsonPath('message', 'Only draft invoices can be cancelled.');
 });
 
-it('cancels a draft invoice', function () {
+it('cancels a draft invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -348,7 +348,7 @@ it('cancels a draft invoice', function () {
 
 // ── Reset to Draft ─────────────────────────────────────────────────────────────
 
-it('rejects resetting a draft invoice to draft', function () {
+it('rejects resetting a draft invoice to draft', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -358,7 +358,7 @@ it('rejects resetting a draft invoice to draft', function () {
         ->assertJsonPath('message', 'Only posted or cancelled invoices can be reset to draft.');
 });
 
-it('resets a cancelled invoice to draft', function () {
+it('resets a cancelled invoice to draft', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->cancelled()->create();
@@ -371,7 +371,7 @@ it('resets a cancelled invoice to draft', function () {
 
 // ── Set As Checked ─────────────────────────────────────────────────────────────
 
-it('rejects setting a draft invoice as checked', function () {
+it('rejects setting a draft invoice as checked', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -381,7 +381,7 @@ it('rejects setting a draft invoice as checked', function () {
         ->assertJsonPath('message', 'Only non-draft and unchecked invoices can be marked as checked.');
 });
 
-it('rejects setting an already-checked invoice as checked', function () {
+it('rejects setting an already-checked invoice as checked', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->posted()->create(['checked' => true]);
@@ -393,7 +393,7 @@ it('rejects setting an already-checked invoice as checked', function () {
 
 // ── Reverse ────────────────────────────────────────────────────────────────────
 
-it('rejects reversing a draft invoice', function () {
+it('rejects reversing a draft invoice', function (): void {
     actingAsInvoiceApiUser(['update_account_invoice']);
 
     $invoice = Invoice::factory()->create();
@@ -406,7 +406,7 @@ it('rejects reversing a draft invoice', function () {
         ->assertJsonPath('message', 'Only posted invoices can be reversed.');
 });
 
-it('reverses a posted invoice into a linked draft credit note', function () {
+it('reverses a posted invoice into a linked draft credit note', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice', 'update_account_invoice']);
 
     $invoiceId = $this->postJson(invoiceRoute('store'), invoicePayload())
@@ -424,7 +424,7 @@ it('reverses a posted invoice into a linked draft credit note', function () {
         ->assertJsonPath('data.reversed_entry_id', $invoiceId);
 });
 
-it('returns 422 and keeps the invoice posted when a validator rejects the reversal', function () {
+it('returns 422 and keeps the invoice posted when a validator rejects the reversal', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice', 'update_account_invoice']);
 
     $invoiceId = $this->postJson(invoiceRoute('store'), invoicePayload())
@@ -455,7 +455,7 @@ it('returns 422 and keeps the invoice posted when a validator rejects the revers
         ->and(Invoice::find($invoiceId)->state)->toBe(MoveState::POSTED);
 });
 
-it('returns 422 with the validator message and keeps the invoice draft when cancelling is rejected', function () {
+it('returns 422 with the validator message and keeps the invoice draft when cancelling is rejected', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice', 'update_account_invoice']);
 
     $invoiceId = $this->postJson(invoiceRoute('store'), invoicePayload())
@@ -480,7 +480,7 @@ it('returns 422 with the validator message and keeps the invoice draft when canc
     expect(Invoice::find($invoiceId)->state)->toBe(MoveState::DRAFT);
 });
 
-it('returns 422 with the validator message and keeps the invoice posted when reset to draft is rejected', function () {
+it('returns 422 with the validator message and keeps the invoice posted when reset to draft is rejected', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice', 'update_account_invoice']);
 
     $invoiceId = $this->postJson(invoiceRoute('store'), invoicePayload())
@@ -506,7 +506,7 @@ it('returns 422 with the validator message and keeps the invoice posted when res
     expect(Invoice::find($invoiceId)->state)->toBe(MoveState::POSTED);
 });
 
-it('dates and references the credit note with the values chosen for the reversal', function () {
+it('dates and references the credit note with the values chosen for the reversal', function (): void {
     actingAsInvoiceApiUser(['create_account_invoice', 'update_account_invoice']);
 
     $invoiceId = $this->postJson(invoiceRoute('store'), invoicePayload())

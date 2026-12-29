@@ -233,7 +233,7 @@ class ScrapsTable
                     EditAction::make(),
                     DeleteAction::make()
                         ->hidden(fn (Scrap $record): bool => $record->state == ScrapState::DONE)
-                        ->action(function (Scrap $record) {
+                        ->action(function (Scrap $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -255,7 +255,7 @@ class ScrapsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (QueryException $e) {

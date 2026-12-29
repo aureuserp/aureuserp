@@ -10,7 +10,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -28,7 +28,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('sums the child taxes of a group tax on the subtotal', function () {
+it('sums the child taxes of a group tax on the subtotal', function (): void {
     $group = AccountHelper::groupTax([
         AccountHelper::taxWithAccounts(10),
         AccountHelper::taxWithAccounts(5),
@@ -44,7 +44,7 @@ it('sums the child taxes of a group tax on the subtotal', function () {
         ->and((float) $invoice->amount_total)->toBe(230.0);
 });
 
-it('creates a separate tax line for each child of a group tax on post', function () {
+it('creates a separate tax line for each child of a group tax on post', function (): void {
     $group = AccountHelper::groupTax([
         AccountHelper::taxWithAccounts(10),
         AccountHelper::taxWithAccounts(5),
@@ -63,7 +63,7 @@ it('creates a separate tax line for each child of a group tax on post', function
         ->and($taxAmounts)->toBe([10.0, 20.0]);
 });
 
-it('keeps a group-taxed invoice balanced on post', function () {
+it('keeps a group-taxed invoice balanced on post', function (): void {
     $group = AccountHelper::groupTax([
         AccountHelper::taxWithAccounts(10),
         AccountHelper::taxWithAccounts(5),

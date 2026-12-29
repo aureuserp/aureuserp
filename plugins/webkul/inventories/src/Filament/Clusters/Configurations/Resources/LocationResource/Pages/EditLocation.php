@@ -62,7 +62,7 @@ class EditLocation extends EditRecord
 
                     $pdf->setPaper('a4', 'portrait');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'Location-'.$record->name.'.pdf');
                 }),

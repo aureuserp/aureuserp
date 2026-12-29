@@ -78,7 +78,7 @@ class TaskStage extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($taskStage) {
+        static::creating(function ($taskStage): void {
             $taskStage->creator_id ??= Auth::id();
 
             $taskStage->company_id ??= $taskStage->project?->company_id;

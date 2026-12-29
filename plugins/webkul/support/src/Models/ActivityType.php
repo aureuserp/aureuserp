@@ -85,7 +85,7 @@ class ActivityType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($activityType) {
+        static::creating(function ($activityType): void {
             $activityType->creator_id ??= Auth::id();
         });
     }

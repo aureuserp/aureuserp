@@ -7,7 +7,7 @@ use Webkul\Inventory\Facades\Inventory;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -36,7 +36,7 @@ function replicationDelivery($warehouse, $product, float $stock, float $demand, 
     return $operation->refresh();
 }
 
-it('does not carry the source completion timestamp onto a return', function () {
+it('does not carry the source completion timestamp onto a return', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     expect($operation->closed_at)->not->toBeNull();
@@ -46,7 +46,7 @@ it('does not carry the source completion timestamp onto a return', function () {
     expect($return->refresh()->closed_at)->toBeNull();
 });
 
-it('does not carry the source completion timestamp onto a backorder', function () {
+it('does not carry the source completion timestamp onto a backorder', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -55,7 +55,7 @@ it('does not carry the source completion timestamp onto a backorder', function (
         ->and($backorder->closed_at)->toBeNull();
 });
 
-it('does not carry the printed flag onto a return', function () {
+it('does not carry the printed flag onto a return', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     $operation->is_printed = true;
@@ -67,7 +67,7 @@ it('does not carry the printed flag onto a return', function () {
     expect($return->refresh()->is_printed)->toBeFalse();
 });
 
-it('does not carry the printed flag onto a backorder', function () {
+it('does not carry the printed flag onto a backorder', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -85,7 +85,7 @@ it('does not carry the printed flag onto a backorder', function () {
     expect(InventoryHelper::backorderOf($operation)->is_printed)->toBeFalse();
 });
 
-it('does not point a return of a backorder at the original as its backorder parent', function () {
+it('does not point a return of a backorder at the original as its backorder parent', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -99,7 +99,7 @@ it('does not point a return of a backorder at the original as its backorder pare
     expect($return->refresh()->back_order_id)->toBeNull();
 });
 
-it('does not carry a return link onto a backorder of a return', function () {
+it('does not carry a return link onto a backorder of a return', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 6]);
@@ -114,7 +114,7 @@ it('does not carry a return link onto a backorder of a return', function () {
         ->and($backorder->return_id)->toBeNull();
 });
 
-it('schedules a backorder for today instead of inheriting the original schedule', function () {
+it('schedules a backorder for today instead of inheriting the original schedule', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -132,7 +132,7 @@ it('schedules a backorder for today instead of inheriting the original schedule'
     expect(InventoryHelper::backorderOf($operation)->scheduled_at->isToday())->toBeTrue();
 });
 
-it('does not carry the source deadline onto a returned move', function () {
+it('does not carry the source deadline onto a returned move', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     $sourceMove = $operation->refresh()->moves->first();
@@ -146,7 +146,7 @@ it('does not carry the source deadline onto a returned move', function () {
     expect($return->refresh()->moves->first()->deadline)->toBeNull();
 });
 
-it('does not carry the source unit price onto a returned move', function () {
+it('does not carry the source unit price onto a returned move', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     $sourceMove = $operation->refresh()->moves->first();
@@ -160,7 +160,7 @@ it('does not carry the source unit price onto a returned move', function () {
     expect((float) $return->refresh()->moves->first()->price_unit)->toBe(0.0);
 });
 
-it('leaves a returned operation out of the backorder lookup for the original', function () {
+it('leaves a returned operation out of the backorder lookup for the original', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -174,7 +174,7 @@ it('leaves a returned operation out of the backorder lookup for the original', f
     expect(InventoryHelper::backorderOf($operation)->id)->toBe($backorder->id);
 });
 
-it('re-derives the real quantity when the move demand is updated', function () {
+it('re-derives the real quantity when the move demand is updated', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 20);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -188,7 +188,7 @@ it('re-derives the real quantity when the move demand is updated', function () {
     expect((float) $move->refresh()->product_qty)->toBe(20.0);
 });
 
-it('re-derives the real quantity when the move uom is changed to dozens', function () {
+it('re-derives the real quantity when the move uom is changed to dozens', function (): void {
     $operation = InventoryHelper::operation(
         $this->warehouse->outType,
         [[$this->product, 1, InventoryHelper::dozensUom()]]
@@ -204,7 +204,7 @@ it('re-derives the real quantity when the move uom is changed to dozens', functi
     expect((float) $move->refresh()->product_qty)->toBe(24.0);
 });
 
-it('reserves only once when availability is checked twice on an assigned move', function () {
+it('reserves only once when availability is checked twice on an assigned move', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -222,7 +222,7 @@ it('reserves only once when availability is checked twice on an assigned move', 
         ->and((float) $move->quantity)->toBe(10.0);
 });
 
-it('does not reserve the same stock for two competing deliveries', function () {
+it('does not reserve the same stock for two competing deliveries', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $first = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -238,7 +238,7 @@ it('does not reserve the same stock for two competing deliveries', function () {
         ->and($second->refresh()->moves->first()->state)->toBe(MoveState::CONFIRMED);
 });
 
-it('never reserves more than the quantity on hand', function () {
+it('never reserves more than the quantity on hand', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 25]]);
@@ -252,7 +252,7 @@ it('never reserves more than the quantity on hand', function () {
         ->and($operation->refresh()->moves->first()->state)->toBe(MoveState::PARTIALLY_ASSIGNED);
 });
 
-it('keeps a counted quant with a zero quantity instead of sweeping it', function () {
+it('keeps a counted quant with a zero quantity instead of sweeping it', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 0);
 
     $quant->update(['user_id' => InventoryHelper::actingAsAdmin()->id]);
@@ -262,7 +262,7 @@ it('keeps a counted quant with a zero quantity instead of sweeping it', function
     expect(InventoryHelper::quantOf($this->product, $this->stock))->not->toBeNull();
 });
 
-it('returns the reserved quantity to stock when a return of a return is created', function () {
+it('returns the reserved quantity to stock when a return of a return is created', function (): void {
     InventoryHelper::returnSettings(returns: true);
 
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
@@ -282,7 +282,7 @@ it('returns the reserved quantity to stock when a return of a return is created'
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('returns a delivery twice without exceeding the delivered quantity', function () {
+it('returns a delivery twice without exceeding the delivered quantity', function (): void {
     $operation = replicationDelivery($this->warehouse, $this->product, 10, 10);
 
     $move = $operation->moves->first();
@@ -299,7 +299,7 @@ it('returns a delivery twice without exceeding the delivered quantity', function
         ->and(InventoryHelper::returnOf($operation))->not->toBeNull();
 });
 
-it('splits a returned move across the locations that hold the stock', function () {
+it('splits a returned move across the locations that hold the stock', function (): void {
     $shelfA = InventoryHelper::sublocation($this->stock, 'Shelf A');
     $shelfB = InventoryHelper::sublocation($this->stock, 'Shelf B');
 
@@ -319,7 +319,7 @@ it('splits a returned move across the locations that hold the stock', function (
     expect($return->refresh()->moves->first()->lines)->toHaveCount(1);
 });
 
-it('carries the split across to the backorder when a split move is partially picked', function () {
+it('carries the split across to the backorder when a split move is partially picked', function (): void {
     $shelfA = InventoryHelper::sublocation($this->stock, 'Shelf A');
     $shelfB = InventoryHelper::sublocation($this->stock, 'Shelf B');
 

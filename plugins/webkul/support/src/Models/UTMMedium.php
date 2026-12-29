@@ -29,7 +29,7 @@ class UTMMedium extends Model
     {
         parent::boot();
 
-        static::creating(function ($utmMedium) {
+        static::creating(function ($utmMedium): void {
             $utmMedium->creator_id ??= Auth::id();
         });
     }

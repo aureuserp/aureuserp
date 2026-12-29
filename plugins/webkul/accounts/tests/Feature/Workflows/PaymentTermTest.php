@@ -10,7 +10,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -28,7 +28,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('splits the receivable into multiple installments by percentage', function () {
+it('splits the receivable into multiple installments by percentage', function (): void {
     $term = AccountHelper::paymentTerm([[30, 15], [70, 45]]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_payment_term_id' => $term->id]);
@@ -43,7 +43,7 @@ it('splits the receivable into multiple installments by percentage', function ()
         ->and($termLines->pluck('date_maturity')->map->toDateString()->unique())->toHaveCount(2);
 });
 
-it('assigns the installment balances in the configured proportions', function () {
+it('assigns the installment balances in the configured proportions', function (): void {
     $term = AccountHelper::paymentTerm([[30, 15], [70, 45]]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_payment_term_id' => $term->id]);
@@ -61,7 +61,7 @@ it('assigns the installment balances in the configured proportions', function ()
     expect($balances)->toBe([60.0, 140.0]);
 });
 
-it('keeps a multi-installment invoice balanced', function () {
+it('keeps a multi-installment invoice balanced', function (): void {
     $term = AccountHelper::paymentTerm([[30, 15], [70, 45]]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_payment_term_id' => $term->id]);
@@ -75,7 +75,7 @@ it('keeps a multi-installment invoice balanced', function () {
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('sets an early payment discount date on the receivable line', function () {
+it('sets an early payment discount date on the receivable line', function (): void {
     $term = AccountHelper::earlyPaymentTerm(discountPercent: 2, discountDays: 7, dueDays: 30);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_payment_term_id' => $term->id]);

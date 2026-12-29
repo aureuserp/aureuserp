@@ -11,7 +11,7 @@ class Dropship extends Operation
     {
         parent::boot();
 
-        static::creating(function ($operation) {
+        static::creating(function ($operation): void {
             $operationType = OperationType::find($operation->operation_type_id);
 
             $operation->company_id ??= $operationType->destinationLocation->company_id ?? $operationType->sourceLocation->company_id ?? current_company_id();

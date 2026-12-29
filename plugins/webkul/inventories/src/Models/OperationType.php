@@ -190,17 +190,17 @@ class OperationType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($operationType) {
+        static::creating(function ($operationType): void {
             $operationType->creator_id ??= Auth::id();
 
             $operationType->reservation_method ??= ReservationMethod::AT_CONFIRM;
         });
 
-        static::created(function ($operationType) {
+        static::created(function ($operationType): void {
             $operationType->ensureSequence();
         });
 
-        static::updated(function ($operationType) {
+        static::updated(function ($operationType): void {
             if ($operationType->wasChanged(['name', 'sequence_code', 'warehouse_id'])) {
                 $operationType->unsetRelation('warehouse');
 

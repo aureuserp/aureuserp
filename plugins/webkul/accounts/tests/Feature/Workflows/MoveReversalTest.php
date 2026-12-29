@@ -9,7 +9,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -27,7 +27,7 @@ beforeEach(function () {
     $this->creditAccount = AccountHelper::account('income');
 });
 
-it('reverses a posted entry so every account nets to zero', function () {
+it('reverses a posted entry so every account nets to zero', function (): void {
     $entry = AccountHelper::journalEntry();
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100);
@@ -43,7 +43,7 @@ it('reverses a posted entry so every account nets to zero', function () {
     }
 });
 
-it('swaps debit and credit on a reversed entry', function () {
+it('swaps debit and credit on a reversed entry', function (): void {
     $entry = AccountHelper::journalEntry();
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100);
@@ -58,7 +58,7 @@ it('swaps debit and credit on a reversed entry', function () {
         ->and((float) $line->credit)->toBe(100.0);
 });
 
-it('keeps reversed debit and credit stable through a later recompute', function () {
+it('keeps reversed debit and credit stable through a later recompute', function (): void {
     $entry = AccountHelper::journalEntry();
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100);
@@ -75,7 +75,7 @@ it('keeps reversed debit and credit stable through a later recompute', function 
         ->and((float) $line->credit)->toBe(100.0);
 });
 
-it('reverses a storno entry so debit and credit follow the storno branch', function () {
+it('reverses a storno entry so debit and credit follow the storno branch', function (): void {
     $entry = AccountHelper::journalEntry(overrides: ['is_storno' => true]);
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100);
@@ -90,7 +90,7 @@ it('reverses a storno entry so debit and credit follow the storno branch', funct
         ->and((float) $line->credit)->toBe(0.0);
 });
 
-it('reopens a paid invoice when its matched receipt entry is reversed', function () {
+it('reopens a paid invoice when its matched receipt entry is reversed', function (): void {
     $invoice = AccountHelper::invoice();
     AccountHelper::productLine($invoice, $this->creditAccount, qty: 1, priceUnit: 200);
     AccountHelper::post($invoice);
@@ -117,7 +117,7 @@ it('reopens a paid invoice when its matched receipt entry is reversed', function
         ->and($lines->pluck('full_reconcile_id')->unique())->toHaveCount(1);
 });
 
-it('keeps the other matches when one of two receipt entries is reversed', function () {
+it('keeps the other matches when one of two receipt entries is reversed', function (): void {
     $invoice = AccountHelper::invoice();
     AccountHelper::productLine($invoice, $this->creditAccount, qty: 1, priceUnit: 200);
     AccountHelper::post($invoice);

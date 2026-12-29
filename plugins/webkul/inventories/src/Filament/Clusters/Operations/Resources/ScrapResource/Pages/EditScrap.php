@@ -43,7 +43,7 @@ class EditScrap extends EditRecord
                 ->label(__('inventories::filament/clusters/operations/resources/scrap/pages/edit-scrap.header-actions.validate.label'))
                 ->authorize('update')
                 ->color('gray')
-                ->action(function (Scrap $record) {
+                ->action(function (Scrap $record): void {
                     if (! $record->validate()) {
                         Notification::make()
                             ->success()
@@ -56,7 +56,7 @@ class EditScrap extends EditRecord
                 ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE)
-                ->action(function (DeleteAction $action, Scrap $record) {
+                ->action(function (DeleteAction $action, Scrap $record): void {
                     try {
                         $record->delete();
 

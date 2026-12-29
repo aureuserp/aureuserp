@@ -341,7 +341,7 @@ class QuotationsTable
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== OrderState::SALE,
             )
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->with('currency');
             });
     }

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('manufacturing_bills_of_materials', function (Blueprint $table) {
+        Schema::table('manufacturing_bills_of_materials', function (Blueprint $table): void {
             $table->integer('produce_delay')->default(0)->after('allow_operation_dependencies');
             $table->integer('days_to_prepare_mo')->default(0)->after('produce_delay');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('manufacturing_bills_of_materials', function (Blueprint $table) {
+        Schema::table('manufacturing_bills_of_materials', function (Blueprint $table): void {
             foreach (['produce_delay', 'days_to_prepare_mo'] as $column) {
                 if (Schema::hasColumn('manufacturing_bills_of_materials', $column)) {
                     $table->dropColumn($column);

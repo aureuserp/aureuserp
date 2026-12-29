@@ -26,7 +26,7 @@ const INVENTORY_OPERATION_TYPE_REQUIRED_FIELDS = [
     'destination_location_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -70,38 +70,38 @@ function inventoryOperationTypePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list operation types', function () {
+it('requires authentication to list operation types', function (): void {
     $this->getJson(inventoryOperationTypeRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an operation type', function () {
+it('requires authentication to create an operation type', function (): void {
     $this->postJson(inventoryOperationTypeRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show an operation type', function () {
+it('requires authentication to show an operation type', function (): void {
     $operationType = OperationType::factory()->create();
 
     $this->getJson(inventoryOperationTypeRoute('show', $operationType))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update an operation type', function () {
+it('requires authentication to update an operation type', function (): void {
     $operationType = OperationType::factory()->create();
 
     $this->patchJson(inventoryOperationTypeRoute('update', $operationType), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete an operation type', function () {
+it('requires authentication to delete an operation type', function (): void {
     $operationType = OperationType::factory()->create();
 
     $this->deleteJson(inventoryOperationTypeRoute('destroy', $operationType))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore an operation type', function () {
+it('requires authentication to restore an operation type', function (): void {
     $operationType = OperationType::factory()->create();
     $operationType->delete();
 
@@ -109,7 +109,7 @@ it('requires authentication to restore an operation type', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete an operation type', function () {
+it('requires authentication to force-delete an operation type', function (): void {
     $operationType = OperationType::factory()->create();
     $operationType->delete();
 
@@ -119,21 +119,21 @@ it('requires authentication to force-delete an operation type', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing operation types without permission', function () {
+it('forbids listing operation types without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $this->getJson(inventoryOperationTypeRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an operation type without permission', function () {
+it('forbids creating an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $this->postJson(inventoryOperationTypeRoute('store'), inventoryOperationTypePayload())
         ->assertForbidden();
 });
 
-it('forbids showing an operation type without permission', function () {
+it('forbids showing an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $operationType = OperationType::factory()->create();
@@ -142,7 +142,7 @@ it('forbids showing an operation type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating an operation type without permission', function () {
+it('forbids updating an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $operationType = OperationType::factory()->create();
@@ -151,7 +151,7 @@ it('forbids updating an operation type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an operation type without permission', function () {
+it('forbids deleting an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $operationType = OperationType::factory()->create();
@@ -160,7 +160,7 @@ it('forbids deleting an operation type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring an operation type without permission', function () {
+it('forbids restoring an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $operationType = OperationType::factory()->create();
@@ -170,7 +170,7 @@ it('forbids restoring an operation type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting an operation type without permission', function () {
+it('forbids force-deleting an operation type without permission', function (): void {
     actingAsInventoryOperationTypeApiUser();
 
     $operationType = OperationType::factory()->create();
@@ -182,7 +182,7 @@ it('forbids force-deleting an operation type without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists operation types for authorized users', function () {
+it('lists operation types for authorized users', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_any_inventory_operation::type']);
 
     OperationType::factory()->count(3)->create();
@@ -192,7 +192,7 @@ it('lists operation types for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters operation types by name', function () {
+it('filters operation types by name', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_any_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create(['name' => 'UniqueOperationXYZ']);
@@ -206,7 +206,7 @@ it('filters operation types by name', function () {
     expect($ids)->toContain($operationType->id);
 });
 
-it('filters operation types by type', function () {
+it('filters operation types by type', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_any_inventory_operation::type']);
 
     $receipt = OperationType::factory()->receipt()->create();
@@ -219,7 +219,7 @@ it('filters operation types by type', function () {
     expect($ids)->toContain($receipt->id);
 });
 
-it('excludes soft-deleted operation types from default listing', function () {
+it('excludes soft-deleted operation types from default listing', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_any_inventory_operation::type']);
 
     $active = OperationType::factory()->create();
@@ -237,7 +237,7 @@ it('excludes soft-deleted operation types from default listing', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates an operation type', function () {
+it('creates an operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['create_inventory_operation::type']);
 
     $payload = inventoryOperationTypePayload();
@@ -253,7 +253,7 @@ it('creates an operation type', function () {
     ]);
 });
 
-it('validates required fields when creating an operation type', function (string $field) {
+it('validates required fields when creating an operation type', function (string $field): void {
     actingAsInventoryOperationTypeApiUser(['create_inventory_operation::type']);
 
     $payload = inventoryOperationTypePayload();
@@ -264,7 +264,7 @@ it('validates required fields when creating an operation type', function (string
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_OPERATION_TYPE_REQUIRED_FIELDS);
 
-it('rejects an invalid operation type enum', function () {
+it('rejects an invalid operation type enum', function (): void {
     actingAsInventoryOperationTypeApiUser(['create_inventory_operation::type']);
 
     $this->postJson(inventoryOperationTypeRoute('store'), inventoryOperationTypePayload(['type' => 'invalid_type']))
@@ -274,7 +274,7 @@ it('rejects an invalid operation type enum', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows an operation type for authorized users', function () {
+it('shows an operation type for authorized users', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create();
@@ -286,7 +286,7 @@ it('shows an operation type for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_OPERATION_TYPE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent operation type', function () {
+it('returns 404 for a non-existent operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['view_inventory_operation::type']);
 
     $this->getJson(inventoryOperationTypeRoute('show', 999999))
@@ -295,7 +295,7 @@ it('returns 404 for a non-existent operation type', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates an operation type', function () {
+it('updates an operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['update_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create();
@@ -311,7 +311,7 @@ it('updates an operation type', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent operation type', function () {
+it('returns 404 when updating a non-existent operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['update_inventory_operation::type']);
 
     $this->patchJson(inventoryOperationTypeRoute('update', 999999), ['name' => 'X'])
@@ -320,7 +320,7 @@ it('returns 404 when updating a non-existent operation type', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft deletes an operation type', function () {
+it('soft deletes an operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['delete_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create();
@@ -332,7 +332,7 @@ it('soft deletes an operation type', function () {
     $this->assertSoftDeleted('inventories_operation_types', ['id' => $operationType->id]);
 });
 
-it('returns 404 when deleting a non-existent operation type', function () {
+it('returns 404 when deleting a non-existent operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['delete_inventory_operation::type']);
 
     $this->deleteJson(inventoryOperationTypeRoute('destroy', 999999))
@@ -341,7 +341,7 @@ it('returns 404 when deleting a non-existent operation type', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted operation type', function () {
+it('restores a soft-deleted operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['restore_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create();
@@ -357,7 +357,7 @@ it('restores a soft-deleted operation type', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent operation type', function () {
+it('returns 404 when restoring a non-existent operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['restore_inventory_operation::type']);
 
     $this->postJson(inventoryOperationTypeRoute('restore', 999999))
@@ -366,7 +366,7 @@ it('returns 404 when restoring a non-existent operation type', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes an operation type', function () {
+it('permanently deletes an operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['force_delete_inventory_operation::type']);
 
     $operationType = OperationType::factory()->create();
@@ -379,7 +379,7 @@ it('permanently deletes an operation type', function () {
     $this->assertDatabaseMissing('inventories_operation_types', ['id' => $operationType->id]);
 });
 
-it('returns 404 when force-deleting a non-existent operation type', function () {
+it('returns 404 when force-deleting a non-existent operation type', function (): void {
     actingAsInventoryOperationTypeApiUser(['force_delete_inventory_operation::type']);
 
     $this->deleteJson(inventoryOperationTypeRoute('force-destroy', 999999))

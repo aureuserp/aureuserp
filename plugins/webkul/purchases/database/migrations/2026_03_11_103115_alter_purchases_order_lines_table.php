@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('purchases_order_lines', function (Blueprint $table) {
+        Schema::table('purchases_order_lines', function (Blueprint $table): void {
             $table->dropForeign(['product_id']);
 
             $table->foreign('product_id')
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('purchases_order_lines', function (Blueprint $table) {
+        Schema::table('purchases_order_lines', function (Blueprint $table): void {
             $table->dropForeign(['product_id']);
 
             $table->foreign('product_id')

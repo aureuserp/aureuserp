@@ -21,7 +21,7 @@ return new class extends Migration
 
         DB::table('website_pages')
             ->orderBy('id')
-            ->chunkById(100, function ($pages) use ($locale) {
+            ->chunkById(100, function ($pages) use ($locale): void {
                 foreach ($pages as $page) {
                     $updates = [];
 
@@ -52,7 +52,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE website_pages ALTER COLUMN {$column} TYPE jsonb USING {$column}::jsonb");
             }
         } else {
-            Schema::table('website_pages', function (Blueprint $table) {
+            Schema::table('website_pages', function (Blueprint $table): void {
                 $table->json('title')->change();
                 $table->json('content')->change();
                 $table->json('meta_title')->nullable()->change();
@@ -71,7 +71,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE website_pages ALTER COLUMN {$column} TYPE text USING {$column}::text");
             }
         } else {
-            Schema::table('website_pages', function (Blueprint $table) {
+            Schema::table('website_pages', function (Blueprint $table): void {
                 $table->text('title')->change();
                 $table->text('content')->change();
                 $table->text('meta_title')->nullable()->change();
@@ -82,7 +82,7 @@ return new class extends Migration
 
         DB::table('website_pages')
             ->orderBy('id')
-            ->chunkById(100, function ($pages) use ($locale) {
+            ->chunkById(100, function ($pages) use ($locale): void {
                 foreach ($pages as $page) {
                     $updates = [];
 
@@ -103,7 +103,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE website_pages ALTER COLUMN title TYPE varchar(255) USING title::varchar(255)');
         } else {
-            Schema::table('website_pages', function (Blueprint $table) {
+            Schema::table('website_pages', function (Blueprint $table): void {
                 $table->string('title')->change();
             });
         }

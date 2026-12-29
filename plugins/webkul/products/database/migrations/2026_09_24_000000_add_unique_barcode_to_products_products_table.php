@@ -16,15 +16,15 @@ return new class extends Migration
         $duplicates = DB::table('products_products as duplicates')
             ->whereNotNull('duplicates.barcode')
             ->where('duplicates.barcode', '<>', '')
-            ->whereExists(function ($query) {
+            ->whereExists(function ($query): void {
                 $query
                     ->selectRaw('1')
                     ->from('products_products as originals')
                     ->whereRaw('LOWER(originals.barcode) = LOWER(duplicates.barcode)')
-                    ->where(function ($companyQuery) {
+                    ->where(function ($companyQuery): void {
                         $companyQuery
                             ->whereColumn('originals.company_id', 'duplicates.company_id')
-                            ->orWhere(function ($nullQuery) {
+                            ->orWhere(function ($nullQuery): void {
                                 $nullQuery
                                     ->whereNull('originals.company_id')
                                     ->whereNull('duplicates.company_id');
@@ -44,14 +44,14 @@ return new class extends Migration
         }
 
         DB::table('products_products')
-            ->where(function ($query) use ($duplicates) {
+            ->where(function ($query) use ($duplicates): void {
                 $query
                     ->where('barcode', '')
                     ->orWhereIn('id', $duplicates->pluck('id')->all());
             })
             ->update(['barcode' => null]);
 
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             $table->unique(['company_id', 'barcode']);
         });
     }
@@ -62,12 +62,12 @@ return new class extends Migration
     public function down(): void
     {
         if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            Schema::table('products_products', function (Blueprint $table) {
+            Schema::table('products_products', function (Blueprint $table): void {
                 $table->index('company_id', 'products_products_company_id_foreign');
             });
         }
 
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             $table->dropUnique(['company_id', 'barcode']);
         });
     }

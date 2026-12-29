@@ -37,7 +37,7 @@ class Team extends Model
     {
         parent::boot();
 
-        static::creating(function ($team) {
+        static::creating(function ($team): void {
             $team->creator_id ??= Auth::id();
         });
     }

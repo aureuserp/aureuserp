@@ -56,7 +56,7 @@ class MoveReversal extends Model
     {
         parent::boot();
 
-        static::creating(function ($moveReversal) {
+        static::creating(function ($moveReversal): void {
             $authUser = Auth::user();
 
             $moveReversal->creator_id ??= $authUser->id;

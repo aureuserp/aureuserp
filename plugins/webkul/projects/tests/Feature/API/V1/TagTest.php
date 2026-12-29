@@ -5,7 +5,7 @@ use Webkul\Project\Models\Tag;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('projects');
 
     SecurityHelper::disableUserEvents();
@@ -20,19 +20,19 @@ function projectsTagRoute(string $action, mixed $tag = null): string
     return $tag ? route($name, $tag) : route($name);
 }
 
-it('requires authentication to list tags', function () {
+it('requires authentication to list tags', function (): void {
     $this->getJson(projectsTagRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing tags without permission', function () {
+it('forbids listing tags without permission', function (): void {
     SecurityHelper::actingAsTagApiUser([], true);
 
     $this->getJson(projectsTagRoute('index'))
         ->assertForbidden();
 });
 
-it('lists tags for authorized users', function () {
+it('lists tags for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_any_project_tag'], true);
 
     Tag::factory()->count(2)->create();
@@ -42,7 +42,7 @@ it('lists tags for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a tag with valid payload', function () {
+it('creates a tag with valid payload', function (): void {
     SecurityHelper::actingAsTagApiUser(['create_project_tag'], true);
 
     $payload = Tag::factory()->make()->toArray();
@@ -59,7 +59,7 @@ it('creates a tag with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a tag', function () {
+it('validates required fields when creating a tag', function (): void {
     SecurityHelper::actingAsTagApiUser(['create_project_tag'], true);
 
     $this->postJson(projectsTagRoute('store'), [])
@@ -67,7 +67,7 @@ it('validates required fields when creating a tag', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('shows a tag for authorized users', function () {
+it('shows a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_project_tag'], true);
 
     $tag = Tag::factory()->create();
@@ -77,14 +77,14 @@ it('shows a tag for authorized users', function () {
         ->assertJsonPath('data.id', $tag->id);
 });
 
-it('returns 404 for a non-existent tag', function () {
+it('returns 404 for a non-existent tag', function (): void {
     SecurityHelper::actingAsTagApiUser(['view_project_tag'], true);
 
     $this->getJson(projectsTagRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a tag for authorized users', function () {
+it('updates a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['update_project_tag'], true);
 
     $tag = Tag::factory()->create();
@@ -101,7 +101,7 @@ it('updates a tag for authorized users', function () {
     ]);
 });
 
-it('deletes a tag for authorized users', function () {
+it('deletes a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['delete_project_tag'], true);
 
     $tag = Tag::factory()->create();
@@ -115,7 +115,7 @@ it('deletes a tag for authorized users', function () {
     ]);
 });
 
-it('restores a tag for authorized users', function () {
+it('restores a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['restore_project_tag'], true);
 
     $tag = Tag::factory()->create();
@@ -131,7 +131,7 @@ it('restores a tag for authorized users', function () {
     ]);
 });
 
-it('force deletes a tag for authorized users', function () {
+it('force deletes a tag for authorized users', function (): void {
     SecurityHelper::actingAsTagApiUser(['force_delete_project_tag'], true);
 
     $tag = Tag::factory()->create();

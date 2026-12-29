@@ -31,7 +31,7 @@ class ReceiptsTable
                     EditAction::make(),
                     DeleteAction::make()
                         ->hidden(fn (Receipt $record): bool => $record->state == OperationState::DONE)
-                        ->action(function (Receipt $record) {
+                        ->action(function (Receipt $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -52,7 +52,7 @@ class ReceiptsTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->action(function (Collection $records) {
+                    ->action(function (Collection $records): void {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
                         } catch (QueryException $e) {
@@ -71,7 +71,7 @@ class ReceiptsTable
                     ),
             ])
             ->modifyQueryUsing(function (Builder $query) {
-                return $query->whereHas('operationType', function (Builder $query) {
+                return $query->whereHas('operationType', function (Builder $query): void {
                     $query->where('type', OperationType::INCOMING);
                 });
             });

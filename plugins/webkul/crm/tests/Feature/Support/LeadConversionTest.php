@@ -25,7 +25,7 @@ function conversionPermissions(): array
     ];
 }
 
-it('records a plain conversion', function () {
+it('records a plain conversion', function (): void {
     $user = CRMHelper::actingAs(conversionPermissions());
 
     $lead = CRMHelper::lead(['contact_name' => 'Plain Buyer', 'email' => 'plain.buyer@customer.test']);
@@ -42,7 +42,7 @@ it('records a plain conversion', function () {
         ->and($lead->fresh()->type)->toBe(LeadType::OPPORTUNITY);
 });
 
-it('merges with existing opportunities and keeps the merged records in the conversion', function () {
+it('merges with existing opportunities and keeps the merged records in the conversion', function (): void {
     CRMHelper::actingAs(conversionPermissions());
 
     $existing = CRMHelper::opportunity(['email' => 'same@customer.test', 'name' => 'Existing deal']);
@@ -63,7 +63,7 @@ it('merges with existing opportunities and keeps the merged records in the conve
         ->and(Lead::withTrashed()->find($lead->id))->toBeNull();
 });
 
-it('offers the merge choice in the convert dialog only when there are similar records', function () {
+it('offers the merge choice in the convert dialog only when there are similar records', function (): void {
     CRMHelper::actingAs(conversionPermissions());
 
     $alone = CRMHelper::lead(['email' => 'alone@customer.test']);
@@ -75,7 +75,7 @@ it('offers the merge choice in the convert dialog only when there are similar re
     expect(LeadConversion::query()->where('original_lead_id', $alone->id)->value('action'))->toBe(LeadConversionAction::CONVERT);
 });
 
-it('converts several leads, shares salespeople in turn and records the mass conversion', function () {
+it('converts several leads, shares salespeople in turn and records the mass conversion', function (): void {
     $user = CRMHelper::actingAs(conversionPermissions());
 
     $other = User::withoutEvents(fn () => User::factory()->create(['default_company_id' => CRMHelper::companyId(), 'is_active' => true]));
@@ -99,7 +99,7 @@ it('converts several leads, shares salespeople in turn and records the mass conv
         ->and(Lead::query()->whereKey([$first->id, $second->id, $kept->id])->pluck('type')->unique()->all())->toBe([LeadType::OPPORTUNITY]);
 });
 
-it('merges each lead with its similar records when deduplicating', function () {
+it('merges each lead with its similar records when deduplicating', function (): void {
     CRMHelper::actingAs(conversionPermissions());
 
     $existing = CRMHelper::opportunity(['email' => 'dedup@customer.test']);
@@ -116,7 +116,7 @@ it('merges each lead with its similar records when deduplicating', function () {
         ->and($mass->leads->first()->lead_id)->toBeNull();
 });
 
-it('runs the mass conversion from the leads list', function () {
+it('runs the mass conversion from the leads list', function (): void {
     CRMHelper::actingAs(conversionPermissions());
 
     $leads = collect([CRMHelper::lead(), CRMHelper::lead()]);

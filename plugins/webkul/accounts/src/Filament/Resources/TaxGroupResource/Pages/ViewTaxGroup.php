@@ -19,7 +19,7 @@ class ViewTaxGroup extends ViewRecord
         return [
             EditAction::make(),
             DeleteAction::make()
-                ->action(function (TaxGroup $record) {
+                ->action(function (TaxGroup $record): void {
                     try {
                         $record->delete();
                     } catch (QueryException $e) {

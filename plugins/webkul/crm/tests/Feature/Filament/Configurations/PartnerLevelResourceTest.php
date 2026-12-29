@@ -10,11 +10,11 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('has the default Gold, Silver and Bronze levels', function () {
+it('has the default Gold, Silver and Bronze levels', function (): void {
     expect(PartnerLevel::query()->orderBy('sort')->pluck('name')->take(3)->all())->toBe(['Gold', 'Silver', 'Bronze']);
 });
 
-it('lists, creates and edits levels with the level permission', function () {
+it('lists, creates and edits levels with the level permission', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['partner::level']));
 
     $gold = PartnerLevel::query()->where('name', 'Gold')->firstOrFail();
@@ -31,7 +31,7 @@ it('lists, creates and edits levels with the level permission', function () {
         ->and($gold->fresh()->partner_weight)->toBe(0);
 });
 
-it('rejects a negative level weight', function () {
+it('rejects a negative level weight', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['partner::level']));
 
     Livewire::test(ManagePartnerLevels::class)
@@ -39,13 +39,13 @@ it('rejects a negative level weight', function () {
         ->assertHasActionErrors(['partner_weight']);
 });
 
-it('is forbidden without the level permission', function () {
+it('is forbidden without the level permission', function (): void {
     CRMHelper::actingAs([]);
 
     Livewire::test(ManagePartnerLevels::class)->assertForbidden();
 });
 
-it('uses the contact weight when set, otherwise the level weight', function () {
+it('uses the contact weight when set, otherwise the level weight', function (): void {
     CRMHelper::actingAs();
 
     $silver = PartnerLevel::query()->where('name', 'Silver')->firstOrFail();

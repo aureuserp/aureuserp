@@ -9,7 +9,7 @@ use Webkul\Product\ProductServiceProvider;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-it('registers migration paths by default and none when the flag is on', function () {
+it('registers migration paths by default and none when the flag is on', function (): void {
     $provider = new class(app()) extends PackageServiceProvider
     {
         public function configureCustomPackage(Package $package): void
@@ -38,10 +38,10 @@ it('registers migration paths by default and none when the flag is on', function
     expect($registered(true))->toBeEmpty();
 });
 
-it('lists plugin migration and settings paths in dependency order without querying the database', function () {
+it('lists plugin migration and settings paths in dependency order without querying the database', function (): void {
     $queries = 0;
 
-    DB::listen(function () use (&$queries) {
+    DB::listen(function () use (&$queries): void {
         $queries++;
     });
 
@@ -61,7 +61,7 @@ it('lists plugin migration and settings paths in dependency order without queryi
     }
 });
 
-it('describes a plugin whose provider is not registered in the application', function () {
+it('describes a plugin whose provider is not registered in the application', function (): void {
     $provider = new class(app()) extends PackageServiceProvider
     {
         public function configureCustomPackage(Package $package): void
@@ -82,7 +82,7 @@ it('describes a plugin whose provider is not registered in the application', fun
         ->and($paths['unregistered-plugin']['dependencies'])->toBe(['accounts']);
 });
 
-it('only lists migration and settings files that exist on disk', function () {
+it('only lists migration and settings files that exist on disk', function (): void {
     $paths = PluginMigrationPaths::all();
 
     $missing = collect($paths)
@@ -93,7 +93,7 @@ it('only lists migration and settings files that exist on disk', function () {
         ->and($paths['support']['migrations'])->not->toContain(base_path('plugins/webkul/support/database/migrations/2024_11_05_105102_create_plugins_table.php'));
 });
 
-it('lists core plugins before the others', function () {
+it('lists core plugins before the others', function (): void {
     $paths = PluginMigrationPaths::all();
 
     $providers = (fn (): array => static::discoverProviderClasses())->bindTo(null, PluginMigrationPaths::class)();
@@ -114,7 +114,7 @@ it('lists core plugins before the others', function () {
         ->and(array_slice($order, 0, $lastCore + 1))->toEqualCanonicalizing($coreNames->values()->all());
 });
 
-it('throws on circular dependencies', function () {
+it('throws on circular dependencies', function (): void {
     $a = new class(app()) extends PackageServiceProvider
     {
         public function configureCustomPackage(Package $package): void

@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -33,7 +33,7 @@ beforeEach(function () {
     $this->warehouse = InventoryHelper::warehouse();
 });
 
-it('shows the terminal and date in each session option', function () {
+it('shows the terminal and date in each session option', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $session->update(['started_at' => '2026-01-05 09:00:00']);
@@ -43,7 +43,7 @@ it('shows the terminal and date in each session option', function () {
             === $session->name.' — '.$session->config->name.' — Jan 5, 2026');
 });
 
-it('finds a session older than the latest fifty by searching', function () {
+it('finds a session older than the latest fifty by searching', function (): void {
     $oldest = PosHelper::openSession($this->warehouse);
 
     Session::factory()->count(50)->create(['config_id' => $oldest->config_id]);
@@ -53,7 +53,7 @@ it('finds a session older than the latest fifty by searching', function () {
             && array_key_exists($oldest->id, $field->getSearchResults($oldest->name)));
 });
 
-it('finds a session by the date shown in its option', function () {
+it('finds a session by the date shown in its option', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $session->update(['started_at' => '2026-11-26 09:00:00']);

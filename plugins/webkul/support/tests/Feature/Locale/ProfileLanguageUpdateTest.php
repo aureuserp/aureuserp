@@ -10,7 +10,7 @@ use Webkul\Support\Filament\Pages\Profile;
 require_once __DIR__.'/../../Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     config()->set('app.supported_locales', [
@@ -33,14 +33,14 @@ function loginAsUser(array $attributes = []): User
     return $user->fresh();
 }
 
-it('loads profile form pre-filled with current user language', function () {
+it('loads profile form pre-filled with current user language', function (): void {
     loginAsUser(['language' => 'ar']);
 
     Livewire::test(Profile::class)
         ->assertFormSet(['language' => 'ar'], 'editProfileForm');
 });
 
-it('persists language change to users table', function () {
+it('persists language change to users table', function (): void {
     $user = loginAsUser(['language' => 'en']);
 
     Livewire::test(Profile::class)
@@ -54,7 +54,7 @@ it('persists language change to users table', function () {
     expect($user->fresh()->language)->toBe('ar');
 });
 
-it('rejects unsupported language values when saving profile', function () {
+it('rejects unsupported language values when saving profile', function (): void {
     $user = loginAsUser(['language' => 'en']);
 
     Livewire::test(Profile::class)
@@ -68,7 +68,7 @@ it('rejects unsupported language values when saving profile', function () {
     expect($user->fresh()->language)->toBe('en');
 });
 
-it('keeps other profile fields unchanged when only language is updated', function () {
+it('keeps other profile fields unchanged when only language is updated', function (): void {
     $user = loginAsUser([
         'name'     => 'Jane Doe',
         'email'    => 'jane@example.com',

@@ -21,7 +21,7 @@ class ListProducts extends ListRecords
     public function table(Table $table): Table
     {
         return parent::table($table)
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->whereNull('parent_id');
             });
     }

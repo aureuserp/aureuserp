@@ -8,7 +8,7 @@ use Webkul\Inventory\Facades\Inventory;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -16,7 +16,7 @@ beforeEach(function () {
     $this->product = InventoryHelper::product();
 });
 
-it('routes a dropship straight from the supplier to the customer', function () {
+it('routes a dropship straight from the supplier to the customer', function (): void {
     $operation = InventoryHelper::dropship([[$this->product, 10]]);
 
     expect($operation->sourceLocation->type)->toBe(LocationType::SUPPLIER)
@@ -24,7 +24,7 @@ it('routes a dropship straight from the supplier to the customer', function () {
         ->and($operation->moves)->toHaveCount(1);
 });
 
-it('assigns a dropship on confirm because both ends bypass reservation', function () {
+it('assigns a dropship on confirm because both ends bypass reservation', function (): void {
     $operation = InventoryHelper::dropship([[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -36,7 +36,7 @@ it('assigns a dropship on confirm because both ends bypass reservation', functio
         ->and((float) $move->quantity)->toBe(10.0);
 });
 
-it('debits the supplier and credits the customer when the dropship is validated', function () {
+it('debits the supplier and credits the customer when the dropship is validated', function (): void {
     $operation = InventoryHelper::dropship([[$this->product, 10]]);
 
     $supplier = $operation->sourceLocation;

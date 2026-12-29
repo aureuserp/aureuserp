@@ -14,7 +14,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -50,13 +50,13 @@ function manufacturingTransferPage(array $permissions)
     ])->assertOk();
 }
 
-it('offers the transfer actions on a manufacturing transfer to a user who may update it', function () {
+it('offers the transfer actions on a manufacturing transfer to a user who may update it', function (): void {
     manufacturingTransferPage(['update_inventory_internal'])
         ->assertActionVisible(OperationActions\ValidateAction::class)
         ->assertActionVisible(OperationActions\CancelAction::class);
 });
 
-it('hides the transfer actions on a manufacturing transfer from a user who cannot update it', function () {
+it('hides the transfer actions on a manufacturing transfer from a user who cannot update it', function (): void {
     manufacturingTransferPage([])
         ->assertActionHidden(OperationActions\ValidateAction::class)
         ->assertActionHidden(OperationActions\CancelAction::class)

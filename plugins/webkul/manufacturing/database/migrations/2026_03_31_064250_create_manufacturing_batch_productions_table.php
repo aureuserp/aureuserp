@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_batch_productions', function (Blueprint $table) {
+        Schema::create('manufacturing_batch_productions', function (Blueprint $table): void {
             $table->id();
             $table->string('reference')->nullable()->index();
             $table->timestamp('started_at')->nullable();

@@ -125,14 +125,14 @@ class InventoryServiceProvider extends PackageServiceProvider
             ->hasDependencies([
                 'products',
             ])
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->startWith(function (UninstallCommand $command) {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->startWith(function (UninstallCommand $command): void {
                     $tables = [
                         'inventories_rules',
                         'inventories_operations',
@@ -161,7 +161,7 @@ class InventoryServiceProvider extends PackageServiceProvider
                     }
                 });
 
-                $command->endWith(function () {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Operation::class, Scrap::class]);
 
                     SequenceService::purge(['inventories.scrap'], [OperationType::class]);

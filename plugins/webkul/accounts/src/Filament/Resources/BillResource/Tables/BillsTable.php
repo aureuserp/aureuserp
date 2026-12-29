@@ -356,7 +356,7 @@ class BillsTable
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== MoveState::POSTED,
             )
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->with('currency');
             });
     }

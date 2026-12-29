@@ -9,7 +9,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -32,14 +32,14 @@ function purchaseOrderReceiptRoute(mixed $order): string
     return route('admin.api.v1.purchases.purchase-orders.receipts.index', ['purchase_order' => $order]);
 }
 
-it('requires authentication to list purchase order receipts', function () {
+it('requires authentication to list purchase order receipts', function (): void {
     $order = Order::factory()->create();
 
     $this->getJson(purchaseOrderReceiptRoute($order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing purchase order receipts without permission', function () {
+it('forbids listing purchase order receipts without permission', function (): void {
     actingAsPurchaseOrderReceiptApiUser();
 
     $order = Order::factory()->create();
@@ -48,7 +48,7 @@ it('forbids listing purchase order receipts without permission', function () {
         ->assertForbidden();
 });
 
-it('lists purchase order receipts for authorized users (empty when inventories not installed)', function () {
+it('lists purchase order receipts for authorized users (empty when inventories not installed)', function (): void {
     actingAsPurchaseOrderReceiptApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -78,14 +78,14 @@ it('lists purchase order receipts for authorized users (empty when inventories n
     expect($returnedIds->intersect($otherOrderOperationIds))->toHaveCount(0);
 });
 
-it('returns 404 for a non-existent purchase order when listing receipts', function () {
+it('returns 404 for a non-existent purchase order when listing receipts', function (): void {
     actingAsPurchaseOrderReceiptApiUser(['view_purchase_purchase::order']);
 
     $this->getJson(purchaseOrderReceiptRoute(999999))
         ->assertNotFound();
 });
 
-it('returns an empty list for purchase orders without receipts', function () {
+it('returns an empty list for purchase orders without receipts', function (): void {
     actingAsPurchaseOrderReceiptApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -95,7 +95,7 @@ it('returns an empty list for purchase orders without receipts', function () {
         ->assertJsonCount(0, 'data');
 });
 
-it('filters purchase order receipts by state when inventories plugin is installed', function () {
+it('filters purchase order receipts by state when inventories plugin is installed', function (): void {
     actingAsPurchaseOrderReceiptApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -121,7 +121,7 @@ it('filters purchase order receipts by state when inventories plugin is installe
     expect($states)->toBe(['confirmed']);
 });
 
-it('includes operation type relationship for purchase order receipts', function () {
+it('includes operation type relationship for purchase order receipts', function (): void {
     actingAsPurchaseOrderReceiptApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();

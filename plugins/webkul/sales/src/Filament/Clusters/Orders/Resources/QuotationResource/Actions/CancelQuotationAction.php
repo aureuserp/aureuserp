@@ -35,7 +35,7 @@ class CancelQuotationAction extends Action
             ->modalIcon('heroicon-s-x-circle')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.heading'))
             ->modalDescription(__('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.modal.description'))
-            ->action(function (Order $record, array $data, array $arguments, Component $livewire) {
+            ->action(function (Order $record, array $data, array $arguments, Component $livewire): void {
                 if ($arguments['cancel'] ?? false) {
                     SaleManagerFacade::cancelSaleOrder($record);
 

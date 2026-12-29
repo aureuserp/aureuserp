@@ -23,7 +23,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
@@ -45,7 +45,7 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-it('creates a single delivery linked to the order line when the sale order is confirmed', function () {
+it('creates a single delivery linked to the order line when the sale order is confirmed', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     expect($order->state)->toBe(OrderState::SALE)
@@ -60,7 +60,7 @@ it('creates a single delivery linked to the order line when the sale order is co
         ->and($move->destinationLocation->type)->toBe(LocationType::CUSTOMER);
 });
 
-it('confirms a sale order that has a delivery date', function () {
+it('confirms a sale order that has a delivery date', function (): void {
     $product = $this->product;
 
     ProductQuantity::factory()->create([
@@ -82,7 +82,7 @@ it('confirms a sale order that has a delivery date', function () {
         ->and($order->commitment_date->toDateString())->toBe('2026-11-30');
 });
 
-it('removes the delivered quantity from stock when the delivery is validated', function () {
+it('removes the delivered quantity from stock when the delivery is validated', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -91,7 +91,7 @@ it('removes the delivered quantity from stock when the delivery is validated', f
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('writes the delivered quantity back to the order line after the single delivery is validated', function () {
+it('writes the delivered quantity back to the order line after the single delivery is validated', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -99,7 +99,7 @@ it('writes the delivered quantity back to the order line after the single delive
     expect((float) $order->refresh()->lines->first()->qty_delivered)->toBe(10.0);
 });
 
-it('reflects an increased ordered quantity on the delivery', function () {
+it('reflects an increased ordered quantity on the delivery', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::setLineQty($order->lines->first(), 15);
@@ -114,7 +114,7 @@ it('reflects an increased ordered quantity on the delivery', function () {
     expect((float) $totalMoveQty)->toBe(15.0);
 });
 
-it('cancels the delivery when the sale order is cancelled', function () {
+it('cancels the delivery when the sale order is cancelled', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleOrderFacade::cancelSaleOrder($order->refresh());
@@ -122,7 +122,7 @@ it('cancels the delivery when the sale order is cancelled', function () {
     expect(SaleHelper::customerDelivery($order)->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('decreases the delivered quantity when a customer return is validated', function () {
+it('decreases the delivered quantity when a customer return is validated', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -137,7 +137,7 @@ it('decreases the delivered quantity when a customer return is validated', funct
     expect((float) $order->refresh()->lines->first()->qty_delivered)->toBe(6.0);
 });
 
-it('marks the delivery status pending after confirmation and full after validation', function () {
+it('marks the delivery status pending after confirmation and full after validation', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     expect($order->refresh()->delivery_status)->toBe(OrderDeliveryStatus::PENDING);
@@ -147,7 +147,7 @@ it('marks the delivery status pending after confirmation and full after validati
     expect($order->refresh()->delivery_status)->toBe(OrderDeliveryStatus::FULL);
 });
 
-it('marks the order to-invoice after delivery and invoiced after invoicing', function () {
+it('marks the order to-invoice after delivery and invoiced after invoicing', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -161,7 +161,7 @@ it('marks the order to-invoice after delivery and invoiced after invoicing', fun
     expect($order->refresh()->invoice_status)->toBe(InvoiceStatus::INVOICED);
 });
 
-it('reflects a decreased ordered quantity on the open delivery', function () {
+it('reflects a decreased ordered quantity on the open delivery', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::setLineQty($order->lines->first(), 6);
@@ -176,7 +176,7 @@ it('reflects a decreased ordered quantity on the open delivery', function () {
     expect((float) $activeQty)->toBe(6.0);
 });
 
-it('cancels the delivery move when the ordered quantity is decreased to zero', function () {
+it('cancels the delivery move when the ordered quantity is decreased to zero', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::setLineQty($order->lines->first(), 0);
@@ -191,7 +191,7 @@ it('cancels the delivery move when the ordered quantity is decreased to zero', f
     expect((float) $activeQty)->toBe(0.0);
 });
 
-it('creates a fresh delivery for the extra quantity after the first delivery is validated', function () {
+it('creates a fresh delivery for the extra quantity after the first delivery is validated', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -209,7 +209,7 @@ it('creates a fresh delivery for the extra quantity after the first delivery is 
         ->and((float) $open->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
-it('adds a move for a new order line appended to a confirmed sale order', function () {
+it('adds a move for a new order line appended to a confirmed sale order', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     $product2 = SaleHelper::product();
@@ -224,7 +224,7 @@ it('adds a move for a new order line appended to a confirmed sale order', functi
         ->and($order->refresh()->operations->pluck('id'))->toContain($move->operation_id);
 });
 
-it('backorders the undelivered remainder and marks delivery partial', function () {
+it('backorders the undelivered remainder and marks delivery partial', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::partialDeliver($order, 6);
@@ -240,7 +240,7 @@ it('backorders the undelivered remainder and marks delivery partial', function (
         ->and((float) $backorder->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(4.0);
 });
 
-it('keeps the delivered quantity when a customer return is physical only', function () {
+it('keeps the delivered quantity when a customer return is physical only', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -257,7 +257,7 @@ it('keeps the delivered quantity when a customer return is physical only', funct
     expect((float) $order->refresh()->lines->first()->qty_delivered)->toBe(10.0);
 });
 
-it('links the customer return move back to the delivery move and order line', function () {
+it('links the customer return move back to the delivery move and order line', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -274,7 +274,7 @@ it('links the customer return move back to the delivery move and order line', fu
         ->and($returnMove->destinationLocation->type)->toBe(LocationType::INTERNAL);
 });
 
-it('cancels the sale order cleanly after a delivery has been returned', function () {
+it('cancels the sale order cleanly after a delivery has been returned', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -289,7 +289,7 @@ it('cancels the sale order cleanly after a delivery has been returned', function
     expect($order->refresh()->state)->toBe(OrderState::CANCEL);
 });
 
-it('creates a second delivery and cancels the first when re-confirmed after cancellation', function () {
+it('creates a second delivery and cancels the first when re-confirmed after cancellation', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleOrderFacade::cancelSaleOrder($order->refresh());
@@ -304,7 +304,7 @@ it('creates a second delivery and cancels the first when re-confirmed after canc
         ->and($active)->toHaveCount(1);
 });
 
-it('invoices on the ordered quantity as soon as the order is confirmed under the order policy', function () {
+it('invoices on the ordered quantity as soon as the order is confirmed under the order policy', function (): void {
     $product = SaleHelper::product(['invoice_policy' => 'order']);
 
     $order = SaleHelper::confirmedOrder($this->warehouse, $product, 10);
@@ -315,7 +315,7 @@ it('invoices on the ordered quantity as soon as the order is confirmed under the
         ->and((float) $line->qty_to_invoice)->toBe(10.0);
 });
 
-it('withholds invoicing until delivery under the delivery policy', function () {
+it('withholds invoicing until delivery under the delivery policy', function (): void {
     $product = SaleHelper::product(['invoice_policy' => 'delivery']);
 
     $order = SaleHelper::confirmedOrder($this->warehouse, $product, 10);
@@ -331,7 +331,7 @@ it('withholds invoicing until delivery under the delivery policy', function () {
         ->and((float) $line->qty_to_invoice)->toBe(10.0);
 });
 
-it('invoices only the delivered quantity under the delivery policy', function () {
+it('invoices only the delivered quantity under the delivery policy', function (): void {
     $product = SaleHelper::product(['invoice_policy' => 'delivery']);
 
     $order = SaleHelper::confirmedOrder($this->warehouse, $product, 10);
@@ -344,7 +344,7 @@ it('invoices only the delivered quantity under the delivery policy', function ()
         ->and((float) $line->qty_to_invoice)->toBe(6.0);
 });
 
-it('flags up-selling when the delivered quantity exceeds the ordered quantity under the order policy', function () {
+it('flags up-selling when the delivered quantity exceeds the ordered quantity under the order policy', function (): void {
     $product = SaleHelper::product(['invoice_policy' => 'order']);
 
     InventoryHelper::stockUp($product, $this->stock, 2);
@@ -357,7 +357,7 @@ it('flags up-selling when the delivered quantity exceeds the ordered quantity un
         ->and($order->refresh()->invoice_status)->toBe(InvoiceStatus::UP_SELLING);
 });
 
-it('reserves and delivers a specific lot for a lot-tracked sale', function () {
+it('reserves and delivers a specific lot for a lot-tracked sale', function (): void {
     $product = SaleHelper::product(['tracking' => ProductTracking::LOT]);
 
     $lot = InventoryHelper::lot($product, 'LOT-A');
@@ -377,7 +377,7 @@ it('reserves and delivers a specific lot for a lot-tracked sale', function () {
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(0.0);
 });
 
-it('moves the delivery dates when the delivery date changes on a confirmed order', function () {
+it('moves the delivery dates when the delivery date changes on a confirmed order', function (): void {
     $order = SaleHelper::order(['warehouse_id' => $this->warehouse->id, 'commitment_date' => '2026-12-10']);
     SaleHelper::line($order, $this->product, 10, 100);
     $order = SaleOrderFacade::confirmSaleOrder($order->refresh())->load('operations.moves', 'lines');

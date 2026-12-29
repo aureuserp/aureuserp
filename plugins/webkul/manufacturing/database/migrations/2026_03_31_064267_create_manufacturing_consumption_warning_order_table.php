@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_consumption_warning_order', function (Blueprint $table) {
+        Schema::create('manufacturing_consumption_warning_order', function (Blueprint $table): void {
             $table->foreignId('consumption_warning_id')
                 ->constrained(table: 'manufacturing_consumption_warnings', indexName: 'mfg_cwo_warn_fk')
                 ->cascadeOnDelete();

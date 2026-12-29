@@ -21,7 +21,7 @@ return new class extends Migration
 
         DB::table('blogs_categories')
             ->orderBy('id')
-            ->chunkById(100, function ($categories) use ($locale) {
+            ->chunkById(100, function ($categories) use ($locale): void {
                 foreach ($categories as $category) {
                     $updates = [];
 
@@ -52,7 +52,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE blogs_categories ALTER COLUMN {$column} TYPE jsonb USING {$column}::jsonb");
             }
         } else {
-            Schema::table('blogs_categories', function (Blueprint $table) {
+            Schema::table('blogs_categories', function (Blueprint $table): void {
                 $table->json('name')->change();
                 $table->json('sub_title')->nullable()->change();
                 $table->json('meta_title')->nullable()->change();
@@ -71,7 +71,7 @@ return new class extends Migration
                 DB::statement("ALTER TABLE blogs_categories ALTER COLUMN {$column} TYPE text USING {$column}::text");
             }
         } else {
-            Schema::table('blogs_categories', function (Blueprint $table) {
+            Schema::table('blogs_categories', function (Blueprint $table): void {
                 $table->text('name')->change();
                 $table->text('sub_title')->nullable()->change();
                 $table->text('meta_title')->nullable()->change();
@@ -82,7 +82,7 @@ return new class extends Migration
 
         DB::table('blogs_categories')
             ->orderBy('id')
-            ->chunkById(100, function ($categories) use ($locale) {
+            ->chunkById(100, function ($categories) use ($locale): void {
                 foreach ($categories as $category) {
                     $updates = [];
 
@@ -105,7 +105,7 @@ return new class extends Migration
             DB::statement('ALTER TABLE blogs_categories ALTER COLUMN meta_title TYPE varchar(255) USING meta_title::varchar(255)');
             DB::statement('ALTER TABLE blogs_categories ALTER COLUMN meta_keywords TYPE varchar(255) USING meta_keywords::varchar(255)');
         } else {
-            Schema::table('blogs_categories', function (Blueprint $table) {
+            Schema::table('blogs_categories', function (Blueprint $table): void {
                 $table->string('name')->change();
                 $table->string('meta_title')->nullable()->change();
                 $table->string('meta_keywords')->nullable()->change();

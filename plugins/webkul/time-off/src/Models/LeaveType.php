@@ -72,7 +72,7 @@ class LeaveType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($leaveType) {
+        static::creating(function ($leaveType): void {
             $authUser = Auth::user();
 
             $leaveType->creator_id = $authUser->id;

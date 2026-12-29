@@ -10,7 +10,7 @@ function evaluateFormula(?string $formula, array $variables = []): float
     return (new TaxFormulaEvaluator)->evaluate($formula, $variables);
 }
 
-it('evaluates arithmetic against the tax variables', function (string $formula, float $expected) {
+it('evaluates arithmetic against the tax variables', function (string $formula, float $expected): void {
     expect(evaluateFormula($formula, [
         'price_unit'     => 100.0,
         'quantity'       => 3.0,
@@ -26,7 +26,7 @@ it('evaluates arithmetic against the tax variables', function (string $formula, 
     ['(2 + 3) * 4', 20.0],
 ]);
 
-it('caps and floors the amount with min and max', function (string $formula, float $expected) {
+it('caps and floors the amount with min and max', function (string $formula, float $expected): void {
     expect(evaluateFormula($formula, [
         'price_unit'     => 100.0,
         'quantity'       => 3.0,
@@ -44,7 +44,7 @@ it('caps and floors the amount with min and max', function (string $formula, flo
     ['-min(5, 10)', -5.0],
 ]);
 
-it('rejects calls that are not min or max', function (string $formula) {
+it('rejects calls that are not min or max', function (string $formula): void {
     expect(fn () => evaluateFormula($formula, ['price_unit' => 1.0]))
         ->toThrow(InvalidTaxFormulaException::class);
 })->with([
@@ -58,15 +58,15 @@ it('rejects calls that are not min or max', function (string $formula) {
     'comma outside call' => ['1, 2'],
 ]);
 
-it('treats missing variables as zero', function () {
+it('treats missing variables as zero', function (): void {
     expect(evaluateFormula('price_unit * quantity'))->toBe(0.0);
 });
 
-it('returns zero instead of dividing by zero', function () {
+it('returns zero instead of dividing by zero', function (): void {
     expect(evaluateFormula('price_unit / quantity', ['price_unit' => 100.0, 'quantity' => 0.0]))->toBe(0.0);
 });
 
-it('rejects anything that is not plain arithmetic', function (?string $formula) {
+it('rejects anything that is not plain arithmetic', function (?string $formula): void {
     expect(fn () => evaluateFormula($formula, ['price_unit' => 1.0]))
         ->toThrow(InvalidTaxFormulaException::class);
 })->with([
@@ -86,7 +86,7 @@ it('rejects anything that is not plain arithmetic', function (?string $formula) 
     'semicolon'        => ['price_unit; exec("ls")'],
 ]);
 
-it('validates a formula without needing real values', function () {
+it('validates a formula without needing real values', function (): void {
     expect(fn () => (new TaxFormulaEvaluator)->validate('price_subtotal * 0.21'))->not->toThrow(InvalidTaxFormulaException::class);
 
     expect(fn () => (new TaxFormulaEvaluator)->validate('price_subtotal * rate'))->toThrow(InvalidTaxFormulaException::class);

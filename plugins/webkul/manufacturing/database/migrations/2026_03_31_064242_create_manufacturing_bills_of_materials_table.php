@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_bills_of_materials', function (Blueprint $table) {
+        Schema::create('manufacturing_bills_of_materials', function (Blueprint $table): void {
             $table->id();
             $table->string('code')->nullable()->index();
             $table->string('type')->default('normal');

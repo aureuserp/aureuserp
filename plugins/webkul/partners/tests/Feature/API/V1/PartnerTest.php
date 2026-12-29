@@ -6,7 +6,7 @@ use Webkul\Partner\Models\Partner;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -47,17 +47,17 @@ function partnerRoute(string $action, mixed $partner = null): string
     return $partner ? route($name, $partner) : route($name);
 }
 
-it('requires authentication to list partners', function () {
+it('requires authentication to list partners', function (): void {
     $this->getJson(partnerRoute('index'))->assertUnauthorized();
 });
 
-it('forbids listing partners without permission', function () {
+it('forbids listing partners without permission', function (): void {
     actingAsPartnerApiUser();
 
     $this->getJson(partnerRoute('index'))->assertForbidden();
 });
 
-it('lists partners for authorized users', function () {
+it('lists partners for authorized users', function (): void {
     actingAsPartnerApiUser(['view_any_partner_partner']);
 
     $firstPartner = createPartnerRecord();
@@ -74,7 +74,7 @@ it('lists partners for authorized users', function () {
         ->toContain($secondPartner->id);
 });
 
-it('creates a partner with valid payload', function () {
+it('creates a partner with valid payload', function (): void {
     actingAsPartnerApiUser(['create_partner_partner']);
 
     $payload = partnerPayload();
@@ -85,7 +85,7 @@ it('creates a partner with valid payload', function () {
         ->assertJsonPath('data.name', $payload['name']);
 });
 
-it('validates required fields when creating a partner', function (string $field) {
+it('validates required fields when creating a partner', function (string $field): void {
     actingAsPartnerApiUser(['create_partner_partner']);
 
     $payload = partnerPayload();
@@ -96,7 +96,7 @@ it('validates required fields when creating a partner', function (string $field)
         ->assertJsonValidationErrors([$field]);
 })->with(['account_type', 'name']);
 
-it('shows a partner for authorized users', function () {
+it('shows a partner for authorized users', function (): void {
     actingAsPartnerApiUser(['view_partner_partner']);
 
     $partner = createPartnerRecord();
@@ -106,14 +106,14 @@ it('shows a partner for authorized users', function () {
         ->assertJsonPath('data.id', $partner->id);
 });
 
-it('returns 404 for a non-existent partner', function () {
+it('returns 404 for a non-existent partner', function (): void {
     actingAsPartnerApiUser(['view_partner_partner']);
 
     $this->getJson(partnerRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a partner for authorized users', function () {
+it('updates a partner for authorized users', function (): void {
     actingAsPartnerApiUser(['update_partner_partner']);
 
     $partner = createPartnerRecord();
@@ -124,7 +124,7 @@ it('updates a partner for authorized users', function () {
         ->assertJsonPath('data.name', 'Updated Partner');
 });
 
-it('deletes a partner for authorized users', function () {
+it('deletes a partner for authorized users', function (): void {
     actingAsPartnerApiUser(['delete_partner_partner']);
 
     $partner = createPartnerRecord();
@@ -136,7 +136,7 @@ it('deletes a partner for authorized users', function () {
     $this->assertSoftDeleted('partners_partners', ['id' => $partner->id]);
 });
 
-it('restores a partner for authorized users', function () {
+it('restores a partner for authorized users', function (): void {
     actingAsPartnerApiUser(['restore_partner_partner']);
 
     $partner = createPartnerRecord();
@@ -147,7 +147,7 @@ it('restores a partner for authorized users', function () {
         ->assertJsonPath('message', 'Partner restored successfully.');
 });
 
-it('force deletes a partner for authorized users', function () {
+it('force deletes a partner for authorized users', function (): void {
     actingAsPartnerApiUser(['force_delete_partner_partner']);
 
     $partner = createPartnerRecord();

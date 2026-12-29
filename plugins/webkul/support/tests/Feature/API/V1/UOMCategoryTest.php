@@ -12,7 +12,7 @@ const UOM_CATEGORY_JSON_STRUCTURE = [
     'updated_at',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -31,19 +31,19 @@ function uomCategoryRoute(string $action, mixed $category = null): string
     return $category ? route($name, $category) : route($name);
 }
 
-it('requires authentication to list uom categories', function () {
+it('requires authentication to list uom categories', function (): void {
     $this->getJson(uomCategoryRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing uom categories without permission', function () {
+it('forbids listing uom categories without permission', function (): void {
     actingAsUomCategoryApiUser([]);
 
     $this->getJson(uomCategoryRoute('index'))
         ->assertForbidden();
 });
 
-it('lists uom categories for authorized users', function () {
+it('lists uom categories for authorized users', function (): void {
     actingAsUomCategoryApiUser(['view_any_support_u::o::m::category']);
 
     $categories = UOMCategory::factory()->count(2)->create();
@@ -59,7 +59,7 @@ it('lists uom categories for authorized users', function () {
     expect($responseIds)->toContain($categories[0]->id, $categories[1]->id);
 });
 
-it('creates a uom category with valid payload', function () {
+it('creates a uom category with valid payload', function (): void {
     actingAsUomCategoryApiUser(['create_support_u::o::m::category']);
 
     $payload = UOMCategory::factory()->make()->toArray();
@@ -74,7 +74,7 @@ it('creates a uom category with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a uom category', function () {
+it('validates required fields when creating a uom category', function (): void {
     actingAsUomCategoryApiUser(['create_support_u::o::m::category']);
 
     $this->postJson(uomCategoryRoute('store'), [])
@@ -82,7 +82,7 @@ it('validates required fields when creating a uom category', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('shows a uom category for authorized users', function () {
+it('shows a uom category for authorized users', function (): void {
     actingAsUomCategoryApiUser(['view_support_u::o::m::category']);
 
     $category = UOMCategory::factory()->create();
@@ -93,14 +93,14 @@ it('shows a uom category for authorized users', function () {
         ->assertJsonStructure(['data' => UOM_CATEGORY_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent uom category', function () {
+it('returns 404 for a non-existent uom category', function (): void {
     actingAsUomCategoryApiUser(['view_support_u::o::m::category']);
 
     $this->getJson(uomCategoryRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a uom category for authorized users', function () {
+it('updates a uom category for authorized users', function (): void {
     actingAsUomCategoryApiUser(['update_support_u::o::m::category']);
 
     $category = UOMCategory::factory()->create();
@@ -117,7 +117,7 @@ it('updates a uom category for authorized users', function () {
     ]);
 });
 
-it('deletes a uom category for authorized users', function () {
+it('deletes a uom category for authorized users', function (): void {
     actingAsUomCategoryApiUser(['delete_support_u::o::m::category']);
 
     $category = UOMCategory::factory()->create();

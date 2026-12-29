@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::table('accounts_partial_reconciles', function (Blueprint $table) {
+        Schema::table('accounts_partial_reconciles', function (Blueprint $table): void {
             $table->dropForeign(['debit_move_id']);
             $table->dropForeign(['credit_move_id']);
 
@@ -31,7 +31,7 @@ return new class extends Migration
         $foreignKeys = collect(Schema::getForeignKeys('accounts_partial_reconciles'))
             ->pluck('name');
 
-        Schema::table('accounts_partial_reconciles', function (Blueprint $table) use ($foreignKeys) {
+        Schema::table('accounts_partial_reconciles', function (Blueprint $table) use ($foreignKeys): void {
             if ($foreignKeys->contains('accounts_partial_reconciles_debit_move_id_foreign')) {
                 $table->dropForeign(['debit_move_id']);
             }

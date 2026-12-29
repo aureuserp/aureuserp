@@ -61,7 +61,7 @@ function crmQuotationHeaderActions(object $page): array
     return (fn (): array => $this->getHeaderActions())->call($page);
 }
 
-it('is labelled My Quotations', function () {
+it('is labelled My Quotations', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     expect(QuotationResource::getNavigationLabel())->toBe(__('crm::filament/clusters/sales/resources/quotation.navigation.title'))
@@ -74,7 +74,7 @@ it('is labelled My Quotations', function () {
     expect(Livewire::test(ListQuotations::class)->instance()->getTitle())->toBe('My Quotations');
 });
 
-it('lists quotations with the crm quotation permissions', function () {
+it('lists quotations with the crm quotation permissions', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = crmQuotation();
@@ -85,13 +85,13 @@ it('lists quotations with the crm quotation permissions', function () {
         ->assertCanSeeTableRecords([$quotation->id]);
 });
 
-it('loads the create page with the crm quotation permissions', function () {
+it('loads the create page with the crm quotation permissions', function (): void {
     CRMHelper::actingAs(['view_any_crm_quotation', 'create_crm_quotation']);
 
     Livewire::test(CreateQuotation::class)->assertOk();
 });
 
-it('forbids the crm quotation pages without the crm permissions', function (string $page, array $permissions) {
+it('forbids the crm quotation pages without the crm permissions', function (string $page, array $permissions): void {
     CRMHelper::actingAs($permissions);
 
     Livewire::test($page)->assertForbidden();
@@ -102,7 +102,7 @@ it('forbids the crm quotation pages without the crm permissions', function (stri
     'create, sales permissions only' => [CreateQuotation::class, ['view_any_sale_quotation', 'create_sale_quotation']],
 ]);
 
-it('forbids editing a quotation with only the sales permissions', function () {
+it('forbids editing a quotation with only the sales permissions', function (): void {
     CRMHelper::actingAs(['view_any_sale_quotation', 'view_sale_quotation', 'update_sale_quotation']);
 
     $quotation = crmQuotation();
@@ -110,7 +110,7 @@ it('forbids editing a quotation with only the sales permissions', function () {
     Livewire::test(EditQuotation::class, ['record' => $quotation->id])->assertForbidden();
 });
 
-it('allows viewing a quotation that the order scopes return', function () {
+it('allows viewing a quotation that the order scopes return', function (): void {
     $user = CRMHelper::actingAs(['view_crm_quotation']);
 
     $quotation = Quotation::query()->findOrFail(crmQuotation()->id);
@@ -118,7 +118,7 @@ it('allows viewing a quotation that the order scopes return', function () {
     expect((new QuotationPolicy)->view($user, $quotation))->toBeTrue();
 });
 
-it('refuses to view a quotation that the order scopes hide', function () {
+it('refuses to view a quotation that the order scopes hide', function (): void {
     $user = CRMHelper::actingAs(['view_crm_quotation']);
 
     $foreign = crmQuotation();
@@ -130,7 +130,7 @@ it('refuses to view a quotation that the order scopes hide', function () {
         ->and((new QuotationPolicy)->view($user, $quotation))->toBeFalse();
 });
 
-it('refuses to view a quotation without the view permission', function () {
+it('refuses to view a quotation without the view permission', function (): void {
     $user = CRMHelper::actingAs(['view_any_crm_quotation']);
 
     $quotation = Quotation::query()->findOrFail(crmQuotation()->id);
@@ -138,7 +138,7 @@ it('refuses to view a quotation without the view permission', function () {
     expect((new QuotationPolicy)->view($user, $quotation))->toBeFalse();
 });
 
-it('swaps the sales confirm action for the crm one on the edit and view pages', function (string $page) {
+it('swaps the sales confirm action for the crm one on the edit and view pages', function (string $page): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = crmQuotation();
@@ -158,7 +158,7 @@ it('swaps the sales confirm action for the crm one on the edit and view pages', 
     'view' => [ViewQuotation::class],
 ]);
 
-it('confirms a quotation and stays in crm', function () {
+it('confirms a quotation and stays in crm', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = crmQuotation();
@@ -174,7 +174,7 @@ it('confirms a quotation and stays in crm', function () {
         ->and($crmUrl)->not->toBe(OrderResource::getUrl('edit', ['record' => $quotation]));
 });
 
-it('hides confirm once the quotation is a sales order', function () {
+it('hides confirm once the quotation is a sales order', function (): void {
     CRMHelper::actingAsCRMUser(['quotation']);
 
     $quotation = crmQuotation(['state' => OrderState::SALE]);

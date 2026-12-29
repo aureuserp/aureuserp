@@ -112,21 +112,21 @@ class OrderForm
                                     ->relationship(
                                         name: 'requisition',
                                         titleAttribute: 'name',
-                                        modifyQueryUsing: function (Builder $query, Get $get, $operation, $state) {
+                                        modifyQueryUsing: function (Builder $query, Get $get, $operation, $state): void {
                                             $query
                                                 ->where('partner_id', $get('partner_id'))
                                                 ->where('company_id', $get('company_id') ?? current_company_id())
-                                                ->where(function ($query) use ($operation, $state) {
+                                                ->where(function ($query) use ($operation, $state): void {
                                                     $query->where('state', RequisitionState::CONFIRMED);
                                                     if ($operation !== 'create' && $state) {
                                                         $query->orWhere('id', $state);
                                                     }
                                                 })
-                                                ->where(function ($query) {
+                                                ->where(function ($query): void {
                                                     $query->whereNull('ends_at')
                                                         ->orWhere('ends_at', '>=', now());
                                                 })
-                                                ->where(function ($query) {
+                                                ->where(function ($query): void {
                                                     $query->whereNull('starts_at')
                                                         ->orWhere('starts_at', '<=', now());
                                                 });
@@ -189,7 +189,7 @@ class OrderForm
                                                 InventoryEnums\OperationType::INCOMING,
                                                 InventoryEnums\OperationType::DROPSHIP,
                                             ])
-                                            ->where(function (Builder $query) use ($get) {
+                                            ->where(function (Builder $query) use ($get): void {
                                                 $query->whereNull('warehouse_id')
                                                     ->orWhereHas('warehouse', fn (Builder $q) => $q->where('company_id', $get('company_id') ?? current_company_id()));
                                             }),
@@ -323,10 +323,10 @@ class OrderForm
             ->collapsible()
             ->defaultItems(0)
             ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
-            ->deleteAction(function (Action $action) {
+            ->deleteAction(function (Action $action): void {
                 $action->requiresConfirmation();
 
-                $action->before(function (Action $action, $livewire) {
+                $action->before(function (Action $action, $livewire): void {
                     $arguments = $action->getArguments();
 
                     if (
@@ -349,7 +349,7 @@ class OrderForm
                     }
                 });
 
-                $action->after(function (Get $get, $livewire) {
+                $action->after(function (Get $get, $livewire): void {
                     $totals = self::calculateOrderTotals($get, $livewire);
 
                     $livewire->dispatch('itemUpdated', $totals);
@@ -480,7 +480,7 @@ class OrderForm
                             ->filter(fn (mixed $siblingItemState): bool => filled($siblingItemState))
                             ->contains($value);
                     })
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterProductUpdated($set, $get);
                     }),
                 DateTimePicker::make('planned_at')
@@ -496,7 +496,7 @@ class OrderForm
 
                         return now();
                     })
-                    ->afterStateUpdated(function (?string $state, Set $set) {
+                    ->afterStateUpdated(function (?string $state, Set $set): void {
                         $set('../../planned_at', $state);
                     })
                     ->disabled(fn (): bool => in_array($record?->state, [OrderState::DONE, OrderState::CANCELED])),
@@ -517,7 +517,7 @@ class OrderForm
                             }
                         };
                     })
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterProductQtyUpdated($set, $get);
                     })
                     ->disabled(fn (): bool => in_array($record?->state, [OrderState::DONE, OrderState::CANCELED])),
@@ -564,7 +564,7 @@ class OrderForm
                     ->native(false)
                     ->wrapOptionLabels(false)
                     ->selectablePlaceholder(false)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterUOMUpdated($set, $get);
                     })
                     ->visible(OrderResource::getProductSettings()->enable_uom)
@@ -575,7 +575,7 @@ class OrderForm
                     ->live(onBlur: true)
                     ->numeric()
                     ->maxValue(99999999999)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterProductPackagingQtyUpdated($set, $get);
                     })
                     ->visible(OrderResource::getProductSettings()->enable_packagings)
@@ -592,7 +592,7 @@ class OrderForm
                     ->preload()
                     ->live()
                     ->wrapOptionLabels(false)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterProductPackagingUpdated($set, $get);
                     })
                     ->visible(OrderResource::getProductSettings()->enable_packagings)
@@ -606,7 +606,7 @@ class OrderForm
                     ->maxValue(99999999999)
                     ->required()
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         self::calculateLineTotals($set, $get);
                     })
                     ->disabled(fn (): bool => in_array($record?->state, [OrderState::DONE, OrderState::CANCELED])),
@@ -624,7 +624,7 @@ class OrderForm
                     ->multiple()
                     ->preload()
                     ->wrapOptionLabels(false)
-                    ->afterStateUpdated(function (Get $get, Set $set, $state) {
+                    ->afterStateUpdated(function (Get $get, Set $set, $state): void {
                         self::calculateLineTotals($set, $get);
                     })
                     ->live()
@@ -637,7 +637,7 @@ class OrderForm
                     ->minValue(0)
                     ->maxValue(100)
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         self::calculateLineTotals($set, $get);
                     })
                     ->disabled(fn (): bool => in_array($record?->state, [OrderState::DONE, OrderState::CANCELED])),
@@ -1111,11 +1111,11 @@ class OrderForm
         return Requisition::where('partner_id', $partnerId)
             ->where('company_id', $companyId ?? current_company_id())
             ->where('state', RequisitionState::CONFIRMED)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->whereNull('ends_at')
                     ->orWhere('ends_at', '>=', now());
             })
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->whereNull('starts_at')
                     ->orWhere('starts_at', '<=', now());
             })
@@ -1240,7 +1240,7 @@ class OrderForm
         }
 
         $operationType = OperationType::where('type', InventoryEnums\OperationType::INCOMING)
-            ->whereHas('warehouse', function ($query) use ($companyId) {
+            ->whereHas('warehouse', function ($query) use ($companyId): void {
                 $query->where('company_id', $companyId);
             })
             ->first();

@@ -65,7 +65,7 @@ class PaymentDueTerm extends Model
     {
         parent::boot();
 
-        static::creating(function ($paymentDueTerm) {
+        static::creating(function ($paymentDueTerm): void {
             $paymentDueTerm->creator_id ??= Auth::id();
         });
     }

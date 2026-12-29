@@ -31,7 +31,7 @@ class PutawayPlanner
             products: $lines->pluck('product')->filter()->unique('id')->values(),
         );
 
-        $lines->each(function (MoveLine $line) use ($target) {
+        $lines->each(function (MoveLine $line) use ($target): void {
             $line->update(['destination_location_id' => $target->id]);
 
             $line->packageLevel?->update(['destination_location_id' => $target->id]);
@@ -95,7 +95,7 @@ class PutawayPlanner
 
     protected function resetToMoveDestination(Collection $lines): void
     {
-        $lines->groupBy('move_id')->each(function (Collection $grouped, $moveId) {
+        $lines->groupBy('move_id')->each(function (Collection $grouped, $moveId): void {
             $move = Move::find($moveId);
 
             $grouped->each->update(['destination_location_id' => $move->destination_location_id]);

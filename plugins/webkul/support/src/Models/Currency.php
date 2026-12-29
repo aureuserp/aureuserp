@@ -106,7 +106,7 @@ class Currency extends Model
     protected function resolveRate(self $currency, ?Company $company, string $date): float
     {
         $rate = $currency->rates()
-            ->where(function ($query) use ($company) {
+            ->where(function ($query) use ($company): void {
                 $query->whereNull('company_id');
 
                 if ($company) {

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sequences', function (Blueprint $table) {
+        Schema::create('sequences', function (Blueprint $table): void {
             $table->id();
             $table->string('code')->nullable();
             $table->string('scope_type')->nullable();

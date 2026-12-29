@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_reveal_rule_states', function (Blueprint $table) {
+        Schema::create('crm_reveal_rule_states', function (Blueprint $table): void {
             $table->foreignId('rule_id')->constrained('crm_reveal_rules')->cascadeOnDelete();
             $table->foreignId('state_id')->constrained('states')->cascadeOnDelete();
 

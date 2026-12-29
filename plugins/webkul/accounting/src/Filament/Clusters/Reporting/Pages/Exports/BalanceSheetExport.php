@@ -49,7 +49,7 @@ class BalanceSheetExport implements FromCollection, WithColumnWidths, WithStyles
                     $this->rowMetadata[$rowIndex++] = 'subsection_header';
 
                     if ($hasAccounts) {
-                        collect($subsection['accounts'])->each(function ($account) use (&$rows, &$rowIndex) {
+                        collect($subsection['accounts'])->each(function ($account) use (&$rows, &$rowIndex): void {
                             $accountName = ($account['code'] ? $account['code'].' - ' : '').$account['name'];
                             $rows->push([
                                 '                        '.$accountName,

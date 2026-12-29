@@ -16,7 +16,7 @@ const CATEGORY_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -50,33 +50,33 @@ function categoryPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list categories', function () {
+it('requires authentication to list categories', function (): void {
     $this->getJson(categoryRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a category', function () {
+it('requires authentication to create a category', function (): void {
     $this->postJson(categoryRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing categories without permission', function () {
+it('forbids listing categories without permission', function (): void {
     actingAsCategoryApiUser();
 
     $this->getJson(categoryRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a category without permission', function () {
+it('forbids creating a category without permission', function (): void {
     actingAsCategoryApiUser();
 
     $this->postJson(categoryRoute('store'), categoryPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a category without permission', function () {
+it('forbids updating a category without permission', function (): void {
     actingAsCategoryApiUser();
 
     $category = Category::factory()->create();
@@ -85,7 +85,7 @@ it('forbids updating a category without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a category without permission', function () {
+it('forbids deleting a category without permission', function (): void {
     actingAsCategoryApiUser();
 
     $category = Category::factory()->create();
@@ -96,7 +96,7 @@ it('forbids deleting a category without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists categories for authorized users', function () {
+it('lists categories for authorized users', function (): void {
     actingAsCategoryApiUser(['view_any_account_product::category']);
 
     Category::factory()->count(3)->create();
@@ -106,7 +106,7 @@ it('lists categories for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters categories by name', function () {
+it('filters categories by name', function (): void {
     actingAsCategoryApiUser(['view_any_account_product::category']);
 
     $category = Category::factory()->create(['name' => 'Unique Category Name']);
@@ -115,7 +115,7 @@ it('filters categories by name', function () {
     $response = $this->getJson(categoryRoute('index').'?filter[name]=Unique')
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['name'])->toContain('Unique');
     });
 
@@ -124,7 +124,7 @@ it('filters categories by name', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a category', function () {
+it('creates a category', function (): void {
     actingAsCategoryApiUser(['create_account_product::category']);
 
     $payload = categoryPayload();
@@ -140,7 +140,7 @@ it('creates a category', function () {
     ]);
 });
 
-it('validates required fields when creating a category', function (string $field) {
+it('validates required fields when creating a category', function (string $field): void {
     actingAsCategoryApiUser(['create_account_product::category']);
 
     $payload = categoryPayload();
@@ -153,7 +153,7 @@ it('validates required fields when creating a category', function (string $field
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a category for authorized users', function () {
+it('shows a category for authorized users', function (): void {
     actingAsCategoryApiUser(['view_account_product::category']);
 
     $category = Category::factory()->create();
@@ -164,7 +164,7 @@ it('shows a category for authorized users', function () {
         ->assertJsonStructure(['data' => CATEGORY_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent category', function () {
+it('returns 404 for a non-existent category', function (): void {
     actingAsCategoryApiUser(['view_account_product::category']);
 
     $this->getJson(categoryRoute('show', 999999))
@@ -173,7 +173,7 @@ it('returns 404 for a non-existent category', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a category', function () {
+it('updates a category', function (): void {
     actingAsCategoryApiUser(['update_account_product::category']);
 
     $category = Category::factory()->create();
@@ -191,7 +191,7 @@ it('updates a category', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a category', function () {
+it('deletes a category', function (): void {
     actingAsCategoryApiUser(['delete_account_product::category']);
 
     $category = Category::factory()->create();

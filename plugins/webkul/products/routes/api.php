@@ -12,7 +12,7 @@ use Webkul\Product\Http\Controllers\API\V1\ProductVariantController;
 use Webkul\Product\Http\Controllers\API\V1\TagController;
 
 // Protected routes (require authentication)
-Route::name('admin.api.v1.products.')->prefix('admin/api/v1/products')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.products.')->prefix('admin/api/v1/products')->middleware(['auth:sanctum'])->group(function (): void {
     Route::apiResource('categories', CategoryController::class);
 
     Route::softDeletableApiResource('tags', TagController::class);

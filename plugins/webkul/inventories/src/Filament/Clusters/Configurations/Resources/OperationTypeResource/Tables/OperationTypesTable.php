@@ -102,7 +102,7 @@ class OperationTypesTable
                             ->body(__('inventories::filament/clusters/configurations/resources/operation-type.table.actions.delete.notification.body')),
                     ),
                 ForceDeleteAction::make()
-                    ->action(function (OperationType $record) {
+                    ->action(function (OperationType $record): void {
                         try {
                             $record->forceDelete();
                         } catch (QueryException $e) {
@@ -137,7 +137,7 @@ class OperationTypesTable
                                 ->body(__('inventories::filament/clusters/configurations/resources/operation-type.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (Collection $records, ForceDeleteBulkAction $action) {
+                        ->action(function (Collection $records, ForceDeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

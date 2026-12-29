@@ -13,7 +13,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -31,7 +31,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('computes vendor bill totals from an expense line with no tax', function () {
+it('computes vendor bill totals from an expense line with no tax', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -41,7 +41,7 @@ it('computes vendor bill totals from an expense line with no tax', function () {
         ->and((float) $bill->amount_total)->toBe(200.0);
 });
 
-it('posts a vendor bill and marks it posted', function () {
+it('posts a vendor bill and marks it posted', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -50,7 +50,7 @@ it('posts a vendor bill and marks it posted', function () {
     expect($bill->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('creates a payable payment-term line when a vendor bill is posted', function () {
+it('creates a payable payment-term line when a vendor bill is posted', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -63,7 +63,7 @@ it('creates a payable payment-term line when a vendor bill is posted', function 
         ->and((float) abs($termLine->balance))->toBe(200.0);
 });
 
-it('balances the vendor bill entry so total debit equals total credit', function () {
+it('balances the vendor bill entry so total debit equals total credit', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -75,7 +75,7 @@ it('balances the vendor bill entry so total debit equals total credit', function
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('leaves the posted vendor bill unpaid with the full amount residual', function () {
+it('leaves the posted vendor bill unpaid with the full amount residual', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -85,7 +85,7 @@ it('leaves the posted vendor bill unpaid with the full amount residual', functio
         ->and((float) abs($bill->amount_residual))->toBe(200.0);
 });
 
-it('marks a fully paid vendor bill as paid with zero residual', function () {
+it('marks a fully paid vendor bill as paid with zero residual', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
     AccountHelper::post($bill);
@@ -96,7 +96,7 @@ it('marks a fully paid vendor bill as paid with zero residual', function () {
         ->and((float) abs($bill->amount_residual))->toBe(0.0);
 });
 
-it('marks a partially paid vendor bill as partial with a remaining residual', function () {
+it('marks a partially paid vendor bill as partial with a remaining residual', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
     AccountHelper::post($bill);
@@ -107,7 +107,7 @@ it('marks a partially paid vendor bill as partial with a remaining residual', fu
         ->and((float) abs($bill->amount_residual))->toBe(80.0);
 });
 
-it('reconciles a vendor refund against the bill and clears the residual', function () {
+it('reconciles a vendor refund against the bill and clears the residual', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
     AccountHelper::post($bill);

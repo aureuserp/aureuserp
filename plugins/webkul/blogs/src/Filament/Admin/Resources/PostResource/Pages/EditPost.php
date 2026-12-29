@@ -40,7 +40,7 @@ class EditPost extends EditRecord
             Action::make('publish')
                 ->label(__('blogs::filament/admin/resources/post/pages/edit-post.header-actions.publish.label'))
                 ->icon('heroicon-o-check-circle')
-                ->action(function (Post $record) {
+                ->action(function (Post $record): void {
                     $record->update([
                         'last_editor_id' => Auth::id(),
                         'published_at'   => now(),
@@ -57,7 +57,7 @@ class EditPost extends EditRecord
             Action::make('draft')
                 ->label(__('blogs::filament/admin/resources/post/pages/edit-post.header-actions.draft.label'))
                 ->icon('heroicon-o-archive-box')
-                ->action(function (Post $record) {
+                ->action(function (Post $record): void {
                     $record->update(['is_published' => false]);
 
                     Notification::make()

@@ -11,7 +11,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('computes vendor refund totals from an expense line', function () {
+it('computes vendor refund totals from an expense line', function (): void {
     $refund = AccountHelper::invoice(MoveType::IN_REFUND, $this->partner);
     AccountHelper::productLine($refund, $this->expense, qty: 2, priceUnit: 100);
 
@@ -39,7 +39,7 @@ it('computes vendor refund totals from an expense line', function () {
         ->and((float) $refund->amount_total)->toBe(200.0);
 });
 
-it('posts a vendor refund and keeps the entry balanced', function () {
+it('posts a vendor refund and keeps the entry balanced', function (): void {
     $refund = AccountHelper::invoice(MoveType::IN_REFUND, $this->partner);
     AccountHelper::productLine($refund, $this->expense, qty: 2, priceUnit: 100);
 
@@ -52,7 +52,7 @@ it('posts a vendor refund and keeps the entry balanced', function () {
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('reverses a posted vendor bill into a linked vendor refund', function () {
+it('reverses a posted vendor bill into a linked vendor refund', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -64,7 +64,7 @@ it('reverses a posted vendor bill into a linked vendor refund', function () {
         ->and($reversal->reversed_entry_id)->toBe($bill->id);
 });
 
-it('mirrors the original debit and credit on the vendor refund reversal', function () {
+it('mirrors the original debit and credit on the vendor refund reversal', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -78,7 +78,7 @@ it('mirrors the original debit and credit on the vendor refund reversal', functi
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('reverses and reconciles a posted vendor bill, marking it reversed', function () {
+it('reverses and reconciles a posted vendor bill, marking it reversed', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
     AccountHelper::post($bill);

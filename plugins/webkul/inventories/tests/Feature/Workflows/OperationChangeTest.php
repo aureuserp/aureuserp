@@ -8,7 +8,7 @@ use Webkul\Inventory\Models\OperationType;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -25,7 +25,7 @@ beforeEach(function () {
     $this->otherStock = $this->otherWarehouse->lotStockLocation;
 });
 
-it('removes the reserved move line when the source location changes to a location without stock', function () {
+it('removes the reserved move line when the source location changes to a location without stock', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -43,7 +43,7 @@ it('removes the reserved move line when the source location changes to a locatio
         ->and((float) $move->quantity)->toBe(0.0);
 });
 
-it('releases the reservation on the old location when the source location changes away', function () {
+it('releases the reservation on the old location when the source location changes away', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -57,7 +57,7 @@ it('releases the reservation on the old location when the source location change
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('re-reserves the move when the source location changes back to a location with stock', function () {
+it('re-reserves the move when the source location changes back to a location with stock', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -78,7 +78,7 @@ it('re-reserves the move when the source location changes back to a location wit
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('reserves at the new source location when that location has the stock', function () {
+it('reserves at the new source location when that location has the stock', function (): void {
     InventoryHelper::stockUp($this->product, $this->otherStock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -96,7 +96,7 @@ it('reserves at the new source location when that location has the stock', funct
         ->and(InventoryHelper::reserved($this->product, $this->otherStock))->toBe(10.0);
 });
 
-it('keeps the move line when the new source location is a parent of the line location', function () {
+it('keeps the move line when the new source location is a parent of the line location', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelf, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->shelf, $this->shelfB, [[$this->product, 10]]);
@@ -115,7 +115,7 @@ it('keeps the move line when the new source location is a parent of the line loc
         ->and(InventoryHelper::reserved($this->product, $this->shelf))->toBe(10.0);
 });
 
-it('switches the move to make to stock and drops origin links when the reservation is dropped', function () {
+it('switches the move to make to stock and drops origin links when the reservation is dropped', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -138,7 +138,7 @@ it('switches the move to make to stock and drops origin links when the reservati
         ->and($move->moveOrigins)->toHaveCount(0);
 });
 
-it('applies the same source location handling to a delivery order', function () {
+it('applies the same source location handling to a delivery order', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -156,7 +156,7 @@ it('applies the same source location handling to a delivery order', function () 
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('leaves the move line alone when the source location is saved without changing', function () {
+it('leaves the move line alone when the source location is saved without changing', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -174,7 +174,7 @@ it('leaves the move line alone when the source location is saved without changin
         ->and($move->state)->toBe(MoveState::ASSIGNED);
 });
 
-it('does not propagate the operation source location to scrapped moves', function () {
+it('does not propagate the operation source location to scrapped moves', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -192,7 +192,7 @@ it('does not propagate the operation source location to scrapped moves', functio
     expect($move->refresh()->source_location_id)->toBe($this->stock->id);
 });
 
-it('propagates the operation destination location to its moves', function () {
+it('propagates the operation destination location to its moves', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -204,7 +204,7 @@ it('propagates the operation destination location to its moves', function () {
     expect($operation->refresh()->moves->first()->destination_location_id)->toBe($this->shelfB->id);
 });
 
-it('keeps the reservation intact when only the destination location changes', function () {
+it('keeps the reservation intact when only the destination location changes', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -224,7 +224,7 @@ it('keeps the reservation intact when only the destination location changes', fu
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('keeps the reservation when the destination location moves to another warehouse', function () {
+it('keeps the reservation when the destination location moves to another warehouse', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -240,7 +240,7 @@ it('keeps the reservation when the destination location moves to another warehou
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('reserves against the unchanged source when both locations change at once', function () {
+it('reserves against the unchanged source when both locations change at once', function (): void {
     InventoryHelper::stockUp($this->product, $this->otherStock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -263,7 +263,7 @@ it('reserves against the unchanged source when both locations change at once', f
         ->and(InventoryHelper::reserved($this->product, $this->otherStock))->toBe(10.0);
 });
 
-it('propagates the destination location on a receipt', function () {
+it('propagates the destination location on a receipt', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -273,7 +273,7 @@ it('propagates the destination location on a receipt', function () {
     expect($operation->refresh()->moves->first()->destination_location_id)->toBe($this->shelf->id);
 });
 
-it('does not propagate the operation destination location to scrapped moves', function () {
+it('does not propagate the operation destination location to scrapped moves', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -291,7 +291,7 @@ it('does not propagate the operation destination location to scrapped moves', fu
     expect($move->refresh()->destination_location_id)->toBe($this->shelf->id);
 });
 
-it('releases the old reservation when the operation type changes to another warehouse', function () {
+it('releases the old reservation when the operation type changes to another warehouse', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -316,7 +316,7 @@ it('releases the old reservation when the operation type changes to another ware
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('reserves at the new warehouse when the operation type changes to one holding stock', function () {
+it('reserves at the new warehouse when the operation type changes to one holding stock', function (): void {
     InventoryHelper::stockUp($this->product, $this->otherStock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -340,7 +340,7 @@ it('reserves at the new warehouse when the operation type changes to one holding
         ->and(InventoryHelper::reserved($this->product, $this->otherStock))->toBe(10.0);
 });
 
-it('releases the reservation when the operation type changes to a delivery in the same warehouse', function () {
+it('releases the reservation when the operation type changes to a delivery in the same warehouse', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelf, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->shelf, $this->shelfB, [[$this->product, 10]]);
@@ -363,7 +363,7 @@ it('releases the reservation when the operation type changes to a delivery in th
         ->and($move->destination_location_id)->toBe($outType->destination_location_id);
 });
 
-it('re-derives the move warehouse when the source location moves to another warehouse', function () {
+it('re-derives the move warehouse when the source location moves to another warehouse', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -375,7 +375,7 @@ it('re-derives the move warehouse when the source location moves to another ware
     expect($operation->refresh()->moves->first()->warehouse_id)->toBe($this->otherWarehouse->id);
 });
 
-it('re-derives the move warehouse when the operation type changes to another warehouse', function () {
+it('re-derives the move warehouse when the operation type changes to another warehouse', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);
@@ -395,7 +395,7 @@ it('re-derives the move warehouse when the operation type changes to another war
     expect($operation->refresh()->moves->first()->warehouse_id)->toBe($this->otherWarehouse->id);
 });
 
-it('releases the reservation on the old location when a move line source location is edited', function () {
+it('releases the reservation on the old location when a move line source location is edited', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelf, 10);
     InventoryHelper::stockUp($this->product, $this->shelfB, 10);
 
@@ -413,7 +413,7 @@ it('releases the reservation on the old location when a move line source locatio
         ->and(InventoryHelper::reserved($this->product, $this->shelfB))->toBe(10.0);
 });
 
-it('releases the reservation on the old lot when a move line lot is edited', function () {
+it('releases the reservation on the old lot when a move line lot is edited', function (): void {
     $product = InventoryHelper::lotTrackedProduct();
 
     InventoryHelper::trackLots(OperationType::findOrFail($this->warehouse->internal_type_id));
@@ -439,7 +439,7 @@ it('releases the reservation on the old lot when a move line lot is edited', fun
         ->and((float) InventoryHelper::quantOf($product, $this->stock, $lotB->id)->reserved_quantity)->toBe(10.0);
 });
 
-it('releases the reservation on the old lot when the lot and source location are edited together', function () {
+it('releases the reservation on the old lot when the lot and source location are edited together', function (): void {
     $product = InventoryHelper::lotTrackedProduct();
 
     InventoryHelper::trackLots(OperationType::findOrFail($this->warehouse->internal_type_id));
@@ -467,7 +467,7 @@ it('releases the reservation on the old lot when the lot and source location are
         ->and((float) InventoryHelper::quantOf($product, $this->shelfB, $lotB->id)->reserved_quantity)->toBe(10.0);
 });
 
-it('derives the locations from the new operation type when only the operation type changes', function () {
+it('derives the locations from the new operation type when only the operation type changes', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::internalTransfer($this->warehouse, $this->stock, $this->shelf, [[$this->product, 10]]);

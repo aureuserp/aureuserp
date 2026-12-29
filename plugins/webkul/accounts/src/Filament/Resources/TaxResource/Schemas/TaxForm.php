@@ -55,7 +55,7 @@ class TaxForm
                                     ->options(AmountType::class)
                                     ->label(__('accounts::filament/resources/tax.form.sections.fields.tax-computation'))
                                     ->live()
-                                    ->afterStateUpdated(function ($state, Set $set) {
+                                    ->afterStateUpdated(function ($state, Set $set): void {
                                         $amountType = TaxResource::normalizeAmountType($state);
 
                                         if ($amountType !== AmountType::CODE->value) {
@@ -96,7 +96,7 @@ class TaxForm
                                     ->maxLength(255)
                                     ->required()
                                     ->rules([
-                                        fn (): Closure => function (string $attribute, $value, Closure $fail) {
+                                        fn (): Closure => function (string $attribute, $value, Closure $fail): void {
                                             try {
                                                 app(TaxFormulaEvaluator::class)->validate($value);
                                             } catch (InvalidTaxFormulaException $e) {
@@ -132,7 +132,7 @@ class TaxForm
                                     ->searchable()
                                     ->required()
                                     ->rules([
-                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                        fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get): void {
                                             if (blank($typeTaxUse = TaxResource::normalizeTypeTaxUse($get('type_tax_use'))) || blank($value)) {
                                                 return;
                                             }
@@ -216,7 +216,7 @@ class TaxForm
                                                             ->required()
                                                             ->native(false)
                                                             ->reactive()
-                                                            ->afterStateUpdated(function ($state, callable $set) {
+                                                            ->afterStateUpdated(function ($state, callable $set): void {
                                                                 if ($state === 'base') {
                                                                     $set('account_id', null);
                                                                     $set('factor_percent', null);
@@ -280,7 +280,7 @@ class TaxForm
                                                             ->required()
                                                             ->native(false)
                                                             ->reactive()
-                                                            ->afterStateUpdated(function ($state, callable $set) {
+                                                            ->afterStateUpdated(function ($state, callable $set): void {
                                                                 if ($state === 'base') {
                                                                     $set('account_id', null);
                                                                     $set('factor_percent', null);

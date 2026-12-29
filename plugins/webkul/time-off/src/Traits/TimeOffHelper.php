@@ -55,7 +55,7 @@ trait TimeOffHelper
                         ->preload()
                         ->live()
                         ->visible(fn (Get $get) => $isVisible ?? false)
-                        ->afterStateUpdated(function (Set $set, $state) {
+                        ->afterStateUpdated(function (Set $set, $state): void {
                             if ($state) {
                                 $employee = Employee::find($state);
 
@@ -102,7 +102,7 @@ trait TimeOffHelper
                                 ->required()
                                 ->live()
                                 ->prefixIcon('heroicon-o-calendar')
-                                ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                ->afterStateUpdated(function ($state, Set $set, Get $get): void {
                                     if (blank($state)) {
                                         $set('request_date_to', null);
                                     }
@@ -121,7 +121,7 @@ trait TimeOffHelper
                                 ->prefixIcon('heroicon-o-calendar')
                                 ->disabled(fn (Get $get) => blank($get('request_date_from')))
                                 ->minDate(fn (Get $get) => $get('request_date_from'))
-                                ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                ->afterStateUpdated(function ($state, Set $set, Get $get): void {
                                     if ($state && $get('request_date_from')) {
                                         $this->updateDurationCalculation($set, $get);
                                     }
@@ -134,7 +134,7 @@ trait TimeOffHelper
                                 ->live()
                                 ->label(__('time-off::filament/widgets/calendar-widget.form.fields.half-day'))
                                 ->helperText(__('time-off::filament/widgets/calendar-widget.form.fields.half-day-helper'))
-                                ->afterStateUpdated(function ($state, Set $set, Get $get) {
+                                ->afterStateUpdated(function ($state, Set $set, Get $get): void {
                                     if ($state) {
                                         $set('duration_info', '0.5 day');
                                     } else {
@@ -298,7 +298,7 @@ trait TimeOffHelper
         $totalAllocated = LeaveAllocation::where('employee_id', $employee->id)
             ->where('holiday_status_id', $leaveTypeId)
             ->where('state', State::VALIDATE_TWO->value)
-            ->where(function ($q) use ($endOfYear) {
+            ->where(function ($q) use ($endOfYear): void {
                 $q->where('date_to', '<=', $endOfYear)
                     ->orWhereNull('date_to');
             })
@@ -374,10 +374,10 @@ trait TimeOffHelper
 
         $query = Leave::where('employee_id', $employeeId)
             ->where('state', '!=', State::REFUSE->value)
-            ->where(function ($q) use ($start, $end) {
+            ->where(function ($q) use ($start, $end): void {
                 $q->whereBetween('date_from', [$start, $end])
                     ->orWhereBetween('date_to', [$start, $end])
-                    ->orWhere(function ($q2) use ($start, $end) {
+                    ->orWhere(function ($q2) use ($start, $end): void {
                         $q2->where('date_from', '<=', $start)
                             ->where('date_to', '>=', $end);
                     });

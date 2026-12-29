@@ -80,7 +80,7 @@ class OrderTemplate extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($orderTemplate) {
+        static::creating(function ($orderTemplate): void {
             $orderTemplate->creator_id ??= Auth::id();
         });
     }

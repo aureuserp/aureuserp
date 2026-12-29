@@ -11,7 +11,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('adds a rounding line so the invoice total lands on the rounding step', function () {
+it('adds a rounding line so the invoice total lands on the rounding step', function (): void {
     $rounding = AccountHelper::cashRounding(0.05);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_cash_rounding_id' => $rounding->id]);
@@ -44,7 +44,7 @@ it('adds a rounding line so the invoice total lands on the rounding step', funct
         ->and((float) $invoice->amount_total)->toBe(100.0);
 });
 
-it('keeps a cash-rounded invoice balanced', function () {
+it('keeps a cash-rounded invoice balanced', function (): void {
     $rounding = AccountHelper::cashRounding(0.05);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_cash_rounding_id' => $rounding->id]);
@@ -59,7 +59,7 @@ it('keeps a cash-rounded invoice balanced', function () {
         ->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
 });
 
-it('does not add a rounding line when the total already lands on the step', function () {
+it('does not add a rounding line when the total already lands on the step', function (): void {
     $rounding = AccountHelper::cashRounding(0.05);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['invoice_cash_rounding_id' => $rounding->id]);
@@ -74,7 +74,7 @@ it('does not add a rounding line when the total already lands on the step', func
         ->and((float) $invoice->amount_total)->toBe(200.0);
 });
 
-it('folds the rounding into the biggest tax line under the biggest-tax strategy', function () {
+it('folds the rounding into the biggest tax line under the biggest-tax strategy', function (): void {
     $tax = AccountHelper::taxWithAccounts(10);
     $rounding = AccountHelper::cashRounding(0.05, RoundingStrategy::BIGGEST_TAX);
 

@@ -306,11 +306,11 @@ class Applicant extends Model
     {
         parent::boot();
 
-        static::creating(function ($applicant) {
+        static::creating(function ($applicant): void {
             $applicant->handleApplicationCreation();
         });
 
-        static::updating(function ($applicant) {
+        static::updating(function ($applicant): void {
             $applicant->handleApplicationUpdation();
         });
     }

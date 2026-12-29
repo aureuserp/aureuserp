@@ -63,11 +63,11 @@ class Attribute extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($attribute) {
+        static::creating(function ($attribute): void {
             $attribute->creator_id ??= Auth::id();
         });
 
-        static::deleting(function (self $attribute) {
+        static::deleting(function (self $attribute): void {
             // Soft deleting cascades nothing; a force delete takes the options — and with them
             // the product values and combinations — down at the database level.
             if (! $attribute->isForceDeleting()) {

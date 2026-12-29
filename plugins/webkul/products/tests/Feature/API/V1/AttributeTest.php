@@ -19,7 +19,7 @@ const PRODUCTS_ATTRIBUTE_REQUIRED_FIELDS = [
     'type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -54,38 +54,38 @@ function productsAttributePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list attributes', function () {
+it('requires authentication to list attributes', function (): void {
     $this->getJson(productsAttributeRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an attribute', function () {
+it('requires authentication to create an attribute', function (): void {
     $this->postJson(productsAttributeRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show an attribute', function () {
+it('requires authentication to show an attribute', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->getJson(productsAttributeRoute('show', $attribute))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update an attribute', function () {
+it('requires authentication to update an attribute', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->patchJson(productsAttributeRoute('update', $attribute), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete an attribute', function () {
+it('requires authentication to delete an attribute', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->deleteJson(productsAttributeRoute('destroy', $attribute))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore an attribute', function () {
+it('requires authentication to restore an attribute', function (): void {
     $attribute = Attribute::factory()->create();
     $attribute->delete();
 
@@ -93,7 +93,7 @@ it('requires authentication to restore an attribute', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete an attribute', function () {
+it('requires authentication to force-delete an attribute', function (): void {
     $attribute = Attribute::factory()->create();
     $attribute->delete();
 
@@ -103,21 +103,21 @@ it('requires authentication to force-delete an attribute', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing attributes without permission', function () {
+it('forbids listing attributes without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $this->getJson(productsAttributeRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an attribute without permission', function () {
+it('forbids creating an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $this->postJson(productsAttributeRoute('store'), productsAttributePayload())
         ->assertForbidden();
 });
 
-it('forbids showing an attribute without permission', function () {
+it('forbids showing an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -126,7 +126,7 @@ it('forbids showing an attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating an attribute without permission', function () {
+it('forbids updating an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -135,7 +135,7 @@ it('forbids updating an attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an attribute without permission', function () {
+it('forbids deleting an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -144,7 +144,7 @@ it('forbids deleting an attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring an attribute without permission', function () {
+it('forbids restoring an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -154,7 +154,7 @@ it('forbids restoring an attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting an attribute without permission', function () {
+it('forbids force-deleting an attribute without permission', function (): void {
     actingAsProductsAttributeApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -166,7 +166,7 @@ it('forbids force-deleting an attribute without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists attributes for authorized users', function () {
+it('lists attributes for authorized users', function (): void {
     actingAsProductsAttributeApiUser(['view_any_product_attribute']);
 
     Attribute::factory()->count(3)->create();
@@ -176,7 +176,7 @@ it('lists attributes for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters attributes by name', function () {
+it('filters attributes by name', function (): void {
     actingAsProductsAttributeApiUser(['view_any_product_attribute']);
 
     $attribute = Attribute::factory()->create(['name' => 'UniqueAttributeXYZ']);
@@ -190,7 +190,7 @@ it('filters attributes by name', function () {
     expect($ids)->toContain($attribute->id);
 });
 
-it('filters attributes by type', function () {
+it('filters attributes by type', function (): void {
     actingAsProductsAttributeApiUser(['view_any_product_attribute']);
 
     $radioAttr = Attribute::factory()->create(['type' => AttributeType::RADIO->value]);
@@ -205,7 +205,7 @@ it('filters attributes by type', function () {
     collect($response->json('data'))->each(fn ($item) => expect($item['type'])->toBe(AttributeType::RADIO->value));
 });
 
-it('excludes soft-deleted attributes from default listing', function () {
+it('excludes soft-deleted attributes from default listing', function (): void {
     actingAsProductsAttributeApiUser(['view_any_product_attribute']);
 
     $active = Attribute::factory()->create();
@@ -221,7 +221,7 @@ it('excludes soft-deleted attributes from default listing', function () {
         ->and($ids)->not->toContain($deleted->id);
 });
 
-it('includes soft-deleted attributes when filter[trashed]=with', function () {
+it('includes soft-deleted attributes when filter[trashed]=with', function (): void {
     actingAsProductsAttributeApiUser(['view_any_product_attribute']);
 
     $deleted = Attribute::factory()->create();
@@ -237,7 +237,7 @@ it('includes soft-deleted attributes when filter[trashed]=with', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates an attribute', function () {
+it('creates an attribute', function (): void {
     actingAsProductsAttributeApiUser(['create_product_attribute']);
 
     $payload = productsAttributePayload();
@@ -255,7 +255,7 @@ it('creates an attribute', function () {
     ]);
 });
 
-it('validates required fields when creating an attribute', function (string $field) {
+it('validates required fields when creating an attribute', function (string $field): void {
     actingAsProductsAttributeApiUser(['create_product_attribute']);
 
     $payload = productsAttributePayload();
@@ -266,7 +266,7 @@ it('validates required fields when creating an attribute', function (string $fie
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_ATTRIBUTE_REQUIRED_FIELDS);
 
-it('rejects an invalid attribute type', function () {
+it('rejects an invalid attribute type', function (): void {
     actingAsProductsAttributeApiUser(['create_product_attribute']);
 
     $this->postJson(productsAttributeRoute('store'), productsAttributePayload(['type' => 'invalid']))
@@ -276,7 +276,7 @@ it('rejects an invalid attribute type', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows an attribute for authorized users', function () {
+it('shows an attribute for authorized users', function (): void {
     actingAsProductsAttributeApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -288,7 +288,7 @@ it('shows an attribute for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_ATTRIBUTE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent attribute', function () {
+it('returns 404 for a non-existent attribute', function (): void {
     actingAsProductsAttributeApiUser(['view_product_attribute']);
 
     $this->getJson(productsAttributeRoute('show', 999999))
@@ -297,7 +297,7 @@ it('returns 404 for a non-existent attribute', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates an attribute', function () {
+it('updates an attribute', function (): void {
     actingAsProductsAttributeApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -313,7 +313,7 @@ it('updates an attribute', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent attribute', function () {
+it('returns 404 when updating a non-existent attribute', function (): void {
     actingAsProductsAttributeApiUser(['update_product_attribute']);
 
     $this->patchJson(productsAttributeRoute('update', 999999), ['name' => 'X'])
@@ -322,7 +322,7 @@ it('returns 404 when updating a non-existent attribute', function () {
 
 // ── Destroy (Soft Delete) ─────────────────────────────────────────────────────
 
-it('soft deletes an attribute', function () {
+it('soft deletes an attribute', function (): void {
     actingAsProductsAttributeApiUser(['delete_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -334,7 +334,7 @@ it('soft deletes an attribute', function () {
     $this->assertSoftDeleted('products_attributes', ['id' => $attribute->id]);
 });
 
-it('returns 404 when deleting a non-existent attribute', function () {
+it('returns 404 when deleting a non-existent attribute', function (): void {
     actingAsProductsAttributeApiUser(['delete_product_attribute']);
 
     $this->deleteJson(productsAttributeRoute('destroy', 999999))
@@ -343,7 +343,7 @@ it('returns 404 when deleting a non-existent attribute', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted attribute', function () {
+it('restores a soft-deleted attribute', function (): void {
     actingAsProductsAttributeApiUser(['restore_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -359,7 +359,7 @@ it('restores a soft-deleted attribute', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent attribute', function () {
+it('returns 404 when restoring a non-existent attribute', function (): void {
     actingAsProductsAttributeApiUser(['restore_product_attribute']);
 
     $this->postJson(productsAttributeRoute('restore', 999999))
@@ -368,7 +368,7 @@ it('returns 404 when restoring a non-existent attribute', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes an attribute', function () {
+it('permanently deletes an attribute', function (): void {
     actingAsProductsAttributeApiUser(['force_delete_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -381,7 +381,7 @@ it('permanently deletes an attribute', function () {
     $this->assertDatabaseMissing('products_attributes', ['id' => $attribute->id]);
 });
 
-it('returns 404 when force-deleting a non-existent attribute', function () {
+it('returns 404 when force-deleting a non-existent attribute', function (): void {
     actingAsProductsAttributeApiUser(['force_delete_product_attribute']);
 
     $this->deleteJson(productsAttributeRoute('force-destroy', 999999))

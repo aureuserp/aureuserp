@@ -51,7 +51,7 @@ class JobPositionForm
                                             ->preload()
                                             ->live()
                                             ->reactive()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state): void {
                                                 $department = Department::find($state);
 
                                                 if (

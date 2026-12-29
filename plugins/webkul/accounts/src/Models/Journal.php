@@ -145,7 +145,7 @@ class Journal extends Model implements Sortable
     public function inboundPaymentMethodLines(): HasMany
     {
         return $this->hasMany(PaymentMethodLine::class)
-            ->whereHas('paymentMethod', function ($q) {
+            ->whereHas('paymentMethod', function ($q): void {
                 $q->where('payment_type', PaymentType::RECEIVE);
             });
     }
@@ -153,7 +153,7 @@ class Journal extends Model implements Sortable
     public function outboundPaymentMethodLines(): HasMany
     {
         return $this->hasMany(PaymentMethodLine::class)
-            ->whereHas('paymentMethod', function ($q) {
+            ->whereHas('paymentMethod', function ($q): void {
                 $q->where('payment_type', PaymentType::SEND);
             });
     }
@@ -264,15 +264,15 @@ class Journal extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($journal) {
+        static::creating(function ($journal): void {
             $journal->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($journal) {
+        static::saving(function ($journal): void {
             $journal->computeSuspenseAccountId();
         });
 
-        static::saved(function ($journal) {
+        static::saved(function ($journal): void {
             $journal->ensureSequences();
         });
     }

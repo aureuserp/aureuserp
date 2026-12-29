@@ -15,7 +15,7 @@ const SALES_ORDER_LINE_JSON_STRUCTURE = [
     'product_uom_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
     SecurityHelper::disableUserEvents();
 });
@@ -56,14 +56,14 @@ function createSalesOrderWithLines(int $lineCount = 2): Order
     return $order->refresh();
 }
 
-it('requires authentication to list order lines', function () {
+it('requires authentication to list order lines', function (): void {
     $order = createSalesOrderWithLines();
 
     $this->getJson(salesOrderLineRoute('index', $order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing order lines without permission', function () {
+it('forbids listing order lines without permission', function (): void {
     $order = createSalesOrderWithLines();
 
     actingAsSalesOrderLineApiUser();
@@ -72,7 +72,7 @@ it('forbids listing order lines without permission', function () {
         ->assertForbidden();
 });
 
-it('lists order lines for authorized users', function () {
+it('lists order lines for authorized users', function (): void {
     $order = createSalesOrderWithLines(2);
 
     actingAsSalesOrderLineApiUser(['view_sale_order']);
@@ -83,7 +83,7 @@ it('lists order lines for authorized users', function () {
         ->assertJsonStructure(['data' => ['*' => SALES_ORDER_LINE_JSON_STRUCTURE]]);
 });
 
-it('shows an order line for authorized users', function () {
+it('shows an order line for authorized users', function (): void {
     $order = createSalesOrderWithLines(1);
     $line = $order->lines()->firstOrFail();
 
@@ -96,14 +96,14 @@ it('shows an order line for authorized users', function () {
         ->assertJsonStructure(['data' => SALES_ORDER_LINE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent order when listing lines', function () {
+it('returns 404 for a non-existent order when listing lines', function (): void {
     actingAsSalesOrderLineApiUser(['view_sale_order']);
 
     $this->getJson(salesOrderLineRoute('index', 999999))
         ->assertNotFound();
 });
 
-it('returns not found when line does not belong to the order', function () {
+it('returns not found when line does not belong to the order', function (): void {
     $firstOrder = createSalesOrderWithLines(1);
     $secondOrder = createSalesOrderWithLines(1);
     $foreignLine = $secondOrder->lines()->firstOrFail();
@@ -114,7 +114,7 @@ it('returns not found when line does not belong to the order', function () {
         ->assertNotFound();
 });
 
-it('filters order lines by product id', function () {
+it('filters order lines by product id', function (): void {
     $order = createSalesOrderWithLines(2);
     $matchingLine = $order->lines()->firstOrFail();
 
@@ -129,7 +129,7 @@ it('filters order lines by product id', function () {
     expect($productIds)->toBe([$matchingLine->product_id]);
 });
 
-it('sorts order lines by id descending', function () {
+it('sorts order lines by id descending', function (): void {
     $order = createSalesOrderWithLines(2);
 
     actingAsSalesOrderLineApiUser(['view_sale_order']);
@@ -143,7 +143,7 @@ it('sorts order lines by id descending', function () {
     expect($ids)->toBe($sortedIds);
 });
 
-it('includes related product for order lines', function () {
+it('includes related product for order lines', function (): void {
     $order = createSalesOrderWithLines(1);
 
     actingAsSalesOrderLineApiUser(['view_sale_order']);

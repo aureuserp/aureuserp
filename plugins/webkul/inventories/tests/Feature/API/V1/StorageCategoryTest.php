@@ -18,7 +18,7 @@ const INVENTORY_STORAGE_CATEGORY_REQUIRED_FIELDS = [
     'allow_new_products',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -53,31 +53,31 @@ function inventoryStorageCategoryPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list storage categories', function () {
+it('requires authentication to list storage categories', function (): void {
     $this->getJson(inventoryStorageCategoryRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a storage category', function () {
+it('requires authentication to create a storage category', function (): void {
     $this->postJson(inventoryStorageCategoryRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a storage category', function () {
+it('requires authentication to show a storage category', function (): void {
     $storageCategory = StorageCategory::factory()->create();
 
     $this->getJson(inventoryStorageCategoryRoute('show', $storageCategory))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a storage category', function () {
+it('requires authentication to update a storage category', function (): void {
     $storageCategory = StorageCategory::factory()->create();
 
     $this->patchJson(inventoryStorageCategoryRoute('update', $storageCategory), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a storage category', function () {
+it('requires authentication to delete a storage category', function (): void {
     $storageCategory = StorageCategory::factory()->create();
 
     $this->deleteJson(inventoryStorageCategoryRoute('destroy', $storageCategory))
@@ -86,21 +86,21 @@ it('requires authentication to delete a storage category', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing storage categories without permission', function () {
+it('forbids listing storage categories without permission', function (): void {
     actingAsInventoryStorageCategoryApiUser();
 
     $this->getJson(inventoryStorageCategoryRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a storage category without permission', function () {
+it('forbids creating a storage category without permission', function (): void {
     actingAsInventoryStorageCategoryApiUser();
 
     $this->postJson(inventoryStorageCategoryRoute('store'), inventoryStorageCategoryPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a storage category without permission', function () {
+it('forbids showing a storage category without permission', function (): void {
     actingAsInventoryStorageCategoryApiUser();
 
     $storageCategory = StorageCategory::factory()->create();
@@ -109,7 +109,7 @@ it('forbids showing a storage category without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a storage category without permission', function () {
+it('forbids updating a storage category without permission', function (): void {
     actingAsInventoryStorageCategoryApiUser();
 
     $storageCategory = StorageCategory::factory()->create();
@@ -118,7 +118,7 @@ it('forbids updating a storage category without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a storage category without permission', function () {
+it('forbids deleting a storage category without permission', function (): void {
     actingAsInventoryStorageCategoryApiUser();
 
     $storageCategory = StorageCategory::factory()->create();
@@ -129,7 +129,7 @@ it('forbids deleting a storage category without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists storage categories for authorized users', function () {
+it('lists storage categories for authorized users', function (): void {
     actingAsInventoryStorageCategoryApiUser(['view_any_inventory_storage::category']);
 
     StorageCategory::factory()->count(3)->create();
@@ -139,7 +139,7 @@ it('lists storage categories for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters storage categories by name', function () {
+it('filters storage categories by name', function (): void {
     actingAsInventoryStorageCategoryApiUser(['view_any_inventory_storage::category']);
 
     $category = StorageCategory::factory()->create(['name' => 'UniqueCategoryXYZ']);
@@ -153,7 +153,7 @@ it('filters storage categories by name', function () {
     expect($ids)->toContain($category->id);
 });
 
-it('filters storage categories by allow_new_products', function () {
+it('filters storage categories by allow_new_products', function (): void {
     actingAsInventoryStorageCategoryApiUser(['view_any_inventory_storage::category']);
 
     $emptyOnly = StorageCategory::factory()->emptyOnly()->create();
@@ -169,7 +169,7 @@ it('filters storage categories by allow_new_products', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a storage category', function () {
+it('creates a storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['create_inventory_storage::category']);
 
     $payload = inventoryStorageCategoryPayload();
@@ -185,7 +185,7 @@ it('creates a storage category', function () {
     ]);
 });
 
-it('validates required fields when creating a storage category', function (string $field) {
+it('validates required fields when creating a storage category', function (string $field): void {
     actingAsInventoryStorageCategoryApiUser(['create_inventory_storage::category']);
 
     $payload = inventoryStorageCategoryPayload();
@@ -196,7 +196,7 @@ it('validates required fields when creating a storage category', function (strin
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_STORAGE_CATEGORY_REQUIRED_FIELDS);
 
-it('rejects an invalid allow_new_products value', function () {
+it('rejects an invalid allow_new_products value', function (): void {
     actingAsInventoryStorageCategoryApiUser(['create_inventory_storage::category']);
 
     $this->postJson(inventoryStorageCategoryRoute('store'), inventoryStorageCategoryPayload(['allow_new_products' => 'invalid']))
@@ -204,7 +204,7 @@ it('rejects an invalid allow_new_products value', function () {
         ->assertJsonValidationErrors(['allow_new_products']);
 });
 
-it('creates a storage category with max_weight', function () {
+it('creates a storage category with max_weight', function (): void {
     actingAsInventoryStorageCategoryApiUser(['create_inventory_storage::category']);
 
     $payload = inventoryStorageCategoryPayload(['max_weight' => 500.0]);
@@ -220,7 +220,7 @@ it('creates a storage category with max_weight', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a storage category for authorized users', function () {
+it('shows a storage category for authorized users', function (): void {
     actingAsInventoryStorageCategoryApiUser(['view_inventory_storage::category']);
 
     $storageCategory = StorageCategory::factory()->create();
@@ -232,7 +232,7 @@ it('shows a storage category for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_STORAGE_CATEGORY_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent storage category', function () {
+it('returns 404 for a non-existent storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['view_inventory_storage::category']);
 
     $this->getJson(inventoryStorageCategoryRoute('show', 999999))
@@ -241,7 +241,7 @@ it('returns 404 for a non-existent storage category', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a storage category', function () {
+it('updates a storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['update_inventory_storage::category']);
 
     $storageCategory = StorageCategory::factory()->create();
@@ -257,7 +257,7 @@ it('updates a storage category', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent storage category', function () {
+it('returns 404 when updating a non-existent storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['update_inventory_storage::category']);
 
     $this->patchJson(inventoryStorageCategoryRoute('update', 999999), ['name' => 'X'])
@@ -266,7 +266,7 @@ it('returns 404 when updating a non-existent storage category', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a storage category', function () {
+it('deletes a storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['delete_inventory_storage::category']);
 
     $storageCategory = StorageCategory::factory()->create();
@@ -278,7 +278,7 @@ it('deletes a storage category', function () {
     $this->assertDatabaseMissing('inventories_storage_categories', ['id' => $storageCategory->id]);
 });
 
-it('returns 404 when deleting a non-existent storage category', function () {
+it('returns 404 when deleting a non-existent storage category', function (): void {
     actingAsInventoryStorageCategoryApiUser(['delete_inventory_storage::category']);
 
     $this->deleteJson(inventoryStorageCategoryRoute('destroy', 999999))

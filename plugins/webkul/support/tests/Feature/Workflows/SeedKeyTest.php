@@ -10,13 +10,13 @@ use Webkul\Support\Models\UOM;
 
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
 });
 
 afterEach(fn () => App::setLocale('en'));
 
-it('gives every seeded unit and unit category a unique key', function () {
+it('gives every seeded unit and unit category a unique key', function (): void {
     foreach (['unit_of_measure_categories' => 6, 'unit_of_measures' => 26] as $table => $count) {
         $keys = DB::table($table)->whereNotNull('key')->pluck('key');
 
@@ -25,7 +25,7 @@ it('gives every seeded unit and unit category a unique key', function () {
     }
 });
 
-it('seeds missing units with names in the active locale', function () {
+it('seeds missing units with names in the active locale', function (): void {
     DB::table('unit_of_measures')->where('key', 'uom.days')->delete();
 
     App::setLocale('fr');
@@ -35,7 +35,7 @@ it('seeds missing units with names in the active locale', function () {
     expect(UOM::where('key', 'uom.days')->value('name'))->toBe('Jours');
 });
 
-it('keeps renamed units and categories when the seeders run again', function () {
+it('keeps renamed units and categories when the seeders run again', function (): void {
     UOM::where('key', 'uom.units')->update(['name' => 'Pieces']);
 
     DB::table('unit_of_measure_categories')->where('key', 'uom-category.unit')->update(['name' => 'Count']);
@@ -49,7 +49,7 @@ it('keeps renamed units and categories when the seeders run again', function () 
         ->and(UOM::where('key', 'uom.units')->count())->toBe(1);
 });
 
-it('resolves the default units by key after they are renamed', function () {
+it('resolves the default units by key after they are renamed', function (): void {
     UOM::where('key', 'uom.units')->update(['name' => 'Pieces']);
 
     UOM::where('key', 'uom.hours')->update(['name' => 'Heures']);
@@ -58,7 +58,7 @@ it('resolves the default units by key after they are renamed', function () {
         ->and(ProductResource::getDefaultUomIdByProductType(ProductType::SERVICE))->toBe(UOM::where('key', 'uom.hours')->value('id'));
 });
 
-it('restores unit keys from the seeded ids when the names are translated', function () {
+it('restores unit keys from the seeded ids when the names are translated', function (): void {
     $expected = [];
 
     foreach (['unit_of_measure_categories', 'unit_of_measures'] as $table) {

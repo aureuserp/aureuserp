@@ -13,7 +13,7 @@ const STATE_JSON_STRUCTURE = [
     'country_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -31,19 +31,19 @@ function stateRoute(string $action, mixed $state = null): string
     return $state ? route($name, $state) : route($name);
 }
 
-it('requires authentication to list states', function () {
+it('requires authentication to list states', function (): void {
     $this->getJson(stateRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing states without permission', function () {
+it('forbids listing states without permission', function (): void {
     actingWithStatePermissions([]);
 
     $this->getJson(stateRoute('index'))
         ->assertForbidden();
 });
 
-it('lists states for authorized users', function () {
+it('lists states for authorized users', function (): void {
     actingWithStatePermissions(['view_any_support_state']);
 
     $response = $this->getJson(stateRoute('index'))
@@ -54,7 +54,7 @@ it('lists states for authorized users', function () {
     expect($response->json('data'))->not->toBeEmpty();
 });
 
-it('creates a state with valid payload', function () {
+it('creates a state with valid payload', function (): void {
     actingWithStatePermissions(['create_support_state']);
 
     $payload = State::factory()->make()->toArray();
@@ -70,7 +70,7 @@ it('creates a state with valid payload', function () {
     ]);
 });
 
-it('forbids creating a state without permission', function () {
+it('forbids creating a state without permission', function (): void {
     actingWithStatePermissions([]);
 
     $payload = State::factory()->make()->toArray();
@@ -79,7 +79,7 @@ it('forbids creating a state without permission', function () {
         ->assertForbidden();
 });
 
-it('validates required fields when creating a state', function (string $field) {
+it('validates required fields when creating a state', function (string $field): void {
     actingWithStatePermissions(['create_support_state']);
 
     $payload = State::factory()->make()->toArray();
@@ -90,7 +90,7 @@ it('validates required fields when creating a state', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'country_id']);
 
-it('shows a state for authorized users', function () {
+it('shows a state for authorized users', function (): void {
     actingWithStatePermissions(['view_support_state']);
 
     $state = State::factory()->create();
@@ -101,7 +101,7 @@ it('shows a state for authorized users', function () {
         ->assertJsonStructure(['data' => STATE_JSON_STRUCTURE]);
 });
 
-it('forbids showing a state without permission', function () {
+it('forbids showing a state without permission', function (): void {
     actingWithStatePermissions([]);
 
     $state = State::factory()->create();
@@ -110,14 +110,14 @@ it('forbids showing a state without permission', function () {
         ->assertForbidden();
 });
 
-it('returns 404 for non-existent state', function () {
+it('returns 404 for non-existent state', function (): void {
     actingWithStatePermissions(['view_support_state']);
 
     $this->getJson(stateRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a state for authorized users', function () {
+it('updates a state for authorized users', function (): void {
     actingWithStatePermissions(['update_support_state']);
 
     $state = State::factory()->create();
@@ -138,7 +138,7 @@ it('updates a state for authorized users', function () {
     ]);
 });
 
-it('forbids updating a state without permission', function () {
+it('forbids updating a state without permission', function (): void {
     actingWithStatePermissions([]);
 
     $state = State::factory()->create();
@@ -151,7 +151,7 @@ it('forbids updating a state without permission', function () {
         ->assertForbidden();
 });
 
-it('deletes a state for authorized users', function () {
+it('deletes a state for authorized users', function (): void {
     actingWithStatePermissions(['delete_support_state']);
 
     $state = State::factory()->create();
@@ -165,7 +165,7 @@ it('deletes a state for authorized users', function () {
     ]);
 });
 
-it('forbids deleting a state without permission', function () {
+it('forbids deleting a state without permission', function (): void {
     actingWithStatePermissions([]);
 
     $state = State::factory()->create();

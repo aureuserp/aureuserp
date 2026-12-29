@@ -16,7 +16,7 @@ require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('fills type, first stage, creator, salesperson and assignment date when created', function () {
+it('fills type, first stage, creator, salesperson and assignment date when created', function (): void {
     $user = CRMHelper::actingAs();
 
     $lead = Lead::query()->create([
@@ -31,7 +31,7 @@ it('fills type, first stage, creator, salesperson and assignment date when creat
         ->and($lead->assigned_at)->not->toBeNull();
 });
 
-it('keeps the given type, stage and salesperson when created', function () {
+it('keeps the given type, stage and salesperson when created', function (): void {
     CRMHelper::actingAs();
 
     $otherUser = User::query()->where('email', 'admin@example.com')->firstOrFail();
@@ -50,7 +50,7 @@ it('keeps the given type, stage and salesperson when created', function () {
         ->and($lead->user_id)->toBe($otherUser->id);
 });
 
-it('resets the assignment date when the salesperson changes', function () {
+it('resets the assignment date when the salesperson changes', function (): void {
     $user = CRMHelper::actingAs();
 
     $otherUser = User::query()->whereKeyNot($user->id)->firstOrFail();
@@ -62,7 +62,7 @@ it('resets the assignment date when the salesperson changes', function () {
     expect($opportunity->fresh()->assigned_at->greaterThan(now()->subMinute()))->toBeTrue();
 });
 
-it('keeps the assignment date when the salesperson does not change', function () {
+it('keeps the assignment date when the salesperson does not change', function (): void {
     CRMHelper::actingAs();
 
     $assignedAt = now()->subMonth()->startOfSecond();
@@ -74,7 +74,7 @@ it('keeps the assignment date when the salesperson does not change', function ()
     expect($opportunity->fresh()->assigned_at->equalTo($assignedAt))->toBeTrue();
 });
 
-it('clears the assignment date when the salesperson is removed', function () {
+it('clears the assignment date when the salesperson is removed', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -84,7 +84,7 @@ it('clears the assignment date when the salesperson is removed', function () {
     expect($opportunity->fresh()->assigned_at)->toBeNull();
 });
 
-it('sets probability to 100 and the closing date when moved to a won stage', function () {
+it('sets probability to 100 and the closing date when moved to a won stage', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity([
@@ -102,7 +102,7 @@ it('sets probability to 100 and the closing date when moved to a won stage', fun
         ->and($opportunity->isWon())->toBeTrue();
 });
 
-it('clears the closing date when moved back out of a won stage', function () {
+it('clears the closing date when moved back out of a won stage', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -117,7 +117,7 @@ it('clears the closing date when moved back out of a won stage', function () {
         ->and($opportunity->isWon())->toBeFalse();
 });
 
-it('does not touch the closing date when moving between open stages', function () {
+it('does not touch the closing date when moving between open stages', function (): void {
     CRMHelper::actingAs();
 
     $openStages = Stage::query()->where('is_won', false)->orderBy('sort')->take(2)->get();
@@ -139,7 +139,7 @@ it('does not touch the closing date when moving between open stages', function (
         ->and($opportunity->closed_at)->toBeNull();
 });
 
-it('marks an opportunity as won by moving it to the first won stage', function () {
+it('marks an opportunity as won by moving it to the first won stage', function (): void {
     CRMHelper::actingAs();
 
     $wonStage = CRMHelper::wonStage();
@@ -155,7 +155,7 @@ it('marks an opportunity as won by moving it to the first won stage', function (
         ->and($opportunity->closed_at)->not->toBeNull();
 });
 
-it('does not mark an opportunity as won when no won stage exists', function () {
+it('does not mark an opportunity as won when no won stage exists', function (): void {
     CRMHelper::actingAs();
 
     $firstStage = CRMHelper::firstStage();
@@ -168,7 +168,7 @@ it('does not mark an opportunity as won when no won stage exists', function () {
         ->and($opportunity->fresh()->stage_id)->toBe($firstStage->id);
 });
 
-it('marks an opportunity as lost with a reason and feedback and archives it', function () {
+it('marks an opportunity as lost with a reason and feedback and archives it', function (): void {
     CRMHelper::actingAs();
 
     $lostReason = LostReason::factory()->create();
@@ -189,7 +189,7 @@ it('marks an opportunity as lost with a reason and feedback and archives it', fu
         ->and($lost->closed_at)->not->toBeNull();
 });
 
-it('clears the lost reason, feedback and closing date when restored', function () {
+it('clears the lost reason, feedback and closing date when restored', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -208,7 +208,7 @@ it('clears the lost reason, feedback and closing date when restored', function (
         ->and($restored->closed_at)->toBeNull();
 });
 
-it('converts a lead into an opportunity and creates its customer', function () {
+it('converts a lead into an opportunity and creates its customer', function (): void {
     $user = CRMHelper::actingAs();
 
     $otherUser = User::query()->whereKeyNot($user->id)->firstOrFail();
@@ -237,7 +237,7 @@ it('converts a lead into an opportunity and creates its customer', function () {
         ->and($converted->converted_at)->not->toBeNull();
 });
 
-it('converts a lead into an opportunity linked to an existing customer', function () {
+it('converts a lead into an opportunity linked to an existing customer', function (): void {
     CRMHelper::actingAs();
 
     $partner = Partner::factory()->create();
@@ -256,7 +256,7 @@ it('converts a lead into an opportunity linked to an existing customer', functio
         ->and(Partner::query()->count())->toBe($partnerCount);
 });
 
-it('converts a lead into an opportunity without a customer and keeps its salesperson and team', function () {
+it('converts a lead into an opportunity without a customer and keeps its salesperson and team', function (): void {
     $user = CRMHelper::actingAs();
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -277,7 +277,7 @@ it('converts a lead into an opportunity without a customer and keeps its salespe
         ->and(Partner::query()->count())->toBe($partnerCount);
 });
 
-it('creates a company customer when the lead has a company name', function () {
+it('creates a company customer when the lead has a company name', function (): void {
     $user = CRMHelper::actingAs();
 
     $lead = CRMHelper::lead([
@@ -306,7 +306,7 @@ it('creates a company customer when the lead has a company name', function () {
         ->and($partner->creator_id)->toBe($user->id);
 });
 
-it('creates an individual customer when the lead has no company name', function () {
+it('creates an individual customer when the lead has no company name', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead([
@@ -324,7 +324,7 @@ it('creates an individual customer when the lead has no company name', function 
         ->and($partner->email)->toBe('jane@roe.test');
 });
 
-it('names an individual customer after the lead when there is no contact name', function () {
+it('names an individual customer after the lead when there is no contact name', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead([
@@ -336,7 +336,7 @@ it('names an individual customer after the lead when there is no contact name', 
     expect($lead->createCustomer()->name)->toBe('Inbound enquiry');
 });
 
-it('filters leads, opportunities, won and open records with scopes', function () {
+it('filters leads, opportunities, won and open records with scopes', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead(['stage_id' => CRMHelper::firstStage()->id]);
@@ -353,7 +353,7 @@ it('filters leads, opportunities, won and open records with scopes', function ()
         ->and($scoped('open'))->toBe([$lead->id, $openOpportunity->id]);
 });
 
-it('reports whether a record is a lead, won or lost', function () {
+it('reports whether a record is a lead, won or lost', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead(['stage_id' => CRMHelper::firstStage()->id]);
@@ -371,7 +371,7 @@ it('reports whether a record is a lead, won or lost', function () {
         ->and($lostOpportunity->isLost())->toBeTrue();
 });
 
-it('attaches tags through the crm_tag_rel table', function () {
+it('attaches tags through the crm_tag_rel table', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -385,7 +385,7 @@ it('attaches tags through the crm_tag_rel table', function () {
     $this->assertDatabaseHas('crm_tag_rel', ['lead_id' => $opportunity->id, 'tag_id' => $tags->first()->id]);
 });
 
-it('lists only scheduled activities as crm activities', function () {
+it('lists only scheduled activities as crm activities', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();

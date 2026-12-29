@@ -71,11 +71,11 @@ class EmployeeResumeAttachment extends Model
     {
         parent::boot();
 
-        static::creating(function ($attachment) {
+        static::creating(function ($attachment): void {
             $attachment->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($attachment) {
+        static::saving(function ($attachment): void {
             if (! $attachment->isDirty('file_path') || ! $attachment->file_path) {
                 return;
             }
@@ -90,7 +90,7 @@ class EmployeeResumeAttachment extends Model
             $attachment->file_size = $disk->size($attachment->file_path);
         });
 
-        static::deleted(function ($attachment) {
+        static::deleted(function ($attachment): void {
             if (
                 $attachment->file_path
                 && Storage::disk('public')->exists($attachment->file_path)

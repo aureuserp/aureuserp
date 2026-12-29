@@ -12,7 +12,7 @@ use Webkul\Sale\Enums\InvoiceStatus;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('sales');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
@@ -33,7 +33,7 @@ beforeEach(function () {
     $this->product = SaleHelper::product(['invoice_policy' => InvoicePolicy::ORDER->value]);
 });
 
-it('marks a confirmed sale order as to invoice', function () {
+it('marks a confirmed sale order as to invoice', function (): void {
     $order = SaleHelper::order();
     SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
 
@@ -42,7 +42,7 @@ it('marks a confirmed sale order as to invoice', function () {
     expect($order->refresh()->invoice_status)->toBe(InvoiceStatus::TO_INVOICE);
 });
 
-it('marks the order invoiced once an invoice is created for the full ordered quantity', function () {
+it('marks the order invoiced once an invoice is created for the full ordered quantity', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
     SaleHelper::confirm($order);
@@ -54,7 +54,7 @@ it('marks the order invoiced once an invoice is created for the full ordered qua
         ->and((float) $line->qty_to_invoice)->toBe(0.0);
 });
 
-it('returns the order to invoice when its invoice is cancelled', function () {
+it('returns the order to invoice when its invoice is cancelled', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
     SaleHelper::confirm($order);
@@ -68,7 +68,7 @@ it('returns the order to invoice when its invoice is cancelled', function () {
         ->and($order->refresh()->invoice_status)->toBe(InvoiceStatus::TO_INVOICE);
 });
 
-it('re-invoices the order when a cancelled invoice is reset to draft', function () {
+it('re-invoices the order when a cancelled invoice is reset to draft', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
     SaleHelper::confirm($order);
@@ -82,7 +82,7 @@ it('re-invoices the order when a cancelled invoice is reset to draft', function 
         ->and($order->refresh()->invoice_status)->toBe(InvoiceStatus::INVOICED);
 });
 
-it('nets the invoiced quantity down when the invoice is reversed into a credit note', function () {
+it('nets the invoiced quantity down when the invoice is reversed into a credit note', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
     SaleHelper::confirm($order);
@@ -97,7 +97,7 @@ it('nets the invoiced quantity down when the invoice is reversed into a credit n
         ->and($order->refresh()->invoice_status)->toBe(InvoiceStatus::TO_INVOICE);
 });
 
-it('assigns an invoice number when creating an invoice from a sale order', function () {
+it('assigns an invoice number when creating an invoice from a sale order', function (): void {
     $order = SaleHelper::order();
     SaleHelper::line($order, $this->product, qty: 5, priceUnit: 100);
     SaleHelper::confirm($order);

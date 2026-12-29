@@ -43,7 +43,7 @@ class Note extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Note $note) {
+        static::creating(function (Note $note): void {
             $note->computeCreatorId();
         });
     }

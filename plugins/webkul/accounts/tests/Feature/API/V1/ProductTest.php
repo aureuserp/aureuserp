@@ -29,7 +29,7 @@ const PRODUCT_REQUIRED_FIELDS = [
     'category_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -71,26 +71,26 @@ function productPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list products', function () {
+it('requires authentication to list products', function (): void {
     $this->getJson(productRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a product', function () {
+it('requires authentication to create a product', function (): void {
     $this->postJson(productRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('forbids listing products without permission', function () {
+it('forbids listing products without permission', function (): void {
     actingWithProductPermissions([]);
 
     $this->getJson(productRoute('index'))
         ->assertForbidden();
 });
 
-it('lists products for authorized users', function () {
+it('lists products for authorized users', function (): void {
     actingWithProductPermissions(['view_any_account_product']);
 
     Product::factory()->count(3)->create();
@@ -100,7 +100,7 @@ it('lists products for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters products by type', function () {
+it('filters products by type', function (): void {
     actingWithProductPermissions(['view_any_account_product']);
 
     $product = Product::factory()->create(['type' => 'goods']);
@@ -109,7 +109,7 @@ it('filters products by type', function () {
     $response = $this->getJson(productRoute('index').'?filter[type]=goods')
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['type'])->toBe('goods');
     });
 
@@ -118,14 +118,14 @@ it('filters products by type', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('forbids creating a product without permission', function () {
+it('forbids creating a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $this->postJson(productRoute('store'), productPayload())
         ->assertForbidden();
 });
 
-it('creates a product', function () {
+it('creates a product', function (): void {
     actingWithProductPermissions(['create_account_product']);
 
     $payload = productPayload();
@@ -143,7 +143,7 @@ it('creates a product', function () {
     ]);
 });
 
-it('creates a product with account-specific income and expense accounts', function () {
+it('creates a product with account-specific income and expense accounts', function (): void {
     actingWithProductPermissions(['create_account_product']);
 
     $incomeAccount = Account::factory()->create();
@@ -178,7 +178,7 @@ it('creates a product with account-specific income and expense accounts', functi
     ]);
 });
 
-it('validates required fields when creating a product', function (string $field) {
+it('validates required fields when creating a product', function (string $field): void {
     actingWithProductPermissions(['create_account_product']);
 
     $payload = productPayload();
@@ -189,7 +189,7 @@ it('validates required fields when creating a product', function (string $field)
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCT_REQUIRED_FIELDS);
 
-it('validates invoice_policy accepts only allowed values', function () {
+it('validates invoice_policy accepts only allowed values', function (): void {
     actingWithProductPermissions(['create_account_product']);
 
     $this->postJson(productRoute('store'), productPayload(['invoice_policy' => 'invalid']))
@@ -199,7 +199,7 @@ it('validates invoice_policy accepts only allowed values', function () {
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('forbids showing a product without permission', function () {
+it('forbids showing a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $product = Product::factory()->create();
@@ -208,7 +208,7 @@ it('forbids showing a product without permission', function () {
         ->assertForbidden();
 });
 
-it('shows a product for authorized users', function () {
+it('shows a product for authorized users', function (): void {
     actingWithProductPermissions(['view_account_product']);
 
     $product = Product::factory()->create();
@@ -219,14 +219,14 @@ it('shows a product for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent product', function () {
+it('returns 404 for a non-existent product', function (): void {
     actingWithProductPermissions(['view_account_product']);
 
     $this->getJson(productRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('shows account-specific fields on a product', function () {
+it('shows account-specific fields on a product', function (): void {
     actingWithProductPermissions(['view_account_product']);
 
     $incomeAccount = Account::factory()->create();
@@ -251,7 +251,7 @@ it('shows account-specific fields on a product', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('forbids updating a product without permission', function () {
+it('forbids updating a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $product = Product::factory()->create();
@@ -260,7 +260,7 @@ it('forbids updating a product without permission', function () {
         ->assertForbidden();
 });
 
-it('updates a product name', function () {
+it('updates a product name', function (): void {
     actingWithProductPermissions(['update_account_product']);
 
     $product = Product::factory()->create();
@@ -275,7 +275,7 @@ it('updates a product name', function () {
     ]);
 });
 
-it('updates account-specific fields on a product', function () {
+it('updates account-specific fields on a product', function (): void {
     actingWithProductPermissions(['update_account_product']);
 
     $product = Product::factory()->create();
@@ -312,7 +312,7 @@ it('updates account-specific fields on a product', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('forbids deleting a product without permission', function () {
+it('forbids deleting a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $product = Product::factory()->create();
@@ -321,7 +321,7 @@ it('forbids deleting a product without permission', function () {
         ->assertForbidden();
 });
 
-it('soft deletes a product', function () {
+it('soft deletes a product', function (): void {
     actingWithProductPermissions(['delete_account_product']);
 
     $product = Product::factory()->create();
@@ -335,7 +335,7 @@ it('soft deletes a product', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('forbids restoring a product without permission', function () {
+it('forbids restoring a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $product = Product::factory()->create();
@@ -345,7 +345,7 @@ it('forbids restoring a product without permission', function () {
         ->assertForbidden();
 });
 
-it('restores a soft-deleted product', function () {
+it('restores a soft-deleted product', function (): void {
     actingWithProductPermissions(['restore_account_product']);
 
     $product = Product::factory()->create();
@@ -363,7 +363,7 @@ it('restores a soft-deleted product', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('forbids permanently deleting a product without permission', function () {
+it('forbids permanently deleting a product without permission', function (): void {
     actingWithProductPermissions([]);
 
     $product = Product::factory()->create();
@@ -373,7 +373,7 @@ it('forbids permanently deleting a product without permission', function () {
         ->assertForbidden();
 });
 
-it('permanently deletes a product', function () {
+it('permanently deletes a product', function (): void {
     actingWithProductPermissions(['force_delete_account_product']);
 
     $product = Product::factory()->create();

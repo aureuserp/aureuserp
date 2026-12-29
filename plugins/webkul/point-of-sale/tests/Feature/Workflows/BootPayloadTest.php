@@ -11,7 +11,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -29,7 +29,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 40);
 });
 
-it('ships everything the terminal needs to compute a total without the server', function () {
+it('ships everything the terminal needs to compute a total without the server', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect($payload)->toHaveKeys([
@@ -45,7 +45,7 @@ it('ships everything the terminal needs to compute a total without the server', 
     expect($payload['currencies'][0])->toHaveKeys(['rounding', 'decimal_places']);
 });
 
-it('ships tax definitions rather than only tax ids', function () {
+it('ships tax definitions rather than only tax ids', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     $tax = collect($payload['taxes'])->firstWhere('id', $this->tax->id);
@@ -59,7 +59,7 @@ it('ships tax definitions rather than only tax ids', function () {
         ->and($tax['amount_type'])->toBe('percent');
 });
 
-it('resolves a price for every product it ships', function () {
+it('resolves a price for every product it ships', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect($payload['products'])->not->toBeEmpty();
@@ -69,7 +69,7 @@ it('resolves a price for every product it ships', function () {
     }
 });
 
-it('ships quantity break prices so the terminal reprices a line as its quantity grows', function () {
+it('ships quantity break prices so the terminal reprices a line as its quantity grows', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -90,13 +90,13 @@ it('ships quantity break prices so the terminal reprices a line as its quantity 
         ->and($tiers[0]['price'])->toBe(20.0);
 });
 
-it('bounds the partner list so a large customer base cannot stall the boot', function () {
+it('bounds the partner list so a large customer base cannot stall the boot', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect(count($payload['partners']))->toBeLessThanOrEqual(BootLoader::PARTNER_LIMIT);
 });
 
-it('snapshots free quantity per product', function () {
+it('snapshots free quantity per product', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect($payload['stock'])->toBeArray();
@@ -104,7 +104,7 @@ it('snapshots free quantity per product', function () {
     expect((float) ($payload['stock'][$this->product->id] ?? 0))->toBe(40.0);
 });
 
-it('allows price editing when the register does not restrict it', function () {
+it('allows price editing when the register does not restrict it', function (): void {
     $this->config->forceFill(['enable_price_control' => false])->save();
 
     $payload = app(BootLoader::class)->load($this->config->refresh(), $this->session);
@@ -112,7 +112,7 @@ it('allows price editing when the register does not restrict it', function () {
     expect($payload['config']['can_edit_price'])->toBeTrue();
 });
 
-it('allows a manager to edit prices on a restricted register', function () {
+it('allows a manager to edit prices on a restricted register', function (): void {
     $this->config->forceFill(['enable_price_control' => true])->save();
 
     $payload = app(BootLoader::class)->load($this->config->refresh(), $this->session);
@@ -121,7 +121,7 @@ it('allows a manager to edit prices on a restricted register', function () {
         ->and($payload['config']['can_edit_price'])->toBeTrue();
 });
 
-it('refuses price editing on a restricted register for a cashier who cannot manage it', function () {
+it('refuses price editing on a restricted register for a cashier who cannot manage it', function (): void {
     $this->config->forceFill(['enable_price_control' => true])->save();
 
     Gate::before(fn (): ?bool => false);
@@ -131,7 +131,7 @@ it('refuses price editing on a restricted register for a cashier who cannot mana
     expect($payload['config']['can_edit_price'])->toBeFalse();
 });
 
-it('ships only the products of the picked categories when they are restricted', function () {
+it('ships only the products of the picked categories when they are restricted', function (): void {
     $drinks = PosHelper::posCategory(['name' => 'Drinks']);
     $backOffice = PosHelper::posCategory(['name' => 'Back Office Only']);
 
@@ -154,13 +154,13 @@ it('ships only the products of the picked categories when they are restricted', 
         ->and($ids)->not->toContain($this->product->id);
 });
 
-it('ships no floors outside restaurant mode', function () {
+it('ships no floors outside restaurant mode', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect($payload['floors'])->toBe([]);
 });
 
-it('ships the floor plan of a restaurant terminal', function () {
+it('ships the floor plan of a restaurant terminal', function (): void {
     $floor = PosHelper::floor(['name' => 'Patio']);
 
     $table = PosHelper::table($floor, ['table_number' => '7', 'position_h' => 120, 'position_v' => 40, 'seats' => 6]);
@@ -185,7 +185,7 @@ it('ships the floor plan of a restaurant terminal', function () {
         ]);
 });
 
-it('ships the table and guest count of an open order', function () {
+it('ships the table and guest count of an open order', function (): void {
     $floor = PosHelper::floor();
 
     $table = PosHelper::table($floor);
@@ -205,7 +205,7 @@ it('ships the table and guest count of an open order', function () {
         ->and($shipped['customer_count'])->toBe(4);
 });
 
-it('ships the tip product hidden from the catalogue', function () {
+it('ships the tip product hidden from the catalogue', function (): void {
     $tip = InventoryHelper::product(['name' => 'Tip', 'price' => 0.0]);
 
     $this->config->update([
@@ -221,7 +221,7 @@ it('ships the tip product hidden from the catalogue', function () {
         ->and($products->firstWhere('id', $this->product->id)['is_hidden'])->toBeFalse();
 });
 
-it('ships no tip product while tips are off', function () {
+it('ships no tip product while tips are off', function (): void {
     $tip = InventoryHelper::product(['name' => 'Tip', 'price' => 0.0]);
 
     $this->config->update([
@@ -234,7 +234,7 @@ it('ships no tip product while tips are off', function () {
     expect(collect($payload['products'])->firstWhere('id', $tip->id))->toBeNull();
 });
 
-it('ships payment methods in their sort order', function () {
+it('ships payment methods in their sort order', function (): void {
     $late = PosHelper::bankMethod(['name' => 'Late']);
 
     $early = PosHelper::bankMethod(['name' => 'Early']);
@@ -250,7 +250,7 @@ it('ships payment methods in their sort order', function () {
     expect(collect($payload['payment_methods'])->pluck('id')->all())->toBe([$early->id, $late->id]);
 });
 
-it('ships the discount product hidden with the default percentage', function () {
+it('ships the discount product hidden with the default percentage', function (): void {
     $discount = InventoryHelper::product(['name' => 'Discount', 'price' => 0.0]);
 
     $this->config->update([
@@ -265,7 +265,7 @@ it('ships the discount product hidden with the default percentage', function () 
         ->and($payload['config']['global_discount_percentage'])->toBe(15.0);
 });
 
-it('ships no default fiscal position while flexible taxes are off', function () {
+it('ships no default fiscal position while flexible taxes are off', function (): void {
     $position = FiscalPosition::create([
         'name'       => 'Export',
         'company_id' => PosHelper::company()->id,
@@ -282,7 +282,7 @@ it('ships no default fiscal position while flexible taxes are off', function () 
         ->and($payload['fiscal_positions'])->toBe([]);
 });
 
-it('ships the takeaway fiscal position of a restaurant without flexible taxes', function () {
+it('ships the takeaway fiscal position of a restaurant without flexible taxes', function (): void {
     $takeaway = FiscalPosition::create([
         'name'       => 'Takeaway',
         'company_id' => PosHelper::company()->id,

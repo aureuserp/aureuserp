@@ -59,7 +59,7 @@ class CashRounding extends Model
     {
         parent::boot();
 
-        static::creating(function ($cashRounding) {
+        static::creating(function ($cashRounding): void {
             $cashRounding->creator_id ??= Auth::id();
         });
     }

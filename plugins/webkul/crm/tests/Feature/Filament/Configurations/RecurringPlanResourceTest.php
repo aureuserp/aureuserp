@@ -9,7 +9,7 @@ use Webkul\Crm\Settings\CRMSettings;
 
 require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     $settings = app(CRMSettings::class);
@@ -17,12 +17,12 @@ beforeEach(function () {
     $settings->save();
 });
 
-it('has the default recurring plans', function () {
+it('has the default recurring plans', function (): void {
     expect(RecurringPlan::query()->orderBy('sort')->pluck('number_of_months', 'name')->take(4)->all())
         ->toBe(['Monthly' => 1, 'Yearly' => 12, 'Over 3 years' => 36, 'Over 5 years' => 60]);
 });
 
-it('creates and edits recurring plans with the permission', function () {
+it('creates and edits recurring plans with the permission', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['recurring::plan']));
 
     $monthly = RecurringPlan::query()->where('name', 'Monthly')->firstOrFail();
@@ -38,7 +38,7 @@ it('creates and edits recurring plans with the permission', function () {
     expect(RecurringPlan::query()->where('name', 'Quarterly')->value('number_of_months'))->toBe(3);
 });
 
-it('hides recurring plans when Recurring Revenue Plans is off', function () {
+it('hides recurring plans when Recurring Revenue Plans is off', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['recurring::plan']));
 
     $settings = app(CRMSettings::class);
@@ -48,7 +48,7 @@ it('hides recurring plans when Recurring Revenue Plans is off', function () {
     expect(RecurringPlanResource::canViewAny())->toBeFalse();
 });
 
-it('stores the recurring revenue of an opportunity and its monthly amount', function () {
+it('stores the recurring revenue of an opportunity and its monthly amount', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $yearly = RecurringPlan::query()->where('name', 'Yearly')->firstOrFail();

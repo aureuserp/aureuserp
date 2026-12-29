@@ -18,7 +18,7 @@ const CURRENCY_RATE_JSON_STRUCTURE = [
     'updated_at',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -43,14 +43,14 @@ function currencyRateRoute(string $action, mixed $currency, mixed $rate = null):
     return route($name, $parameters);
 }
 
-it('requires authentication to list currency rates', function () {
+it('requires authentication to list currency rates', function (): void {
     $currency = Currency::factory()->create();
 
     $this->getJson(currencyRateRoute('index', $currency))
         ->assertUnauthorized();
 });
 
-it('forbids listing currency rates without permission', function () {
+it('forbids listing currency rates without permission', function (): void {
     actingAsCurrencyRateApiUser([]);
 
     $currency = Currency::factory()->create();
@@ -59,7 +59,7 @@ it('forbids listing currency rates without permission', function () {
         ->assertForbidden();
 });
 
-it('lists currency rates for authorized users', function () {
+it('lists currency rates for authorized users', function (): void {
     actingAsCurrencyRateApiUser(['view_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -87,7 +87,7 @@ it('lists currency rates for authorized users', function () {
         ->toContain($firstRate->id, $secondRate->id);
 });
 
-it('creates a currency rate with valid payload', function () {
+it('creates a currency rate with valid payload', function (): void {
     actingAsCurrencyRateApiUser(['update_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -108,7 +108,7 @@ it('creates a currency rate with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a currency rate', function (string $field) {
+it('validates required fields when creating a currency rate', function (string $field): void {
     actingAsCurrencyRateApiUser(['update_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -123,7 +123,7 @@ it('validates required fields when creating a currency rate', function (string $
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'rate']);
 
-it('shows a currency rate for authorized users', function () {
+it('shows a currency rate for authorized users', function (): void {
     actingAsCurrencyRateApiUser(['view_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -138,7 +138,7 @@ it('shows a currency rate for authorized users', function () {
         ->assertJsonStructure(['data' => CURRENCY_RATE_JSON_STRUCTURE]);
 });
 
-it('returns not found for a rate that does not belong to the currency', function () {
+it('returns not found for a rate that does not belong to the currency', function (): void {
     actingAsCurrencyRateApiUser(['view_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -152,7 +152,7 @@ it('returns not found for a rate that does not belong to the currency', function
         ->assertNotFound();
 });
 
-it('updates a currency rate for authorized users', function () {
+it('updates a currency rate for authorized users', function (): void {
     actingAsCurrencyRateApiUser(['update_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -172,7 +172,7 @@ it('updates a currency rate for authorized users', function () {
     ]);
 });
 
-it('deletes a currency rate for authorized users', function () {
+it('deletes a currency rate for authorized users', function (): void {
     actingAsCurrencyRateApiUser(['update_support_currency', 'delete_support_currency']);
 
     $currency = Currency::factory()->create();

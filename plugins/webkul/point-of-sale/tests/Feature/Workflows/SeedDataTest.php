@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -17,7 +17,7 @@ beforeEach(function () {
     InventoryHelper::actingAsAdmin();
 });
 
-it('seeds the default coin and bill denominations', function () {
+it('seeds the default coin and bill denominations', function (): void {
     DB::table('pos_bills')->delete();
 
     (new BillSeeder)->run();
@@ -29,7 +29,7 @@ it('seeds the default coin and bill denominations', function () {
         ->and($bills->pluck('is_for_all_configs')->map(fn ($isForAllConfigs): bool => (bool) $isForAllConfigs)->unique()->all())->toBe([true]);
 });
 
-it('seeds the default note models', function () {
+it('seeds the default note models', function (): void {
     DB::table('pos_notes')->delete();
 
     (new NoteSeeder)->run();
@@ -38,7 +38,7 @@ it('seeds the default note models', function () {
         ->toBe(['Wait', 'To Serve', 'Emergency', 'No Dressing']);
 });
 
-it('does not duplicate seeded records on a second run', function () {
+it('does not duplicate seeded records on a second run', function (): void {
     (new BillSeeder)->run();
 
     (new NoteSeeder)->run();
@@ -51,7 +51,7 @@ it('does not duplicate seeded records on a second run', function () {
         ->and(DB::table('pos_notes')->count())->toBe(4);
 });
 
-it('offers every all-config bill to a terminal without an explicit link', function () {
+it('offers every all-config bill to a terminal without an explicit link', function (): void {
     (new BillSeeder)->run();
 
     $warehouse = InventoryHelper::warehouse();

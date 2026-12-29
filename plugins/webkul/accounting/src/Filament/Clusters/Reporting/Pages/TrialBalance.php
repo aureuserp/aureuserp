@@ -95,7 +95,7 @@ class TrialBalance extends Page implements HasForms
                         'data' => $data,
                     ])->setPaper('a4', 'landscape');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->stream();
                     }, 'trial-balance-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.pdf');
                 }),
@@ -172,7 +172,7 @@ class TrialBalance extends Page implements HasForms
             DB::raw("COALESCE(SUM(CASE WHEN accounts_account_moves.date <= ? THEN {$credit} ELSE 0 END), 0) as end_credit")
         )
             ->leftJoin('accounts_account_move_lines', 'accounts_accounts.id', '=', 'accounts_account_move_lines.account_id')
-            ->leftJoin('accounts_account_moves', function ($join) use ($rateMap) {
+            ->leftJoin('accounts_account_moves', function ($join) use ($rateMap): void {
                 $join->on('accounts_account_move_lines.move_id', '=', 'accounts_account_moves.id')
                     ->where('accounts_account_moves.state', MoveState::POSTED)
                     ->whereIn('accounts_account_moves.company_id', $rateMap->companyIds());

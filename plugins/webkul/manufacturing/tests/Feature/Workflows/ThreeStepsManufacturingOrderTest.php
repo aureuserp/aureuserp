@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -41,7 +41,7 @@ beforeEach(function () {
     $this->componentA = ManufacturingHelper::product();
 });
 
-it('routes components through pre-production and finished goods through post-production', function () {
+it('routes components through pre-production and finished goods through post-production', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -50,7 +50,7 @@ it('routes components through pre-production and finished goods through post-pro
         ->and($order->finishedMoves->first()->destination_location_id)->toBe($this->warehouse->sam_loc_id);
 });
 
-it('picks components, manufactures and lands the finished product in post-production', function () {
+it('picks components, manufactures and lands the finished product in post-production', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     InventoryHelper::stockUp($this->componentA, $this->preProduction, 10);
@@ -66,7 +66,7 @@ it('picks components, manufactures and lands the finished product in post-produc
         ->and(InventoryHelper::onHand($this->componentA, $this->preProduction))->toBe(0.0);
 });
 
-it('stores the finished product from post-production into stock', function () {
+it('stores the finished product from post-production into stock', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     InventoryHelper::stockUp($this->componentA, $this->preProduction, 10);

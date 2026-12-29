@@ -8,7 +8,7 @@ use Webkul\Partner\Models\Partner;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     // Customer and vendor ranks are columns the accounts plugin adds.
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 });
@@ -44,7 +44,7 @@ function namesInView(string $view): array
         ->all();
 }
 
-it('keeps only employees in the employees view', function () {
+it('keeps only employees in the employees view', function (): void {
     partnerOfType('Employee One', ['sub_type' => 'employee']);
     partnerOfType('Plain Partner');
     partnerOfType('Ranked Customer', ['customer_rank' => 1]);
@@ -52,7 +52,7 @@ it('keeps only employees in the employees view', function () {
     expect(namesInView('employees'))->toBe(['Employee One']);
 });
 
-it('keeps only ranked customers in the customers view', function () {
+it('keeps only ranked customers in the customers view', function (): void {
     partnerOfType('Ranked Customer', ['customer_rank' => 1]);
     partnerOfType('Ranked Vendor', ['supplier_rank' => 1]);
     partnerOfType('Unranked', ['customer_rank' => 0]);
@@ -61,7 +61,7 @@ it('keeps only ranked customers in the customers view', function () {
     expect(namesInView('customers'))->toBe(['Ranked Customer']);
 });
 
-it('keeps only ranked vendors in the vendors view', function () {
+it('keeps only ranked vendors in the vendors view', function (): void {
     partnerOfType('Ranked Vendor', ['supplier_rank' => 1]);
     partnerOfType('Ranked Customer', ['customer_rank' => 1]);
     partnerOfType('Unranked', ['supplier_rank' => 0]);
@@ -70,7 +70,7 @@ it('keeps only ranked vendors in the vendors view', function () {
     expect(namesInView('vendors'))->toBe(['Ranked Vendor']);
 });
 
-it('leaves the existing views in place', function () {
+it('leaves the existing views in place', function (): void {
     partnerOfType('An Individual');
     partnerOfType('Acme Corp', ['account_type' => AccountType::COMPANY]);
 
@@ -79,12 +79,12 @@ it('leaves the existing views in place', function () {
         ->and(namesInView('archived'))->toBe([]);
 });
 
-it('offers the type views on the shared contact list in a stable order', function () {
+it('offers the type views on the shared contact list in a stable order', function (): void {
     expect(array_keys((new ListPartners)->getPresetTableViews()))
         ->toBe(['individuals', 'companies', 'employees', 'customers', 'vendors', 'archived']);
 });
 
-it('drops the redundant type views on the vendor and customer lists', function (string $page) {
+it('drops the redundant type views on the vendor and customer lists', function (string $page): void {
     $views = array_keys((new $page)->getPresetTableViews());
 
     expect($views)->not->toContain('employees')

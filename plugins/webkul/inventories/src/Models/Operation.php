@@ -306,7 +306,7 @@ class Operation extends Model
     {
         parent::boot();
 
-        static::creating(function ($operation) {
+        static::creating(function ($operation): void {
             $operation->creator_id ??= Auth::id();
 
             $operation->user_id ??= Auth::id();
@@ -314,11 +314,11 @@ class Operation extends Model
             $operation->state ??= OperationState::DRAFT;
         });
 
-        static::created(function ($operation) {
+        static::created(function ($operation): void {
             $operation->update(['name' => $operation->name]);
         });
 
-        static::updating(function ($operation) {
+        static::updating(function ($operation): void {
             $originalOperationTypeId = $operation->getOriginal('operation_type_id');
 
             if (
@@ -335,7 +335,7 @@ class Operation extends Model
             $operation->destination_location_id = $operationType?->destination_location_id;
         });
 
-        static::updated(function ($operation) {
+        static::updated(function ($operation): void {
             if ($operation->wasChanged('operation_type_id')) {
                 $operation->updateChildrenNames();
             }
@@ -344,7 +344,7 @@ class Operation extends Model
                 $operation->wasChanged('source_location_id')
                 || $operation->wasChanged('destination_location_id')
             ) {
-                $operation->moves()->where('is_scraped', false)->get()->each(function ($move) use ($operation) {
+                $operation->moves()->where('is_scraped', false)->get()->each(function ($move) use ($operation): void {
                     $move->source_location_id = $operation->source_location_id ?? $operation->operationType?->source_location_id;
 
                     $move->destination_location_id = $operation->destination_location_id ?? $operation->operationType?->destination_location_id;
@@ -354,15 +354,15 @@ class Operation extends Model
             }
         });
 
-        static::saving(function ($operation) {
+        static::saving(function ($operation): void {
             $operation->updateName();
         });
 
-        static::deleting(function ($operation) {
+        static::deleting(function ($operation): void {
             InventoryFacade::cancelMoves($operation->moves()->where('state', '!=', MoveState::DONE)->get());
         });
 
-        static::saved(function ($operation) {
+        static::saved(function ($operation): void {
             $operation->computeDeadline();
 
             $operation->computeScheduledAt();

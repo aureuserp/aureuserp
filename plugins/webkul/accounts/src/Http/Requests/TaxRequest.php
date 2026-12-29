@@ -51,7 +51,7 @@ class TaxRequest extends FormRequest
                 $amountType === AmountType::CODE->value ? 'required' : 'nullable',
                 'string',
                 'max:255',
-                function (string $attribute, $value, Closure $fail) {
+                function (string $attribute, $value, Closure $fail): void {
                     if (blank($value)) {
                         return;
                     }
@@ -97,7 +97,7 @@ class TaxRequest extends FormRequest
      */
     public function withValidator(Validator $validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $this->validateRepartitionLines($validator, 'invoice_repartition_lines');
             $this->validateRepartitionLines($validator, 'refund_repartition_lines');
         });

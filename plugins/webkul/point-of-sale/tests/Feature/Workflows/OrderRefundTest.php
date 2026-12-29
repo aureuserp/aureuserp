@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -38,7 +38,7 @@ beforeEach(function () {
     ));
 });
 
-it('creates a refund order with negative lines', function () {
+it('creates a refund order with negative lines', function (): void {
     $line = $this->order->lines()->first();
 
     $refund = PointOfSale::refundOrder($this->order, [$line->id => 1]);
@@ -49,7 +49,7 @@ it('creates a refund order with negative lines', function () {
         ->and($refund->lines()->first()->refunded_order_line_id)->toBe($line->id);
 });
 
-it('increases the refunded quantity on the original line', function () {
+it('increases the refunded quantity on the original line', function (): void {
     $line = $this->order->lines()->first();
 
     PointOfSale::refundOrder($this->order, [$line->id => 3]);
@@ -58,21 +58,21 @@ it('increases the refunded quantity on the original line', function () {
         ->and($line->refundableQty())->toBe(1.0);
 });
 
-it('refuses to refund more than was sold', function () {
+it('refuses to refund more than was sold', function (): void {
     $line = $this->order->lines()->first();
 
     expect(fn () => PointOfSale::refundOrder($this->order, [$line->id => 9]))
         ->toThrow(RefundExceedsSoldQuantityException::class);
 });
 
-it('refuses a refund with nothing selected', function () {
+it('refuses a refund with nothing selected', function (): void {
     $line = $this->order->lines()->first();
 
     expect(fn () => PointOfSale::refundOrder($this->order, [$line->id => 0]))
         ->toThrow(OrderNotRefundableException::class);
 });
 
-it('refuses to refund an order that was never settled', function () {
+it('refuses to refund an order that was never settled', function (): void {
     $draft = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -86,7 +86,7 @@ it('refuses to refund an order that was never settled', function () {
         ->toThrow(OrderNotRefundableException::class);
 });
 
-it('returns the stock through the point of sale return operation', function () {
+it('returns the stock through the point of sale return operation', function (): void {
     $line = $this->order->lines()->first();
 
     $before = PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation);
@@ -110,7 +110,7 @@ it('returns the stock through the point of sale return operation', function () {
         ->and(PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation))->toBe($before + 2.0);
 });
 
-it('names the refund after the original order', function () {
+it('names the refund after the original order', function (): void {
     $line = $this->order->lines()->first();
 
     $refund = PointOfSale::refundOrder($this->order, [$line->id => 1]);
@@ -125,7 +125,7 @@ it('names the refund after the original order', function () {
     expect($refund->refresh()->name)->toBe($this->order->name.' REFUND');
 });
 
-it('allows a refund in a later session', function () {
+it('allows a refund in a later session', function (): void {
     $line = $this->order->lines()->first();
 
     PointOfSale::closeSession($this->session->refresh());
@@ -136,7 +136,7 @@ it('allows a refund in a later session', function () {
         ->and($refund->session->isLive())->toBeTrue();
 });
 
-it('copies the taxes and the cost snapshot onto the refund line', function () {
+it('copies the taxes and the cost snapshot onto the refund line', function (): void {
     $line = $this->order->lines()->first();
 
     $refund = PointOfSale::refundOrder($this->order, [$line->id => 2]);
@@ -148,7 +148,7 @@ it('copies the taxes and the cost snapshot onto the refund line', function () {
         ->and($refundLine->taxes()->count())->toBe($line->taxes()->count());
 });
 
-it('reports the refundable lines of an order', function () {
+it('reports the refundable lines of an order', function (): void {
     $line = $this->order->lines()->first();
 
     PointOfSale::refundOrder($this->order, [$line->id => 1]);
@@ -156,7 +156,7 @@ it('reports the refundable lines of an order', function () {
     expect(PointOfSale::refundableLines($this->order->refresh()))->toBe([$line->id => 3.0]);
 });
 
-it('dispatches the refunded event', function () {
+it('dispatches the refunded event', function (): void {
     Event::fake([OrderRefunded::class]);
 
     $line = $this->order->lines()->first();
@@ -166,7 +166,7 @@ it('dispatches the refunded event', function () {
     Event::assertDispatched(OrderRefunded::class);
 });
 
-it('prepares a pending refund for the till without creating an order', function () {
+it('prepares a pending refund for the till without creating an order', function (): void {
     $line = $this->order->lines()->first();
 
     $before = Order::withoutGlobalScopes()->count();
@@ -182,14 +182,14 @@ it('prepares a pending refund for the till without creating an order', function 
         ->and((float) $line->refresh()->refunded_qty)->toBe(0.0);
 });
 
-it('refuses to prepare a pending refund above the sold quantity', function () {
+it('refuses to prepare a pending refund above the sold quantity', function (): void {
     $line = $this->order->lines()->first();
 
     expect(fn () => app(RefundProcessor::class)->pendingRefund($this->order, [$line->id => 5]))
         ->toThrow(RefundExceedsSoldQuantityException::class);
 });
 
-it('settles a refund synced from the till in one step', function () {
+it('settles a refund synced from the till in one step', function (): void {
     $line = $this->order->lines()->first();
 
     $refund = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -206,7 +206,7 @@ it('settles a refund synced from the till in one step', function () {
         ->and((float) $line->refresh()->refunded_qty)->toBe(2.0);
 });
 
-it('rejects a till refund above the sold quantity and leaves the original untouched', function () {
+it('rejects a till refund above the sold quantity and leaves the original untouched', function (): void {
     $line = $this->order->lines()->first();
 
     $result = PointOfSale::syncOrders([PosHelper::orderPayload(
@@ -222,27 +222,27 @@ it('rejects a till refund above the sold quantity and leaves the original untouc
         ->and((float) $line->refresh()->refunded_qty)->toBe(0.0);
 });
 
-it('refuses to refund a refund order', function () {
+it('refuses to refund a refund order', function (): void {
     $refund = app(RefundProcessor::class)->settle(PointOfSale::refundOrder($this->order, [$this->order->lines()->first()->id => 1]));
 
     expect(fn () => PointOfSale::refundOrder($refund, [$refund->lines()->first()->id => 1]))
         ->toThrow(OrderNotRefundableException::class);
 });
 
-it('refuses to prepare a pending refund for a refund order', function () {
+it('refuses to prepare a pending refund for a refund order', function (): void {
     $refund = app(RefundProcessor::class)->settle(PointOfSale::refundOrder($this->order, [$this->order->lines()->first()->id => 1]));
 
     expect(fn () => app(RefundProcessor::class)->pendingRefund($refund, [$refund->lines()->first()->id => 1]))
         ->toThrow(OrderNotRefundableException::class);
 });
 
-it('reports no refundable lines on a refund order', function () {
+it('reports no refundable lines on a refund order', function (): void {
     $refund = app(RefundProcessor::class)->settle(PointOfSale::refundOrder($this->order, [$this->order->lines()->first()->id => 1]));
 
     expect(app(RefundProcessor::class)->refundableLines($refund->refresh()))->toBe([]);
 });
 
-it('rejects a till refund of a refund line', function () {
+it('rejects a till refund of a refund line', function (): void {
     $refund = app(RefundProcessor::class)->settle(PointOfSale::refundOrder($this->order, [$this->order->lines()->first()->id => 1]));
 
     $refundLine = $refund->lines()->first();

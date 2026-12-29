@@ -387,7 +387,7 @@ class Order extends Model
             $order->computeProductionLocationId();
         });
 
-        static::created(function ($order) {
+        static::created(function ($order): void {
             if (! $order->procurement_group_id) {
                 $order->procurement_group_id = $order->procurementGroup()->create([
                     'name' => $order->name,
@@ -399,7 +399,7 @@ class Order extends Model
             ]);
         });
 
-        static::saving(function ($order) {
+        static::saving(function ($order): void {
             $order->computeName();
 
             $order->computeProductUOMQty();
@@ -415,7 +415,7 @@ class Order extends Model
             $order->computeDeadlineAt();
         });
 
-        static::updated(function ($order) {
+        static::updated(function ($order): void {
             if ($order->wasChanged(['product_id', 'bill_of_material_id', 'quantity', 'uom_id', 'destination_location_id', 'finished_at'])) {
                 $order->computeFinishedMoves();
             }

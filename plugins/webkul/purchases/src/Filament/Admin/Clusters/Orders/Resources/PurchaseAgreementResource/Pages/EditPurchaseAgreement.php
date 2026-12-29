@@ -46,7 +46,7 @@ class EditPurchaseAgreement extends EditRecord
             Action::make('confirm')
                 ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/edit-purchase-agreement.header-actions.confirm.label'))
                 ->color('primary')
-                ->action(function () {
+                ->action(function (): void {
                     $record = $this->getRecord();
 
                     if (! PurchaseAgreementResource::canBeConfirmed($record)) {
@@ -69,7 +69,7 @@ class EditPurchaseAgreement extends EditRecord
             Action::make('close')
                 ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/edit-purchase-agreement.header-actions.close.label'))
                 ->color('primary')
-                ->action(function () {
+                ->action(function (): void {
                     $record = $this->getRecord();
 
                     if (! PurchaseAgreementResource::canBeClosed($record)) {
@@ -92,7 +92,7 @@ class EditPurchaseAgreement extends EditRecord
             Action::make('cancelRecord')
                 ->label(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement/pages/edit-purchase-agreement.header-actions.cancel.label'))
                 ->color('gray')
-                ->action(function () {
+                ->action(function (): void {
                     $this->getRecord()->update([
                         'state' => RequisitionState::CANCELED,
                     ]);
@@ -120,7 +120,7 @@ class EditPurchaseAgreement extends EditRecord
 
                     $pdf->setPaper('a4', 'portrait');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'Purchase Agreement-'.str_replace('/', '_', $record->name).'.pdf');
                 }),

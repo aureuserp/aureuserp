@@ -27,7 +27,7 @@ function quotationOpportunityPermissions(): array
     ];
 }
 
-it('offers "New Quotation" after chatter on the opportunity page header and on the quotations tab', function () {
+it('offers "New Quotation" after chatter on the opportunity page header and on the quotations tab', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $opportunity = CRMHelper::opportunity();
@@ -40,7 +40,7 @@ it('offers "New Quotation" after chatter on the opportunity page header and on t
     Livewire::test(ManageQuotations::class, ['record' => $opportunity->getRouteKey()])->assertActionVisible('newQuotation');
 });
 
-it('shows "New Quotation" on an open or won opportunity but not on a lost one', function () {
+it('shows "New Quotation" on an open or won opportunity but not on a lost one', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $won = CRMHelper::opportunity(['stage_id' => CRMHelper::wonStage()->id]);
@@ -54,7 +54,7 @@ it('shows "New Quotation" on an open or won opportunity but not on a lost one', 
         ->assertActionHidden('newQuotation');
 });
 
-it('goes straight to the quotation form when the opportunity has a customer', function () {
+it('goes straight to the quotation form when the opportunity has a customer', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -65,7 +65,7 @@ it('goes straight to the quotation form when the opportunity has a customer', fu
         ->assertRedirect(QuotationResource::getUrl('create', ['opportunity' => $opportunity->id]));
 });
 
-it('creates the customer first when asked to', function () {
+it('creates the customer first when asked to', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $opportunity = CRMHelper::opportunity(['partner_id' => null, 'contact_name' => 'New Buyer', 'company_name' => null, 'email' => 'new.buyer@customer.test']);
@@ -77,7 +77,7 @@ it('creates the customer first when asked to', function () {
     expect($opportunity->fresh()->partner?->email)->toBe('new.buyer@customer.test');
 });
 
-it('links an existing customer or none', function () {
+it('links an existing customer or none', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -96,7 +96,7 @@ it('links an existing customer or none', function () {
         ->and($unlinked->fresh()->partner_id)->toBeNull();
 });
 
-it('only offers "Do not link" to users who cannot edit the opportunity', function () {
+it('only offers "Do not link" to users who cannot edit the opportunity', function (): void {
     CRMHelper::actingAs([
         'view_any_crm_opportunity', 'view_crm_opportunity',
         ...CRMHelper::permissionsFor(['quotation']),
@@ -112,7 +112,7 @@ it('only offers "Do not link" to users who cannot edit the opportunity', functio
     expect($opportunity->fresh()->partner_id)->toBeNull();
 });
 
-it('fills the quotation from the opportunity', function () {
+it('fills the quotation from the opportunity', function (): void {
     $user = CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -125,7 +125,7 @@ it('fills the quotation from the opportunity', function () {
         ->assertSet('data.origin', 'Office chairs');
 });
 
-it('ignores an opportunity that does not exist or cannot be seen', function () {
+it('ignores an opportunity that does not exist or cannot be seen', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $page = Livewire::withQueryParams(['opportunity' => 999999])->test(CreateQuotation::class);
@@ -133,7 +133,7 @@ it('ignores an opportunity that does not exist or cannot be seen', function () {
     expect($page->instance()->getOpportunity())->toBeNull();
 });
 
-it('lists the quotations of the opportunity in its Quotations tab', function () {
+it('lists the quotations of the opportunity in its Quotations tab', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $opportunity = CRMHelper::opportunity();
@@ -153,7 +153,7 @@ it('lists the quotations of the opportunity in its Quotations tab', function () 
     expect(OpportunityResource::getUrl('quotations', ['record' => $opportunity]))->toContain('/quotations');
 });
 
-it('records the customer choice of each New Quotation and the quotation then saved', function () {
+it('records the customer choice of each New Quotation and the quotation then saved', function (): void {
     CRMHelper::actingAs(quotationOpportunityPermissions());
 
     $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId()]);

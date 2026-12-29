@@ -21,7 +21,7 @@ const PRODUCTS_PACKAGING_REQUIRED_FIELDS = [
     'product_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -59,31 +59,31 @@ function productsPackagingPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list packagings', function () {
+it('requires authentication to list packagings', function (): void {
     $this->getJson(productsPackagingRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a packaging', function () {
+it('requires authentication to create a packaging', function (): void {
     $this->postJson(productsPackagingRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a packaging', function () {
+it('requires authentication to show a packaging', function (): void {
     $packaging = Packaging::factory()->create();
 
     $this->getJson(productsPackagingRoute('show', $packaging))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a packaging', function () {
+it('requires authentication to update a packaging', function (): void {
     $packaging = Packaging::factory()->create();
 
     $this->patchJson(productsPackagingRoute('update', $packaging), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a packaging', function () {
+it('requires authentication to delete a packaging', function (): void {
     $packaging = Packaging::factory()->create();
 
     $this->deleteJson(productsPackagingRoute('destroy', $packaging))
@@ -92,21 +92,21 @@ it('requires authentication to delete a packaging', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing packagings without permission', function () {
+it('forbids listing packagings without permission', function (): void {
     actingAsProductsPackagingApiUser();
 
     $this->getJson(productsPackagingRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a packaging without permission', function () {
+it('forbids creating a packaging without permission', function (): void {
     actingAsProductsPackagingApiUser();
 
     $this->postJson(productsPackagingRoute('store'), productsPackagingPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a packaging without permission', function () {
+it('forbids showing a packaging without permission', function (): void {
     actingAsProductsPackagingApiUser();
 
     $packaging = Packaging::factory()->create();
@@ -115,7 +115,7 @@ it('forbids showing a packaging without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a packaging without permission', function () {
+it('forbids updating a packaging without permission', function (): void {
     actingAsProductsPackagingApiUser();
 
     $packaging = Packaging::factory()->create();
@@ -124,7 +124,7 @@ it('forbids updating a packaging without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a packaging without permission', function () {
+it('forbids deleting a packaging without permission', function (): void {
     actingAsProductsPackagingApiUser();
 
     $packaging = Packaging::factory()->create();
@@ -135,7 +135,7 @@ it('forbids deleting a packaging without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists packagings for authorized users', function () {
+it('lists packagings for authorized users', function (): void {
     actingAsProductsPackagingApiUser(['view_any_product_packaging']);
 
     Packaging::factory()->count(3)->create();
@@ -145,7 +145,7 @@ it('lists packagings for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters packagings by name', function () {
+it('filters packagings by name', function (): void {
     actingAsProductsPackagingApiUser(['view_any_product_packaging']);
 
     $packaging = Packaging::factory()->create(['name' => 'UniquePackagingXYZ']);
@@ -159,7 +159,7 @@ it('filters packagings by name', function () {
     expect($ids)->toContain($packaging->id);
 });
 
-it('filters packagings by product_id', function () {
+it('filters packagings by product_id', function (): void {
     actingAsProductsPackagingApiUser(['view_any_product_packaging']);
 
     $product = Product::factory()->create();
@@ -176,7 +176,7 @@ it('filters packagings by product_id', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a packaging', function () {
+it('creates a packaging', function (): void {
     actingAsProductsPackagingApiUser(['create_product_packaging']);
 
     $payload = productsPackagingPayload();
@@ -195,7 +195,7 @@ it('creates a packaging', function () {
     ]);
 });
 
-it('creates a packaging with optional fields', function () {
+it('creates a packaging with optional fields', function (): void {
     actingAsProductsPackagingApiUser(['create_product_packaging']);
 
     $this->postJson(productsPackagingRoute('store'), productsPackagingPayload([
@@ -206,7 +206,7 @@ it('creates a packaging with optional fields', function () {
         ->assertJsonPath('data.barcode', '5901234123457');
 });
 
-it('validates required fields when creating a packaging', function (string $field) {
+it('validates required fields when creating a packaging', function (string $field): void {
     actingAsProductsPackagingApiUser(['create_product_packaging']);
 
     $payload = productsPackagingPayload();
@@ -217,7 +217,7 @@ it('validates required fields when creating a packaging', function (string $fiel
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_PACKAGING_REQUIRED_FIELDS);
 
-it('rejects a non-existent product_id when creating a packaging', function () {
+it('rejects a non-existent product_id when creating a packaging', function (): void {
     actingAsProductsPackagingApiUser(['create_product_packaging']);
 
     $this->postJson(productsPackagingRoute('store'), productsPackagingPayload(['product_id' => 999999]))
@@ -225,7 +225,7 @@ it('rejects a non-existent product_id when creating a packaging', function () {
         ->assertJsonValidationErrors(['product_id']);
 });
 
-it('rejects a negative qty when creating a packaging', function () {
+it('rejects a negative qty when creating a packaging', function (): void {
     actingAsProductsPackagingApiUser(['create_product_packaging']);
 
     $this->postJson(productsPackagingRoute('store'), productsPackagingPayload(['qty' => -1]))
@@ -235,7 +235,7 @@ it('rejects a negative qty when creating a packaging', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a packaging for authorized users', function () {
+it('shows a packaging for authorized users', function (): void {
     actingAsProductsPackagingApiUser(['view_product_packaging']);
 
     $packaging = Packaging::factory()->create();
@@ -248,7 +248,7 @@ it('shows a packaging for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_PACKAGING_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent packaging', function () {
+it('returns 404 for a non-existent packaging', function (): void {
     actingAsProductsPackagingApiUser(['view_product_packaging']);
 
     $this->getJson(productsPackagingRoute('show', 999999))
@@ -257,7 +257,7 @@ it('returns 404 for a non-existent packaging', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a packaging', function () {
+it('updates a packaging', function (): void {
     actingAsProductsPackagingApiUser(['update_product_packaging']);
 
     $packaging = Packaging::factory()->create();
@@ -277,7 +277,7 @@ it('updates a packaging', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent packaging', function () {
+it('returns 404 when updating a non-existent packaging', function (): void {
     actingAsProductsPackagingApiUser(['update_product_packaging']);
 
     $this->patchJson(productsPackagingRoute('update', 999999), ['name' => 'X'])
@@ -286,7 +286,7 @@ it('returns 404 when updating a non-existent packaging', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a packaging', function () {
+it('deletes a packaging', function (): void {
     actingAsProductsPackagingApiUser(['delete_product_packaging']);
 
     $packaging = Packaging::factory()->create();
@@ -298,7 +298,7 @@ it('deletes a packaging', function () {
     $this->assertDatabaseMissing('products_packagings', ['id' => $packaging->id]);
 });
 
-it('returns 404 when deleting a non-existent packaging', function () {
+it('returns 404 when deleting a non-existent packaging', function (): void {
     actingAsProductsPackagingApiUser(['delete_product_packaging']);
 
     $this->deleteJson(productsPackagingRoute('destroy', 999999))

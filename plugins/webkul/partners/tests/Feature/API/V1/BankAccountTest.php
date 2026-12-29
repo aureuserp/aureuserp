@@ -8,7 +8,7 @@ use Webkul\Support\Models\Bank;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -45,20 +45,20 @@ function bankAccountRoute(string $action, Partner $partner, mixed $bankAccount =
     return $bankAccount ? route($name, [$partner, $bankAccount]) : route($name, $partner);
 }
 
-it('requires authentication to list bank accounts', function () {
+it('requires authentication to list bank accounts', function (): void {
     $partner = createBankPartner();
 
     $this->getJson(bankAccountRoute('index', $partner))->assertUnauthorized();
 });
 
-it('forbids listing bank accounts without parent partner view permission', function () {
+it('forbids listing bank accounts without parent partner view permission', function (): void {
     $partner = createBankPartner();
     actingAsBankAccountApiUser();
 
     $this->getJson(bankAccountRoute('index', $partner))->assertForbidden();
 });
 
-it('lists bank accounts for authorized users', function () {
+it('lists bank accounts for authorized users', function (): void {
     actingAsBankAccountApiUser(['view_partner_partner']);
     $partner = createBankPartner();
     createBankAccountRecord($partner);
@@ -69,7 +69,7 @@ it('lists bank accounts for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a bank account for authorized users', function () {
+it('creates a bank account for authorized users', function (): void {
     actingAsBankAccountApiUser(['update_partner_partner']);
     $partner = createBankPartner();
     $bank = Bank::factory()->create();
@@ -84,7 +84,7 @@ it('creates a bank account for authorized users', function () {
         ->assertJsonPath('message', 'Bank account created successfully.');
 });
 
-it('validates required fields when creating a bank account', function (string $field) {
+it('validates required fields when creating a bank account', function (string $field): void {
     actingAsBankAccountApiUser(['update_partner_partner']);
     $partner = createBankPartner();
     $bank = Bank::factory()->create();
@@ -100,7 +100,7 @@ it('validates required fields when creating a bank account', function (string $f
         ->assertJsonValidationErrors([$field]);
 })->with(['account_number', 'can_send_money', 'bank_id']);
 
-it('shows a bank account for authorized users', function () {
+it('shows a bank account for authorized users', function (): void {
     actingAsBankAccountApiUser(['view_partner_partner']);
     $partner = createBankPartner();
     $bankAccount = createBankAccountRecord($partner);
@@ -110,7 +110,7 @@ it('shows a bank account for authorized users', function () {
         ->assertJsonPath('data.id', $bankAccount->id);
 });
 
-it('returns 404 for a non-existent bank account', function () {
+it('returns 404 for a non-existent bank account', function (): void {
     actingAsBankAccountApiUser(['view_partner_partner']);
     $partner = createBankPartner();
 
@@ -118,7 +118,7 @@ it('returns 404 for a non-existent bank account', function () {
         ->assertNotFound();
 });
 
-it('updates a bank account for authorized users', function () {
+it('updates a bank account for authorized users', function (): void {
     actingAsBankAccountApiUser(['update_partner_partner']);
     $partner = createBankPartner();
     $bankAccount = createBankAccountRecord($partner);
@@ -129,7 +129,7 @@ it('updates a bank account for authorized users', function () {
         ->assertJsonPath('data.account_number', 'ACC-UPDATED-001');
 });
 
-it('deletes, restores and force deletes a bank account for authorized users', function () {
+it('deletes, restores and force deletes a bank account for authorized users', function (): void {
     actingAsBankAccountApiUser(['update_partner_partner']);
     $partner = createBankPartner();
     $bankAccount = createBankAccountRecord($partner);

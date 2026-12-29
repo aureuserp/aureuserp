@@ -36,7 +36,7 @@ class FiltersAction extends Action
             })
             ->slideOver(false)
             ->tooltip(__('chatter::filament/resources/actions/chatter/filters-action.tooltip'))
-            ->mountUsing(function ($livewire, $arguments, $form, $schema) {
+            ->mountUsing(function ($livewire, $arguments, $form, $schema): void {
                 $schema->fill([
                     'search'     => $livewire->search ?? '',
                     'filterType' => $livewire->filterType ?? 'all',
@@ -88,10 +88,10 @@ class FiltersAction extends Action
                     ->columns(2),
             ])
             ->extraModalWindowAttributes(['class' => 'fi-chatter-modal'])
-            ->modalSubmitAction(function ($action) {
+            ->modalSubmitAction(function ($action): void {
                 $action->label(__('chatter::filament/resources/actions/chatter/filters-action.actions.apply'))->icon('heroicon-m-check');
             })
-            ->action(function (array $data, $livewire) {
+            ->action(function (array $data, $livewire): void {
                 $livewire->search = (string) ($data['search'] ?? '');
                 $livewire->filterType = (string) ($data['filterType'] ?? 'all');
                 $livewire->dateRange = $data['dateRange'] !== '' ? ($data['dateRange'] ?? null) : null;

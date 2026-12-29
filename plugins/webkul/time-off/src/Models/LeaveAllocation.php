@@ -151,7 +151,7 @@ class LeaveAllocation extends Model
     {
         parent::boot();
 
-        static::creating(function ($leaveAllocation) {
+        static::creating(function ($leaveAllocation): void {
             $authUser = Auth::user();
 
             $leaveAllocation->creator_id = $authUser->id;

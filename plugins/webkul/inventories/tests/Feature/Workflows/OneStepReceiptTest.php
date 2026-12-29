@@ -18,7 +18,7 @@ use Webkul\Support\Models\UOMCategory;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -30,7 +30,7 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Move::forgetAdditionalFlag();
 
     InventoryHelper::returnSettings();
@@ -65,7 +65,7 @@ function validatedOneStepReceipt($warehouse, $product, float $demand, ?float $pi
     return $operation->refresh();
 }
 
-it('creates a one step receipt in draft with a single draft move', function () {
+it('creates a one step receipt in draft with a single draft move', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->state)->toBe(OperationState::DRAFT)
@@ -80,7 +80,7 @@ it('creates a one step receipt in draft with a single draft move', function () {
         ->and($move->lines)->toHaveCount(0);
 });
 
-it('routes a one step receipt from the supplier location straight into stock', function () {
+it('routes a one step receipt from the supplier location straight into stock', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->operation_type_id)->toBe($this->warehouse->in_type_id)
@@ -88,7 +88,7 @@ it('routes a one step receipt from the supplier location straight into stock', f
         ->and($operation->destination_location_id)->toBe($this->stock->id);
 });
 
-it('assigns a receipt on confirm because the supplier location bypasses reservation', function () {
+it('assigns a receipt on confirm because the supplier location bypasses reservation', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -103,7 +103,7 @@ it('assigns a receipt on confirm because the supplier location bypasses reservat
         ->and((float) $move->lines->first()->qty)->toBe(10.0);
 });
 
-it('reserves nothing in stock while the receipt is only confirmed', function () {
+it('reserves nothing in stock while the receipt is only confirmed', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -112,7 +112,7 @@ it('reserves nothing in stock while the receipt is only confirmed', function () 
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('unreserves a receipt move back to confirmed without touching any quant', function () {
+it('unreserves a receipt move back to confirmed without touching any quant', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -127,7 +127,7 @@ it('unreserves a receipt move back to confirmed without touching any quant', fun
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('moves the quantity into stock when the receipt is validated', function () {
+it('moves the quantity into stock when the receipt is validated', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $move = $operation->moves->first();
@@ -141,7 +141,7 @@ it('moves the quantity into stock when the receipt is validated', function () {
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('debits the supplier location when the receipt is validated', function () {
+it('debits the supplier location when the receipt is validated', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     $supplier = $operation->sourceLocation;
@@ -153,13 +153,13 @@ it('debits the supplier location when the receipt is validated', function () {
     expect(InventoryHelper::onHand($this->product, $supplier))->toBe(-10.0);
 });
 
-it('creates no backorder when the full demand is received', function () {
+it('creates no backorder when the full demand is received', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(InventoryHelper::backorderOf($operation))->toBeNull();
 });
 
-it('backorders the unreceived remainder', function () {
+it('backorders the unreceived remainder', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -179,7 +179,7 @@ it('backorders the unreceived remainder', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(4.0);
 });
 
-it('creates a backorder of a backorder when the remainder is again partially received', function () {
+it('creates a backorder of a backorder when the remainder is again partially received', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -196,7 +196,7 @@ it('creates a backorder of a backorder when the remainder is again partially rec
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(6.0);
 });
 
-it('creates no backorder when validating with cancelBackorder', function () {
+it('creates no backorder when validating with cancelBackorder', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -216,7 +216,7 @@ it('creates no backorder when validating with cancelBackorder', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(4.0);
 });
 
-it('cancels a draft receipt', function () {
+it('cancels a draft receipt', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::cancelTransfer($operation);
@@ -227,7 +227,7 @@ it('cancels a draft receipt', function () {
         ->and($operation->moves->first()->state)->toBe(MoveState::CANCELED);
 });
 
-it('cancels a confirmed receipt and stocks nothing', function () {
+it('cancels a confirmed receipt and stocks nothing', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -245,14 +245,14 @@ it('cancels a confirmed receipt and stocks nothing', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('refuses to cancel a receipt that is already done', function () {
+it('refuses to cancel a receipt that is already done', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(fn () => Inventory::cancelTransfer($operation->refresh()))
         ->toThrow(Exception::class, __('inventories::system.inventory-manager.cancel-move.already-done'));
 });
 
-it('leaves a cancelled receipt cancelled when cancelled again', function () {
+it('leaves a cancelled receipt cancelled when cancelled again', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::cancelTransfer($operation);
@@ -262,7 +262,7 @@ it('leaves a cancelled receipt cancelled when cancelled again', function () {
     expect($operation->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('returns a receipt back to the supplier and removes the quantity from stock', function () {
+it('returns a receipt back to the supplier and removes the quantity from stock', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 4]);
@@ -284,7 +284,7 @@ it('returns a receipt back to the supplier and removes the quantity from stock',
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(6.0);
 });
 
-it('returns the full received quantity', function () {
+it('returns the full received quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 10]);
@@ -294,7 +294,7 @@ it('returns the full received quantity', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('leaves the original receipt untouched by the return', function () {
+it('leaves the original receipt untouched by the return', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     Inventory::createReturn($operation, [$operation->moves->first()->id => 4]);
@@ -306,7 +306,7 @@ it('leaves the original receipt untouched by the return', function () {
         ->and((float) $operation->moves->first()->product_uom_qty)->toBe(10.0);
 });
 
-it('refuses to return more than was received', function () {
+it('refuses to return more than was received', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(fn () => Inventory::createReturn($operation, [$operation->moves->first()->id => 11]))
@@ -314,7 +314,7 @@ it('refuses to return more than was received', function () {
         ->and(InventoryHelper::returnOf($operation))->toBeNull();
 });
 
-it('counts returns that are still pending when checking the returnable quantity', function () {
+it('counts returns that are still pending when checking the returnable quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $moveId = $operation->moves->first()->id;
@@ -329,7 +329,7 @@ it('counts returns that are still pending when checking the returnable quantity'
     expect((float) $second->moves->first()->product_uom_qty)->toBe(4.0);
 });
 
-it('refuses to return a return', function () {
+it('refuses to return a return', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 4]);
@@ -340,7 +340,7 @@ it('refuses to return a return', function () {
         ->toThrow(ReturnNotAllowedException::class, Str::before(__('inventories::system.inventory-manager.return.return-of-return'), ':'));
 });
 
-it('returns more than was received when the setting allows it', function () {
+it('returns more than was received when the setting allows it', function (): void {
     InventoryHelper::returnSettings(moreThanReceived: true);
 
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
@@ -350,7 +350,7 @@ it('returns more than was received when the setting allows it', function () {
     expect((float) $return->moves->first()->product_uom_qty)->toBe(12.0);
 });
 
-it('returns a return when the setting allows it', function () {
+it('returns a return when the setting allows it', function (): void {
     InventoryHelper::returnSettings(returns: true);
 
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
@@ -382,7 +382,7 @@ function partlyValidatedReturnBackorder(Operation $operation, float $returned, f
     return $backorder->refresh();
 }
 
-it('leaves the source moves and lines unchanged when a return is created', function () {
+it('leaves the source moves and lines unchanged when a return is created', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $operation->load(['moves.lines', 'moveLines']);
@@ -408,7 +408,7 @@ it('leaves the source moves and lines unchanged when a return is created', funct
         ->and($return->moves->first()->operation_id)->toBe($return->id);
 });
 
-it('gives the return moves and lines the return reference and fresh bookkeeping', function () {
+it('gives the return moves and lines the return reference and fresh bookkeeping', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $otherUser = User::withoutEvents(fn (): User => User::factory()->create());
@@ -454,7 +454,7 @@ it('gives the return moves and lines the return reference and fresh bookkeeping'
         ->and($return->creator_id)->toBe(auth()->id());
 });
 
-it('leaves the source moves and lines unchanged when a backorder is created', function () {
+it('leaves the source moves and lines unchanged when a backorder is created', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10], [$other, 5]]);
@@ -490,7 +490,7 @@ it('leaves the source moves and lines unchanged when a backorder is created', fu
         ->and($carried->lines->every(fn ($line): bool => $line->reference === $backorder->name && $line->operation_id === $backorder->id))->toBeTrue();
 });
 
-it('refuses to return the backorder of a partly validated return', function () {
+it('refuses to return the backorder of a partly validated return', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $backorder = partlyValidatedReturnBackorder($operation, 6, 2);
@@ -503,7 +503,7 @@ it('refuses to return the backorder of a partly validated return', function () {
         ->toThrow(ReturnNotAllowedException::class, Str::before(__('inventories::system.inventory-manager.return.return-of-return'), ':'));
 });
 
-it('returns the backorder of a partly validated return when the setting allows it', function () {
+it('returns the backorder of a partly validated return when the setting allows it', function (): void {
     InventoryHelper::returnSettings(returns: true);
 
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
@@ -515,7 +515,7 @@ it('returns the backorder of a partly validated return when the setting allows i
     expect($returnOfBackorder->return_id)->toBe($backorder->id);
 });
 
-it('counts a return validated short without a backorder at its done quantity', function () {
+it('counts a return validated short without a backorder at its done quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $sourceMove = $operation->moves->first();
@@ -542,7 +542,7 @@ it('counts a return validated short without a backorder at its done quantity', f
     expect((float) $second->moves->first()->product_uom_qty)->toBe(7.0);
 });
 
-it('ignores cancelled returns when checking the returnable quantity', function () {
+it('ignores cancelled returns when checking the returnable quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $sourceMove = $operation->moves->first();
@@ -554,7 +554,7 @@ it('ignores cancelled returns when checking the returnable quantity', function (
     expect($sourceMove->refresh()->returnableQuantity())->toBe(10.0);
 });
 
-it('ignores relations loaded before another return was created when checking the returnable quantity', function () {
+it('ignores relations loaded before another return was created when checking the returnable quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $operation->load('moves.returnedMoves');
@@ -569,7 +569,7 @@ it('ignores relations loaded before another return was created when checking the
         ->toThrow(ReturnNotAllowedException::class, Str::before(__('inventories::system.inventory-manager.return.more-than-returnable'), ':'));
 });
 
-it('refuses a negative return quantity', function () {
+it('refuses a negative return quantity', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(fn () => Inventory::createReturn($operation, [$operation->moves->first()->id => -2]))
@@ -577,7 +577,7 @@ it('refuses a negative return quantity', function () {
         ->and(InventoryHelper::returnOf($operation))->toBeNull();
 });
 
-it('refuses a return where every quantity is zero', function () {
+it('refuses a return where every quantity is zero', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(fn () => Inventory::createReturn($operation, [$operation->moves->first()->id => 0]))
@@ -587,7 +587,7 @@ it('refuses a return where every quantity is zero', function () {
         ->and(InventoryHelper::returnOf($operation))->toBeNull();
 });
 
-it('skips the lines returned with a zero quantity', function () {
+it('skips the lines returned with a zero quantity', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10], [$other, 5]]);
@@ -611,7 +611,7 @@ it('skips the lines returned with a zero quantity', function () {
         ->and($moves[$other->id]->refresh()->returnableQuantity())->toBe(5.0);
 });
 
-it('returns in the unit of the source move and converts it for stock', function () {
+it('returns in the unit of the source move and converts it for stock', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 2, InventoryHelper::dozensUom()],
     ]);
@@ -639,7 +639,7 @@ it('returns in the unit of the source move and converts it for stock', function 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(12.0);
 });
 
-it('receives more than the demanded quantity without a backorder', function () {
+it('receives more than the demanded quantity without a backorder', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10, 12);
 
     expect($operation->state)->toBe(OperationState::DONE)
@@ -649,7 +649,7 @@ it('receives more than the demanded quantity without a backorder', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(12.0);
 });
 
-it('receives an exact decimal quantity', function () {
+it('receives an exact decimal quantity', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 2.5]]);
 
     $move = $operation->moves->first();
@@ -664,7 +664,7 @@ it('receives an exact decimal quantity', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(2.5);
 });
 
-it('backorders the decimal remainder of a partially received receipt', function () {
+it('backorders the decimal remainder of a partially received receipt', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 2.5, 1.25);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -675,7 +675,7 @@ it('backorders the decimal remainder of a partially received receipt', function 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(1.25);
 });
 
-it('converts the move demand into the product uom', function () {
+it('converts the move demand into the product uom', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 1, InventoryHelper::dozensUom()],
     ]);
@@ -686,7 +686,7 @@ it('converts the move demand into the product uom', function () {
         ->and((float) $move->product_qty)->toBe(12.0);
 });
 
-it('receives a dozen as twelve units into stock', function () {
+it('receives a dozen as twelve units into stock', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 1, InventoryHelper::dozensUom()],
     ]);
@@ -698,7 +698,7 @@ it('receives a dozen as twelve units into stock', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(12.0);
 });
 
-it('rounds a partial dozen into whole product units', function () {
+it('rounds a partial dozen into whole product units', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 0.5, InventoryHelper::dozensUom()],
     ]);
@@ -715,7 +715,7 @@ it('rounds a partial dozen into whole product units', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(6.0);
 });
 
-it('creates one move per product on a multi product receipt', function () {
+it('creates one move per product on a multi product receipt', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [
@@ -738,7 +738,7 @@ it('creates one move per product on a multi product receipt', function () {
         ->and(InventoryHelper::onHand($other, $this->stock))->toBe(4.0);
 });
 
-it('merges two moves for the same product into one on confirm', function () {
+it('merges two moves for the same product into one on confirm', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [
         [$this->product, 4],
         [$this->product, 6],
@@ -754,7 +754,7 @@ it('merges two moves for the same product into one on confirm', function () {
         ->and((float) $operation->moves->first()->product_uom_qty)->toBe(10.0);
 });
 
-it('does not merge moves for different products', function () {
+it('does not merge moves for different products', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::receipt($this->warehouse, [
@@ -767,7 +767,7 @@ it('does not merge moves for different products', function () {
     expect($operation->refresh()->moves)->toHaveCount(2);
 });
 
-it('refuses to validate a lot tracked receipt when no lot name is given', function () {
+it('refuses to validate a lot tracked receipt when no lot name is given', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -780,7 +780,7 @@ it('refuses to validate a lot tracked receipt when no lot name is given', functi
         ->toThrow(Exception::class, Str::before(__('inventories::system.inventory-manager.validate.missing-lot-serial-number'), ':'));
 });
 
-it('creates the lot named on the move line when the receipt is validated', function () {
+it('creates the lot named on the move line when the receipt is validated', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -805,7 +805,7 @@ it('creates the lot named on the move line when the receipt is validated', funct
         ->and((float) $quant->quantity)->toBe(10.0);
 });
 
-it('reuses an existing lot when the same lot name is received twice', function () {
+it('reuses an existing lot when the same lot name is received twice', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -824,7 +824,7 @@ it('reuses an existing lot when the same lot name is received twice', function (
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(15.0);
 });
 
-it('keeps two different lots of the same product apart in stock', function () {
+it('keeps two different lots of the same product apart in stock', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -843,7 +843,7 @@ it('keeps two different lots of the same product apart in stock', function () {
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(14.0);
 });
 
-it('creates one move line per unit for a serial tracked receipt', function () {
+it('creates one move line per unit for a serial tracked receipt', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -858,7 +858,7 @@ it('creates one move line per unit for a serial tracked receipt', function () {
         ->and(InventoryHelper::lineQuantities($move))->toBe([1.0, 1.0, 1.0]);
 });
 
-it('creates one lot per serial number when the receipt is validated', function () {
+it('creates one lot per serial number when the receipt is validated', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -875,7 +875,7 @@ it('creates one lot per serial number when the receipt is validated', function (
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(3.0);
 });
 
-it('does not explode a serial receipt into unit lines when the operation type tracks no lots', function () {
+it('does not explode a serial receipt into unit lines when the operation type tracks no lots', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType, create: false, existing: false);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -887,7 +887,7 @@ it('does not explode a serial receipt into unit lines when the operation type tr
     expect($operation->refresh()->moves->first()->lines)->toHaveCount(1);
 });
 
-it('does not mark a move additional when the engine adds it to a confirmed receipt', function () {
+it('does not mark a move additional when the engine adds it to a confirmed receipt', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -898,7 +898,7 @@ it('does not mark a move additional when the engine adds it to a confirmed recei
         ->and($move->state)->toBe(MoveState::DRAFT);
 });
 
-it('marks a move additional and auto confirms it when manually added to a confirmed receipt', function () {
+it('marks a move additional and auto confirms it when manually added to a confirmed receipt', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -913,7 +913,7 @@ it('marks a move additional and auto confirms it when manually added to a confir
         ->and($move->refresh()->state)->not->toBe(MoveState::DRAFT);
 });
 
-it('consumes the manual add context on the first move so a second is not additional', function () {
+it('consumes the manual add context on the first move so a second is not additional', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -931,7 +931,7 @@ it('consumes the manual add context on the first move so a second is not additio
         ->and(Move::flagsNextAsAdditional())->toBeFalse();
 });
 
-it('forces a manually added move to done when the receipt is already done', function () {
+it('forces a manually added move to done when the receipt is already done', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     Move::markNextAsAdditional();
@@ -942,28 +942,28 @@ it('forces a manually added move to done when the receipt is already done', func
         ->and($move->state)->toBe(MoveState::DONE);
 });
 
-it('throws when splitting a draft move', function () {
+it('throws when splitting a draft move', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     expect(fn () => $operation->moves->first()->split(5))
         ->toThrow(Exception::class, __('inventories::system.move.split-draft'));
 });
 
-it('throws when splitting a validated move', function () {
+it('throws when splitting a validated move', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     expect(fn () => $operation->refresh()->moves->first()->split(5))
         ->toThrow(Exception::class, __('inventories::system.move.split-done-or-cancel'));
 });
 
-it('throws when checking availability on an operation with no moves', function () {
+it('throws when checking availability on an operation with no moves', function (): void {
     $operation = InventoryHelper::operation($this->warehouse->inType, []);
 
     expect(fn () => Inventory::reserveTransfer($operation))
         ->toThrow(Exception::class, __('inventories::system.inventory-manager.check-availability.no-moves'));
 });
 
-it('throws when reserving without a quantity', function () {
+it('throws when reserving without a quantity', function (): void {
     expect(fn () => ProductQuantity::applyReservationDelta(
         product: $this->product,
         location: $this->stock,
@@ -971,7 +971,7 @@ it('throws when reserving without a quantity', function () {
     ))->toThrow(Exception::class, __('inventories::system.product-quantity.quantity-not-set'));
 });
 
-it('throws when the same serial number is assigned to two move lines', function () {
+it('throws when the same serial number is assigned to two move lines', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -988,7 +988,7 @@ it('throws when the same serial number is assigned to two move lines', function 
         ->toThrow(Exception::class, Str::before(__('inventories::system.move.serial-already-assigned'), ':'));
 });
 
-it('throws when validating a move line with a negative done quantity', function () {
+it('throws when validating a move line with a negative done quantity', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -1003,7 +1003,7 @@ it('throws when validating a move line with a negative done quantity', function 
         ->toThrow(Exception::class, __('inventories::system.inventory-manager.validate.no-negative-quantities'));
 });
 
-it('throws when a move line quantity violates the unit rounding precision', function () {
+it('throws when a move line quantity violates the unit rounding precision', function (): void {
     $category = UOMCategory::factory()->create();
 
     $uom = UOM::factory()->reference()->create([
@@ -1027,7 +1027,7 @@ it('throws when a move line quantity violates the unit rounding precision', func
         ->toThrow(Exception::class, Str::before(__('inventories::system.inventory-manager.validate.quantity-rounding-mismatch'), ':'));
 });
 
-it('refuses to return a transfer that is not done', function () {
+it('refuses to return a transfer that is not done', function (): void {
     $operation = InventoryHelper::receipt($this->warehouse, [[$this->product, 10]]);
 
     Inventory::confirmTransfer($operation);
@@ -1037,7 +1037,7 @@ it('refuses to return a transfer that is not done', function () {
         ->and(InventoryHelper::returnOf($operation))->toBeNull();
 });
 
-it('ignores a scrapped or unfinished source move even when more than received may be returned', function () {
+it('ignores a scrapped or unfinished source move even when more than received may be returned', function (): void {
     InventoryHelper::returnSettings(moreThanReceived: true);
 
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
@@ -1056,7 +1056,7 @@ it('ignores a scrapped or unfinished source move even when more than received ma
         ->and(InventoryHelper::returnOf($operation))->toBeNull();
 });
 
-it('refuses a zero quantity even when more than received may be returned', function () {
+it('refuses a zero quantity even when more than received may be returned', function (): void {
     InventoryHelper::returnSettings(moreThanReceived: true);
 
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
@@ -1065,7 +1065,7 @@ it('refuses a zero quantity even when more than received may be returned', funct
         ->toThrow(ReturnNotAllowedException::class, __('inventories::system.inventory-manager.return.nothing-to-return'));
 });
 
-it('counts the open backorder of a partly validated return as still to be returned', function () {
+it('counts the open backorder of a partly validated return as still to be returned', function (): void {
     $operation = validatedOneStepReceipt($this->warehouse, $this->product, 10);
 
     $return = Inventory::createReturn($operation, [$operation->moves->first()->id => 6]);

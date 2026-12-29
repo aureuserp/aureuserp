@@ -25,7 +25,7 @@ class BlogPlugin implements Plugin
         }
 
         $panel
-            ->when($panel->getId() == 'customer', function (Panel $panel) {
+            ->when($panel->getId() == 'customer', function (Panel $panel): void {
                 $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Customer/Resources',
@@ -44,7 +44,7 @@ class BlogPlugin implements Plugin
                         for: 'Webkul\\Blog\\Filament\\Customer\\Widgets'
                     );
             })
-            ->when($panel->getId() == 'admin', function (Panel $panel) {
+            ->when($panel->getId() == 'admin', function (Panel $panel): void {
                 $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Admin/Resources',

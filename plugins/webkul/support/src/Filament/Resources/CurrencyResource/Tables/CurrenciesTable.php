@@ -103,7 +103,7 @@ class CurrenciesTable
                                 ->title(__('support::filament/resources/currency.table.actions.delete.notification.title'))
                                 ->body(__('support::filament/resources/currency.table.actions.delete.notification.body')),
                         )
-                        ->action(function (Currency $record, DeleteAction $action) {
+                        ->action(function (Currency $record, DeleteAction $action): void {
                             try {
                                 $record->delete();
 
@@ -123,7 +123,7 @@ class CurrenciesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records, DeleteBulkAction $action) {
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
 

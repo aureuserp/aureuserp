@@ -39,7 +39,7 @@ class LabelsAction extends Action
                                 ])
                                 ->default('product')
                                 ->live()
-                                ->afterStateUpdated(function (Get $get, Set $set) {
+                                ->afterStateUpdated(function (Get $get, Set $set): void {
                                     if ($get('type') === 'product') {
                                         $set('quantity_type', 'operation');
                                         $set('quantity', null);
@@ -129,7 +129,7 @@ class LabelsAction extends Action
 
                 $pdf->setPaper($paperSize, 'portrait');
 
-                return response()->streamDownload(function () use ($pdf) {
+                return response()->streamDownload(function () use ($pdf): void {
                     echo $pdf->output();
                 }, 'Labels-'.str_replace('/', '_', $record->name).'.pdf');
             });

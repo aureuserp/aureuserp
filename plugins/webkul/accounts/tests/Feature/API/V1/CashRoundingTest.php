@@ -25,7 +25,7 @@ const CASH_ROUNDING_REQUIRED_FIELDS = [
     'rounding',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -67,33 +67,33 @@ function cashRoundingPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list cash roundings', function () {
+it('requires authentication to list cash roundings', function (): void {
     $this->getJson(cashRoundingRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a cash rounding', function () {
+it('requires authentication to create a cash rounding', function (): void {
     $this->postJson(cashRoundingRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing cash roundings without permission', function () {
+it('forbids listing cash roundings without permission', function (): void {
     actingAsCashRoundingApiUser();
 
     $this->getJson(cashRoundingRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a cash rounding without permission', function () {
+it('forbids creating a cash rounding without permission', function (): void {
     actingAsCashRoundingApiUser();
 
     $this->postJson(cashRoundingRoute('store'), cashRoundingPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a cash rounding without permission', function () {
+it('forbids updating a cash rounding without permission', function (): void {
     actingAsCashRoundingApiUser();
 
     $cashRounding = CashRounding::factory()->create();
@@ -102,7 +102,7 @@ it('forbids updating a cash rounding without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a cash rounding without permission', function () {
+it('forbids deleting a cash rounding without permission', function (): void {
     actingAsCashRoundingApiUser();
 
     $cashRounding = CashRounding::factory()->create();
@@ -113,7 +113,7 @@ it('forbids deleting a cash rounding without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists cash roundings for authorized users', function () {
+it('lists cash roundings for authorized users', function (): void {
     actingAsCashRoundingApiUser(['view_any_account_cash::rounding']);
 
     CashRounding::factory()->count(3)->create();
@@ -123,7 +123,7 @@ it('lists cash roundings for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters cash roundings by strategy', function () {
+it('filters cash roundings by strategy', function (): void {
     actingAsCashRoundingApiUser(['view_any_account_cash::rounding']);
 
     $cashRounding = CashRounding::factory()->create(['strategy' => RoundingStrategy::ADD_INVOICE_LINE]);
@@ -132,7 +132,7 @@ it('filters cash roundings by strategy', function () {
     $response = $this->getJson(cashRoundingRoute('index').'?filter[strategy]='.RoundingStrategy::ADD_INVOICE_LINE->value)
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['strategy'])->toBe(RoundingStrategy::ADD_INVOICE_LINE->value);
     });
 
@@ -141,7 +141,7 @@ it('filters cash roundings by strategy', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a cash rounding', function () {
+it('creates a cash rounding', function (): void {
     actingAsCashRoundingApiUser(['create_account_cash::rounding']);
 
     $payload = cashRoundingPayload();
@@ -159,7 +159,7 @@ it('creates a cash rounding', function () {
     ]);
 });
 
-it('validates required fields when creating a cash rounding', function (string $field) {
+it('validates required fields when creating a cash rounding', function (string $field): void {
     actingAsCashRoundingApiUser(['create_account_cash::rounding']);
 
     $payload = cashRoundingPayload();
@@ -172,7 +172,7 @@ it('validates required fields when creating a cash rounding', function (string $
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a cash rounding for authorized users', function () {
+it('shows a cash rounding for authorized users', function (): void {
     actingAsCashRoundingApiUser(['view_account_cash::rounding']);
 
     $cashRounding = CashRounding::factory()->create();
@@ -183,7 +183,7 @@ it('shows a cash rounding for authorized users', function () {
         ->assertJsonStructure(['data' => CASH_ROUNDING_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent cash rounding', function () {
+it('returns 404 for a non-existent cash rounding', function (): void {
     actingAsCashRoundingApiUser(['view_account_cash::rounding']);
 
     $this->getJson(cashRoundingRoute('show', 999999))
@@ -192,7 +192,7 @@ it('returns 404 for a non-existent cash rounding', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a cash rounding', function () {
+it('updates a cash rounding', function (): void {
     actingAsCashRoundingApiUser(['update_account_cash::rounding']);
 
     $cashRounding = CashRounding::factory()->create();
@@ -210,7 +210,7 @@ it('updates a cash rounding', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a cash rounding', function () {
+it('deletes a cash rounding', function (): void {
     actingAsCashRoundingApiUser(['delete_account_cash::rounding']);
 
     $cashRounding = CashRounding::factory()->create();

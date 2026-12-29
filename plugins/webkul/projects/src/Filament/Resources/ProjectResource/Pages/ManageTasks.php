@@ -108,7 +108,7 @@ class ManageTasks extends ManageRelatedRecords
                 ->favorite()
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
-                        ->whereHas('users', function ($q) {
+                        ->whereHas('users', function ($q): void {
                             $q->where('user_id', Auth::id());
                         });
                 }),

@@ -257,7 +257,7 @@ class Product extends Model implements Sortable
             return $variantsByCombination[serialize($combinationIds)] ?? null;
         };
 
-        $syncCombinations = function ($variant, $combination) {
+        $syncCombinations = function ($variant, $combination): void {
             ProductCombination::where('product_id', $variant->id)->delete();
 
             collect($combination)->each(fn ($value) => ProductCombination::create([
@@ -306,7 +306,7 @@ class Product extends Model implements Sortable
 
         $existingVariants
             ->whereNotIn('id', $processedVariantIds)
-            ->each(function ($variant) {
+            ->each(function ($variant): void {
                 ProductCombination::where('product_id', $variant->id)->delete();
                 $variant->deleteOrArchive();
             });
@@ -443,11 +443,11 @@ class Product extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($product) {
+        static::creating(function ($product): void {
             $product->creator_id = Auth::id();
         });
 
-        static::saved(function ($product) {
+        static::saved(function ($product): void {
             if ($product->parent_id) {
                 return;
             }
@@ -461,7 +461,7 @@ class Product extends Model implements Sortable
                 ]));
         });
 
-        static::deleting(function (self $product) {
+        static::deleting(function (self $product): void {
             if ($product->isForceDeleting()) {
                 $product->variants()->forceDelete();
             } else {

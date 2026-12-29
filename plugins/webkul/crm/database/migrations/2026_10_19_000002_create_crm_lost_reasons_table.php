@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_lost_reasons', function (Blueprint $table) {
+        Schema::create('crm_lost_reasons', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('creator_id')->nullable()->constrained('users')->nullOnDelete();

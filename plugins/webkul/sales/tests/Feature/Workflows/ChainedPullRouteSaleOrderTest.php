@@ -28,7 +28,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
@@ -115,7 +115,7 @@ beforeEach(function () {
         'company_id'                  => SaleHelper::company()->id,
     ]);
 
-    $rule = function (int $sort, string $name, Location $src, Location $dst, ProcureMethod $method, int $opType) {
+    $rule = function (int $sort, string $name, Location $src, Location $dst, ProcureMethod $method, int $opType): void {
         Rule::create([
             'sort'                     => $sort,
             'name'                     => $name,
@@ -159,11 +159,11 @@ function chainMoves($order, int $productId): Collection
         ->values();
 }
 
-it('confirms the sale order', function () {
+it('confirms the sale order', function (): void {
     expect($this->order->state)->toBe(OrderState::SALE);
 });
 
-it('creates a single default delivery leg for the plain product', function () {
+it('creates a single default delivery leg for the plain product', function (): void {
     $moves = chainMoves($this->order, $this->plainProduct->id);
 
     expect($moves)->toHaveCount(1);
@@ -172,7 +172,7 @@ it('creates a single default delivery leg for the plain product', function () {
         ->and($moves->first()->operation_type_id)->toBe($this->warehouse->out_type_id);
 });
 
-it('creates the full three leg chain for the routed product', function () {
+it('creates the full three leg chain for the routed product', function (): void {
     $moves = chainMoves($this->order, $this->routedProduct->id);
 
     expect($moves)->toHaveCount(3);
@@ -193,11 +193,11 @@ it('creates the full three leg chain for the routed product', function () {
         ->and($byOpType[$this->deliverType->id]->destination_location_id)->toBe($this->customer->id);
 });
 
-it('produces four inventory documents in total', function () {
+it('produces four inventory documents in total', function (): void {
     expect($this->order->operations)->toHaveCount(4);
 });
 
-it('auto-readies each downstream leg as the upstream leg is validated', function () {
+it('auto-readies each downstream leg as the upstream leg is validated', function (): void {
     $moveFor = fn (int $opTypeId) => Move::query()
         ->where('procurement_group_id', $this->order->procurement_group_id)
         ->where('operation_type_id', $opTypeId)
@@ -219,7 +219,7 @@ it('auto-readies each downstream leg as the upstream leg is validated', function
     expect($moveFor($this->deliverType->id)->state)->toBe(MoveState::ASSIGNED);
 });
 
-it('moves every open leg of the chain when the delivery date changes', function () {
+it('moves every open leg of the chain when the delivery date changes', function (): void {
     Rule::query()->where('route_id', $this->route->id)->where('operation_type_id', $this->deliverType->id)
         ->update(['procure_method' => ProcureMethod::MAKE_TO_ORDER]);
 

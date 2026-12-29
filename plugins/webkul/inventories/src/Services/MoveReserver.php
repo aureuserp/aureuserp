@@ -93,7 +93,7 @@ class MoveReserver
 
         MoveLine::whereIn('id', $lineIds)->get()->each->delete();
 
-        $releasable->each(function (Move $move) {
+        $releasable->each(function (Move $move): void {
             $move->computeQuantity();
 
             $move->computeState();

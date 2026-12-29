@@ -88,7 +88,7 @@ class EditApplicant extends EditRecord
                         return RecruitmentState::NORMAL->getLabel();
                     }
                 })
-                ->action(function (Applicant $record, $data) {
+                ->action(function (Applicant $record, $data): void {
                     $record->update($data);
                     $record->refresh();
 
@@ -206,7 +206,7 @@ class EditApplicant extends EditRecord
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()
                 ->color('gray')
-                ->action(function (Applicant $record) {
+                ->action(function (Applicant $record): void {
                     $record->reopen();
 
                     Notification::make()

@@ -69,7 +69,7 @@ class Category extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Category $category) {
+        static::creating(function (Category $category): void {
             $category->computeCreatorId();
         });
     }

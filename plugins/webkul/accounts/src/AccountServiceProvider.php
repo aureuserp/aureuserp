@@ -145,14 +145,14 @@ class AccountServiceProvider extends PackageServiceProvider
                 'products',
             ])
             ->hasSeeder('Webkul\\Account\\Database\Seeders\\DatabaseSeeder')
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Move::class, Payment::class]);
 
                     SequenceService::purge(scopeModels: [Journal::class]);

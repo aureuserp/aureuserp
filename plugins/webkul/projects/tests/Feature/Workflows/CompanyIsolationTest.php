@@ -7,14 +7,14 @@ use Webkul\Project\Models\TaskStage;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('projects');
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides project stages owned by another company', function () {
+it('hides project stages owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -29,7 +29,7 @@ it('hides project stages owned by another company', function () {
         ->not->toContain($otherStage->id);
 });
 
-it('keeps a new project stage shared when no company is chosen', function () {
+it('keeps a new project stage shared when no company is chosen', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);
@@ -39,7 +39,7 @@ it('keeps a new project stage shared when no company is chosen', function () {
     expect($stage->company_id)->toBeNull();
 });
 
-it('derives a task stage company from its project', function () {
+it('derives a task stage company from its project', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);

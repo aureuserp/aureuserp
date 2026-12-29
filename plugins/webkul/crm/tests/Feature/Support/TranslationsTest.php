@@ -53,11 +53,11 @@ function crmPlaceholders(mixed $line): array
     return collect($matches[1])->unique()->sort()->values()->all();
 }
 
-it('ships a translation file for every english file', function (string $locale) {
+it('ships a translation file for every english file', function (string $locale): void {
     expect(array_keys(crmLangFiles($locale)))->toBe(array_keys(crmLangFiles('en')));
 })->with(['ar', 'es', 'fr', 'pt_BR']);
 
-it('has exactly the english keys in every translation file', function (string $locale) {
+it('has exactly the english keys in every translation file', function (string $locale): void {
     $translatedFiles = crmLangFiles($locale);
 
     foreach (crmLangFiles('en') as $relativePath => $englishPath) {
@@ -73,7 +73,7 @@ it('has exactly the english keys in every translation file', function (string $l
     }
 })->with(['ar', 'es', 'fr', 'pt_BR']);
 
-it('keeps every placeholder in every translation', function (string $locale) {
+it('keeps every placeholder in every translation', function (string $locale): void {
     $translatedFiles = crmLangFiles($locale);
 
     foreach (crmLangFiles('en') as $relativePath => $englishPath) {
@@ -88,7 +88,7 @@ it('keeps every placeholder in every translation', function (string $locale) {
     }
 })->with(['ar', 'es', 'fr', 'pt_BR']);
 
-it('leaves no translation empty when the english line has text', function (string $locale) {
+it('leaves no translation empty when the english line has text', function (string $locale): void {
     $translatedFiles = crmLangFiles($locale);
 
     foreach (crmLangFiles('en') as $relativePath => $englishPath) {
@@ -106,7 +106,7 @@ it('leaves no translation empty when the english line has text', function (strin
     }
 })->with(['ar', 'es', 'fr', 'pt_BR']);
 
-it('covers every supported application language', function () {
+it('covers every supported application language', function (): void {
     $supportedLocales = array_keys(config('app.supported_locales'));
 
     expect($supportedLocales)->not->toBeEmpty();
@@ -117,7 +117,7 @@ it('covers every supported application language', function () {
     }
 });
 
-it('defines every static crm translation key referenced in code and views', function () {
+it('defines every static crm translation key referenced in code and views', function (): void {
     $files = collect([
         ...File::allFiles(crmPath('src')),
         ...File::allFiles(crmPath('resources/views')),
@@ -153,7 +153,7 @@ it('defines every static crm translation key referenced in code and views', func
     expect($missing)->toBe([]);
 });
 
-it('never names the functional reference product in any translation', function () {
+it('never names the functional reference product in any translation', function (): void {
     $forbiddenWord = strrev('oodo');
 
     foreach (['en', 'ar', 'es', 'fr', 'pt_BR'] as $locale) {

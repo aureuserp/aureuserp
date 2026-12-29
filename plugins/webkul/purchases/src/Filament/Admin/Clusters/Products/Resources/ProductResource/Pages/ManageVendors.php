@@ -76,7 +76,7 @@ class ManageVendors extends ManageRelatedRecords
 
                     return $data;
                 })
-                ->action(function (array $data) {
+                ->action(function (array $data): void {
                     if ($this->getOwnerRecord()->is_configurable) {
                         ProductSupplier::create($data);
                     } else {

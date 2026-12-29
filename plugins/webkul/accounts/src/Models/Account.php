@@ -209,7 +209,7 @@ class Account extends Model
     {
         return DB::table('accounts_accounts')
             ->select('accounts_accounts.id as account_id')
-            ->leftJoin('accounts_account_move_lines', function ($join) use ($companyId, $partnerId, $since) {
+            ->leftJoin('accounts_account_move_lines', function ($join) use ($companyId, $partnerId, $since): void {
                 $join->on('accounts_account_move_lines.account_id', '=', 'accounts_accounts.id')
                     ->where('accounts_account_move_lines.company_id', $companyId)
                     ->where('accounts_account_move_lines.partner_id', $partnerId)
@@ -224,7 +224,7 @@ class Account extends Model
     {
         parent::boot();
 
-        static::creating(function ($account) {
+        static::creating(function ($account): void {
             $account->creator_id ??= Auth::id();
         });
     }

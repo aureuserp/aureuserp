@@ -8,7 +8,7 @@ trait ChecksCrossCompanyTransfer
 {
     public static function bootChecksCrossCompanyTransfer(): void
     {
-        $check = function ($model) {
+        $check = function ($model): void {
             if (app()->runningInConsole()) {
                 return;
             }

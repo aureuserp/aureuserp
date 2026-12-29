@@ -15,7 +15,7 @@ const COUNTRY_JSON_STRUCTURE = [
     'currency_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -33,19 +33,19 @@ function countryRoute(string $action, mixed $country = null): string
     return $country ? route($name, $country) : route($name);
 }
 
-it('requires authentication to list countries', function () {
+it('requires authentication to list countries', function (): void {
     $this->getJson(countryRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing countries without permission', function () {
+it('forbids listing countries without permission', function (): void {
     actingWithCountryPermissions([]);
 
     $this->getJson(countryRoute('index'))
         ->assertForbidden();
 });
 
-it('lists countries for authorized users', function () {
+it('lists countries for authorized users', function (): void {
     actingWithCountryPermissions(['view_any_support_country']);
 
     $response = $this->getJson(countryRoute('index'))
@@ -56,7 +56,7 @@ it('lists countries for authorized users', function () {
     expect($response->json('data'))->not->toBeEmpty();
 });
 
-it('shows a country for authorized users', function () {
+it('shows a country for authorized users', function (): void {
     actingWithCountryPermissions(['view_support_country']);
 
     $country = Country::factory()->create();
@@ -67,7 +67,7 @@ it('shows a country for authorized users', function () {
         ->assertJsonStructure(['data' => COUNTRY_JSON_STRUCTURE]);
 });
 
-it('forbids showing a country without permission', function () {
+it('forbids showing a country without permission', function (): void {
     actingWithCountryPermissions([]);
 
     $country = Country::factory()->create();
@@ -76,7 +76,7 @@ it('forbids showing a country without permission', function () {
         ->assertForbidden();
 });
 
-it('returns 404 for non-existent country', function () {
+it('returns 404 for non-existent country', function (): void {
     actingWithCountryPermissions(['view_support_country']);
 
     $this->getJson(countryRoute('show', 999999))

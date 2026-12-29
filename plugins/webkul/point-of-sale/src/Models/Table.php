@@ -99,7 +99,7 @@ class Table extends Model
     {
         parent::boot();
 
-        static::creating(function (Table $table) {
+        static::creating(function (Table $table): void {
             $table->computeCreatorId();
         });
     }

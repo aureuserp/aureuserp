@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
@@ -35,14 +35,14 @@ beforeEach(function () {
     $this->product = PurchaseHelper::product();
 });
 
-it('marks a received purchase order as to invoice', function () {
+it('marks a received purchase order as to invoice', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
 
     expect($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::TO_INVOICED);
 });
 
-it('marks the order invoiced once a bill is created and posted', function () {
+it('marks the order invoiced once a bill is created and posted', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
     $line = $order->refresh()->lines->first();
@@ -54,7 +54,7 @@ it('marks the order invoiced once a bill is created and posted', function () {
         ->and((float) $line->refresh()->qty_invoiced)->toBe(5.0);
 });
 
-it('returns the order to invoice when its bill is cancelled', function () {
+it('returns the order to invoice when its bill is cancelled', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
     $line = $order->refresh()->lines->first();
@@ -68,7 +68,7 @@ it('returns the order to invoice when its bill is cancelled', function () {
         ->and($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::TO_INVOICED);
 });
 
-it('re-bills the order when a cancelled bill is reset to draft', function () {
+it('re-bills the order when a cancelled bill is reset to draft', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
     $line = $order->refresh()->lines->first();
@@ -82,7 +82,7 @@ it('re-bills the order when a cancelled bill is reset to draft', function () {
         ->and($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::INVOICED);
 });
 
-it('nets the billed quantity down when the bill is reversed into a refund', function () {
+it('nets the billed quantity down when the bill is reversed into a refund', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
     $line = $order->refresh()->lines->first();
@@ -97,7 +97,7 @@ it('nets the billed quantity down when the bill is reversed into a refund', func
         ->and($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::TO_INVOICED);
 });
 
-it('nets the billed quantity down when a received quantity is returned and refunded', function () {
+it('nets the billed quantity down when a received quantity is returned and refunded', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 10);
     PurchaseHelper::receiveChain($order);
     $line = $order->refresh()->lines->first();
@@ -120,7 +120,7 @@ it('nets the billed quantity down when a received quantity is returned and refun
         ->and($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::INVOICED);
 });
 
-it('assigns a bill number when creating a bill from a purchase order', function () {
+it('assigns a bill number when creating a bill from a purchase order', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, qty: 5);
     PurchaseHelper::receiveChain($order);
 

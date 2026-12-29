@@ -550,7 +550,7 @@ class Operation extends Component
         $lot = Lot::query()
             ->where('product_id', $moveLine->product_id)
             ->whereRaw(db_dialect()->caseInsensitiveEquals('name'), [$lotName])
-            ->where(function ($query) use ($moveLine) {
+            ->where(function ($query) use ($moveLine): void {
                 $query->whereNull('company_id')
                     ->orWhere('company_id', $moveLine->company_id);
             })
@@ -607,7 +607,7 @@ class Operation extends Component
         return ProductQuantity::query()
             ->with(['location', 'lot', 'package'])
             ->where('product_id', $moveLine->product_id)
-            ->whereHas('location', function ($query) use ($sourceLocationScopeId) {
+            ->whereHas('location', function ($query) use ($sourceLocationScopeId): void {
                 $query->where('id', $sourceLocationScopeId)
                     ->orWhere('parent_id', $sourceLocationScopeId);
             })
@@ -630,7 +630,7 @@ class Operation extends Component
     {
         return Location::query()
             ->withTrashed()
-            ->where(function ($query) use ($moveLine) {
+            ->where(function ($query) use ($moveLine): void {
                 $query->where('id', $moveLine->destination_location_id)
                     ->orWhere('parent_id', $moveLine->destination_location_id);
             })
@@ -646,7 +646,7 @@ class Operation extends Component
     private function moveLineResultPackageOptions(MoveLine $moveLine, ?int $destinationLocationId, ?int $resultPackageId): array
     {
         return Package::query()
-            ->where(function ($query) use ($destinationLocationId, $resultPackageId) {
+            ->where(function ($query) use ($destinationLocationId, $resultPackageId): void {
                 $query->where('location_id', $destinationLocationId)
                     ->orWhere('id', $resultPackageId)
                     ->orWhereNull('location_id');
@@ -814,7 +814,7 @@ class Operation extends Component
         return ProductQuantity::query()
             ->with(['location', 'lot', 'package'])
             ->where('product_id', $moveLine->product_id)
-            ->whereHas('location', function ($query) use ($sourceLocationScopeId) {
+            ->whereHas('location', function ($query) use ($sourceLocationScopeId): void {
                 $query->where('id', $sourceLocationScopeId)
                     ->orWhere('parent_id', $sourceLocationScopeId);
             })

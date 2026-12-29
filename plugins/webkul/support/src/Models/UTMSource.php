@@ -29,7 +29,7 @@ class UTMSource extends Model
     {
         parent::boot();
 
-        static::creating(function ($utmSource) {
+        static::creating(function ($utmSource): void {
             $utmSource->creator_id ??= Auth::id();
         });
     }

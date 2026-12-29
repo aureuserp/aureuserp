@@ -76,7 +76,7 @@ class PriceList extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($priceList) {
+        static::creating(function ($priceList): void {
             $priceList->creator_id ??= Auth::id();
         });
     }

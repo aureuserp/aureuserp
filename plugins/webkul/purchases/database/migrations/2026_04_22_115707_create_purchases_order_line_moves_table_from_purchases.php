@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         if (! Schema::hasTable('purchases_order_line_moves') && Schema::hasTable('inventories_moves')) {
-            Schema::create('purchases_order_line_moves', function (Blueprint $table) {
+            Schema::create('purchases_order_line_moves', function (Blueprint $table): void {
                 $table->foreignId('purchase_order_line_id')
                     ->constrained('purchases_order_lines')
                     ->cascadeOnDelete();

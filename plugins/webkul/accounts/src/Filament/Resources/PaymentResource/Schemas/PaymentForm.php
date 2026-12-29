@@ -98,7 +98,7 @@ class PaymentForm
                                                     ->where(hide_deleted_unless_selected($state)),
                                             )
                                             ->reactive()
-                                            ->afterStateUpdated(function (Set $set, $state) {
+                                            ->afterStateUpdated(function (Set $set, $state): void {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('partner_bank_id', $partner?->bankAccounts->first()?->id);
@@ -155,7 +155,7 @@ class PaymentForm
 
                                                 return $journal?->id;
                                             })
-                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                            ->afterStateUpdated(function (Set $set, Get $get): void {
                                                 $payment = new Payment;
                                                 $payment->payment_type = $get('payment_type');
                                                 $payment->journal_id = $get('journal_id');

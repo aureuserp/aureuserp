@@ -102,7 +102,7 @@ class FindMissingTranslations extends Command
             ->when($targetPlugin, fn ($collection) => $collection->filter(
                 fn ($path) => Str::lower(basename($path)) === Str::lower($targetPlugin)
             ))
-            ->each(function ($pluginDir) use ($targetLocale) {
+            ->each(function ($pluginDir) use ($targetLocale): void {
                 $pluginName = basename($pluginDir);
 
                 $langPath = collect(self::PLUGIN_LANG_PATHS)
@@ -145,7 +145,7 @@ class FindMissingTranslations extends Command
             return;
         }
 
-        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel) {
+        $locales->each(function ($locale) use ($name, $langRoot, $enPath, $enFilesRel): void {
             $localePath = "{$langRoot}/{$locale}";
 
             if (! File::isDirectory($localePath)) {
@@ -226,7 +226,7 @@ class FindMissingTranslations extends Command
         $orderIssues = [];
         $structureIssues = [];
 
-        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$orderIssues, &$structureIssues, &$issues) {
+        $enFilesRel->each(function ($relFile) use ($enPath, $localePath, &$missingKeys, &$extraKeys, &$orderIssues, &$structureIssues, &$issues): void {
             $enFile = "{$enPath}/{$relFile}";
 
             $localeFile = "{$localePath}/{$relFile}";
@@ -418,7 +418,7 @@ class FindMissingTranslations extends Command
 
         $failCount = 0;
 
-        $grouped->each(function ($localeResults, $plugin) use (&$passCount, &$failCount) {
+        $grouped->each(function ($localeResults, $plugin) use (&$passCount, &$failCount): void {
             $this->info("  {$plugin}");
 
             $tableRows = $localeResults->map(function ($result) use (&$passCount, &$failCount) {
@@ -486,7 +486,7 @@ class FindMissingTranslations extends Command
 
         $grouped = $this->errors->groupBy(fn ($error) => "{$error['plugin']}:{$error['locale']}");
 
-        $grouped->each(function ($errors, $key) {
+        $grouped->each(function ($errors, $key): void {
             [$plugin, $locale] = explode(':', $key);
 
             $this->line("<fg=cyan>[{$plugin}]</> <fg=yellow>{$locale}</>");
@@ -532,7 +532,7 @@ class FindMissingTranslations extends Command
     {
         $this->line('  <fg=red>Missing keys:</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys);
@@ -545,7 +545,7 @@ class FindMissingTranslations extends Command
     {
         $this->line('  <fg=magenta>Extra keys (not in EN):</>');
 
-        collect($data)->each(function ($keys, $file) {
+        collect($data)->each(function ($keys, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
             $this->displayKeysWithLines($keys);
@@ -558,10 +558,10 @@ class FindMissingTranslations extends Command
     {
         $this->line('  <fg=yellow>Key order differs from EN:</>');
 
-        collect($data)->each(function ($mismatches, $file) {
+        collect($data)->each(function ($mismatches, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
-            collect($mismatches)->each(function ($mismatch) {
+            collect($mismatches)->each(function ($mismatch): void {
                 $this->line("      Position {$mismatch['position']}: EN has '{$mismatch['en_key']}', locale has '{$mismatch['loc_key']}'");
             });
         });
@@ -598,15 +598,15 @@ class FindMissingTranslations extends Command
     {
         $this->line('  <fg=yellow>Structure differs from EN:</>');
 
-        collect($data)->each(function ($mismatches, $file) {
+        collect($data)->each(function ($mismatches, $file): void {
             $this->line("    <fg=white;options=bold>{$file}:</>");
 
-            collect($mismatches)->each(function ($mismatch) {
+            collect($mismatches)->each(function ($mismatch): void {
                 if (isset($mismatch['line'])) {
                     $this->line("      Line {$mismatch['line']}: {$mismatch['message']}");
 
                     collect(['en_structure', 'locale_structure', 'en_content', 'locale_content'])
-                        ->each(function ($field) use ($mismatch) {
+                        ->each(function ($field) use ($mismatch): void {
                             if (isset($mismatch[$field])) {
                                 $label = Str::startsWith($field, 'en_') ? 'EN' : 'Locale';
 
@@ -802,7 +802,7 @@ class FindMissingTranslations extends Command
 
         $keyStack = [];
 
-        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack) {
+        $lines->each(function ($line, $lineNum) use (&$result, &$keyStack): void {
             $displayLine = $lineNum + 1;
 
             if (preg_match('/^(\s*)[\'"]([^\'"]+)[\'"]\s*=>/', $line, $matches)) {

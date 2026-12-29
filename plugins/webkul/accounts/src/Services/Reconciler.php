@@ -27,7 +27,7 @@ class Reconciler
 
         Payment::whereIn('move_id', $lines->pluck('move_id')->unique())
             ->get()
-            ->each(function (Payment $payment) {
+            ->each(function (Payment $payment): void {
                 $payment->computeReconciliationStatus();
 
                 $payment->save();
@@ -505,7 +505,7 @@ class Reconciler
                 ->all();
 
             if (! $invoicesFullySettled) {
-                $groupLines->each(function (MoveLine $line) {
+                $groupLines->each(function (MoveLine $line): void {
                     $line->reconciled = true;
 
                     $line->save();

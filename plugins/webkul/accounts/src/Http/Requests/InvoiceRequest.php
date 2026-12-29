@@ -63,7 +63,7 @@ class InvoiceRequest extends FormRequest
      */
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
             $hasDueDate = $this->has('invoice_date_due');
             $hasPaymentTerm = $this->has('invoice_payment_term_id');

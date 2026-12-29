@@ -11,7 +11,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     TestBootstrapHelper::ensurePluginInstalled('sales');
@@ -36,7 +36,7 @@ function renderQuotationDocument($order): string
     ])->render();
 }
 
-it('renders the amount of every order line', function () {
+it('renders the amount of every order line', function (): void {
     $order = SaleHelper::order();
 
     SaleHelper::line($order, $this->product, qty: 3, priceUnit: 250);
@@ -49,7 +49,7 @@ it('renders the amount of every order line', function () {
         ->and($html)->toContain('750.00');
 });
 
-it('renders the discount percentage of a discounted line', function () {
+it('renders the discount percentage of a discounted line', function (): void {
     $order = SaleHelper::order();
 
     SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 25);
@@ -61,7 +61,7 @@ it('renders the discount percentage of a discounted line', function () {
     expect($html)->toContain('25%');
 });
 
-it('keeps the discount on the line and out of the totals block', function () {
+it('keeps the discount on the line and out of the totals block', function (): void {
     $order = SaleHelper::order();
 
     SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 25);
@@ -77,7 +77,7 @@ it('keeps the discount on the line and out of the totals block', function () {
         ->and($summary)->not->toContain('-$');
 });
 
-it('renders the terms and conditions of the order', function () {
+it('renders the terms and conditions of the order', function (): void {
     $order = SaleHelper::order(['note' => '<p>Payment due within 15 days.</p>']);
 
     SaleHelper::line($order, $this->product, qty: 1, priceUnit: 100);
@@ -87,7 +87,7 @@ it('renders the terms and conditions of the order', function () {
     expect(renderQuotationDocument($order))->toContain('Payment due within 15 days.');
 });
 
-it('omits the terms and conditions block when the note is empty markup', function () {
+it('omits the terms and conditions block when the note is empty markup', function (): void {
     $order = SaleHelper::order(['note' => '<p></p>']);
 
     SaleHelper::line($order, $this->product, qty: 1, priceUnit: 100);
@@ -97,7 +97,7 @@ it('omits the terms and conditions block when the note is empty markup', functio
     expect(renderQuotationDocument($order))->not->toContain(__('sales::app.documents.terms-and-conditions'));
 });
 
-it('does not leak bare element styles into the surrounding panel', function () {
+it('does not leak bare element styles into the surrounding panel', function (): void {
     $order = SaleHelper::order();
 
     SaleHelper::line($order, $this->product, qty: 1, priceUnit: 100);
@@ -107,7 +107,7 @@ it('does not leak bare element styles into the surrounding panel', function () {
     expect($html)->not->toMatch('/^\s*body\s*\{/m');
 });
 
-it('keeps the preview modal light in dark mode', function () {
+it('keeps the preview modal light in dark mode', function (): void {
     $order = SaleHelper::order();
 
     SaleHelper::line($order, $this->product, qty: 1, priceUnit: 100);

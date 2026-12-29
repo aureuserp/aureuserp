@@ -11,15 +11,15 @@ class Timesheet extends Record
     {
         parent::boot();
 
-        static::created(function ($timesheet) {
+        static::created(function ($timesheet): void {
             $timesheet->updateTaskTimes();
         });
 
-        static::updated(function ($timesheet) {
+        static::updated(function ($timesheet): void {
             $timesheet->updateTaskTimes();
         });
 
-        static::deleted(function ($timesheet) {
+        static::deleted(function ($timesheet): void {
             $timesheet->updateTaskTimes();
         });
     }

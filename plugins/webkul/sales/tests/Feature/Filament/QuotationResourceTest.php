@@ -28,7 +28,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['inventories', 'sales', 'accounts'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -55,13 +55,13 @@ function quotationRecord(?int $userId = null, OrderState $state = OrderState::DR
     return $order->refresh();
 }
 
-it('forbids listing quotations without permission', function () {
+it('forbids listing quotations without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListQuotations::class)->assertForbidden();
 });
 
-it('lists quotations with their key columns for authorized users', function () {
+it('lists quotations with their key columns for authorized users', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -74,7 +74,7 @@ it('lists quotations with their key columns for authorized users', function () {
         ->assertCanRenderTableColumn('state');
 });
 
-it('finds a quotation by searching its number', function () {
+it('finds a quotation by searching its number', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -84,13 +84,13 @@ it('finds a quotation by searching its number', function () {
         ->assertCanSeeTableRecords([$quotation]);
 });
 
-it('renders the quotation create page', function () {
+it('renders the quotation create page', function (): void {
     FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
 
     Livewire::test(CreateQuotation::class)->assertOk();
 });
 
-it('creates a quotation through the create form', function () {
+it('creates a quotation through the create form', function (): void {
     FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
 
     $partner = SaleHelper::partner();
@@ -108,7 +108,7 @@ it('creates a quotation through the create form', function () {
     expect(Order::query()->where('partner_id', $partner->id)->exists())->toBeTrue();
 });
 
-it('requires a customer to create a quotation', function () {
+it('requires a customer to create a quotation', function (): void {
     FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
 
     Livewire::test(CreateQuotation::class)
@@ -120,7 +120,7 @@ it('requires a customer to create a quotation', function () {
         ->assertHasFormErrors(['partner_id']);
 });
 
-it('renders the quotation edit page', function () {
+it('renders the quotation edit page', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -128,7 +128,7 @@ it('renders the quotation edit page', function () {
     Livewire::test(EditQuotation::class, ['record' => $quotation->id])->assertOk();
 });
 
-it('shows the expiration field on the edit page of a saved quotation', function () {
+it('shows the expiration field on the edit page of a saved quotation', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -137,7 +137,7 @@ it('shows the expiration field on the edit page of a saved quotation', function 
         ->assertFormFieldIsVisible('validity_date');
 });
 
-it('offers the confirm action on a draft quotation', function () {
+it('offers the confirm action on a draft quotation', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -148,7 +148,7 @@ it('offers the confirm action on a draft quotation', function () {
         ->assertActionHidden(LockAndUnlockAction::class);
 });
 
-it('confirms a draft quotation into a sale order through the action', function () {
+it('confirms a draft quotation into a sale order through the action', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -160,7 +160,7 @@ it('confirms a draft quotation into a sale order through the action', function (
     expect($quotation->refresh()->state)->toBe(OrderState::SALE);
 });
 
-it('hides the confirm action and offers lock once the quotation is confirmed', function () {
+it('hides the confirm action and offers lock once the quotation is confirmed', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id, OrderState::SALE);
@@ -171,7 +171,7 @@ it('hides the confirm action and offers lock once the quotation is confirmed', f
         ->assertActionVisible(LockAndUnlockAction::class);
 });
 
-it('offers the cancel action on a draft quotation', function () {
+it('offers the cancel action on a draft quotation', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id);
@@ -182,7 +182,7 @@ it('offers the cancel action on a draft quotation', function () {
         ->assertActionHidden(BackToQuotationAction::class);
 });
 
-it('keeps a quotation open when a cancellation email recipient has no address', function (bool $includeOtherRecipient) {
+it('keeps a quotation open when a cancellation email recipient has no address', function (bool $includeOtherRecipient): void {
     Mail::fake();
 
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
@@ -211,7 +211,7 @@ it('keeps a quotation open when a cancellation email recipient has no address', 
     'a mix of recipients with and without email' => [true],
 ]);
 
-it('requires a recipient for send and cancel but allows cancellation without email', function () {
+it('requires a recipient for send and cancel but allows cancellation without email', function (): void {
     Mail::fake();
 
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
@@ -233,7 +233,7 @@ it('requires a recipient for send and cancel but allows cancellation without ema
     Mail::assertNotSent(SaleOrderCancelQuotation::class);
 });
 
-it('requires a subject and a message for send and cancel but allows cancellation without them', function (string $field, array $data) {
+it('requires a subject and a message for send and cancel but allows cancellation without them', function (string $field, array $data): void {
     Mail::fake();
 
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
@@ -257,7 +257,7 @@ it('requires a subject and a message for send and cancel but allows cancellation
     'empty message' => ['description', ['description' => '<p></p>']],
 ]);
 
-it('sends the cancellation email when the recipient has an address', function (bool $archived) {
+it('sends the cancellation email when the recipient has an address', function (bool $archived): void {
     Mail::fake();
 
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
@@ -280,7 +280,7 @@ it('sends the cancellation email when the recipient has an address', function (b
     'archived customer' => [true],
 ]);
 
-it('offers the back to quotation action only on a cancelled quotation', function () {
+it('offers the back to quotation action only on a cancelled quotation', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id, OrderState::CANCEL);
@@ -292,7 +292,7 @@ it('offers the back to quotation action only on a cancelled quotation', function
         ->assertActionHidden(ConfirmAction::class);
 });
 
-it('returns a cancelled quotation to draft through the back to quotation action', function () {
+it('returns a cancelled quotation to draft through the back to quotation action', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $quotation = quotationRecord($user->id, OrderState::CANCEL);
@@ -304,7 +304,7 @@ it('returns a cancelled quotation to draft through the back to quotation action'
     expect($quotation->refresh()->state)->toBe(OrderState::DRAFT);
 });
 
-it('lists a quotation to a user of the owning company', function () {
+it('lists a quotation to a user of the owning company', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_quotation']);
 
     $quotation = quotationRecord();
@@ -314,7 +314,7 @@ it('lists a quotation to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$quotation]);
 });
 
-it('hides a quotation owned by another company from the list', function () {
+it('hides a quotation owned by another company from the list', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_quotation']);
 
     $quotation = quotationRecord();
@@ -326,7 +326,7 @@ it('hides a quotation owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$quotation]);
 });
 
-it('refuses to open a quotation owned by another company', function () {
+it('refuses to open a quotation owned by another company', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_quotation']);
 
     $quotation = quotationRecord();
@@ -340,7 +340,7 @@ it('refuses to open a quotation owned by another company', function () {
         ->assertNotFound();
 });
 
-it('takes the order currency from the selected price list', function () {
+it('takes the order currency from the selected price list', function (): void {
     $settings = app(ProductSettings::class);
     $settings->enable_price_lists = true;
     $settings->save();
@@ -368,7 +368,7 @@ it('takes the order currency from the selected price list', function () {
     expect(Order::query()->where('partner_id', $partner->id)->value('currency_id'))->toBe($otherCurrency->id);
 });
 
-it('still saves a currency when no price list is chosen', function () {
+it('still saves a currency when no price list is chosen', function (): void {
     FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
 
     $partner = SaleHelper::partner();

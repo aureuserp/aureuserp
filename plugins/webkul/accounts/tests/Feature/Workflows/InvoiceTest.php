@@ -20,7 +20,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('computes invoice totals from a product line with no tax', function () {
+it('computes invoice totals from a product line with no tax', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -51,7 +51,7 @@ it('computes invoice totals from a product line with no tax', function () {
         ->and((float) $invoice->amount_total)->toBe(200.0);
 });
 
-it('posts a customer invoice and marks it posted', function () {
+it('posts a customer invoice and marks it posted', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -60,7 +60,7 @@ it('posts a customer invoice and marks it posted', function () {
     expect($invoice->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('creates a receivable payment-term line when a customer invoice is posted', function () {
+it('creates a receivable payment-term line when a customer invoice is posted', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -74,7 +74,7 @@ it('creates a receivable payment-term line when a customer invoice is posted', f
         ->and((float) abs($termLine->balance))->toBe(200.0);
 });
 
-it('balances the journal entry so total debit equals total credit', function () {
+it('balances the journal entry so total debit equals total credit', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -89,7 +89,7 @@ it('balances the journal entry so total debit equals total credit', function () 
         ->and($credit)->toBe(200.0);
 });
 
-it('leaves the posted invoice unpaid with the full amount residual', function () {
+it('leaves the posted invoice unpaid with the full amount residual', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -101,7 +101,7 @@ it('leaves the posted invoice unpaid with the full amount residual', function ()
         ->and((float) abs($invoice->amount_residual))->toBe(200.0);
 });
 
-it('applies a discount to the invoice subtotal', function () {
+it('applies a discount to the invoice subtotal', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100, discount: 10);
 
@@ -111,7 +111,7 @@ it('applies a discount to the invoice subtotal', function () {
         ->and((float) $invoice->amount_total)->toBe(180.0);
 });
 
-it('aggregates multiple product lines into the invoice total', function () {
+it('aggregates multiple product lines into the invoice total', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::productLine($invoice, $this->income, qty: 1, priceUnit: 50);
@@ -122,7 +122,7 @@ it('aggregates multiple product lines into the invoice total', function () {
         ->and((float) $invoice->amount_total)->toBe(250.0);
 });
 
-it('adds a tax total to a taxed invoice', function () {
+it('adds a tax total to a taxed invoice', function (): void {
     $tax = AccountHelper::taxWithAccounts(10);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -135,7 +135,7 @@ it('adds a tax total to a taxed invoice', function () {
         ->and((float) $invoice->amount_total)->toBe(220.0);
 });
 
-it('creates a tax line and keeps the entry balanced when a taxed invoice is posted', function () {
+it('creates a tax line and keeps the entry balanced when a taxed invoice is posted', function (): void {
     $tax = AccountHelper::taxWithAccounts(10);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -161,7 +161,7 @@ it('creates a tax line and keeps the entry balanced when a taxed invoice is post
 |--------------------------------------------------------------------------
 */
 
-it('splits the receivable into two installment lines with distinct due dates for a payment term', function () {
+it('splits the receivable into two installment lines with distinct due dates for a payment term', function (): void {
     $term = AccountHelper::paymentTerm([[50, 0], [50, 30]]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, [
@@ -180,7 +180,7 @@ it('splits the receivable into two installment lines with distinct due dates for
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('creates a separate tax line per tax group', function () {
+it('creates a separate tax line per tax group', function (): void {
     $groupA = AccountHelper::taxWithAccounts(10);
     $groupB = AccountHelper::taxWithAccounts(5);
 
@@ -196,7 +196,7 @@ it('creates a separate tax line per tax group', function () {
         ->and((float) $invoice->amount_tax)->toBe(30.0);
 });
 
-it('adds a rounding line and rounds the total to the cash-rounding precision', function () {
+it('adds a rounding line and rounds the total to the cash-rounding precision', function (): void {
     $rounding = AccountHelper::cashRounding(0.05);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, [
@@ -213,7 +213,7 @@ it('adds a rounding line and rounds the total to the cash-rounding precision', f
         ->and((float) $invoice->amount_total)->toBe(100.0);
 });
 
-it('records the foreign amount and company balance separately on a foreign-currency invoice', function () {
+it('records the foreign amount and company balance separately on a foreign-currency invoice', function (): void {
     $currency = AccountHelper::otherCurrency();
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, [
@@ -236,7 +236,7 @@ it('records the foreign amount and company balance separately on a foreign-curre
 |--------------------------------------------------------------------------
 */
 
-it('marks a fully paid invoice as paid with zero residual', function () {
+it('marks a fully paid invoice as paid with zero residual', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -247,7 +247,7 @@ it('marks a fully paid invoice as paid with zero residual', function () {
         ->and((float) abs($invoice->amount_residual))->toBe(0.0);
 });
 
-it('marks a partially paid invoice as partial with a remaining residual', function () {
+it('marks a partially paid invoice as partial with a remaining residual', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -258,7 +258,7 @@ it('marks a partially paid invoice as partial with a remaining residual', functi
         ->and((float) abs($invoice->amount_residual))->toBe(80.0);
 });
 
-it('marks the invoice paid after two partial payments settle the balance', function () {
+it('marks the invoice paid after two partial payments settle the balance', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -270,7 +270,7 @@ it('marks the invoice paid after two partial payments settle the balance', funct
         ->and((float) abs($invoice->amount_residual))->toBe(0.0);
 });
 
-it('reconciles the payment against the receivable line', function () {
+it('reconciles the payment against the receivable line', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -286,7 +286,7 @@ it('reconciles the payment against the receivable line', function () {
 |--------------------------------------------------------------------------
 */
 
-it('computes a division tax out of the base', function () {
+it('computes a division tax out of the base', function (): void {
     $tax = AccountHelper::taxWithAccounts(10, AmountType::DIVISION);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -299,7 +299,7 @@ it('computes a division tax out of the base', function () {
         ->and((float) $invoice->amount_total)->toBe(222.22);
 });
 
-it('sums the child taxes of a group tax', function () {
+it('sums the child taxes of a group tax', function (): void {
     $group = AccountHelper::groupTax([
         AccountHelper::taxWithAccounts(10),
         AccountHelper::taxWithAccounts(5),
@@ -315,7 +315,7 @@ it('sums the child taxes of a group tax', function () {
         ->and((float) $invoice->amount_total)->toBe(230.0);
 });
 
-it('links the tax move line to its invoice repartition line', function () {
+it('links the tax move line to its invoice repartition line', function (): void {
     $tax = AccountHelper::taxWithAccounts(10);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -331,7 +331,7 @@ it('links the tax move line to its invoice repartition line', function () {
         ->and($repartition->repartition_type)->toBe(RepartitionType::TAX);
 });
 
-it('splits a tax across two repartition lines', function () {
+it('splits a tax across two repartition lines', function (): void {
     $tax = AccountHelper::taxWithAccounts(10, taxFactors: [40, 60]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -346,7 +346,7 @@ it('splits a tax across two repartition lines', function () {
         ->and($taxLines->every(fn ($l) => $l->tax_repartition_line_id !== null))->toBeTrue();
 });
 
-it('nets a reverse-charge tax to zero across positive and negative repartition', function () {
+it('nets a reverse-charge tax to zero across positive and negative repartition', function (): void {
     $tax = AccountHelper::taxWithAccounts(10, taxFactors: [100, -100]);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -362,7 +362,7 @@ it('nets a reverse-charge tax to zero across positive and negative repartition',
         ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
 });
 
-it('sets an early-payment discount date on the receivable line', function () {
+it('sets an early-payment discount date on the receivable line', function (): void {
     $term = AccountHelper::earlyPaymentTerm(2, 7);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, [
@@ -378,7 +378,7 @@ it('sets an early-payment discount date on the receivable line', function () {
         ->and((float) abs($termLine->balance))->toBe(200.0);
 });
 
-it('reconciles a credit note against the invoice and clears the residual', function () {
+it('reconciles a credit note against the invoice and clears the residual', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -393,7 +393,7 @@ it('reconciles a credit note against the invoice and clears the residual', funct
         ->and($invoice->payment_state)->toBe(PaymentState::REVERSED);
 });
 
-it('restores the residual when a reconciliation is undone', function () {
+it('restores the residual when a reconciliation is undone', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -409,7 +409,7 @@ it('restores the residual when a reconciliation is undone', function () {
         ->and($invoice->payment_state)->toBe(PaymentState::NOT_PAID);
 });
 
-it('assigns a sequential name from the journal when the invoice is posted', function () {
+it('assigns a sequential name from the journal when the invoice is posted', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -419,7 +419,7 @@ it('assigns a sequential name from the journal when the invoice is posted', func
         ->and($invoice->name)->not->toBe('/');
 });
 
-it('resolves included-in-price overrides against the company default', function (?TaxIncludeOverride $override, float $untaxed, float $taxAmount, float $total) {
+it('resolves included-in-price overrides against the company default', function (?TaxIncludeOverride $override, float $untaxed, float $taxAmount, float $total): void {
     $settings = new TaxesSettings;
     $settings->account_price_include = TaxIncludeOverride::TAX_INCLUDED;
     $settings->save();
@@ -446,7 +446,7 @@ it('resolves included-in-price overrides against the company default', function 
     'explicitly excluded'                 => [TaxIncludeOverride::TAX_EXCLUDED, 12.0, 1.8, 13.8],
 ]);
 
-it('extracts an inclusive tax out of the unit price on post', function () {
+it('extracts an inclusive tax out of the unit price on post', function (): void {
     $tax = AccountHelper::taxWithAccounts(10, AmountType::PERCENT, TypeTaxUse::SALE, TaxIncludeOverride::TAX_INCLUDED);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
@@ -464,7 +464,7 @@ it('extracts an inclusive tax out of the unit price on post', function () {
         ->and((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
 });
 
-it('marks the invoice paid after two partial payments cover the full amount', function () {
+it('marks the invoice paid after two partial payments cover the full amount', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -476,7 +476,7 @@ it('marks the invoice paid after two partial payments cover the full amount', fu
         ->and((float) abs($invoice->amount_residual))->toBe(0.0);
 });
 
-it('restores the residual and unpaid state when a payment is unreconciled', function () {
+it('restores the residual and unpaid state when a payment is unreconciled', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -488,7 +488,7 @@ it('restores the residual and unpaid state when a payment is unreconciled', func
         ->and($invoice->payment_state)->toBe(PaymentState::NOT_PAID);
 });
 
-it('writes off the shortfall and marks the invoice paid when the difference is reconciled', function () {
+it('writes off the shortfall and marks the invoice paid when the difference is reconciled', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -499,7 +499,7 @@ it('writes off the shortfall and marks the invoice paid when the difference is r
         ->and((float) abs($invoice->amount_residual))->toBe(0.0);
 });
 
-it('keeps section and note lines through post without affecting the balance', function () {
+it('keeps section and note lines through post without affecting the balance', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::displayLine($invoice, DisplayType::LINE_SECTION, 'Services');
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
@@ -520,7 +520,7 @@ it('keeps section and note lines through post without affecting the balance', fu
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('keeps the account of a posted product line when the product account changes later', function () {
+it('keeps the account of a posted product line when the product account changes later', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     $line = AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 

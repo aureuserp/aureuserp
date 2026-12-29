@@ -33,7 +33,7 @@ class FullReconcile extends Model
     {
         parent::boot();
 
-        static::creating(function ($fullReconcile) {
+        static::creating(function ($fullReconcile): void {
             $fullReconcile->creator_id ??= Auth::id();
         });
     }

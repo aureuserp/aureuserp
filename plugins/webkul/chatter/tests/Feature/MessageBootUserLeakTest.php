@@ -6,11 +6,11 @@ use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 });
 
-it('assigns causer from the user active at creation time, not the user active at boot time', function () {
+it('assigns causer from the user active at creation time, not the user active at boot time', function (): void {
     $userA = User::factory()->create();
     $userB = User::factory()->create();
 

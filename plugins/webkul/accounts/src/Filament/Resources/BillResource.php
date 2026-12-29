@@ -89,7 +89,7 @@ class BillResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->when(Str::contains(static::class, 'BillResource'), function (Builder $query) {
+            ->when(Str::contains(static::class, 'BillResource'), function (Builder $query): void {
                 $query->whereIn('move_type', is_a(static::$parentResource, PartnerResource::class, true)
                     ? [MoveType::IN_INVOICE, MoveType::IN_REFUND]
                     : [MoveType::IN_INVOICE]);

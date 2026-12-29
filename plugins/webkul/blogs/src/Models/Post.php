@@ -119,7 +119,7 @@ class Post extends Model
     {
         parent::boot();
 
-        static::creating(function ($post) {
+        static::creating(function ($post): void {
             $authId = Auth::id();
 
             $post->author_id ??= $authId;

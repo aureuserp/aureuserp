@@ -55,8 +55,8 @@ function reportEngineTable(array $result): array
         ->all();
 }
 
-describe('default filters', function () {
-    it('starts the forecast on prorated revenue by expected closing', function () {
+describe('default filters', function (): void {
+    it('starts the forecast on prorated revenue by expected closing', function (): void {
         $filters = ForecastReport::getDefaultFilters();
 
         expect($filters['measure'])->toBe('prorated_revenue')
@@ -66,7 +66,7 @@ describe('default filters', function () {
             ->and($filters['team_ids'])->toBe([]);
     });
 
-    it('starts the pipeline analysis on expected revenue by stage, split by expected closing', function () {
+    it('starts the pipeline analysis on expected revenue by stage, split by expected closing', function (): void {
         $filters = PipelineReport::getDefaultFilters();
 
         expect($filters['measure'])->toBe('expected_revenue')
@@ -74,7 +74,7 @@ describe('default filters', function () {
             ->and($filters['split_by'])->toBe('expected_closing');
     });
 
-    it('starts the leads analysis on count by creation month, split by team', function () {
+    it('starts the leads analysis on count by creation month, split by team', function (): void {
         $filters = LeadsAnalysisReport::getDefaultFilters();
 
         expect($filters['measure'])->toBe('count')
@@ -82,7 +82,7 @@ describe('default filters', function () {
             ->and($filters['split_by'])->toBe('team');
     });
 
-    it('starts the activities analysis on count by completion month, split by activity type', function () {
+    it('starts the activities analysis on count by completion month, split by activity type', function (): void {
         $filters = ActivityReport::getDefaultFilters();
 
         expect($filters['measure'])->toBe('count')
@@ -90,24 +90,24 @@ describe('default filters', function () {
             ->and($filters['split_by'])->toBe('activity_type');
     });
 
-    it('offers the expected filter keys for every report', function (string $report) {
+    it('offers the expected filter keys for every report', function (string $report): void {
         expect(array_keys($report::getDefaultFilters()))
             ->toBe(['measure', 'group_by', 'split_by', 'user_ids', 'team_ids']);
     })->with([ForecastReport::class, PipelineReport::class, LeadsAnalysisReport::class, ActivityReport::class]);
 
-    it('only offers the record type dimension on the leads analysis', function () {
+    it('only offers the record type dimension on the leads analysis', function (): void {
         expect(ForecastReport::dimensions())->not->toHaveKey('type')
             ->and(PipelineReport::dimensions())->not->toHaveKey('type')
             ->and(LeadsAnalysisReport::dimensions())->toHaveKey('type');
     });
 
-    it('offers only the count measure for activities', function () {
+    it('offers only the count measure for activities', function (): void {
         expect(array_keys(ActivityReport::measures()))->toBe(['count'])
             ->and(array_keys(LeadsAnalysisReport::measures()))
             ->toBe(['count', 'expected_revenue', 'prorated_revenue', 'probability', 'days_to_assign', 'days_to_close']);
     });
 
-    it('falls back to the default measure and to no dimension for unknown keys', function () {
+    it('falls back to the default measure and to no dimension for unknown keys', function (): void {
         expect(ForecastReport::getMeasure('unknown')->aggregate)->toBe(ForecastReport::measures()['prorated_revenue']->aggregate)
             ->and(ForecastReport::getDimension('unknown'))->toBeNull()
             ->and(ForecastReport::getDimension(null))->toBeNull()
@@ -115,8 +115,8 @@ describe('default filters', function () {
     });
 });
 
-describe('default rules', function () {
-    it('pre-adds the former default quick filters as rules', function (string $report, array $types) {
+describe('default rules', function (): void {
+    it('pre-adds the former default quick filters as rules', function (string $report, array $types): void {
         CRMHelper::actingAs([]);
 
         expect(array_column($report::getDefaultRules(), 'type'))->toBe($types);
@@ -127,14 +127,14 @@ describe('default rules', function () {
         'activities: last 12 months'                       => [ActivityReport::class, ['done_at']],
     ]);
 
-    it('keeps the relative dates of the date rules', function () {
+    it('keeps the relative dates of the date rules', function (): void {
         expect(LeadsAnalysisReport::getDefaultRules()[0]['data'])->toBe(['operator' => 'isAfter', 'settings' => ['mode' => 'relative', 'preset' => 'this_year']])
             ->and(ActivityReport::getDefaultRules()[0]['data']['settings']['preset'])->toBe('past_year');
     });
 });
 
-describe('applyFilters', function () {
-    it('filters by salespeople and sales teams', function () {
+describe('applyFilters', function (): void {
+    it('filters by salespeople and sales teams', function (): void {
         CRMHelper::actingAs([]);
 
         $otherUser = reportEngineUser();
@@ -155,8 +155,8 @@ describe('applyFilters', function () {
     });
 });
 
-describe('aggregate', function () {
-    it('totals a relation dimension, labelled with the related names in their sort order', function () {
+describe('aggregate', function (): void {
+    it('totals a relation dimension, labelled with the related names in their sort order', function (): void {
         CRMHelper::actingAs([]);
 
         $firstStage = Stage::factory()->create(['name' => 'Report Stage Alpha']);
@@ -176,7 +176,7 @@ describe('aggregate', function () {
             ->and($result['series'][0]['data'])->toBe([2.0, 1.0]);
     });
 
-    it('labels a missing relation as "None"', function () {
+    it('labels a missing relation as "None"', function (): void {
         CRMHelper::actingAs([]);
 
         $team = Team::factory()->create(['company_id' => CRMHelper::companyId(), 'name' => 'Report Team Gamma']);
@@ -192,7 +192,7 @@ describe('aggregate', function () {
             ->and($result['series'][0]['data'])->toBe([1.0, 1.0]);
     });
 
-    it('totals a salesperson dimension by user name', function () {
+    it('totals a salesperson dimension by user name', function (): void {
         $user = CRMHelper::actingAs([]);
         $otherUser = reportEngineUser();
 
@@ -210,7 +210,7 @@ describe('aggregate', function () {
         ]);
     });
 
-    it('totals a month dimension with YYYY-MM keys, "None" first and months in order', function () {
+    it('totals a month dimension with YYYY-MM keys, "None" first and months in order', function (): void {
         CRMHelper::actingAs([]);
 
         $leads = [
@@ -233,14 +233,14 @@ describe('aggregate', function () {
             ->and(Dimension::monthLabel('2026-01'))->toBe('January 2026');
     });
 
-    it('sorts month keys chronologically and keeps a single "None" first', function () {
+    it('sorts month keys chronologically and keeps a single "None" first', function (): void {
         $dimension = ForecastReport::dimensions()['expected_closing'];
 
         expect($dimension->sortKeys(['2026-03', null, '2025-11', '', '2026-01']))->toBe([null, '2025-11', '2026-01', '2026-03'])
             ->and($dimension->labels([null, '2026-03']))->toBe(['None', Dimension::monthLabel('2026-03')]);
     });
 
-    it('totals an options dimension with its option labels', function () {
+    it('totals an options dimension with its option labels', function (): void {
         CRMHelper::actingAs([]);
 
         $leads = [
@@ -257,7 +257,7 @@ describe('aggregate', function () {
         ]);
     });
 
-    it('splits a group into one series per split value', function () {
+    it('splits a group into one series per split value', function (): void {
         CRMHelper::actingAs([]);
 
         $firstStage = Stage::factory()->create(['name' => 'Report Split Alpha']);
@@ -286,7 +286,7 @@ describe('aggregate', function () {
             ]);
     });
 
-    it('ignores a split by the same dimension as the group', function () {
+    it('ignores a split by the same dimension as the group', function (): void {
         CRMHelper::actingAs([]);
 
         $leads = [CRMHelper::opportunity(), CRMHelper::opportunity()];
@@ -297,7 +297,7 @@ describe('aggregate', function () {
             ->and($result['series'][0]['label'])->toBe('Count');
     });
 
-    it('falls back to the default group for an unknown group key', function () {
+    it('falls back to the default group for an unknown group key', function (): void {
         CRMHelper::actingAs([]);
 
         $stage = Stage::factory()->create(['name' => 'Report Fallback Stage']);
@@ -308,14 +308,14 @@ describe('aggregate', function () {
         expect($result['labels'])->toBe(['Report Fallback Stage']);
     });
 
-    it('returns no labels for an empty query', function () {
+    it('returns no labels for an empty query', function (): void {
         $result = PipelineReport::aggregate(Lead::query()->whereRaw('1 = 0'), 'stage', null, 'count');
 
         expect($result['labels'])->toBe([])
             ->and($result['series'][0]['data'])->toBe([]);
     });
 
-    it('computes each measure', function (string $measure, float $expected) {
+    it('computes each measure', function (string $measure, float $expected): void {
         CRMHelper::actingAs([]);
 
         $stage = Stage::factory()->create(['name' => 'Report Measure Stage']);
@@ -352,7 +352,7 @@ describe('aggregate', function () {
         'days to close'    => ['days_to_close', 15.0],
     ]);
 
-    it('aggregates every dimension with every measure, also as a split, without SQL errors', function (string $report) {
+    it('aggregates every dimension with every measure, also as a split, without SQL errors', function (string $report): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity(['closed_at' => now(), 'converted_at' => now()]);
@@ -393,8 +393,8 @@ describe('aggregate', function () {
     })->with([ForecastReport::class, PipelineReport::class, LeadsAnalysisReport::class, ActivityReport::class]);
 });
 
-describe('measures', function () {
-    it('formats values', function (MeasureFormat $format, mixed $value, string $expected) {
+describe('measures', function (): void {
+    it('formats values', function (MeasureFormat $format, mixed $value, string $expected): void {
         expect((new Measure('Test', 'count(*)', $format))->format($value, 'USD'))->toBe($expected);
     })->with([
         'currency'     => [MeasureFormat::CURRENCY, 1234.5, Number::currency(1234.5, 'USD')],
@@ -404,7 +404,7 @@ describe('measures', function () {
         'null as zero' => [MeasureFormat::INTEGER, null, '0'],
     ]);
 
-    it('derives the per-row expression of a measure from its aggregate', function () {
+    it('derives the per-row expression of a measure from its aggregate', function (): void {
         $measures = LeadReport::measures();
 
         expect($measures['count']->rowExpression())->toBeNull()
@@ -413,13 +413,13 @@ describe('measures', function () {
             ->and($measures['probability']->rowExpression())->toBe('crm_leads.probability');
     });
 
-    it('rounds integers to whole numbers and other formats to two decimals', function () {
+    it('rounds integers to whole numbers and other formats to two decimals', function (): void {
         expect((new Measure('Count', 'count(*)'))->round('2.6'))->toBe(3.0)
             ->and((new Measure('Revenue', 'sum(1)', MeasureFormat::CURRENCY))->round('2.666'))->toBe(2.67)
             ->and((new Measure('Days', 'avg(1)', MeasureFormat::DAYS))->round(null))->toBe(0.0);
     });
 
-    it('uses the expected aggregates on crm_leads', function () {
+    it('uses the expected aggregates on crm_leads', function (): void {
         $measures = LeadReport::measures();
 
         expect($measures['count']->aggregate)->toBe('count(*)')
@@ -432,8 +432,8 @@ describe('measures', function () {
     });
 });
 
-describe('sql', function () {
-    it('builds the month expression for the current driver', function () {
+describe('sql', function (): void {
+    it('builds the month expression for the current driver', function (): void {
         $expected = match (DB::connection()->getDriverName()) {
             'pgsql'  => "to_char(crm_leads.created_at, 'YYYY-MM')",
             'sqlite' => "strftime('%Y-%m', crm_leads.created_at)",
@@ -444,7 +444,7 @@ describe('sql', function () {
         expect(Sql::month('crm_leads.created_at'))->toBe($expected);
     });
 
-    it('extracts the YYYY-MM month of a date column', function () {
+    it('extracts the YYYY-MM month of a date column', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity(['expected_closing_date' => '2026-07-19']);
@@ -457,7 +457,7 @@ describe('sql', function () {
         expect($month)->toBe('2026-07');
     });
 
-    it('computes the days between two datetime columns', function () {
+    it('computes the days between two datetime columns', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity([
@@ -474,8 +474,8 @@ describe('sql', function () {
     });
 });
 
-describe('table groups', function () {
-    it('turns a dimension into a collapsible table group with the right id, column and label', function (string $report, string $key, string $column, string $label) {
+describe('table groups', function (): void {
+    it('turns a dimension into a collapsible table group with the right id, column and label', function (string $report, string $key, string $column, string $label): void {
         $group = $report::dimensions()[$key]->toTableGroup($key);
 
         expect($group)->toBeInstanceOf(Group::class)
@@ -493,7 +493,7 @@ describe('table groups', function () {
         'activity subquery'  => [ActivityReport::class, 'expected_closing', 'lead.expected_closing_date', 'Expected Closing'],
     ]);
 
-    it('builds one table group per dimension', function (string $report) {
+    it('builds one table group per dimension', function (string $report): void {
         $groups = $report::getTableGroups();
 
         expect(collect($groups)->map(fn (Group $group): string => $group->getId())->all())

@@ -189,17 +189,17 @@ class OrderLine extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($orderLine) {
+        static::creating(function ($orderLine): void {
             $orderLine->state ??= $orderLine->order->state;
 
             $orderLine->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($orderLine) {
+        static::saving(function ($orderLine): void {
             $orderLine->computeWarehouseId();
         });
 
-        static::created(function ($orderLine) {
+        static::created(function ($orderLine): void {
             $orderLine->linkMatchingOptions();
 
             if ($orderLine->order->state === OrderState::SALE) {
@@ -207,7 +207,7 @@ class OrderLine extends Model implements Sortable
             }
         });
 
-        static::updated(function ($orderLine) {
+        static::updated(function ($orderLine): void {
             if ($orderLine->wasChanged('product_id')) {
                 OrderOption::where('line_id', $orderLine->id)->update(['line_id' => null]);
 

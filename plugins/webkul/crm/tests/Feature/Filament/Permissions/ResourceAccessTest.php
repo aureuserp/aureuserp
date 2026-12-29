@@ -41,19 +41,19 @@ dataset('crm resources', [
     'reporting activities'        => [ActivityAnalysisResource::class, 'activity::analysis'],
 ]);
 
-it('denies a crm resource to a user without permissions', function (string $resource, string $suffix) {
+it('denies a crm resource to a user without permissions', function (string $resource, string $suffix): void {
     CRMHelper::actingAs();
 
     expect($resource::canViewAny())->toBeFalse();
 })->with('crm resources');
 
-it('grants a crm resource with its view_any crm permission', function (string $resource, string $suffix) {
+it('grants a crm resource with its view_any crm permission', function (string $resource, string $suffix): void {
     CRMHelper::actingAs(["view_any_crm_{$suffix}"]);
 
     expect($resource::canViewAny())->toBeTrue();
 })->with('crm resources');
 
-it('does not grant a crm resource with another crm resource permission', function (string $resource, string $suffix) {
+it('does not grant a crm resource with another crm resource permission', function (string $resource, string $suffix): void {
     $otherSuffix = $suffix === 'stage' ? 'tag' : 'stage';
 
     CRMHelper::actingAs(CRMHelper::permissionsFor([$otherSuffix]));
@@ -61,7 +61,7 @@ it('does not grant a crm resource with another crm resource permission', functio
     expect($resource::canViewAny())->toBeFalse();
 })->with('crm resources');
 
-it('does not grant a reused resource with the source plugin permissions alone', function (string $resource, array $sourcePermissions) {
+it('does not grant a reused resource with the source plugin permissions alone', function (string $resource, array $sourcePermissions): void {
     expect(in_array(HasCRMAuthorization::class, class_uses_recursive($resource), true))->toBeTrue();
 
     CRMHelper::actingAs($sourcePermissions);
@@ -84,7 +84,7 @@ it('does not grant a reused resource with the source plugin permissions alone', 
     ]],
 ]);
 
-it('does not grant the crm activity types and plans with the sales or support permissions', function (string $resource, array $sourcePermissions) {
+it('does not grant the crm activity types and plans with the sales or support permissions', function (string $resource, array $sourcePermissions): void {
     CRMHelper::actingAs($sourcePermissions);
 
     expect($resource::canViewAny())->toBeFalse()
@@ -100,7 +100,7 @@ it('does not grant the crm activity types and plans with the sales or support pe
     ]],
 ]);
 
-it('grants create on a reused resource with the crm create permission', function (string $resource, string $suffix) {
+it('grants create on a reused resource with the crm create permission', function (string $resource, string $suffix): void {
     CRMHelper::actingAs(["view_any_crm_{$suffix}", "create_crm_{$suffix}"]);
 
     expect($resource::canCreate())->toBeTrue();
@@ -110,7 +110,7 @@ it('grants create on a reused resource with the crm create permission', function
     'teams'      => [TeamResource::class, 'team'],
 ]);
 
-it('denies abilities the crm policy does not define', function () {
+it('denies abilities the crm policy does not define', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['forecast']));
 
     expect(ForecastResource::canViewAny())->toBeTrue()

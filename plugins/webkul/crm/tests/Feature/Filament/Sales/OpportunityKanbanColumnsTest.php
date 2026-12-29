@@ -22,7 +22,7 @@ function actingAsStageColumnManager(array $stageAffixes = CRMHelper::ALL_AFFIXES
     ]);
 }
 
-it('adds a stage from the board just before the won stage(s)', function () {
+it('adds a stage from the board just before the won stage(s)', function (): void {
     actingAsStageColumnManager();
 
     CRMHelper::wonStage();
@@ -41,7 +41,7 @@ it('adds a stage from the board just before the won stage(s)', function () {
         ->and($stages->last()->is_won)->toBeTrue();
 });
 
-it('adds a stage from the add stage modal', function () {
+it('adds a stage from the add stage modal', function (): void {
     actingAsStageColumnManager();
 
     CRMHelper::wonStage();
@@ -57,7 +57,7 @@ it('adds a stage from the add stage modal', function () {
         ->and(Stage::query()->where('is_won', true)->min('sort'))->toBeGreaterThan($stage->sort);
 });
 
-it('adds a won stage from the modal at the end of the board', function () {
+it('adds a won stage from the modal at the end of the board', function (): void {
     actingAsStageColumnManager();
 
     CRMHelper::wonStage();
@@ -72,7 +72,7 @@ it('adds a won stage from the modal at the end of the board', function () {
         ->and(Stage::query()->orderBy('sort')->get()->last()->is($stage))->toBeTrue();
 });
 
-it('keeps the add stage modal open on a duplicate name', function () {
+it('keeps the add stage modal open on a duplicate name', function (): void {
     actingAsStageColumnManager();
 
     Stage::factory()->create(['name' => 'Modal duplicate stage']);
@@ -85,14 +85,14 @@ it('keeps the add stage modal open on a duplicate name', function () {
     expect(Stage::query()->where('name', 'Modal duplicate stage')->count())->toBe(1);
 });
 
-it('hides the add stage modal without the create stage permission', function () {
+it('hides the add stage modal without the create stage permission', function (): void {
     actingAsStageColumnManager(['view_any', 'view']);
 
     Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)
         ->assertActionHidden('addKanbanColumn');
 });
 
-it('shows the new stage as a board column right away', function () {
+it('shows the new stage as a board column right away', function (): void {
     actingAsStageColumnManager();
 
     $component = Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)
@@ -104,7 +104,7 @@ it('shows the new stage as a board column right away', function () {
         ->toContain((string) $stage->id);
 });
 
-it('rejects an invalid stage name from the board', function (string $name) {
+it('rejects an invalid stage name from the board', function (string $name): void {
     actingAsStageColumnManager();
 
     $countBefore = Stage::query()->count();
@@ -120,7 +120,7 @@ it('rejects an invalid stage name from the board', function (string $name) {
     'too long'     => [str_repeat('a', 256)],
 ]);
 
-it('rejects a duplicate stage name from the board', function () {
+it('rejects a duplicate stage name from the board', function (): void {
     actingAsStageColumnManager();
 
     Stage::factory()->create(['name' => 'Duplicate board stage']);
@@ -132,7 +132,7 @@ it('rejects a duplicate stage name from the board', function () {
     expect(Stage::query()->where('name', 'Duplicate board stage')->count())->toBe(1);
 });
 
-it('forbids adding a stage without the create stage permission', function () {
+it('forbids adding a stage without the create stage permission', function (): void {
     actingAsStageColumnManager(['view_any', 'view', 'update', 'delete']);
 
     $component = Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class);
@@ -144,7 +144,7 @@ it('forbids adding a stage without the create stage permission', function () {
     expect(Stage::query()->where('name', 'Not allowed stage')->exists())->toBeFalse();
 });
 
-it('edits a stage from the board', function () {
+it('edits a stage from the board', function (): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Editable board stage']);
@@ -165,7 +165,7 @@ it('edits a stage from the board', function () {
         ->and($stage->requirements)->toBe('Signed contract');
 });
 
-it('pre-fills the edit form with the stage', function () {
+it('pre-fills the edit form with the stage', function (): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Prefilled board stage', 'requirements' => 'Budget known']);
@@ -178,7 +178,7 @@ it('pre-fills the edit form with the stage', function () {
         ]);
 });
 
-it('rejects renaming a stage to a name that already exists', function () {
+it('rejects renaming a stage to a name that already exists', function (): void {
     actingAsStageColumnManager();
 
     Stage::factory()->create(['name' => 'Existing board stage']);
@@ -193,7 +193,7 @@ it('rejects renaming a stage to a name that already exists', function () {
         ->and(Stage::query()->where('name', 'Existing board stage')->count())->toBe(1);
 });
 
-it('keeps the name when saving a stage under its own name', function () {
+it('keeps the name when saving a stage under its own name', function (): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Unchanged board stage']);
@@ -205,7 +205,7 @@ it('keeps the name when saving a stage under its own name', function () {
     expect($stage->refresh()->requirements)->toBe('New note');
 });
 
-it('forbids editing a stage from the board without the update permission', function () {
+it('forbids editing a stage from the board without the update permission', function (): void {
     actingAsStageColumnManager(['view_any', 'view', 'create', 'delete']);
 
     $stage = Stage::factory()->create(['name' => 'Locked board stage']);
@@ -217,7 +217,7 @@ it('forbids editing a stage from the board without the update permission', funct
     expect($stage->refresh()->name)->toBe('Locked board stage');
 });
 
-it('deletes an empty stage from the board', function () {
+it('deletes an empty stage from the board', function (): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Empty board stage']);
@@ -231,7 +231,7 @@ it('deletes an empty stage from the board', function () {
     expect(Stage::query()->whereKey($stage->id)->exists())->toBeFalse();
 });
 
-it('refuses to delete a stage that still holds records', function (string $holder) {
+it('refuses to delete a stage that still holds records', function (string $holder): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Busy board stage']);
@@ -252,7 +252,7 @@ it('refuses to delete a stage that still holds records', function (string $holde
         ->and(Stage::query()->whereKey($stage->id)->exists())->toBeTrue();
 })->with(['opportunity', 'lead', 'lost opportunity', 'lost lead']);
 
-it('renders the in-use warning on the board so deleting a stage with cards needs no request', function () {
+it('renders the in-use warning on the board so deleting a stage with cards needs no request', function (): void {
     actingAsStageColumnManager();
 
     $stage = Stage::factory()->create(['name' => 'Busy board stage']);
@@ -263,7 +263,7 @@ it('renders the in-use warning on the board so deleting a stage with cards needs
         ->assertSeeHtml('$wire.mountAction(\'deleteKanbanColumn\', { column: '.e(Js::from((string) $stage->id)).' })');
 });
 
-it('forbids deleting a stage from the board without the delete permission', function () {
+it('forbids deleting a stage from the board without the delete permission', function (): void {
     actingAsStageColumnManager(['view_any', 'view', 'create', 'update']);
 
     $stage = Stage::factory()->create(['name' => 'Undeletable board stage']);
@@ -275,7 +275,7 @@ it('forbids deleting a stage from the board without the delete permission', func
     expect(Stage::query()->whereKey($stage->id)->exists())->toBeTrue();
 });
 
-it('shows the column settings according to the stage permissions', function (array $affixes, bool $canEdit, bool $canDelete) {
+it('shows the column settings according to the stage permissions', function (array $affixes, bool $canEdit, bool $canDelete): void {
     actingAsStageColumnManager($affixes);
 
     $stage = Stage::factory()->create(['name' => 'Permission board stage']);
@@ -291,7 +291,7 @@ it('shows the column settings according to the stage permissions', function (arr
     'neither'           => [['view_any', 'view', 'create'], false, false],
 ]);
 
-it('rejects column values that are not stage ids', function (string $value) {
+it('rejects column values that are not stage ids', function (string $value): void {
     actingAsStageColumnManager();
 
     $component = Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class);

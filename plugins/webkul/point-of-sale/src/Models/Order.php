@@ -381,7 +381,7 @@ class Order extends Model
     {
         parent::boot();
 
-        static::creating(function (Order $order) {
+        static::creating(function (Order $order): void {
             $order->computeCreatorId();
 
             $order->computeUuid();

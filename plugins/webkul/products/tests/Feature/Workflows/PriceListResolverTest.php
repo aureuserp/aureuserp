@@ -14,7 +14,7 @@ use Webkul\Support\Models\UOMCategory;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
 
     SecurityHelper::disableUserEvents();
@@ -39,19 +39,19 @@ function priceRule(PriceList $priceList, array $attributes): PriceRuleItem
     ], $attributes));
 }
 
-it('falls back to the product sales price when the list holds no rule', function () {
+it('falls back to the product sales price when the list holds no rule', function (): void {
     $product = priceListProduct();
 
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(100.0);
 });
 
-it('falls back to the product sales price when no price list is given', function () {
+it('falls back to the product sales price when no price list is given', function (): void {
     $product = priceListProduct();
 
     expect($this->resolver->getProductPrice(null, $product))->toBe(100.0);
 });
 
-it('applies a fixed price rule', function () {
+it('applies a fixed price rule', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, ['type' => PriceRuleType::FIXED, 'fixed_price' => 42.5]);
@@ -59,7 +59,7 @@ it('applies a fixed price rule', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(42.5);
 });
 
-it('applies a percentage discount against the sales price', function () {
+it('applies a percentage discount against the sales price', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, ['type' => PriceRuleType::PERCENTAGE, 'percent_price' => 25]);
@@ -67,7 +67,7 @@ it('applies a percentage discount against the sales price', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(75.0);
 });
 
-it('treats a negative percentage as a mark-up', function () {
+it('treats a negative percentage as a mark-up', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, ['type' => PriceRuleType::PERCENTAGE, 'percent_price' => -10]);
@@ -75,7 +75,7 @@ it('treats a negative percentage as a mark-up', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(110.0);
 });
 
-it('applies a formula as discount, then rounding, then the extra fee', function () {
+it('applies a formula as discount, then rounding, then the extra fee', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -89,7 +89,7 @@ it('applies a formula as discount, then rounding, then the extra fee', function 
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(89.99);
 });
 
-it('marks the cost up when the formula is based on cost', function () {
+it('marks the cost up when the formula is based on cost', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -101,7 +101,7 @@ it('marks the cost up when the formula is based on cost', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(90.0);
 });
 
-it('never discounts below the minimum margin', function () {
+it('never discounts below the minimum margin', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -113,7 +113,7 @@ it('never discounts below the minimum margin', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(80.0);
 });
 
-it('never marks up beyond the maximum margin', function () {
+it('never marks up beyond the maximum margin', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -125,7 +125,7 @@ it('never marks up beyond the maximum margin', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(120.0);
 });
 
-it('ignores a rule until its minimum quantity is reached', function () {
+it('ignores a rule until its minimum quantity is reached', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -138,7 +138,7 @@ it('ignores a rule until its minimum quantity is reached', function () {
         ->and($this->resolver->getProductPrice($this->priceList, $product, 10))->toBe(70.0);
 });
 
-it('prefers the highest quantity break the order qualifies for', function () {
+it('prefers the highest quantity break the order qualifies for', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, ['type' => PriceRuleType::FIXED, 'fixed_price' => 90, 'min_quantity' => 5]);
@@ -148,7 +148,7 @@ it('prefers the highest quantity break the order qualifies for', function () {
         ->and($this->resolver->getProductPrice($this->priceList, $product, 25))->toBe(80.0);
 });
 
-it('ignores a rule that has not started yet', function () {
+it('ignores a rule that has not started yet', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -160,7 +160,7 @@ it('ignores a rule that has not started yet', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(100.0);
 });
 
-it('ignores a rule that has already expired', function () {
+it('ignores a rule that has already expired', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -172,7 +172,7 @@ it('ignores a rule that has already expired', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(100.0);
 });
 
-it('honours a rule inside its window', function () {
+it('honours a rule inside its window', function (): void {
     $product = priceListProduct();
 
     priceRule($this->priceList, [
@@ -185,7 +185,7 @@ it('honours a rule inside its window', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(70.0);
 });
 
-it('lets the most specific rule win over broader ones', function () {
+it('lets the most specific rule win over broader ones', function (): void {
     $category = Category::factory()->create();
 
     $product = priceListProduct(['category_id' => $category->id]);
@@ -207,7 +207,7 @@ it('lets the most specific rule win over broader ones', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(70.0);
 });
 
-it('prefers a category rule over a global one', function () {
+it('prefers a category rule over a global one', function (): void {
     $category = Category::factory()->create();
 
     $product = priceListProduct(['category_id' => $category->id]);
@@ -223,7 +223,7 @@ it('prefers a category rule over a global one', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(80.0);
 });
 
-it('applies a parent category rule to a product filed under a child category', function () {
+it('applies a parent category rule to a product filed under a child category', function (): void {
     $parent = Category::factory()->create();
 
     $child = Category::factory()->create(['parent_id' => $parent->id]);
@@ -240,7 +240,7 @@ it('applies a parent category rule to a product filed under a child category', f
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(55.0);
 });
 
-it('does not apply a child category rule to a product in the parent category', function () {
+it('does not apply a child category rule to a product in the parent category', function (): void {
     $parent = Category::factory()->create();
 
     $child = Category::factory()->create(['parent_id' => $parent->id]);
@@ -257,7 +257,7 @@ it('does not apply a child category rule to a product in the parent category', f
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(100.0);
 });
 
-it('applies a product rule to each of its variants', function () {
+it('applies a product rule to each of its variants', function (): void {
     $template = priceListProduct(['is_configurable' => true]);
 
     $variant = priceListProduct(['parent_id' => $template->id, 'price' => 120]);
@@ -272,7 +272,7 @@ it('applies a product rule to each of its variants', function () {
     expect($this->resolver->getProductPrice($this->priceList, $variant))->toBe(65.0);
 });
 
-it('lets a variant rule outrank the rule on its product', function () {
+it('lets a variant rule outrank the rule on its product', function (): void {
     $template = priceListProduct(['is_configurable' => true]);
 
     $variant = priceListProduct(['parent_id' => $template->id]);
@@ -293,7 +293,7 @@ it('lets a variant rule outrank the rule on its product', function () {
     expect($this->resolver->getProductPrice($this->priceList, $variant))->toBe(50.0);
 });
 
-it('does not leak a variant rule onto a sibling variant', function () {
+it('does not leak a variant rule onto a sibling variant', function (): void {
     $template = priceListProduct(['is_configurable' => true]);
 
     $variant = priceListProduct(['parent_id' => $template->id]);
@@ -310,7 +310,7 @@ it('does not leak a variant rule onto a sibling variant', function () {
     expect($this->resolver->getProductPrice($this->priceList, $sibling))->toBe(100.0);
 });
 
-it('computes a rule on top of another price list', function () {
+it('computes a rule on top of another price list', function (): void {
     $product = priceListProduct();
 
     $basePriceList = PriceList::factory()->create(['currency_id' => $this->priceList->currency_id]);
@@ -327,7 +327,7 @@ it('computes a rule on top of another price list', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(40.0);
 });
 
-it('falls back to the sales price rather than looping on a cyclic base chain', function () {
+it('falls back to the sales price rather than looping on a cyclic base chain', function (): void {
     $product = priceListProduct();
 
     $other = PriceList::factory()->create(['currency_id' => $this->priceList->currency_id]);
@@ -349,7 +349,7 @@ it('falls back to the sales price rather than looping on a cyclic base chain', f
     expect($this->resolver->getProductPrice($this->priceList, $product))->toBe(100.0);
 });
 
-it('reports the rule it applied', function () {
+it('reports the rule it applied', function (): void {
     $product = priceListProduct();
 
     $rule = priceRule($this->priceList, ['type' => PriceRuleType::FIXED, 'fixed_price' => 42]);
@@ -357,13 +357,13 @@ it('reports the rule it applied', function () {
     expect($this->resolver->getProductPriceRule($this->priceList, $product)?->id)->toBe($rule->id);
 });
 
-it('reports no rule when the list leaves the product alone', function () {
+it('reports no rule when the list leaves the product alone', function (): void {
     $product = priceListProduct();
 
     expect($this->resolver->getProductPriceRule($this->priceList, $product))->toBeNull();
 });
 
-it('restates a fixed price in the requested unit of measure', function () {
+it('restates a fixed price in the requested unit of measure', function (): void {
     $category = UOMCategory::factory()->create();
 
     $unit = UOM::factory()->create(['category_id' => $category->id, 'type' => 'reference', 'factor' => 1]);
@@ -377,7 +377,7 @@ it('restates a fixed price in the requested unit of measure', function () {
     expect($this->resolver->getProductPrice($this->priceList, $product, 1, $dozen))->toBe(120.0);
 });
 
-it('measures a quantity break in the product unit, not the order unit', function () {
+it('measures a quantity break in the product unit, not the order unit', function (): void {
     $category = UOMCategory::factory()->create();
 
     $unit = UOM::factory()->create(['category_id' => $category->id, 'type' => 'reference', 'factor' => 1]);

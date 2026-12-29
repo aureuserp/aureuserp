@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('accounts_account_moves', function (Blueprint $table) {
+        Schema::table('accounts_account_moves', function (Blueprint $table): void {
             $table->string('source_document_type', 100)->nullable()->comment('Source Document Type');
             $table->string('source_document_key', 191)->nullable()->comment('Source Document Key');
 
@@ -22,7 +22,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('accounts_account_moves', function (Blueprint $table) {
+        Schema::table('accounts_account_moves', function (Blueprint $table): void {
             $table->dropUnique('accounts_account_moves_source_unique');
 
             $table->dropColumn(['source_document_type', 'source_document_key']);

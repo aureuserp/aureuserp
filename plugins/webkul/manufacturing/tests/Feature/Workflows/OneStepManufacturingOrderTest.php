@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -35,7 +35,7 @@ beforeEach(function () {
     $this->componentB = ManufacturingHelper::product();
 });
 
-it('consumes components from stock and stores the finished product in stock', function () {
+it('consumes components from stock and stores the finished product in stock', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 3]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 10);
@@ -53,7 +53,7 @@ it('consumes components from stock and stores the finished product in stock', fu
         ->and(InventoryHelper::onHand($this->componentB, $this->stock))->toBe(0.0);
 });
 
-it('over-produces when more than the ordered quantity is produced', function () {
+it('over-produces when more than the ordered quantity is produced', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 20);
@@ -68,7 +68,7 @@ it('over-produces when more than the ordered quantity is produced', function () 
         ->and(InventoryHelper::onHand($this->finished, $this->stock))->toBe(6.0);
 });
 
-it('under-produces and closes the order for the produced quantity only', function () {
+it('under-produces and closes the order for the produced quantity only', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 10);

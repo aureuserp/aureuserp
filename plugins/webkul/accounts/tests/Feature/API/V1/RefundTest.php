@@ -31,7 +31,7 @@ const REFUND_REQUIRED_FIELDS = [
     'invoice_lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -111,33 +111,33 @@ function makeCancelledVendorRefund(array $attributes = []): Move
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list refunds', function () {
+it('requires authentication to list refunds', function (): void {
     $this->getJson(refundRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a refund', function () {
+it('requires authentication to create a refund', function (): void {
     $this->postJson(refundRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing refunds without permission', function () {
+it('forbids listing refunds without permission', function (): void {
     actingAsRefundApiUser();
 
     $this->getJson(refundRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a refund without permission', function () {
+it('forbids creating a refund without permission', function (): void {
     actingAsRefundApiUser();
 
     $this->postJson(refundRoute('store'), refundPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a refund without permission', function () {
+it('forbids updating a refund without permission', function (): void {
     actingAsRefundApiUser();
 
     $refund = makeVendorRefund();
@@ -146,7 +146,7 @@ it('forbids updating a refund without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a refund without permission', function () {
+it('forbids deleting a refund without permission', function (): void {
     actingAsRefundApiUser();
 
     $refund = makeVendorRefund();
@@ -157,7 +157,7 @@ it('forbids deleting a refund without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists refunds for authorized users', function () {
+it('lists refunds for authorized users', function (): void {
     actingAsRefundApiUser(['view_any_account_refund']);
 
     makeVendorRefund();
@@ -169,7 +169,7 @@ it('lists refunds for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns IN_REFUND type records in the refund list', function () {
+it('only returns IN_REFUND type records in the refund list', function (): void {
     actingAsRefundApiUser(['view_any_account_refund']);
 
     makeVendorRefund();
@@ -179,14 +179,14 @@ it('only returns IN_REFUND type records in the refund list', function () {
     $response = $this->getJson(refundRoute('index'))
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['move_type'] ?? MoveType::IN_REFUND->value)->toBe(MoveType::IN_REFUND->value);
     });
 });
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a refund with lines', function () {
+it('creates a refund with lines', function (): void {
     actingAsRefundApiUser(['create_account_refund']);
 
     $payload = refundPayload(lineCount: 2);
@@ -209,7 +209,7 @@ it('creates a refund with lines', function () {
     ]);
 });
 
-it('validates required fields when creating a refund', function (string $field) {
+it('validates required fields when creating a refund', function (string $field): void {
     actingAsRefundApiUser(['create_account_refund']);
 
     $payload = refundPayload();
@@ -222,7 +222,7 @@ it('validates required fields when creating a refund', function (string $field) 
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a refund for authorized users', function () {
+it('shows a refund for authorized users', function (): void {
     actingAsRefundApiUser(['view_account_refund']);
 
     $refund = makeVendorRefund();
@@ -233,14 +233,14 @@ it('shows a refund for authorized users', function () {
         ->assertJsonStructure(['data' => REFUND_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent refund', function () {
+it('returns 404 for a non-existent refund', function (): void {
     actingAsRefundApiUser(['view_account_refund']);
 
     $this->getJson(refundRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show a customer credit note via the refunds endpoint', function () {
+it('cannot show a customer credit note via the refunds endpoint', function (): void {
     actingAsRefundApiUser(['view_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -251,7 +251,7 @@ it('cannot show a customer credit note via the refunds endpoint', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a draft refund', function () {
+it('updates a draft refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeVendorRefund();
@@ -266,7 +266,7 @@ it('updates a draft refund', function () {
     ]);
 });
 
-it('cannot update a posted refund', function () {
+it('cannot update a posted refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makePostedVendorRefund();
@@ -278,7 +278,7 @@ it('cannot update a posted refund', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a draft refund', function () {
+it('deletes a draft refund', function (): void {
     actingAsRefundApiUser(['delete_account_refund']);
 
     $refund = makeVendorRefund();
@@ -290,7 +290,7 @@ it('deletes a draft refund', function () {
     $this->assertDatabaseMissing('accounts_account_moves', ['id' => $refund->id]);
 });
 
-it('cannot delete a posted refund', function () {
+it('cannot delete a posted refund', function (): void {
     actingAsRefundApiUser(['delete_account_refund']);
 
     $refund = makePostedVendorRefund();
@@ -302,7 +302,7 @@ it('cannot delete a posted refund', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('rejects confirming a posted refund', function () {
+it('rejects confirming a posted refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makePostedVendorRefund();
@@ -312,7 +312,7 @@ it('rejects confirming a posted refund', function () {
         ->assertJsonPath('message', 'Only draft refunds can be confirmed.');
 });
 
-it('rejects confirming a cancelled refund', function () {
+it('rejects confirming a cancelled refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeCancelledVendorRefund();
@@ -324,7 +324,7 @@ it('rejects confirming a cancelled refund', function () {
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('rejects cancelling a posted refund', function () {
+it('rejects cancelling a posted refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makePostedVendorRefund();
@@ -334,7 +334,7 @@ it('rejects cancelling a posted refund', function () {
         ->assertJsonPath('message', 'Only draft refunds can be cancelled.');
 });
 
-it('cancels a draft refund', function () {
+it('cancels a draft refund', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeVendorRefund();
@@ -346,7 +346,7 @@ it('cancels a draft refund', function () {
 
 // ── Reset to Draft ─────────────────────────────────────────────────────────────
 
-it('rejects resetting a draft refund to draft', function () {
+it('rejects resetting a draft refund to draft', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeVendorRefund();
@@ -356,7 +356,7 @@ it('rejects resetting a draft refund to draft', function () {
         ->assertJsonPath('message', 'Only posted or cancelled refunds can be reset to draft.');
 });
 
-it('resets a cancelled refund to draft', function () {
+it('resets a cancelled refund to draft', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeCancelledVendorRefund();
@@ -369,7 +369,7 @@ it('resets a cancelled refund to draft', function () {
 
 // ── Set As Checked ─────────────────────────────────────────────────────────────
 
-it('rejects setting a draft refund as checked', function () {
+it('rejects setting a draft refund as checked', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makeVendorRefund();
@@ -379,7 +379,7 @@ it('rejects setting a draft refund as checked', function () {
         ->assertJsonPath('message', 'Only non-draft and unchecked refunds can be marked as checked.');
 });
 
-it('rejects setting an already-checked refund as checked', function () {
+it('rejects setting an already-checked refund as checked', function (): void {
     actingAsRefundApiUser(['update_account_refund']);
 
     $refund = makePostedVendorRefund(['checked' => true]);

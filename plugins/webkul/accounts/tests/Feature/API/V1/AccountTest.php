@@ -21,7 +21,7 @@ const ACCOUNT_REQUIRED_FIELDS = [
     'account_type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -57,33 +57,33 @@ function accountPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list accounts', function () {
+it('requires authentication to list accounts', function (): void {
     $this->getJson(accountRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an account', function () {
+it('requires authentication to create an account', function (): void {
     $this->postJson(accountRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing accounts without permission', function () {
+it('forbids listing accounts without permission', function (): void {
     actingAsAccountApiUser();
 
     $this->getJson(accountRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an account without permission', function () {
+it('forbids creating an account without permission', function (): void {
     actingAsAccountApiUser();
 
     $this->postJson(accountRoute('store'), accountPayload())
         ->assertForbidden();
 });
 
-it('forbids updating an account without permission', function () {
+it('forbids updating an account without permission', function (): void {
     actingAsAccountApiUser();
 
     $account = Account::factory()->create();
@@ -92,7 +92,7 @@ it('forbids updating an account without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an account without permission', function () {
+it('forbids deleting an account without permission', function (): void {
     actingAsAccountApiUser();
 
     $account = Account::factory()->create();
@@ -103,7 +103,7 @@ it('forbids deleting an account without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists accounts for authorized users', function () {
+it('lists accounts for authorized users', function (): void {
     actingAsAccountApiUser(['view_any_account_account']);
 
     Account::factory()->count(3)->create();
@@ -113,7 +113,7 @@ it('lists accounts for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters accounts by account type', function () {
+it('filters accounts by account type', function (): void {
     actingAsAccountApiUser(['view_any_account_account']);
 
     $account = Account::factory()->receivable()->create();
@@ -122,7 +122,7 @@ it('filters accounts by account type', function () {
     $response = $this->getJson(accountRoute('index').'?filter[account_type]='.AccountType::ASSET_RECEIVABLE->value)
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['account_type'])->toBe(AccountType::ASSET_RECEIVABLE->value);
     });
 
@@ -131,7 +131,7 @@ it('filters accounts by account type', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates an account', function () {
+it('creates an account', function (): void {
     actingAsAccountApiUser(['create_account_account']);
 
     $payload = accountPayload(['code' => '1001', 'name' => 'Test Cash Account']);
@@ -150,7 +150,7 @@ it('creates an account', function () {
     ]);
 });
 
-it('validates required fields when creating an account', function (string $field) {
+it('validates required fields when creating an account', function (string $field): void {
     actingAsAccountApiUser(['create_account_account']);
 
     $payload = accountPayload();
@@ -161,7 +161,7 @@ it('validates required fields when creating an account', function (string $field
         ->assertJsonValidationErrors([$field]);
 })->with(ACCOUNT_REQUIRED_FIELDS);
 
-it('validates account_type must be a valid enum value', function () {
+it('validates account_type must be a valid enum value', function (): void {
     actingAsAccountApiUser(['create_account_account']);
 
     $payload = accountPayload(['account_type' => 'invalid_type']);
@@ -173,7 +173,7 @@ it('validates account_type must be a valid enum value', function () {
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows an account for authorized users', function () {
+it('shows an account for authorized users', function (): void {
     actingAsAccountApiUser(['view_account_account']);
 
     $account = Account::factory()->create();
@@ -184,7 +184,7 @@ it('shows an account for authorized users', function () {
         ->assertJsonStructure(['data' => ACCOUNT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent account', function () {
+it('returns 404 for a non-existent account', function (): void {
     actingAsAccountApiUser(['view_account_account']);
 
     $this->getJson(accountRoute('show', 999999))
@@ -193,7 +193,7 @@ it('returns 404 for a non-existent account', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates an account', function () {
+it('updates an account', function (): void {
     actingAsAccountApiUser(['update_account_account']);
 
     $account = Account::factory()->create();
@@ -211,7 +211,7 @@ it('updates an account', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes an account', function () {
+it('deletes an account', function (): void {
     actingAsAccountApiUser(['delete_account_account']);
 
     $account = Account::factory()->create();

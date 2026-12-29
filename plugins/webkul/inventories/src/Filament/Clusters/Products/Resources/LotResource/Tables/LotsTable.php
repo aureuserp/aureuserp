@@ -95,7 +95,7 @@ class LotsTable
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()
-                        ->action(function (Lot $record) {
+                        ->action(function (Lot $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -126,12 +126,12 @@ class LotsTable
 
                             $pdf->setPaper('a4', 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Lot-Barcode.pdf');
                         }),
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (QueryException $e) {

@@ -99,7 +99,7 @@ class PutawayRule extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($putawayRule) {
+        static::creating(function ($putawayRule): void {
             $putawayRule->creator_id ??= Auth::id();
         });
     }

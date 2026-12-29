@@ -90,7 +90,7 @@ class ListApplicants extends ListRecords
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
                         ->withoutGlobalScope(SoftDeletingScope::class)
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->whereNotNull('deleted_at')
                                 ->orWhere('is_active', false);
@@ -101,7 +101,7 @@ class ListApplicants extends ListRecords
                 ->icon('heroicon-s-shield-exclamation')
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->where('is_active', false)
                                 ->orWhere('state', RecruitmentState::BLOCKED->value);
@@ -113,7 +113,7 @@ class ListApplicants extends ListRecords
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
                         ->join('recruitments_candidates as candidates', 'recruitments_applicants.candidate_id', '=', 'candidates.id')
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->where('candidates.availability_date', '<=', now()->format('Y-m-d'))
                                 ->orWhere('candidates.availability_date', false);

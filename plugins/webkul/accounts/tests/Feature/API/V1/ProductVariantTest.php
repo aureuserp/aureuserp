@@ -19,7 +19,7 @@ const PRODUCT_VARIANT_JSON_STRUCTURE = [
     'updated_at',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -62,14 +62,14 @@ function createVariant($parent)
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list product variants', function () {
+it('requires authentication to list product variants', function (): void {
     $parent = createVariantParent();
 
     $this->getJson(productVariantRoute('index', $parent))
         ->assertUnauthorized();
 });
 
-it('requires authentication to sync product variants', function () {
+it('requires authentication to sync product variants', function (): void {
     $parent = createVariantParent();
 
     $this->postJson(productVariantRoute('store', $parent))
@@ -78,7 +78,7 @@ it('requires authentication to sync product variants', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('forbids listing product variants without permission', function () {
+it('forbids listing product variants without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -87,7 +87,7 @@ it('forbids listing product variants without permission', function () {
         ->assertForbidden();
 });
 
-it('lists product variants for authorized users', function () {
+it('lists product variants for authorized users', function (): void {
     actingWithProductVariantPermissions(['view_any_account_product']);
 
     $parent = createVariantParent();
@@ -99,7 +99,7 @@ it('lists product variants for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns variants belonging to the given parent product', function () {
+it('only returns variants belonging to the given parent product', function (): void {
     actingWithProductVariantPermissions(['view_any_account_product']);
 
     $parent = createVariantParent();
@@ -119,7 +119,7 @@ it('only returns variants belonging to the given parent product', function () {
 
 // ── Store (Sync Variants) ──────────────────────────────────────────────────────
 
-it('forbids syncing product variants without permission', function () {
+it('forbids syncing product variants without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -128,7 +128,7 @@ it('forbids syncing product variants without permission', function () {
         ->assertForbidden();
 });
 
-it('syncs product variants for authorized users', function () {
+it('syncs product variants for authorized users', function (): void {
     actingWithProductVariantPermissions(['update_account_product']);
 
     $parent = createVariantParent();
@@ -140,7 +140,7 @@ it('syncs product variants for authorized users', function () {
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('forbids showing a product variant without permission', function () {
+it('forbids showing a product variant without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -150,7 +150,7 @@ it('forbids showing a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('shows a product variant for authorized users', function () {
+it('shows a product variant for authorized users', function (): void {
     actingWithProductVariantPermissions(['view_account_product']);
 
     $parent = createVariantParent();
@@ -163,7 +163,7 @@ it('shows a product variant for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCT_VARIANT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a variant not belonging to the given parent', function () {
+it('returns 404 for a variant not belonging to the given parent', function (): void {
     actingWithProductVariantPermissions(['view_account_product']);
 
     $parent = createVariantParent();
@@ -174,7 +174,7 @@ it('returns 404 for a variant not belonging to the given parent', function () {
         ->assertNotFound();
 });
 
-it('shows account-specific fields on a product variant', function () {
+it('shows account-specific fields on a product variant', function (): void {
     actingWithProductVariantPermissions(['view_account_product']);
 
     $parent = createVariantParent();
@@ -201,7 +201,7 @@ it('shows account-specific fields on a product variant', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('forbids updating a product variant without permission', function () {
+it('forbids updating a product variant without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -211,7 +211,7 @@ it('forbids updating a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('updates a product variant name', function () {
+it('updates a product variant name', function (): void {
     actingWithProductVariantPermissions(['update_account_product']);
 
     $parent = createVariantParent();
@@ -228,7 +228,7 @@ it('updates a product variant name', function () {
     ]);
 });
 
-it('validates update payload for a product variant', function () {
+it('validates update payload for a product variant', function (): void {
     actingWithProductVariantPermissions(['update_account_product']);
 
     $parent = createVariantParent();
@@ -241,7 +241,7 @@ it('validates update payload for a product variant', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('updates account-specific fields on a product variant', function () {
+it('updates account-specific fields on a product variant', function (): void {
     actingWithProductVariantPermissions(['update_account_product']);
 
     $parent = createVariantParent();
@@ -279,7 +279,7 @@ it('updates account-specific fields on a product variant', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('forbids deleting a product variant without permission', function () {
+it('forbids deleting a product variant without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -289,7 +289,7 @@ it('forbids deleting a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('soft deletes a product variant', function () {
+it('soft deletes a product variant', function (): void {
     actingWithProductVariantPermissions(['delete_account_product']);
 
     $parent = createVariantParent();
@@ -304,7 +304,7 @@ it('soft deletes a product variant', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('forbids restoring a product variant without permission', function () {
+it('forbids restoring a product variant without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -315,7 +315,7 @@ it('forbids restoring a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('restores a soft-deleted product variant', function () {
+it('restores a soft-deleted product variant', function (): void {
     actingWithProductVariantPermissions(['restore_account_product']);
 
     $parent = createVariantParent();
@@ -334,7 +334,7 @@ it('restores a soft-deleted product variant', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('forbids permanently deleting a product variant without permission', function () {
+it('forbids permanently deleting a product variant without permission', function (): void {
     actingWithProductVariantPermissions([]);
 
     $parent = createVariantParent();
@@ -345,7 +345,7 @@ it('forbids permanently deleting a product variant without permission', function
         ->assertForbidden();
 });
 
-it('permanently deletes a product variant', function () {
+it('permanently deletes a product variant', function (): void {
     actingWithProductVariantPermissions(['force_delete_account_product']);
 
     $parent = createVariantParent();

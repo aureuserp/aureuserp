@@ -7,11 +7,11 @@ use Webkul\Support\Models\Company;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 });
 
-it('adds manual payment lines only to bank and cash journals that have none', function () {
+it('adds manual payment lines only to bank and cash journals that have none', function (): void {
     foreach (['inbound', 'outbound'] as $paymentType) {
         if (! DB::table('accounts_payment_methods')->where('code', 'manual')->where('payment_type', $paymentType)->exists()) {
             DB::table('accounts_payment_methods')->insert(['code' => 'manual', 'payment_type' => $paymentType, 'name' => 'Manual Payment']);

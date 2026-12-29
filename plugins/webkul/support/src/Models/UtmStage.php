@@ -42,7 +42,7 @@ class UtmStage extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($utmStage) {
+        static::creating(function ($utmStage): void {
             $utmStage->creator_id ??= Auth::id();
         });
     }

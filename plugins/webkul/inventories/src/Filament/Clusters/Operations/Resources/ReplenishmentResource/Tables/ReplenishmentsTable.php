@@ -44,7 +44,7 @@ class ReplenishmentsTable
 
                         return $data;
                     })
-                    ->before(function (array $data) {})
+                    ->before(function (array $data): void {})
                     ->successNotification(
                         Notification::make()
                             ->success()

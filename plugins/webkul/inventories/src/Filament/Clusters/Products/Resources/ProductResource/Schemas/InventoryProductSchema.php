@@ -60,7 +60,7 @@ class InventoryProductSchema
                             ->label(__('inventories::filament/clusters/products/resources/product.form.sections.inventory.fieldsets.tracking.fields.track-inventory'))
                             ->default(true)
                             ->live()
-                            ->afterStateUpdated(function (Set $set, Get $get) {
+                            ->afterStateUpdated(function (Set $set, Get $get): void {
                                 if (! $get('is_storable')) {
                                     $set('tracking', ProductTracking::QTY->value);
 
@@ -74,7 +74,7 @@ class InventoryProductSchema
                             ->default(ProductTracking::QTY->value)
                             ->visible(fn (Get $get, TraceabilitySettings $settings): bool => $settings->enable_lots_serial_numbers && (bool) $get('is_storable'))
                             ->live()
-                            ->afterStateUpdated(function (Set $set, Get $get) {
+                            ->afterStateUpdated(function (Set $set, Get $get): void {
                                 if ($get('tracking') == ProductTracking::QTY->value) {
                                     $set('use_expiration_date', false);
                                 }

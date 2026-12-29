@@ -40,7 +40,7 @@ class EmployeeResumeLineType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($employeeResumeLineType) {
+        static::creating(function ($employeeResumeLineType): void {
             $employeeResumeLineType->creator_id ??= Auth::id();
         });
     }

@@ -20,7 +20,7 @@ use Webkul\Inventory\Http\Controllers\API\V1\StorageCategoryController;
 use Webkul\Inventory\Http\Controllers\API\V1\TagController;
 use Webkul\Inventory\Http\Controllers\API\V1\WarehouseController;
 
-Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->middleware(['auth:sanctum'])->group(function (): void {
     Route::softDeletableApiResource('warehouses', WarehouseController::class);
     Route::softDeletableApiResource('locations', LocationController::class);
     Route::softDeletableApiResource('routes', RouteController::class);
@@ -34,7 +34,7 @@ Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->mi
     Route::apiResource('lots', LotController::class);
 
     Route::apiResource('receipts', ReceiptController::class);
-    Route::prefix('receipts/{id}')->name('receipts.')->group(function () {
+    Route::prefix('receipts/{id}')->name('receipts.')->group(function (): void {
         Route::post('check-availability', [ReceiptController::class, 'checkAvailability'])->name('check-availability');
         Route::post('todo', [ReceiptController::class, 'todo'])->name('todo');
         Route::post('validate', [ReceiptController::class, 'validateTransfer'])->name('validate');
@@ -43,7 +43,7 @@ Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->mi
     });
 
     Route::apiResource('deliveries', DeliveryController::class);
-    Route::prefix('deliveries/{id}')->name('deliveries.')->group(function () {
+    Route::prefix('deliveries/{id}')->name('deliveries.')->group(function (): void {
         Route::post('check-availability', [DeliveryController::class, 'checkAvailability'])->name('check-availability');
         Route::post('todo', [DeliveryController::class, 'todo'])->name('todo');
         Route::post('validate', [DeliveryController::class, 'validateTransfer'])->name('validate');
@@ -52,7 +52,7 @@ Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->mi
     });
 
     Route::apiResource('internal-transfers', InternalTransferController::class);
-    Route::prefix('internal-transfers/{id}')->name('internal-transfers.')->group(function () {
+    Route::prefix('internal-transfers/{id}')->name('internal-transfers.')->group(function (): void {
         Route::post('check-availability', [InternalTransferController::class, 'checkAvailability'])->name('check-availability');
         Route::post('todo', [InternalTransferController::class, 'todo'])->name('todo');
         Route::post('validate', [InternalTransferController::class, 'validateTransfer'])->name('validate');
@@ -61,7 +61,7 @@ Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->mi
     });
 
     Route::apiResource('dropships', DropshipController::class);
-    Route::prefix('dropships/{id}')->name('dropships.')->group(function () {
+    Route::prefix('dropships/{id}')->name('dropships.')->group(function (): void {
         Route::post('check-availability', [DropshipController::class, 'checkAvailability'])->name('check-availability');
         Route::post('todo', [DropshipController::class, 'todo'])->name('todo');
         Route::post('validate', [DropshipController::class, 'validateTransfer'])->name('validate');
@@ -70,13 +70,13 @@ Route::name('admin.api.v1.inventories.')->prefix('admin/api/v1/inventories')->mi
     });
 
     Route::apiResource('quantities', QuantityController::class);
-    Route::prefix('quantities/{id}')->name('quantities.')->group(function () {
+    Route::prefix('quantities/{id}')->name('quantities.')->group(function (): void {
         Route::post('apply', [QuantityController::class, 'apply'])->name('apply');
         Route::post('clear', [QuantityController::class, 'clear'])->name('clear');
     });
 
     Route::apiResource('scraps', ScrapController::class);
-    Route::prefix('scraps/{id}')->name('scraps.')->group(function () {
+    Route::prefix('scraps/{id}')->name('scraps.')->group(function (): void {
         Route::post('validate', [ScrapController::class, 'validateScrap'])->name('validate');
     });
 

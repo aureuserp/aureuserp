@@ -40,7 +40,7 @@ function scheduleOnBoardType(ActivityType $type, ?Lead $lead = null): void
     ]);
 }
 
-it('adds a crm activity type with the installed defaults', function () {
+it('adds a crm activity type with the installed defaults', function (): void {
     actingAsActivityTypeColumnManager();
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListActivities::class)
@@ -64,7 +64,7 @@ it('adds a crm activity type with the installed defaults', function () {
         ->toContain((string) $type->id);
 });
 
-it('rejects a duplicate crm activity type name', function () {
+it('rejects a duplicate crm activity type name', function (): void {
     actingAsActivityTypeColumnManager();
 
     boardActivityType('Duplicate board type');
@@ -76,7 +76,7 @@ it('rejects a duplicate crm activity type name', function () {
     expect(ActivityType::query()->where('plugin', 'crm')->where('name', 'Duplicate board type')->count())->toBe(1);
 });
 
-it('rejects the name of a shared activity type', function () {
+it('rejects the name of a shared activity type', function (): void {
     actingAsActivityTypeColumnManager();
 
     Livewire::withQueryParams(['layout' => 'kanban'])->test(ListActivities::class)
@@ -86,7 +86,7 @@ it('rejects the name of a shared activity type', function () {
     expect(ActivityType::query()->whereIn('plugin', ['support', 'crm'])->where('name', 'Call')->count())->toBe(1);
 });
 
-it('allows a name that only another plugin uses', function () {
+it('allows a name that only another plugin uses', function (): void {
     actingAsActivityTypeColumnManager();
 
     boardActivityType('Shared plugin type name', 'sales');
@@ -97,7 +97,7 @@ it('allows a name that only another plugin uses', function () {
     expect(ActivityType::query()->where('plugin', 'crm')->where('name', 'Shared plugin type name')->exists())->toBeTrue();
 });
 
-it('rejects a blank or too long activity type name', function (string $name) {
+it('rejects a blank or too long activity type name', function (string $name): void {
     actingAsActivityTypeColumnManager();
 
     $countBefore = ActivityType::query()->count();
@@ -112,7 +112,7 @@ it('rejects a blank or too long activity type name', function (string $name) {
     'too long' => [str_repeat('b', 256)],
 ]);
 
-it('forbids adding an activity type without the create permission', function () {
+it('forbids adding an activity type without the create permission', function (): void {
     actingAsActivityTypeColumnManager(['view_any', 'view', 'update', 'delete']);
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListActivities::class);
@@ -124,7 +124,7 @@ it('forbids adding an activity type without the create permission', function () 
     expect(ActivityType::query()->where('name', 'Forbidden board type')->exists())->toBeFalse();
 });
 
-it('renames a crm activity type from the board', function () {
+it('renames a crm activity type from the board', function (): void {
     actingAsActivityTypeColumnManager();
 
     $type = boardActivityType('Type before rename');
@@ -137,7 +137,7 @@ it('renames a crm activity type from the board', function () {
     expect($type->refresh()->name)->toBe('Type after rename');
 });
 
-it('rejects renaming an activity type to an existing crm name', function () {
+it('rejects renaming an activity type to an existing crm name', function (): void {
     actingAsActivityTypeColumnManager();
 
     boardActivityType('Taken board type');
@@ -151,7 +151,7 @@ it('rejects renaming an activity type to an existing crm name', function () {
     expect($type->refresh()->name)->toBe('Type to keep');
 });
 
-it('deletes an unused crm activity type from the board', function () {
+it('deletes an unused crm activity type from the board', function (): void {
     actingAsActivityTypeColumnManager();
 
     $type = boardActivityType('Unused board type');
@@ -163,7 +163,7 @@ it('deletes an unused crm activity type from the board', function () {
     expect(ActivityType::query()->whereKey($type->id)->exists())->toBeFalse();
 });
 
-it('refuses to delete an activity type while activities are scheduled with it', function (bool $onLostRecord) {
+it('refuses to delete an activity type while activities are scheduled with it', function (bool $onLostRecord): void {
     actingAsActivityTypeColumnManager();
 
     $type = boardActivityType('Busy board type');
@@ -188,7 +188,7 @@ it('refuses to delete an activity type while activities are scheduled with it', 
     'on a lost opportunity'  => [true],
 ]);
 
-it('cannot manage activity types of other plugins from the board', function () {
+it('cannot manage activity types of other plugins from the board', function (): void {
     actingAsActivityTypeColumnManager();
 
     $salesType = boardActivityType('Sales plugin board type', 'sales');
@@ -209,7 +209,7 @@ it('cannot manage activity types of other plugins from the board', function () {
     expect($salesType->refresh()->name)->toBe('Sales plugin board type');
 });
 
-it('hides the column settings without the update and delete permissions', function () {
+it('hides the column settings without the update and delete permissions', function (): void {
     actingAsActivityTypeColumnManager(['view_any', 'view', 'create']);
 
     $type = boardActivityType('Read-only board type');
@@ -220,7 +220,7 @@ it('hides the column settings without the update and delete permissions', functi
         ->and($page->canDeleteKanbanColumn((string) $type->id))->toBeFalse();
 });
 
-it('lets the crm activity type permissions alone manage a crm column', function () {
+it('lets the crm activity type permissions alone manage a crm column', function (): void {
     actingAsActivityTypeColumnManager();
 
     $type = boardActivityType('Crm permission board type');
@@ -231,7 +231,7 @@ it('lets the crm activity type permissions alone manage a crm column', function 
         ->and($page->canDeleteKanbanColumn((string) $type->id))->toBeTrue();
 });
 
-it('does not let the support activity type permissions manage a crm column', function () {
+it('does not let the support activity type permissions manage a crm column', function (): void {
     CRMHelper::actingAs([
         ...CRMHelper::permissionsFor(['activity', 'opportunity']),
         ...array_map(fn (string $affix): string => "{$affix}_support_activity::type", CRMHelper::ALL_AFFIXES),
@@ -246,7 +246,7 @@ it('does not let the support activity type permissions manage a crm column', fun
         ->and($page->canDeleteKanbanColumn((string) $type->id))->toBeFalse();
 });
 
-it('rejects column values that are not activity type ids', function (string $value) {
+it('rejects column values that are not activity type ids', function (string $value): void {
     actingAsActivityTypeColumnManager();
 
     $page = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListActivities::class)->instance();

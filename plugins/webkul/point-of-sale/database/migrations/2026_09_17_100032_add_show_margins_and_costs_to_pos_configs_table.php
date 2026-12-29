@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('pos_configs', function (Blueprint $table) {
+        Schema::table('pos_configs', function (Blueprint $table): void {
             $table->boolean('show_margins_and_costs')
                 ->default(1)
                 ->after('show_category_images');
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('pos_configs', function (Blueprint $table) {
+        Schema::table('pos_configs', function (Blueprint $table): void {
             if (Schema::hasColumn('pos_configs', 'show_margins_and_costs')) {
                 $table->dropColumn('show_margins_and_costs');
             }

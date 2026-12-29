@@ -14,12 +14,12 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     SecurityHelper::restoreUserEvents();
 
     InventoryHelper::returnSettings();
@@ -65,31 +65,31 @@ function createReceiptRecord(array $overrides = []): Receipt
     return Receipt::query()->findOrFail($operation->id);
 }
 
-it('requires authentication to list receipts', function () {
+it('requires authentication to list receipts', function (): void {
     $this->getJson(receiptRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a receipt', function () {
+it('requires authentication to create a receipt', function (): void {
     $this->postJson(receiptRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a receipt', function () {
+it('requires authentication to show a receipt', function (): void {
     $receipt = createReceiptRecord();
 
     $this->getJson(receiptRoute('show', $receipt->id))
         ->assertUnauthorized();
 });
 
-it('forbids creating a receipt without permission', function () {
+it('forbids creating a receipt without permission', function (): void {
     actingAsInventoryReceiptApiUser();
 
     $this->postJson(receiptRoute('store'), receiptPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a receipt without permission', function () {
+it('forbids showing a receipt without permission', function (): void {
     actingAsInventoryReceiptApiUser();
 
     $receipt = createReceiptRecord();
@@ -98,14 +98,14 @@ it('forbids showing a receipt without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids listing receipts without permission', function () {
+it('forbids listing receipts without permission', function (): void {
     actingAsInventoryReceiptApiUser();
 
     $this->getJson(receiptRoute('index'))
         ->assertForbidden();
 });
 
-it('lists receipts for authorized users', function () {
+it('lists receipts for authorized users', function (): void {
     actingAsInventoryReceiptApiUser(['view_any_inventory_receipt']);
 
     $receipt = createReceiptRecord();
@@ -116,7 +116,7 @@ it('lists receipts for authorized users', function () {
     expect(collect($response->json('data'))->pluck('id'))->toContain($receipt->id);
 });
 
-it('creates a receipt with valid payload', function () {
+it('creates a receipt with valid payload', function (): void {
     actingAsInventoryReceiptApiUser(['create_inventory_receipt']);
 
     $response = $this->postJson(receiptRoute('store'), receiptPayload())
@@ -126,7 +126,7 @@ it('creates a receipt with valid payload', function () {
     expect(Receipt::query()->whereKey($response->json('data.id'))->exists())->toBeTrue();
 });
 
-it('shows a receipt for authorized users', function () {
+it('shows a receipt for authorized users', function (): void {
     actingAsInventoryReceiptApiUser(['view_inventory_receipt']);
 
     $receipt = createReceiptRecord();
@@ -136,14 +136,14 @@ it('shows a receipt for authorized users', function () {
         ->assertJsonPath('data.id', $receipt->id);
 });
 
-it('returns 404 for a non-existent receipt', function () {
+it('returns 404 for a non-existent receipt', function (): void {
     actingAsInventoryReceiptApiUser(['view_inventory_receipt']);
 
     $this->getJson(receiptRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('validates required move product_id when creating a receipt', function () {
+it('validates required move product_id when creating a receipt', function (): void {
     actingAsInventoryReceiptApiUser(['create_inventory_receipt']);
 
     $payload = receiptPayload([
@@ -158,7 +158,7 @@ it('validates required move product_id when creating a receipt', function () {
         ->assertJsonValidationErrors(['moves.0.product_id']);
 });
 
-it('returns 404 when showing a non-receipt operation id', function () {
+it('returns 404 when showing a non-receipt operation id', function (): void {
     actingAsInventoryReceiptApiUser(['view_inventory_receipt']);
 
     $delivery = Delivery::query()->findOrFail(Operation::factory()->delivery()->create()->id);
@@ -167,7 +167,7 @@ it('returns 404 when showing a non-receipt operation id', function () {
         ->assertNotFound();
 });
 
-it('rejects check availability when receipt is not confirmed or assigned', function () {
+it('rejects check availability when receipt is not confirmed or assigned', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = createReceiptRecord();
@@ -177,7 +177,7 @@ it('rejects check availability when receipt is not confirmed or assigned', funct
         ->assertJsonPath('message', 'Only waiting, confirmed or assigned operations can check availability.');
 });
 
-it('forbids check availability without update permission', function () {
+it('forbids check availability without update permission', function (): void {
     actingAsInventoryReceiptApiUser();
 
     $receipt = createReceiptRecord();
@@ -186,7 +186,7 @@ it('forbids check availability without update permission', function () {
         ->assertForbidden();
 });
 
-it('returns todo validation error when receipt has no moves', function () {
+it('returns todo validation error when receipt has no moves', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = createReceiptRecord();
@@ -196,7 +196,7 @@ it('returns todo validation error when receipt has no moves', function () {
         ->assertJsonPath('message', 'Cannot set operation to todo without moves.');
 });
 
-it('returns validate validation error for done receipt', function () {
+it('returns validate validation error for done receipt', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = createReceiptRecord(['state' => OperationState::DONE]);
@@ -206,7 +206,7 @@ it('returns validate validation error for done receipt', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be validated.');
 });
 
-it('returns cancel validation error for canceled receipt', function () {
+it('returns cancel validation error for canceled receipt', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = createReceiptRecord(['state' => OperationState::CANCELED]);
@@ -216,7 +216,7 @@ it('returns cancel validation error for canceled receipt', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be canceled.');
 });
 
-it('returns return validation error when receipt is not done', function () {
+it('returns return validation error when receipt is not done', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = createReceiptRecord(['state' => OperationState::DRAFT]);
@@ -237,7 +237,7 @@ function doneApiReceipt(float $quantity): Operation
     return $receipt->refresh();
 }
 
-it('returns the remaining quantity of a receipt through the api', function () {
+it('returns the remaining quantity of a receipt through the api', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = doneApiReceipt(10);
@@ -254,7 +254,7 @@ it('returns the remaining quantity of a receipt through the api', function () {
         ->and((float) $returns->last()->moves->first()->product_uom_qty)->toBe(7.0);
 });
 
-it('returns a validation error when the receipt has nothing left to return', function () {
+it('returns a validation error when the receipt has nothing left to return', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = doneApiReceipt(10);
@@ -266,7 +266,7 @@ it('returns a validation error when the receipt has nothing left to return', fun
         ->assertJsonPath('message', __('inventories::system.inventory-manager.return.nothing-to-return'));
 });
 
-it('returns a validation error when returning a return through the api', function () {
+it('returns a validation error when returning a return through the api', function (): void {
     actingAsInventoryReceiptApiUser(['update_inventory_receipt']);
 
     $receipt = doneApiReceipt(10);

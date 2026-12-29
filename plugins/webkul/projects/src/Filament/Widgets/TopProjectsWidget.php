@@ -48,7 +48,7 @@ class TopProjectsWidget extends BaseWidget
         }
 
         if (! empty($this->pageFilters['selectedTags'])) {
-            $query->whereHas('project.tags', function ($q) {
+            $query->whereHas('project.tags', function ($q): void {
                 $q->whereIn('projects_project_tag.tag_id', $this->pageFilters['selectedTags']);
             });
         }

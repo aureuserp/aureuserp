@@ -28,10 +28,10 @@ class AccountingServiceProvider extends PackageServiceProvider
                 'accounts',
             ])
             ->icon('accounting')
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command->installDependencies();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {});
+            ->hasUninstallCommand(function (UninstallCommand $command): void {});
     }
 
     public function packageBooted(): void

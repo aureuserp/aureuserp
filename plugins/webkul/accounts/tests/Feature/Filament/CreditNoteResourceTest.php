@@ -14,7 +14,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -27,13 +27,13 @@ beforeEach(function () {
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
 });
 
-it('forbids listing credit notes without permission', function () {
+it('forbids listing credit notes without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListCreditNotes::class)->assertForbidden();
 });
 
-it('lists credit notes with their key columns for authorized users', function () {
+it('lists credit notes with their key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_account_credit::note']);
 
     Livewire::test(ListCreditNotes::class)
@@ -42,13 +42,13 @@ it('lists credit notes with their key columns for authorized users', function ()
         ->assertCanRenderTableColumn('state');
 });
 
-it('renders the credit note create page', function () {
+it('renders the credit note create page', function (): void {
     FilamentHelper::actingAs(['view_any_account_credit::note', 'create_account_credit::note']);
 
     Livewire::test(CreateCreditNote::class)->assertOk();
 });
 
-it('renders the credit note edit page for a draft record', function () {
+it('renders the credit note edit page for a draft record', function (): void {
     FilamentHelper::actingAs(['view_any_account_credit::note', 'update_account_credit::note']);
 
     $creditNote = AccountHelper::invoice(MoveType::OUT_REFUND);

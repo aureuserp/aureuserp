@@ -37,7 +37,7 @@ function convertLeadOtherCompany(): Company
     return Company::factory()->create();
 }
 
-it('converts a lead and creates a company customer from the company name', function () {
+it('converts a lead and creates a company customer from the company name', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -81,7 +81,7 @@ it('converts a lead and creates a company customer from the company name', funct
         ->and($partner->company_id)->toBe(CRMHelper::companyId());
 });
 
-it('creates an individual customer from the contact name when there is no company name', function () {
+it('creates an individual customer from the contact name when there is no company name', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead([
@@ -101,7 +101,7 @@ it('creates an individual customer from the contact name when there is no compan
         ->and($partner->job_title)->toBe('Collator');
 });
 
-it('keeps the conversion modal mounted while redirecting to the opportunity', function (string $page) {
+it('keeps the conversion modal mounted while redirecting to the opportunity', function (string $page): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -117,7 +117,7 @@ it('keeps the conversion modal mounted while redirecting to the opportunity', fu
     'edit page' => [EditLead::class],
 ]);
 
-it('pre-selects the customer option from the lead', function (array $attributes, LeadConversionCustomer $expected) {
+it('pre-selects the customer option from the lead', function (array $attributes, LeadConversionCustomer $expected): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     if (($attributes['partner_id'] ?? null) === 'partner') {
@@ -135,7 +135,7 @@ it('pre-selects the customer option from the lead', function (array $attributes,
     'nothing to create'     => [['company_name' => null, 'contact_name' => null], LeadConversionCustomer::NONE],
 ]);
 
-it('converts a lead and links an existing customer', function () {
+it('converts a lead and links an existing customer', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId(), 'name' => 'Existing Linked Customer']);
@@ -156,7 +156,7 @@ it('converts a lead and links an existing customer', function () {
         ->and(Partner::query()->count())->toBe($partnerCount);
 });
 
-it('requires a customer when linking an existing one', function () {
+it('requires a customer when linking an existing one', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -168,7 +168,7 @@ it('requires a customer when linking an existing one', function () {
     expect($lead->fresh()->type)->toBe(LeadType::LEAD);
 });
 
-it('refuses to link a customer of another company', function () {
+it('refuses to link a customer of another company', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $foreignPartner = Partner::factory()->create(['company_id' => convertLeadOtherCompany()->id]);
@@ -187,7 +187,7 @@ it('refuses to link a customer of another company', function () {
         ->and($lead->converted_at)->toBeNull();
 });
 
-it('converts a lead without a customer', function () {
+it('converts a lead without a customer', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead(['company_name' => 'No Customer Created Co']);
@@ -206,7 +206,7 @@ it('converts a lead without a customer', function () {
         ->and(Partner::query()->count())->toBe($partnerCount);
 });
 
-it('clears the salesperson and team when they are emptied in the convert form', function () {
+it('clears the salesperson and team when they are emptied in the convert form', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -224,7 +224,7 @@ it('clears the salesperson and team when they are emptied in the convert form', 
         ->and($lead->assigned_at)->toBeNull();
 });
 
-it('keeps the lead salesperson and team when the convert form keeps them', function () {
+it('keeps the lead salesperson and team when the convert form keeps them', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -241,7 +241,7 @@ it('keeps the lead salesperson and team when the convert form keeps them', funct
         ->and($lead->team_id)->toBe($team->id);
 });
 
-it('keeps the salesperson and team when convertToOpportunity is called without them', function () {
+it('keeps the salesperson and team when convertToOpportunity is called without them', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -253,7 +253,7 @@ it('keeps the salesperson and team when convertToOpportunity is called without t
         ->and($lead->fresh()->team_id)->toBe($team->id);
 });
 
-it('refuses a salesperson who is not allowed in the lead company', function () {
+it('refuses a salesperson who is not allowed in the lead company', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $foreignUser = convertLeadUser(convertLeadOtherCompany()->id);
@@ -268,7 +268,7 @@ it('refuses a salesperson who is not allowed in the lead company', function () {
         ->and($lead->user_id)->not->toBe($foreignUser->id);
 });
 
-it('refuses a sales team of another company', function () {
+it('refuses a sales team of another company', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $foreignTeam = Team::factory()->create(['company_id' => convertLeadOtherCompany()->id]);
@@ -283,7 +283,7 @@ it('refuses a sales team of another company', function () {
         ->and($lead->team_id)->toBeNull();
 });
 
-it('accepts a salesperson of the lead company', function () {
+it('accepts a salesperson of the lead company', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $salesperson = convertLeadUser();
@@ -299,7 +299,7 @@ it('accepts a salesperson of the lead company', function () {
         ->and($lead->user_id)->toBe($salesperson->id);
 });
 
-it('converts a lead from the edit page', function () {
+it('converts a lead from the edit page', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -312,7 +312,7 @@ it('converts a lead from the edit page', function () {
     expect($lead->fresh()->type)->toBe(LeadType::OPPORTUNITY);
 });
 
-it('converts a lead from the list row menu', function () {
+it('converts a lead from the list row menu', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -324,7 +324,7 @@ it('converts a lead from the list row menu', function () {
     expect($lead->fresh()->type)->toBe(LeadType::OPPORTUNITY);
 });
 
-it('hides the action without the lead update permission', function () {
+it('hides the action without the lead update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_lead', 'update_crm_opportunity']);
 
     $lead = CRMHelper::lead();
@@ -335,7 +335,7 @@ it('hides the action without the lead update permission', function () {
     expect($lead->fresh()->type)->toBe(LeadType::LEAD);
 });
 
-it('does not convert a lead without the lead update permission, even when the action is called directly', function () {
+it('does not convert a lead without the lead update permission, even when the action is called directly', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_lead']);
 
     $lead = CRMHelper::lead();
@@ -348,7 +348,7 @@ it('does not convert a lead without the lead update permission, even when the ac
         ->and($lead->fresh()->converted_at)->toBeNull();
 });
 
-it('cannot convert a lost lead', function () {
+it('cannot convert a lost lead', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -365,7 +365,7 @@ it('cannot convert a lost lead', function () {
         ->and($lead->converted_at)->toBeNull();
 });
 
-it('is not offered for an existing opportunity', function () {
+it('is not offered for an existing opportunity', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();

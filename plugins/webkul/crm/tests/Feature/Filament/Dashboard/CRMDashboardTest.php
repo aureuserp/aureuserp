@@ -38,7 +38,7 @@ function crmDashboardStats(array $filters = []): array
         ->all();
 }
 
-it('shows the CRM dashboard in the dashboard menu', function () {
+it('shows the CRM dashboard in the dashboard menu', function (): void {
     CRMHelper::actingAs(crmDashboardPermissions());
 
     expect(CRMDashboard::getNavigationGroup())->toBe(NavigationGroup::Dashboard);
@@ -46,13 +46,13 @@ it('shows the CRM dashboard in the dashboard menu', function () {
     Livewire::test(CRMDashboard::class)->assertOk();
 });
 
-it('forbids the CRM dashboard without its permission', function () {
+it('forbids the CRM dashboard without its permission', function (): void {
     CRMHelper::actingAs([]);
 
     Livewire::test(CRMDashboard::class)->assertForbidden();
 });
 
-it('counts new leads, new opportunities, won revenue and win rate for the period', function () {
+it('counts new leads, new opportunities, won revenue and win rate for the period', function (): void {
     CRMHelper::actingAs(crmDashboardPermissions());
 
     CRMHelper::lead();
@@ -72,7 +72,7 @@ it('counts new leads, new opportunities, won revenue and win rate for the period
         ->and($stats[3])->toBe('50.0%');
 });
 
-it('limits the stats to the chosen sales teams', function () {
+it('limits the stats to the chosen sales teams', function (): void {
     CRMHelper::actingAs(crmDashboardPermissions());
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId(), 'is_active' => true]);
@@ -83,7 +83,7 @@ it('limits the stats to the chosen sales teams', function () {
     expect(array_values(crmDashboardStats(['teams' => [$team->id]]))[1])->toBe('1');
 });
 
-it('lists the open opportunities with the highest expected revenue', function () {
+it('lists the open opportunities with the highest expected revenue', function (): void {
     CRMHelper::actingAs([...crmDashboardPermissions(), 'view_crm_opportunity']);
 
     $big = CRMHelper::opportunity(['name' => 'Big dashboard deal', 'expected_revenue' => 90000]);
@@ -95,13 +95,13 @@ it('lists the open opportunities with the highest expected revenue', function ()
         ->assertCanNotSeeTableRecords([$lost]);
 });
 
-it('builds the dashboard on the shared dashboard widgets', function () {
+it('builds the dashboard on the shared dashboard widgets', function (): void {
     expect(new CRMStatsOverview)->toBeInstanceOf(DashboardStatsWidget::class)
         ->and(collect([WonRevenueChart::class, LeadsBySourceChart::class, PipelineByStageChart::class, SalespersonWonRevenueChart::class])
             ->every(fn (string $chart): bool => is_subclass_of($chart, DashboardChartWidget::class)))->toBeTrue();
 });
 
-it('shows only the five largest open opportunities', function () {
+it('shows only the five largest open opportunities', function (): void {
     CRMHelper::actingAs([...crmDashboardPermissions(), 'view_crm_opportunity']);
 
     $opportunities = collect(range(1, 6))->map(fn (int $index): Lead => CRMHelper::opportunity(['expected_revenue' => $index * 1000]));
@@ -111,7 +111,7 @@ it('shows only the five largest open opportunities', function () {
         ->assertCanNotSeeTableRecords([$opportunities->first()]);
 });
 
-it('renders every dashboard chart with the shared chart theme', function (string $chart, string $type) {
+it('renders every dashboard chart with the shared chart theme', function (string $chart, string $type): void {
     CRMHelper::actingAs([
         ...crmDashboardPermissions(),
         'widget_crm_won_revenue_chart',

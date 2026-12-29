@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_recurring_plans', function (Blueprint $table) {
+        Schema::create('crm_recurring_plans', function (Blueprint $table): void {
             $table->id();
 
             $table->string('name');
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->decimal('recurring_revenue', 15, 4)->default(0)->after('expected_revenue');
             $table->foreignId('recurring_plan_id')->nullable()->after('recurring_revenue')->constrained('crm_recurring_plans')->nullOnDelete();
         });
@@ -32,7 +32,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('recurring_plan_id');
             $table->dropColumn('recurring_revenue');
         });

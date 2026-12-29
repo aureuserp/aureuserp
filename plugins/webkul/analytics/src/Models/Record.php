@@ -56,7 +56,7 @@ class Record extends Model
     {
         parent::boot();
 
-        static::creating(function ($record) {
+        static::creating(function ($record): void {
             $record->creator_id ??= Auth::id();
         });
     }

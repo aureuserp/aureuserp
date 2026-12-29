@@ -131,11 +131,11 @@ class PaymentRegister extends Model
     {
         parent::boot();
 
-        static::creating(function ($paymentRegister) {
+        static::creating(function ($paymentRegister): void {
             $paymentRegister->creator_id ??= Auth::id();
         });
 
-        static::retrieved(function ($paymentRegister) {
+        static::retrieved(function ($paymentRegister): void {
             $paymentRegister->computeBatches();
 
             $paymentRegister->computeIsSingleBatch();
@@ -147,7 +147,7 @@ class PaymentRegister extends Model
             $paymentRegister->computeShowRequirePartnerBank();
         });
 
-        static::saving(function ($paymentRegister) {
+        static::saving(function ($paymentRegister): void {
             // $paymentRegister->computeBatches();
 
             $paymentRegister->computeGroupPayment();

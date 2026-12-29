@@ -239,7 +239,7 @@ class Order extends Model
     {
         parent::boot();
 
-        static::creating(function ($order) {
+        static::creating(function ($order): void {
             $order->creator_id ??= Auth::id();
 
             $order->calendar_start_at ??= $order->ordered_at;
@@ -247,13 +247,13 @@ class Order extends Model
             $order->state ??= OrderState::DRAFT;
         });
 
-        static::saving(function ($order) {
+        static::saving(function ($order): void {
             $order->computeCurrencyRate();
 
             $order->updateName();
         });
 
-        static::created(function ($order) {
+        static::created(function ($order): void {
             $order->update(['name' => $order->name]);
         });
     }

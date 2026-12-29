@@ -8,7 +8,7 @@ use Webkul\Project\Http\Controllers\API\V1\TagController;
 use Webkul\Project\Http\Controllers\API\V1\TaskController;
 use Webkul\Project\Http\Controllers\API\V1\TaskStageController;
 
-Route::name('admin.api.v1.projects.')->prefix('admin/api/v1/projects')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.projects.')->prefix('admin/api/v1/projects')->middleware(['auth:sanctum'])->group(function (): void {
     Route::softDeletableApiResource('projects', ProjectController::class);
     Route::softDeletableApiResource('tasks', TaskController::class);
     Route::softDeletableApiResource('project-stages', ProjectStageController::class);

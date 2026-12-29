@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('crm_reveal_rules', function (Blueprint $table) {
+        Schema::table('crm_reveal_rules', function (Blueprint $table): void {
             $table->foreignId('preferred_role_id')->nullable()->after('contact_filter_type')->constrained('crm_lead_roles')->nullOnDelete();
             $table->foreignId('seniority_id')->nullable()->after('preferred_role_id')->constrained('crm_lead_seniorities')->nullOnDelete();
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('crm_reveal_rules', function (Blueprint $table) {
+        Schema::table('crm_reveal_rules', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('seniority_id');
             $table->dropConstrainedForeignId('preferred_role_id');
         });

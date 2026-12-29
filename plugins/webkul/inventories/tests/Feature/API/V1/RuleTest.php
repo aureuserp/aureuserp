@@ -27,7 +27,7 @@ const INVENTORY_RULE_REQUIRED_FIELDS = [
     'route_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -73,38 +73,38 @@ function inventoryRulePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list rules', function () {
+it('requires authentication to list rules', function (): void {
     $this->getJson(inventoryRuleRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a rule', function () {
+it('requires authentication to create a rule', function (): void {
     $this->postJson(inventoryRuleRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a rule', function () {
+it('requires authentication to show a rule', function (): void {
     $rule = Rule::factory()->create();
 
     $this->getJson(inventoryRuleRoute('show', $rule))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a rule', function () {
+it('requires authentication to update a rule', function (): void {
     $rule = Rule::factory()->create();
 
     $this->patchJson(inventoryRuleRoute('update', $rule), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a rule', function () {
+it('requires authentication to delete a rule', function (): void {
     $rule = Rule::factory()->create();
 
     $this->deleteJson(inventoryRuleRoute('destroy', $rule))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a rule', function () {
+it('requires authentication to restore a rule', function (): void {
     $rule = Rule::factory()->create();
     $rule->delete();
 
@@ -112,7 +112,7 @@ it('requires authentication to restore a rule', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a rule', function () {
+it('requires authentication to force-delete a rule', function (): void {
     $rule = Rule::factory()->create();
     $rule->delete();
 
@@ -122,21 +122,21 @@ it('requires authentication to force-delete a rule', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing rules without permission', function () {
+it('forbids listing rules without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $this->getJson(inventoryRuleRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a rule without permission', function () {
+it('forbids creating a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $this->postJson(inventoryRuleRoute('store'), inventoryRulePayload())
         ->assertForbidden();
 });
 
-it('forbids showing a rule without permission', function () {
+it('forbids showing a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $rule = Rule::factory()->create();
@@ -145,7 +145,7 @@ it('forbids showing a rule without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a rule without permission', function () {
+it('forbids updating a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $rule = Rule::factory()->create();
@@ -154,7 +154,7 @@ it('forbids updating a rule without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a rule without permission', function () {
+it('forbids deleting a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $rule = Rule::factory()->create();
@@ -163,7 +163,7 @@ it('forbids deleting a rule without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a rule without permission', function () {
+it('forbids restoring a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $rule = Rule::factory()->create();
@@ -173,7 +173,7 @@ it('forbids restoring a rule without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a rule without permission', function () {
+it('forbids force-deleting a rule without permission', function (): void {
     actingAsInventoryRuleApiUser();
 
     $rule = Rule::factory()->create();
@@ -185,7 +185,7 @@ it('forbids force-deleting a rule without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists rules for authorized users', function () {
+it('lists rules for authorized users', function (): void {
     actingAsInventoryRuleApiUser(['view_any_inventory_rule']);
 
     Rule::factory()->count(3)->create();
@@ -195,7 +195,7 @@ it('lists rules for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters rules by name', function () {
+it('filters rules by name', function (): void {
     actingAsInventoryRuleApiUser(['view_any_inventory_rule']);
 
     $rule = Rule::factory()->create(['name' => 'UniqueRuleXYZ']);
@@ -209,7 +209,7 @@ it('filters rules by name', function () {
     expect($ids)->toContain($rule->id);
 });
 
-it('filters rules by action', function () {
+it('filters rules by action', function (): void {
     actingAsInventoryRuleApiUser(['view_any_inventory_rule']);
 
     $pullRule = Rule::factory()->create(['action' => RuleAction::PULL]);
@@ -223,7 +223,7 @@ it('filters rules by action', function () {
     expect($ids)->toContain($pullRule->id);
 });
 
-it('excludes soft-deleted rules from default listing', function () {
+it('excludes soft-deleted rules from default listing', function (): void {
     actingAsInventoryRuleApiUser(['view_any_inventory_rule']);
 
     $active = Rule::factory()->create();
@@ -241,7 +241,7 @@ it('excludes soft-deleted rules from default listing', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a rule', function () {
+it('creates a rule', function (): void {
     actingAsInventoryRuleApiUser(['create_inventory_rule']);
 
     $payload = inventoryRulePayload();
@@ -257,7 +257,7 @@ it('creates a rule', function () {
     ]);
 });
 
-it('validates required fields when creating a rule', function (string $field) {
+it('validates required fields when creating a rule', function (string $field): void {
     actingAsInventoryRuleApiUser(['create_inventory_rule']);
 
     $payload = inventoryRulePayload();
@@ -268,7 +268,7 @@ it('validates required fields when creating a rule', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_RULE_REQUIRED_FIELDS);
 
-it('rejects an invalid rule action', function () {
+it('rejects an invalid rule action', function (): void {
     actingAsInventoryRuleApiUser(['create_inventory_rule']);
 
     $this->postJson(inventoryRuleRoute('store'), inventoryRulePayload(['action' => 'invalid_action']))
@@ -278,7 +278,7 @@ it('rejects an invalid rule action', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a rule for authorized users', function () {
+it('shows a rule for authorized users', function (): void {
     actingAsInventoryRuleApiUser(['view_inventory_rule']);
 
     $rule = Rule::factory()->create();
@@ -290,7 +290,7 @@ it('shows a rule for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_RULE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent rule', function () {
+it('returns 404 for a non-existent rule', function (): void {
     actingAsInventoryRuleApiUser(['view_inventory_rule']);
 
     $this->getJson(inventoryRuleRoute('show', 999999))
@@ -299,7 +299,7 @@ it('returns 404 for a non-existent rule', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a rule', function () {
+it('updates a rule', function (): void {
     actingAsInventoryRuleApiUser(['update_inventory_rule']);
 
     $rule = Rule::factory()->create();
@@ -315,7 +315,7 @@ it('updates a rule', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent rule', function () {
+it('returns 404 when updating a non-existent rule', function (): void {
     actingAsInventoryRuleApiUser(['update_inventory_rule']);
 
     $this->patchJson(inventoryRuleRoute('update', 999999), ['name' => 'X'])
@@ -324,7 +324,7 @@ it('returns 404 when updating a non-existent rule', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft deletes a rule', function () {
+it('soft deletes a rule', function (): void {
     actingAsInventoryRuleApiUser(['delete_inventory_rule']);
 
     $rule = Rule::factory()->create();
@@ -336,7 +336,7 @@ it('soft deletes a rule', function () {
     $this->assertSoftDeleted('inventories_rules', ['id' => $rule->id]);
 });
 
-it('returns 404 when deleting a non-existent rule', function () {
+it('returns 404 when deleting a non-existent rule', function (): void {
     actingAsInventoryRuleApiUser(['delete_inventory_rule']);
 
     $this->deleteJson(inventoryRuleRoute('destroy', 999999))
@@ -345,7 +345,7 @@ it('returns 404 when deleting a non-existent rule', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted rule', function () {
+it('restores a soft-deleted rule', function (): void {
     actingAsInventoryRuleApiUser(['restore_inventory_rule']);
 
     $rule = Rule::factory()->create();
@@ -361,7 +361,7 @@ it('restores a soft-deleted rule', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent rule', function () {
+it('returns 404 when restoring a non-existent rule', function (): void {
     actingAsInventoryRuleApiUser(['restore_inventory_rule']);
 
     $this->postJson(inventoryRuleRoute('restore', 999999))
@@ -370,7 +370,7 @@ it('returns 404 when restoring a non-existent rule', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a rule', function () {
+it('permanently deletes a rule', function (): void {
     actingAsInventoryRuleApiUser(['force_delete_inventory_rule']);
 
     $rule = Rule::factory()->create();
@@ -383,7 +383,7 @@ it('permanently deletes a rule', function () {
     $this->assertDatabaseMissing('inventories_rules', ['id' => $rule->id]);
 });
 
-it('returns 404 when force-deleting a non-existent rule', function () {
+it('returns 404 when force-deleting a non-existent rule', function (): void {
     actingAsInventoryRuleApiUser(['force_delete_inventory_rule']);
 
     $this->deleteJson(inventoryRuleRoute('force-destroy', 999999))

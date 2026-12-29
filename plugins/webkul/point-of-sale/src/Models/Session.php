@@ -291,7 +291,7 @@ class Session extends Model
     {
         parent::boot();
 
-        static::creating(function (Session $session) {
+        static::creating(function (Session $session): void {
             $session->computeCreatorId();
 
             $session->computeUserId();
@@ -301,7 +301,7 @@ class Session extends Model
             $session->computeState();
         });
 
-        static::created(function (Session $session) {
+        static::created(function (Session $session): void {
             $session->computeName();
 
             $session->saveQuietly();

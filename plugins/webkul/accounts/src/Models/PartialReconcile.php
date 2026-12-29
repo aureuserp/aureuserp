@@ -85,11 +85,11 @@ class PartialReconcile extends Model
     {
         parent::boot();
 
-        static::creating(function ($partialReconcile) {
+        static::creating(function ($partialReconcile): void {
             $partialReconcile->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($partialReconcile) {
+        static::saving(function ($partialReconcile): void {
             $partialReconcile->computeDebitCurrencyId();
 
             $partialReconcile->computeCreditCurrencyId();

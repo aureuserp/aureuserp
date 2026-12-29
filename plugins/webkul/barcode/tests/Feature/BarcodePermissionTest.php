@@ -20,7 +20,7 @@ require_once __DIR__.'/../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../manufacturing/tests/Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories', 'manufacturing', 'barcode'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -70,20 +70,20 @@ function barcodeManufacturingOrder($warehouse)
     return ManufacturingHelper::confirm(ManufacturingHelper::order($warehouse, $product, $bom, 1));
 }
 
-it('forbids listing transfers without the inventory permission', function () {
+it('forbids listing transfers without the inventory permission', function (): void {
     [$delivery] = barcodeDelivery();
 
     Livewire::test(Transfers::class, ['operationType' => $delivery->operationType])->assertForbidden();
 });
 
-it('forbids opening a delivery without the inventory permission', function () {
+it('forbids opening a delivery without the inventory permission', function (): void {
     [$delivery] = barcodeDelivery();
 
     Livewire::test(BarcodeOperation::class, ['operationType' => $delivery->operationType, 'operation' => $delivery])
         ->assertForbidden();
 });
 
-it('forbids validating a delivery without the update permission', function () {
+it('forbids validating a delivery without the update permission', function (): void {
     [$delivery] = barcodeDelivery(['view_inventory_delivery']);
 
     Livewire::test(BarcodeOperation::class, ['operationType' => $delivery->operationType, 'operation' => $delivery])
@@ -94,13 +94,13 @@ it('forbids validating a delivery without the update permission', function () {
     expect($delivery->fresh()->state)->not->toBe(OperationState::DONE);
 });
 
-it('forbids the stock count screen without the quantity permission', function () {
+it('forbids the stock count screen without the quantity permission', function (): void {
     barcodeDelivery();
 
     Livewire::test(Adjustments::class)->assertForbidden();
 });
 
-it('forbids applying a stock count without the quantity create permission', function () {
+it('forbids applying a stock count without the quantity create permission', function (): void {
     [, $warehouse, $product] = barcodeDelivery(['view_any_inventory_quantity']);
 
     $quantity = ProductQuantity::query()
@@ -118,7 +118,7 @@ it('forbids applying a stock count without the quantity create permission', func
     expect((float) $quantity->fresh()->quantity)->toBe(20.0);
 });
 
-it('forbids the manufacturing screens without the manufacturing permission', function () {
+it('forbids the manufacturing screens without the manufacturing permission', function (): void {
     [, $warehouse] = barcodeDelivery();
 
     $order = barcodeManufacturingOrder($warehouse);
@@ -127,7 +127,7 @@ it('forbids the manufacturing screens without the manufacturing permission', fun
     Livewire::test(ManufacturingOrder::class, ['order' => $order])->assertForbidden();
 });
 
-it('forbids starting a manufacturing order without the update permission', function () {
+it('forbids starting a manufacturing order without the update permission', function (): void {
     [, $warehouse] = barcodeDelivery(['view_manufacturing_order']);
 
     $order = barcodeManufacturingOrder($warehouse);
@@ -159,7 +159,7 @@ function barcodeReceipt($warehouse, $product)
     return $receipt->fresh();
 }
 
-it('forbids editing a move line without the update permission', function () {
+it('forbids editing a move line without the update permission', function (): void {
     [$delivery] = barcodeDelivery(['view_inventory_delivery']);
 
     Livewire::test(BarcodeOperation::class, ['operationType' => $delivery->operationType, 'operation' => $delivery])
@@ -168,7 +168,7 @@ it('forbids editing a move line without the update permission', function () {
         ->assertForbidden();
 });
 
-it('refuses to edit a move line of another transfer', function () {
+it('refuses to edit a move line of another transfer', function (): void {
     [$delivery, $warehouse, $product] = barcodeDelivery(['view_inventory_delivery', 'update_inventory_delivery']);
 
     $moveLine = barcodeReceipt($warehouse, $product)->moveLines->first();
@@ -183,7 +183,7 @@ it('refuses to edit a move line of another transfer', function () {
     expect($moveLine->fresh()->destination_location_id)->toBe($destinationLocationId);
 });
 
-it('does not list a transfer of another operation type', function () {
+it('does not list a transfer of another operation type', function (): void {
     [$delivery, $warehouse, $product] = barcodeDelivery(['view_any_inventory_delivery']);
 
     $receipt = barcodeReceipt($warehouse, $product);
@@ -193,7 +193,7 @@ it('does not list a transfer of another operation type', function () {
         ->assertViewHas('transfers', fn ($transfers): bool => $transfers->pluck('id')->all() === [$delivery->id]);
 });
 
-it('forbids saving a stock count without the quantity create permission', function () {
+it('forbids saving a stock count without the quantity create permission', function (): void {
     [, $warehouse, $product] = barcodeDelivery(['view_any_inventory_quantity']);
 
     $quantity = barcodeStockQuantity($warehouse, $product);
@@ -205,7 +205,7 @@ it('forbids saving a stock count without the quantity create permission', functi
     expect((bool) $quantity->fresh()->inventory_quantity_set)->toBeFalse();
 });
 
-it('forbids clearing a stock count without the quantity create permission', function () {
+it('forbids clearing a stock count without the quantity create permission', function (): void {
     [, $warehouse, $product] = barcodeDelivery(['view_any_inventory_quantity']);
 
     $quantity = barcodeStockQuantity($warehouse, $product);

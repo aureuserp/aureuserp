@@ -88,14 +88,14 @@ function reportPagesWithRules(string $page, array $rules): Testable
 
 dataset('report pages', reportPagesDataset());
 
-it('renders the graph and list pages with the report permission', function (string $resource, string $graph, string $list, string $permission) {
+it('renders the graph and list pages with the report permission', function (string $resource, string $graph, string $list, string $permission): void {
     CRMHelper::actingAs([$permission]);
 
     reportPage($graph)->assertOk()->assertSeeHtml('crm-report-graph');
     reportPage($list)->assertOk();
 })->with('report pages');
 
-it('forbids the graph and list pages without the report permission', function (string $resource, string $graph, string $list, string $permission) {
+it('forbids the graph and list pages without the report permission', function (string $resource, string $graph, string $list, string $permission): void {
     $otherReportPermissions = collect(reportPagesDataset())
         ->pluck(3)
         ->reject(fn (string $other): bool => $other === $permission)
@@ -108,7 +108,7 @@ it('forbids the graph and list pages without the report permission', function (s
     reportPage($list)->assertForbidden();
 })->with('report pages');
 
-it('authorizes the report resource with its own permission only', function (string $resource, string $graph, string $list, string $permission) {
+it('authorizes the report resource with its own permission only', function (string $resource, string $graph, string $list, string $permission): void {
     CRMHelper::actingAs([]);
 
     expect($resource::canViewAny())->toBeFalse();
@@ -118,14 +118,14 @@ it('authorizes the report resource with its own permission only', function (stri
     expect($resource::canViewAny())->toBeTrue();
 })->with('report pages');
 
-it('shows the left menu of the reporting section', function (string $resource, string $graph, string $list, string $permission) {
+it('shows the left menu of the reporting section', function (string $resource, string $graph, string $list, string $permission): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'view_any_crm_pipeline::analysis', 'view_any_crm_lead::analysis', 'view_any_crm_activity::analysis']);
 
     expect(reportPage($graph)->instance()->getSubNavigation())->not->toBeEmpty();
 })->with('report pages');
 
-describe('view switcher', function () {
-    it('shows every view in the toolbar switcher with the current one active', function (string $resource, string $graph, string $list, string $permission) {
+describe('view switcher', function (): void {
+    it('shows every view in the toolbar switcher with the current one active', function (string $resource, string $graph, string $list, string $permission): void {
         CRMHelper::actingAs([$permission]);
 
         foreach ([$graph, $list] as $page) {
@@ -137,7 +137,7 @@ describe('view switcher', function () {
         }
     })->with('report pages');
 
-    it('opens the analysis reports on the list with the graph last, and the forecast on the kanban with the graph last', function () {
+    it('opens the analysis reports on the list with the graph last, and the forecast on the kanban with the graph last', function (): void {
         CRMHelper::actingAs(['view_any_crm_forecast', 'view_any_crm_pipeline::analysis', 'view_any_crm_lead::analysis', 'view_any_crm_activity::analysis']);
 
         foreach ([ListPipelineAnalysis::class, ListLeadAnalysis::class, ListActivityAnalysis::class] as $page) {
@@ -153,12 +153,12 @@ describe('view switcher', function () {
             ->and($forecast->instance()->getViewLayout())->toBe(ViewLayout::KANBAN);
     });
 
-    it('offers the kanban view only on the forecast', function () {
+    it('offers the kanban view only on the forecast', function (): void {
         expect(ForecastResource::getReportLayouts())->toContain(ViewLayout::KANBAN)
             ->and(PipelineAnalysisResource::getReportLayouts())->not->toContain(ViewLayout::KANBAN);
     });
 
-    it('switches between graph and list without leaving the page', function () {
+    it('switches between graph and list without leaving the page', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         reportPage(ListPipelineAnalysis::class.'@list')
@@ -167,7 +167,7 @@ describe('view switcher', function () {
             ->assertSeeHtml('crm-report-graph');
     });
 
-    it('shows the saved view tabs on the report lists and opens on the first one', function (string $list, string $permission, array $views) {
+    it('shows the saved view tabs on the report lists and opens on the first one', function (string $list, string $permission, array $views): void {
         CRMHelper::actingAs([$permission]);
 
         $component = reportPage($list)->assertSet('activeTableView', $views[0]);
@@ -180,7 +180,7 @@ describe('view switcher', function () {
         'activities' => [ListActivityAnalysis::class, 'view_any_crm_activity::analysis', ['mine', 'leads', 'opportunities', 'this_month']],
     ]);
 
-    it('opens the report on the Default tab when it comes filtered to a team', function () {
+    it('opens the report on the Default tab when it comes filtered to a team', function (): void {
         CRMHelper::actingAs(['view_any_crm_activity::analysis']);
 
         $team = Team::factory()->create(['company_id' => CRMHelper::companyId(), 'is_active' => true]);
@@ -190,7 +190,7 @@ describe('view switcher', function () {
             ->assertSet('activeTableView', 'default');
     });
 
-    it('offers the bulk menu on the report lists', function () {
+    it('offers the bulk menu on the report lists', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead::analysis', 'view_any_crm_activity::analysis']);
 
         $leads = reportPage(ListLeadAnalysis::class.'@list');
@@ -206,8 +206,8 @@ describe('view switcher', function () {
     });
 });
 
-describe('graph', function () {
-    it('starts with the report defaults and the core table filters', function (string $resource, string $graph, string $list, string $permission) {
+describe('graph', function (): void {
+    it('starts with the report defaults and the core table filters', function (string $resource, string $graph, string $list, string $permission): void {
         CRMHelper::actingAs([$permission]);
 
         /** @var class-string<Report> $report */
@@ -224,7 +224,7 @@ describe('graph', function () {
             ->and(reportPagesRuleTypes($component))->toBe(array_column($report::getDefaultRules(), 'type'));
     })->with('report pages');
 
-    it('offers measure and split by as prefixed toolbar selects after the group by on the graph', function () {
+    it('offers measure and split by as prefixed toolbar selects after the group by on the graph', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $report = PipelineAnalysisResource::getReport();
@@ -241,7 +241,7 @@ describe('graph', function () {
         expect($component->instance()->getGraph()['chart']['type'])->toBe('bar');
     });
 
-    it('switches the measure and split and always draws a bar chart', function () {
+    it('switches the measure and split and always draws a bar chart', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $component = Livewire::test(ListPipelineAnalysis::class)
@@ -255,7 +255,7 @@ describe('graph', function () {
             ->and($graph['chart']['type'])->toBe('bar');
     });
 
-    it('draws the chart from the filtered table records', function () {
+    it('draws the chart from the filtered table records', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         CRMHelper::opportunity(['user_id' => auth()->id()]);
@@ -272,7 +272,7 @@ describe('graph', function () {
             ->and($lost)->toBeLessThan($total);
     });
 
-    it('keeps the chosen measure in the session', function () {
+    it('keeps the chosen measure in the session', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         Livewire::test(ListPipelineAnalysis::class)->set('graphMeasure', 'count');
@@ -281,8 +281,8 @@ describe('graph', function () {
     });
 });
 
-describe('list', function () {
-    it('offers the measure, not the split, on the list and adds the measure as a column with totals', function () {
+describe('list', function (): void {
+    it('offers the measure, not the split, on the list and adds the measure as a column with totals', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $opportunity = CRMHelper::opportunity(['expected_revenue' => 1000, 'probability' => 40, 'is_automated_probability' => false]);
@@ -304,7 +304,7 @@ describe('list', function () {
         expect($component->instance()->getTable()->getColumn('report_measure')->getLabel())->toBe(PipelineAnalysisResource::getReport()::measures()['count']->label);
     });
 
-    it('offers every report dimension as a collapsible group by, with no group by default', function (string $resource, string $graph, string $list, string $permission) {
+    it('offers every report dimension as a collapsible group by, with no group by default', function (string $resource, string $graph, string $list, string $permission): void {
         CRMHelper::actingAs([$permission]);
 
         /** @var class-string<Report> $report */
@@ -322,7 +322,7 @@ describe('list', function () {
         }
     })->with('report pages');
 
-    it('groups the pipeline list by stage with the core group headings', function () {
+    it('groups the pipeline list by stage with the core group headings', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $opportunity = CRMHelper::opportunity();
@@ -333,7 +333,7 @@ describe('list', function () {
             ->assertSee(__('crm::filament/clusters/reporting/report.dimensions.stage').': '.$opportunity->stage->name);
     });
 
-    it('has no quick filter toggles and pre-adds the default rules of the report', function (string $resource, string $graph, string $list, string $permission) {
+    it('has no quick filter toggles and pre-adds the default rules of the report', function (string $resource, string $graph, string $list, string $permission): void {
         CRMHelper::actingAs([$permission]);
 
         /** @var class-string<Report> $report */
@@ -345,7 +345,7 @@ describe('list', function () {
             ->and(reportPagesRuleTypes($component))->toBe(array_column($report::getDefaultRules(), 'type'));
     })->with('report pages');
 
-    it('lists the upcoming opportunities of the current user on the forecast', function () {
+    it('lists the upcoming opportunities of the current user on the forecast', function (): void {
         CRMHelper::actingAs(['view_any_crm_forecast']);
 
         $upcoming = CRMHelper::opportunity(['expected_closing_date' => today()->addMonth()]);
@@ -358,7 +358,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$past, $theirs, $lead]);
     });
 
-    it('lists every salesperson once the salesperson rule is removed', function () {
+    it('lists every salesperson once the salesperson rule is removed', function (): void {
         CRMHelper::actingAs(['view_any_crm_forecast']);
 
         $theirs = CRMHelper::opportunity(['expected_closing_date' => today()->addMonth(), 'user_id' => reportPagesUser()->id]);
@@ -367,7 +367,7 @@ describe('list', function () {
             ->assertCanSeeTableRecords([$theirs]);
     });
 
-    it('rebuilds the former quick filters of the pipeline analysis as rules', function () {
+    it('rebuilds the former quick filters of the pipeline analysis as rules', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $open = Stage::factory()->create(['is_won' => false]);
@@ -418,7 +418,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$mine]);
     });
 
-    it('rebuilds the leads and opportunities quick filters of the leads analysis as a type rule', function () {
+    it('rebuilds the leads and opportunities quick filters of the leads analysis as a type rule', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead::analysis']);
 
         $lead = CRMHelper::lead();
@@ -433,7 +433,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$lead]);
     });
 
-    it('lists active opportunities on the pipeline analysis', function () {
+    it('lists active opportunities on the pipeline analysis', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $active = CRMHelper::opportunity();
@@ -446,7 +446,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$lost, $lead]);
     });
 
-    it('inverts or removes the Active rule on the pipeline analysis, and reset puts it back', function () {
+    it('inverts or removes the Active rule on the pipeline analysis, and reset puts it back', function (): void {
         CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
         $active = CRMHelper::opportunity();
@@ -466,7 +466,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$lost]);
     });
 
-    it('lists leads and opportunities created this year, lost ones included, on the leads analysis', function () {
+    it('lists leads and opportunities created this year, lost ones included, on the leads analysis', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead::analysis']);
 
         $lead = CRMHelper::lead();
@@ -484,7 +484,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$old]);
     });
 
-    it('lists the activities completed in the last 12 months on the activities analysis', function () {
+    it('lists the activities completed in the last 12 months on the activities analysis', function (): void {
         CRMHelper::actingAs(['view_any_crm_activity::analysis']);
 
         $opportunity = CRMHelper::opportunity();
@@ -498,8 +498,8 @@ describe('list', function () {
     });
 });
 
-describe('forecast export', function () {
-    it('has no export button in the header of any report view', function (string $resource, string $graph, string $list, string $permission) {
+describe('forecast export', function (): void {
+    it('has no export button in the header of any report view', function (string $resource, string $graph, string $list, string $permission): void {
         CRMHelper::actingAs([$permission]);
 
         foreach ([$graph, $list] as $page) {
@@ -507,14 +507,14 @@ describe('forecast export', function () {
         }
     })->with('report pages');
 
-    it('has no export button on the forecast kanban and exports from the list bulk menu', function () {
+    it('has no export button on the forecast kanban and exports from the list bulk menu', function (): void {
         CRMHelper::actingAs(['view_any_crm_forecast']);
 
         Livewire::test(ListForecast::class)->assertActionDoesNotExist('export');
         reportPage(ListForecast::class.'@list')->assertTableBulkActionExists('export');
     });
 
-    it('exports the prorated revenue and status of an opportunity', function () {
+    it('exports the prorated revenue and status of an opportunity', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $opportunity = CRMHelper::opportunity(['expected_revenue' => 1000, 'probability' => 25]);
@@ -537,7 +537,7 @@ describe('forecast export', function () {
     });
 });
 
-it('clears the split and the table filters on the graph', function (string $page, array $permissions) {
+it('clears the split and the table filters on the graph', function (string $page, array $permissions): void {
     CRMHelper::actingAs($permissions);
 
     $component = Livewire::test($page)

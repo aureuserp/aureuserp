@@ -90,7 +90,7 @@ class AttributesTable
                             ->body(__('products::filament/resources/attribute.table.actions.delete.notification.body')),
                     ),
                 ForceDeleteAction::make()
-                    ->before(function (ForceDeleteAction $action, Attribute $record) {
+                    ->before(function (ForceDeleteAction $action, Attribute $record): void {
                         if ($record->productAttributes()->exists()) {
                             Notification::make()
                                 ->danger()

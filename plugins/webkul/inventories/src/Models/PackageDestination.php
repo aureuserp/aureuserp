@@ -45,7 +45,7 @@ class PackageDestination extends Model
     {
         parent::boot();
 
-        static::creating(function ($packageDestination) {
+        static::creating(function ($packageDestination): void {
             $packageDestination->creator_id ??= Auth::id();
         });
     }

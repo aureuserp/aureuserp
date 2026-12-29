@@ -380,7 +380,7 @@ class Product extends BaseProduct
         }
 
         $ids = Location::query()
-            ->where(function (Builder $query) use ($paths) {
+            ->where(function (Builder $query) use ($paths): void {
                 foreach ($paths as $path) {
                     $query->orWhere('parent_path', 'like', $path.'%');
                 }
@@ -391,7 +391,7 @@ class Product extends BaseProduct
         return $this->composeStockScopes(
             fn (Builder $query) => $query->whereIn('location_id', $ids),
             fn (Builder $query) => $query->whereIn('source_location_id', $ids),
-            fn (Builder $query) => $query->where(function (Builder $nested) use ($ids) {
+            fn (Builder $query) => $query->where(function (Builder $nested) use ($ids): void {
                 $nested
                     ->where(fn (Builder $withFinal) => $withFinal->whereNotNull('final_location_id')->whereIn('final_location_id', $ids))
                     ->orWhere(fn (Builder $withoutFinal) => $withoutFinal->whereNull('final_location_id')->whereIn('destination_location_id', $ids));

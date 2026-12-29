@@ -41,7 +41,7 @@ function salesTeamInCompany(string $name, ?int $companyId = null): Team
     ]);
 }
 
-it('lists the current company\'s sales teams', function () {
+it('lists the current company\'s sales teams', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('CRM pipeline team');
@@ -54,7 +54,7 @@ it('lists the current company\'s sales teams', function () {
         ->assertCanNotSeeTableRecords([$foreignTeam]);
 });
 
-it('shows each team\'s open opportunity count and open expected revenue', function () {
+it('shows each team\'s open opportunity count and open expected revenue', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Revenue team');
@@ -75,7 +75,7 @@ it('shows each team\'s open opportunity count and open expected revenue', functi
         ->assertTableColumnStateSet('open_opportunities_count', 2, $team);
 });
 
-it('lists the teams with the configuration table columns, one detail per column', function () {
+it('lists the teams with the configuration table columns, one detail per column', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Columns team');
@@ -89,13 +89,13 @@ it('lists the teams with the configuration table columns, one detail per column'
         ->toBe(['name', 'id', 'company.name', 'user.name', 'color', 'creator.name', 'is_active', 'invoiced_target', 'created_at', 'updated_at']);
 });
 
-it('forbids the teams overview with only the sales plugin permissions', function () {
+it('forbids the teams overview with only the sales plugin permissions', function (): void {
     CRMHelper::actingAs(['view_any_sale_team', 'view_sale_team']);
 
     Livewire::test(ListTeams::class)->assertForbidden();
 });
 
-it('shows the teams as cards by default with list as the second view', function (array $query, ViewLayout $active) {
+it('shows the teams as cards by default with list as the second view', function (array $query, ViewLayout $active): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Card team');
@@ -111,7 +111,7 @@ it('shows the teams as cards by default with list as the second view', function 
     'list' => [['layout' => 'list'], ViewLayout::LIST],
 ]);
 
-it('builds the team card figures and counts new opportunities per week', function () {
+it('builds the team card figures and counts new opportunities per week', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Dashboard team');
@@ -131,7 +131,7 @@ it('builds the team card figures and counts new opportunities per week', functio
         ->and($dashboard['invoiced_month'])->toEqual(0);
 });
 
-it('opens the pipeline filtered by the team from the team card and creates opportunities in the team', function () {
+it('opens the pipeline filtered by the team from the team card and creates opportunities in the team', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Pipeline link team');
@@ -142,7 +142,7 @@ it('opens the pipeline filtered by the team from the team card and creates oppor
         ->assertSeeHtml(e(OpportunityResource::getUrl('create', ['team' => $team->id])));
 });
 
-it('prefills the team when an opportunity is created from a team card', function () {
+it('prefills the team when an opportunity is created from a team card', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Prefilled team');
@@ -157,7 +157,7 @@ it('prefills the team when an opportunity is created from a team card', function
         ->assertSchemaStateSet(['team_id' => null]);
 });
 
-it('links the team card menu to the team\'s records and reports', function () {
+it('links the team card menu to the team\'s records and reports', function (): void {
     CRMHelper::actingAsCRMUser(['team', 'opportunity', 'lead', 'quotation', 'lead::analysis', 'pipeline::analysis', 'forecast', 'activity::analysis']);
 
     $team = salesTeamInCompany('Menu team');
@@ -176,7 +176,7 @@ it('links the team card menu to the team\'s records and reports', function () {
         ->not->toContain('pipeline');
 });
 
-it('builds the team card from filament columns and record actions', function () {
+it('builds the team card from filament columns and record actions', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Card columns team');
@@ -205,7 +205,7 @@ it('builds the team card from filament columns and record actions', function () 
     expect($team->fresh()->color)->toBe('#814968');
 });
 
-it('sets and clears the team color with the colour picker', function () {
+it('sets and clears the team color with the colour picker', function (): void {
     actingAsSalesTeamViewer();
 
     $team = salesTeamInCompany('Colored team');
@@ -222,7 +222,7 @@ it('sets and clears the team color with the colour picker', function () {
     expect($team->fresh()->color)->toBeNull();
 });
 
-it('hides the team colour picker without the team update permission', function () {
+it('hides the team colour picker without the team update permission', function (): void {
     CRMHelper::actingAs([
         ...CRMHelper::permissionsFor(['team'], ['view_any', 'view']),
         ...CRMHelper::permissionsFor(['opportunity']),
@@ -237,7 +237,7 @@ it('hides the team colour picker without the team update permission', function (
         ->assertActionDisabled(TestAction::make('teamColorDot')->table($team));
 });
 
-it('turns each team card figure into quotation list filter rules', function () {
+it('turns each team card figure into quotation list filter rules', function (): void {
     expect(TeamOrderScope::SALES_ORDERS->getFilterRules())->toBe(['state' => ['type' => 'state', 'data' => ['operator' => 'is', 'settings' => ['values' => ['sale']]]]])
         ->and(TeamOrderScope::QUOTATIONS->getFilterRules()['state']['data']['settings']['values'])->toBe(['draft', 'sent'])
         ->and(TeamOrderScope::TO_INVOICE->getFilterRules()['invoice_status']['data']['settings']['values'])->toBe(['to_invoice']);

@@ -48,7 +48,7 @@ class Sequence extends Model
     {
         parent::boot();
 
-        static::saving(function ($sequence) {
+        static::saving(function ($sequence): void {
             if ($sequence->exists && $sequence->isDirty('reset_frequency')) {
                 $sequence->period_key = null;
             }

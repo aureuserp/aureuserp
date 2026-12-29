@@ -16,7 +16,7 @@ const PRODUCTS_TAG_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -51,38 +51,38 @@ function productsTagPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list product tags', function () {
+it('requires authentication to list product tags', function (): void {
     $this->getJson(productsTagRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a product tag', function () {
+it('requires authentication to create a product tag', function (): void {
     $this->postJson(productsTagRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a product tag', function () {
+it('requires authentication to show a product tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->getJson(productsTagRoute('show', $tag))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a product tag', function () {
+it('requires authentication to update a product tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->patchJson(productsTagRoute('update', $tag), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a product tag', function () {
+it('requires authentication to delete a product tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->deleteJson(productsTagRoute('destroy', $tag))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a product tag', function () {
+it('requires authentication to restore a product tag', function (): void {
     $tag = Tag::factory()->create();
     $tag->delete();
 
@@ -90,7 +90,7 @@ it('requires authentication to restore a product tag', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a product tag', function () {
+it('requires authentication to force-delete a product tag', function (): void {
     $tag = Tag::factory()->create();
     $tag->delete();
 
@@ -100,21 +100,21 @@ it('requires authentication to force-delete a product tag', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing tags without permission', function () {
+it('forbids listing tags without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $this->getJson(productsTagRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a tag without permission', function () {
+it('forbids creating a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $this->postJson(productsTagRoute('store'), productsTagPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a tag without permission', function () {
+it('forbids showing a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -123,7 +123,7 @@ it('forbids showing a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a tag without permission', function () {
+it('forbids updating a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -132,7 +132,7 @@ it('forbids updating a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a tag without permission', function () {
+it('forbids deleting a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -141,7 +141,7 @@ it('forbids deleting a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a tag without permission', function () {
+it('forbids restoring a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -151,7 +151,7 @@ it('forbids restoring a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a tag without permission', function () {
+it('forbids force-deleting a tag without permission', function (): void {
     actingAsProductsTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -163,7 +163,7 @@ it('forbids force-deleting a tag without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists product tags for authorized users', function () {
+it('lists product tags for authorized users', function (): void {
     actingAsProductsTagApiUser(['view_any_product_tag']);
 
     Tag::factory()->count(3)->create();
@@ -173,7 +173,7 @@ it('lists product tags for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters tags by name', function () {
+it('filters tags by name', function (): void {
     actingAsProductsTagApiUser(['view_any_product_tag']);
 
     $tag = Tag::factory()->create(['name' => 'UniqueTagXYZ']);
@@ -187,7 +187,7 @@ it('filters tags by name', function () {
     expect($ids)->toContain($tag->id);
 });
 
-it('excludes soft-deleted tags from default listing', function () {
+it('excludes soft-deleted tags from default listing', function (): void {
     actingAsProductsTagApiUser(['view_any_product_tag']);
 
     $active = Tag::factory()->create();
@@ -203,7 +203,7 @@ it('excludes soft-deleted tags from default listing', function () {
         ->and($ids)->not->toContain($deleted->id);
 });
 
-it('includes soft-deleted tags when filter[trashed]=with', function () {
+it('includes soft-deleted tags when filter[trashed]=with', function (): void {
     actingAsProductsTagApiUser(['view_any_product_tag']);
 
     $deleted = Tag::factory()->create();
@@ -219,7 +219,7 @@ it('includes soft-deleted tags when filter[trashed]=with', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a product tag', function () {
+it('creates a product tag', function (): void {
     actingAsProductsTagApiUser(['create_product_tag']);
 
     $payload = productsTagPayload();
@@ -235,7 +235,7 @@ it('creates a product tag', function () {
     ]);
 });
 
-it('validates required fields when creating a tag', function (string $field) {
+it('validates required fields when creating a tag', function (string $field): void {
     actingAsProductsTagApiUser(['create_product_tag']);
 
     $payload = productsTagPayload();
@@ -246,7 +246,7 @@ it('validates required fields when creating a tag', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_TAG_REQUIRED_FIELDS);
 
-it('rejects duplicate tag names', function () {
+it('rejects duplicate tag names', function (): void {
     actingAsProductsTagApiUser(['create_product_tag']);
 
     $existing = Tag::factory()->create(['name' => 'DuplicateName']);
@@ -258,7 +258,7 @@ it('rejects duplicate tag names', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a product tag for authorized users', function () {
+it('shows a product tag for authorized users', function (): void {
     actingAsProductsTagApiUser(['view_product_tag']);
 
     $tag = Tag::factory()->create();
@@ -270,7 +270,7 @@ it('shows a product tag for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_TAG_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent product tag', function () {
+it('returns 404 for a non-existent product tag', function (): void {
     actingAsProductsTagApiUser(['view_product_tag']);
 
     $this->getJson(productsTagRoute('show', 999999))
@@ -279,7 +279,7 @@ it('returns 404 for a non-existent product tag', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a product tag', function () {
+it('updates a product tag', function (): void {
     actingAsProductsTagApiUser(['update_product_tag']);
 
     $tag = Tag::factory()->create();
@@ -295,7 +295,7 @@ it('updates a product tag', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent tag', function () {
+it('returns 404 when updating a non-existent tag', function (): void {
     actingAsProductsTagApiUser(['update_product_tag']);
 
     $this->patchJson(productsTagRoute('update', 999999), ['name' => 'X'])
@@ -304,7 +304,7 @@ it('returns 404 when updating a non-existent tag', function () {
 
 // ── Destroy (Soft Delete) ─────────────────────────────────────────────────────
 
-it('soft deletes a product tag', function () {
+it('soft deletes a product tag', function (): void {
     actingAsProductsTagApiUser(['delete_product_tag']);
 
     $tag = Tag::factory()->create();
@@ -316,7 +316,7 @@ it('soft deletes a product tag', function () {
     $this->assertSoftDeleted('products_tags', ['id' => $tag->id]);
 });
 
-it('returns 404 when deleting a non-existent tag', function () {
+it('returns 404 when deleting a non-existent tag', function (): void {
     actingAsProductsTagApiUser(['delete_product_tag']);
 
     $this->deleteJson(productsTagRoute('destroy', 999999))
@@ -325,7 +325,7 @@ it('returns 404 when deleting a non-existent tag', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted tag', function () {
+it('restores a soft-deleted tag', function (): void {
     actingAsProductsTagApiUser(['restore_product_tag']);
 
     $tag = Tag::factory()->create();
@@ -341,7 +341,7 @@ it('restores a soft-deleted tag', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent tag', function () {
+it('returns 404 when restoring a non-existent tag', function (): void {
     actingAsProductsTagApiUser(['restore_product_tag']);
 
     $this->postJson(productsTagRoute('restore', 999999))
@@ -350,7 +350,7 @@ it('returns 404 when restoring a non-existent tag', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a product tag', function () {
+it('permanently deletes a product tag', function (): void {
     actingAsProductsTagApiUser(['force_delete_product_tag']);
 
     $tag = Tag::factory()->create();
@@ -363,7 +363,7 @@ it('permanently deletes a product tag', function () {
     $this->assertDatabaseMissing('products_tags', ['id' => $tag->id]);
 });
 
-it('returns 404 when force-deleting a non-existent tag', function () {
+it('returns 404 when force-deleting a non-existent tag', function (): void {
     actingAsProductsTagApiUser(['force_delete_product_tag']);
 
     $this->deleteJson(productsTagRoute('force-destroy', 999999))

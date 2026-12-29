@@ -9,7 +9,7 @@ use Webkul\Support\Models\Currency;
 require_once __DIR__.'/../../Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     SecurityHelper::disableUserEvents();
@@ -32,7 +32,7 @@ function currencyFormData(array $overrides = []): array
     ];
 }
 
-it('creates a currency with a positive rounding', function () {
+it('creates a currency with a positive rounding', function (): void {
     FilamentHelper::actingAs(['view_any_support_currency', 'create_support_currency']);
 
     $data = currencyFormData(['rounding' => 0.05]);
@@ -45,7 +45,7 @@ it('creates a currency with a positive rounding', function () {
     expect((float) Currency::where('name', $data['name'])->value('rounding'))->toBe(0.05);
 });
 
-it('rejects a currency rounding outside the allowed range on create', function (mixed $rounding, string $rule) {
+it('rejects a currency rounding outside the allowed range on create', function (mixed $rounding, string $rule): void {
     FilamentHelper::actingAs(['view_any_support_currency', 'create_support_currency']);
 
     Livewire::test(CreateCurrency::class)
@@ -60,7 +60,7 @@ it('rejects a currency rounding outside the allowed range on create', function (
     'empty'             => [null, 'required'],
 ]);
 
-it('rejects clearing the rounding of an existing currency', function () {
+it('rejects clearing the rounding of an existing currency', function (): void {
     FilamentHelper::actingAs(['view_any_support_currency', 'view_support_currency', 'update_support_currency']);
 
     $currency = Currency::factory()->create();

@@ -335,8 +335,8 @@ class ApplicantsTable
                         ),
                 ]),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
-                $query->where(function ($sub) {
+            ->modifyQueryUsing(function (Builder $query): void {
+                $query->where(function ($sub): void {
                     $sub->where('state', '!=', RecruitmentStateEnum::BLOCKED->value)
                         ->orWhereNull('state');
                 });

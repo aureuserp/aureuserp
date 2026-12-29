@@ -12,7 +12,7 @@ const INVENTORY_TAG_JSON_STRUCTURE = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -46,38 +46,38 @@ function inventoryTagPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list tags', function () {
+it('requires authentication to list tags', function (): void {
     $this->getJson(inventoryTagRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a tag', function () {
+it('requires authentication to create a tag', function (): void {
     $this->postJson(inventoryTagRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a tag', function () {
+it('requires authentication to show a tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->getJson(inventoryTagRoute('show', $tag))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a tag', function () {
+it('requires authentication to update a tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->patchJson(inventoryTagRoute('update', $tag), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a tag', function () {
+it('requires authentication to delete a tag', function (): void {
     $tag = Tag::factory()->create();
 
     $this->deleteJson(inventoryTagRoute('destroy', $tag))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a tag', function () {
+it('requires authentication to restore a tag', function (): void {
     $tag = Tag::factory()->create();
     $tag->delete();
 
@@ -85,7 +85,7 @@ it('requires authentication to restore a tag', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a tag', function () {
+it('requires authentication to force-delete a tag', function (): void {
     $tag = Tag::factory()->create();
     $tag->delete();
 
@@ -95,21 +95,21 @@ it('requires authentication to force-delete a tag', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing tags without permission', function () {
+it('forbids listing tags without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $this->getJson(inventoryTagRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a tag without permission', function () {
+it('forbids creating a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $this->postJson(inventoryTagRoute('store'), inventoryTagPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a tag without permission', function () {
+it('forbids showing a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -118,7 +118,7 @@ it('forbids showing a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a tag without permission', function () {
+it('forbids updating a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -127,7 +127,7 @@ it('forbids updating a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a tag without permission', function () {
+it('forbids deleting a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -136,7 +136,7 @@ it('forbids deleting a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a tag without permission', function () {
+it('forbids restoring a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -146,7 +146,7 @@ it('forbids restoring a tag without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a tag without permission', function () {
+it('forbids force-deleting a tag without permission', function (): void {
     actingAsInventoryTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -158,7 +158,7 @@ it('forbids force-deleting a tag without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists tags for authorized users', function () {
+it('lists tags for authorized users', function (): void {
     actingAsInventoryTagApiUser(['view_any_inventory_tag']);
 
     Tag::factory()->count(3)->create();
@@ -168,7 +168,7 @@ it('lists tags for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters tags by name', function () {
+it('filters tags by name', function (): void {
     actingAsInventoryTagApiUser(['view_any_inventory_tag']);
 
     $tag = Tag::factory()->create(['name' => 'UniqueTagXYZ']);
@@ -184,7 +184,7 @@ it('filters tags by name', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a tag', function () {
+it('creates a tag', function (): void {
     actingAsInventoryTagApiUser(['create_inventory_tag']);
 
     $payload = inventoryTagPayload();
@@ -198,7 +198,7 @@ it('creates a tag', function () {
     $this->assertDatabaseHas('inventories_tags', ['name' => $payload['name']]);
 });
 
-it('validates required name when creating a tag', function () {
+it('validates required name when creating a tag', function (): void {
     actingAsInventoryTagApiUser(['create_inventory_tag']);
 
     $this->postJson(inventoryTagRoute('store'), [])
@@ -206,7 +206,7 @@ it('validates required name when creating a tag', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('rejects duplicate tag name on creation', function () {
+it('rejects duplicate tag name on creation', function (): void {
     actingAsInventoryTagApiUser(['create_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -218,7 +218,7 @@ it('rejects duplicate tag name on creation', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a tag for authorized users', function () {
+it('shows a tag for authorized users', function (): void {
     actingAsInventoryTagApiUser(['view_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -230,14 +230,14 @@ it('shows a tag for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_TAG_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent tag', function () {
+it('returns 404 for a non-existent tag', function (): void {
     actingAsInventoryTagApiUser(['view_inventory_tag']);
 
     $this->getJson(inventoryTagRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('returns 404 for a soft-deleted tag', function () {
+it('returns 404 for a soft-deleted tag', function (): void {
     actingAsInventoryTagApiUser(['view_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -249,7 +249,7 @@ it('returns 404 for a soft-deleted tag', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a tag', function () {
+it('updates a tag', function (): void {
     actingAsInventoryTagApiUser(['update_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -266,14 +266,14 @@ it('updates a tag', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent tag', function () {
+it('returns 404 when updating a non-existent tag', function (): void {
     actingAsInventoryTagApiUser(['update_inventory_tag']);
 
     $this->patchJson(inventoryTagRoute('update', 999999), ['name' => 'X'])
         ->assertNotFound();
 });
 
-it('rejects duplicate tag name on update', function () {
+it('rejects duplicate tag name on update', function (): void {
     actingAsInventoryTagApiUser(['update_inventory_tag']);
 
     $existing = Tag::factory()->create();
@@ -286,7 +286,7 @@ it('rejects duplicate tag name on update', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft-deletes a tag', function () {
+it('soft-deletes a tag', function (): void {
     actingAsInventoryTagApiUser(['delete_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -298,7 +298,7 @@ it('soft-deletes a tag', function () {
     $this->assertSoftDeleted('inventories_tags', ['id' => $tag->id]);
 });
 
-it('returns 404 when deleting a non-existent tag', function () {
+it('returns 404 when deleting a non-existent tag', function (): void {
     actingAsInventoryTagApiUser(['delete_inventory_tag']);
 
     $this->deleteJson(inventoryTagRoute('destroy', 999999))
@@ -307,7 +307,7 @@ it('returns 404 when deleting a non-existent tag', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted tag', function () {
+it('restores a soft-deleted tag', function (): void {
     actingAsInventoryTagApiUser(['restore_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -323,7 +323,7 @@ it('restores a soft-deleted tag', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent tag', function () {
+it('returns 404 when restoring a non-existent tag', function (): void {
     actingAsInventoryTagApiUser(['restore_inventory_tag']);
 
     $this->postJson(inventoryTagRoute('restore', 999999))
@@ -332,7 +332,7 @@ it('returns 404 when restoring a non-existent tag', function () {
 
 // ── Force Destroy ─────────────────────────────────────────────────────────────
 
-it('permanently deletes a soft-deleted tag', function () {
+it('permanently deletes a soft-deleted tag', function (): void {
     actingAsInventoryTagApiUser(['force_delete_inventory_tag']);
 
     $tag = Tag::factory()->create();
@@ -345,7 +345,7 @@ it('permanently deletes a soft-deleted tag', function () {
     $this->assertDatabaseMissing('inventories_tags', ['id' => $tag->id]);
 });
 
-it('returns 404 when force-deleting a non-existent tag', function () {
+it('returns 404 when force-deleting a non-existent tag', function (): void {
     actingAsInventoryTagApiUser(['force_delete_inventory_tag']);
 
     $this->deleteJson(inventoryTagRoute('force-destroy', 999999))

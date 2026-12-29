@@ -16,7 +16,7 @@ use Webkul\Crm\Filament\Widgets\RecordsChart;
 
 require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     $this->shield = require __DIR__.'/../../../../config/filament-shield.php';
@@ -39,7 +39,7 @@ function crmShieldPolicyFor(string $resource): object
     return $policy;
 }
 
-it('has a policy method for every ability of every managed crm resource', function () {
+it('has a policy method for every ability of every managed crm resource', function (): void {
     foreach ($this->shield['resources']['manage'] as $resource => $abilities) {
         $policy = crmShieldPolicyFor($resource);
 
@@ -52,14 +52,14 @@ it('has a policy method for every ability of every managed crm resource', functi
     }
 });
 
-it('only lists abilities known to the permission affixes', function () {
+it('only lists abilities known to the permission affixes', function (): void {
     foreach ($this->shield['resources']['manage'] as $resource => $abilities) {
         expect($abilities)->each->toBeIn(CRMHelper::ALL_AFFIXES)
             ->and(array_unique($abilities))->toHaveCount(count($abilities));
     }
 });
 
-it('grants the crm permission named after each ability', function () {
+it('grants the crm permission named after each ability', function (): void {
     foreach ($this->shield['resources']['manage'] as $resource => $abilities) {
         $policy = crmShieldPolicyFor($resource);
 
@@ -74,7 +74,7 @@ it('grants the crm permission named after each ability', function () {
     }
 });
 
-it('registers every crm resource under the clusters in the shield config', function () {
+it('registers every crm resource under the clusters in the shield config', function (): void {
     $pluginRoot = dirname(__DIR__, 4);
 
     $resources = collect(glob($pluginRoot.'/src/Filament/Clusters/*/Resources/*Resource.php'))
@@ -97,7 +97,7 @@ it('registers every crm resource under the clusters in the shield config', funct
     }
 });
 
-it('keeps the report resources view_any only', function (string $resource) {
+it('keeps the report resources view_any only', function (string $resource): void {
     expect($this->shield['resources']['manage'][$resource] ?? null)->toBe(['view_any']);
 })->with([
     'forecast'          => [ForecastResource::class],
@@ -106,12 +106,12 @@ it('keeps the report resources view_any only', function (string $resource) {
     'activity analysis' => [ActivityAnalysisResource::class],
 ]);
 
-it('excludes the sales teams overview, which shares the crm team permissions', function () {
+it('excludes the sales teams overview, which shares the crm team permissions', function (): void {
     expect($this->shield['resources']['exclude'])->toContain(SalesTeamResource::class)
         ->and($this->shield['resources']['manage'])->not->toHaveKey(SalesTeamResource::class);
 });
 
-it('excludes the cluster pages from shield', function () {
+it('excludes the cluster pages from shield', function (): void {
     expect($this->shield['pages']['exclude'])->toEqualCanonicalizing([
         Sales::class,
         Leads::class,
@@ -120,7 +120,7 @@ it('excludes the cluster pages from shield', function () {
     ]);
 });
 
-it('excludes the report and graph widgets from shield', function () {
+it('excludes the report and graph widgets from shield', function (): void {
     expect($this->shield['widgets']['exclude'])->toEqualCanonicalizing([
         ReportChart::class,
         RecordsChart::class,

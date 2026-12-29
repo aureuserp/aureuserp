@@ -56,7 +56,7 @@ class Skill extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($skill) {
+        static::creating(function ($skill): void {
             $skill->creator_id ??= Auth::id();
         });
     }

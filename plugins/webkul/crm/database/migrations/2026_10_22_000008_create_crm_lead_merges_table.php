@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_lead_merges', function (Blueprint $table) {
+        Schema::create('crm_lead_merges', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('lead_id')->comment('The lead or opportunity that was kept')->constrained('crm_leads')->cascadeOnDelete();

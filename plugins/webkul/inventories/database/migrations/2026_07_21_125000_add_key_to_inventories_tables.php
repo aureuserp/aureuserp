@@ -19,7 +19,7 @@ return new class extends Migration
                 continue;
             }
 
-            Schema::table($tableName, function (Blueprint $table) use ($tableName) {
+            Schema::table($tableName, function (Blueprint $table) use ($tableName): void {
                 $table->string('key')->nullable()->index();
 
                 $table->unique(['key', 'company_id', 'warehouse_id'], $tableName.'_key_unique');
@@ -30,7 +30,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('inventories_routes', function (Blueprint $table) {
+        Schema::table('inventories_routes', function (Blueprint $table): void {
             $table->string('key')->nullable()->index();
         });
     }
@@ -39,7 +39,7 @@ return new class extends Migration
     {
         foreach ($this->warehouseScopedTables as $tableName) {
             if (Schema::hasColumn($tableName, 'key')) {
-                Schema::table($tableName, function (Blueprint $table) use ($tableName) {
+                Schema::table($tableName, function (Blueprint $table) use ($tableName): void {
                     $table->dropUnique($tableName.'_key_unique');
 
                     $table->dropIndex(['key']);
@@ -50,7 +50,7 @@ return new class extends Migration
         }
 
         if (Schema::hasColumn('inventories_routes', 'key')) {
-            Schema::table('inventories_routes', function (Blueprint $table) {
+            Schema::table('inventories_routes', function (Blueprint $table): void {
                 $table->dropIndex(['key']);
 
                 $table->dropColumn('key');

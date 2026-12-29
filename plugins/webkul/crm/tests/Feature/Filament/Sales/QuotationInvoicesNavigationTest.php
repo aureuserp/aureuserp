@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('keeps quotation invoices, deliveries and payments inside the CRM', function (string $resource) {
+it('keeps quotation invoices, deliveries and payments inside the CRM', function (string $resource): void {
     expect($resource::getCluster())->toBe(Sales::class)
         ->and($resource::shouldRegisterNavigation())->toBeFalse();
 })->with([
@@ -22,14 +22,14 @@ it('keeps quotation invoices, deliveries and payments inside the CRM', function 
     'payments'   => PaymentResource::class,
 ]);
 
-it('nests invoices and deliveries under the CRM quotation', function () {
+it('nests invoices and deliveries under the CRM quotation', function (): void {
     expect(QuotationInvoiceResource::getParentResourceRegistration()->getParentResource())->toBe(QuotationResource::class)
         ->and(QuotationDeliveryResource::getParentResourceRegistration()->getParentResource())->toBe(QuotationResource::class)
         ->and(ManageInvoices::getRelatedResource())->toBe(QuotationInvoiceResource::class)
         ->and(ManageDeliveries::getRelatedResource())->toBe(QuotationDeliveryResource::class);
 });
 
-it('links invoice payments to the CRM payment page', function () {
+it('links invoice payments to the CRM payment page', function (): void {
     expect(QuotationInvoiceResource::getSummaryComponent())->toBe(QuotationInvoiceSummary::class)
         ->and(PaymentResource::getUrl('view', ['record' => 1]))->toContain('/crm/sales/payments/1')
         ->and(PaymentResource::getIndexUrl())->toBe(QuotationResource::getUrl('index'));
