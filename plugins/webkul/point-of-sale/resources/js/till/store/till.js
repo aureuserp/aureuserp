@@ -174,6 +174,7 @@ export class Till {
             shipLaterModalOpen: false,
             shipLaterDraft: '',
             shipLaterError: null,
+            overpaymentConfirm: null,
             productSaving: false,
             productError: null,
             rememberedOrderUnavailable: false,
@@ -5054,6 +5055,43 @@ export class Till {
         this.state.shipLaterError = null
     }
 
+    overpaymentToConfirm(order) {
+        const totals = this.orderTotals(order)
+
+        if (totals.refund || totals.change <= 0) {
+            return null
+        }
+
+        if (totals.total > 0 && totals.paid > totals.total * 1000) {
+            return this.t('payment.overpayment-large-body', {
+                paid: this.money(totals.paid),
+                total: this.money(totals.total),
+            })
+        }
+
+        const nonCash = order.payments
+            .filter((payment) => !payment.is_change && !this.master.payment_methods.get(payment.payment_method_id)?.is_cash_count)
+            .reduce((carry, payment) => carry + payment.amount, 0)
+
+        const excess = floatRound(nonCash - totals.total, { precisionRounding: this.currency.rounding })
+
+        if (excess <= 0) {
+            return null
+        }
+
+        return this.t('payment.overpayment-card-body', { excess: this.money(excess) })
+    }
+
+    confirmOverpayment() {
+        this.state.overpaymentConfirm = null
+
+        return this.validate({ confirmOverpayment: true })
+    }
+
+    dismissOverpayment() {
+        this.state.overpaymentConfirm = null
+    }
+
     confirmShipLater() {
         const order = this.activeOrder
 
@@ -5286,7 +5324,7 @@ export class Till {
         }
     }
 
-    validate() {
+    validate({ confirmOverpayment = false } = {}) {
         const order = this.activeOrder
 
         if (!order || !this.sellableLines(order).length) {
@@ -5318,6 +5356,16 @@ export class Till {
 
             if (!this.master.partners.get(order.partner_id)?.has_delivery_address) {
                 this.state.shipLaterError = this.t('payment.ship-later-no-address')
+
+                return null
+            }
+        }
+
+        if (!confirmOverpayment) {
+            const overpayment = this.overpaymentToConfirm(order)
+
+            if (overpayment) {
+                this.state.overpaymentConfirm = overpayment
 
                 return null
             }
