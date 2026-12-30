@@ -35,7 +35,7 @@ class Bouncer
         if ($user->resource_permission == PermissionType::GLOBAL) {
             static::$authorizedUserIdsCache = null;
         } elseif ($user->resource_permission == PermissionType::GROUP) {
-            static::$authorizedUserIdsCache = $this->getCurrentAccessibleUserIds($user);
+            static::$authorizedUserIdsCache = $this->getCurrentAccessibleUserIds($user) ?: [$user->id];
         } else {
             static::$authorizedUserIdsCache = [$user->id];
         }
