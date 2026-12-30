@@ -172,7 +172,7 @@ class OrderCalculator
         }
 
         $line->qty_to_invoice = $this->invoicePolicyFor($line) === InvoicePolicy::ORDER->value
-            ? $line->product_uom_qty - $line->qty_invoiced
+            ? $line->product_qty - $line->qty_invoiced
             : $line->qty_delivered - $line->qty_invoiced;
 
         return $line;
@@ -274,8 +274,8 @@ class OrderCalculator
     protected function orderPolicyInvoiceStatus(OrderLine $line): InvoiceStatus
     {
         return match (true) {
-            $line->qty_invoiced >= $line->product_uom_qty  => InvoiceStatus::INVOICED,
-            $line->qty_delivered > $line->product_uom_qty  => InvoiceStatus::UP_SELLING,
+            $line->qty_invoiced >= $line->product_qty      => InvoiceStatus::INVOICED,
+            $line->qty_delivered > $line->product_qty      => InvoiceStatus::UP_SELLING,
             default                                        => InvoiceStatus::TO_INVOICE,
         };
     }
@@ -283,9 +283,9 @@ class OrderCalculator
     protected function deliveryPolicyInvoiceStatus(OrderLine $line): InvoiceStatus
     {
         return match (true) {
-            $line->qty_invoiced >= $line->product_uom_qty => InvoiceStatus::INVOICED,
+            $line->qty_invoiced >= $line->product_qty => InvoiceStatus::INVOICED,
             $line->qty_to_invoice != 0
-                || $line->qty_delivered == $line->product_uom_qty => InvoiceStatus::TO_INVOICE,
+                || $line->qty_delivered == $line->product_qty     => InvoiceStatus::TO_INVOICE,
             default                                               => InvoiceStatus::NO,
         };
     }
@@ -300,7 +300,7 @@ class OrderCalculator
 
         $quantity = $line->product->invoice_policy === InvoicePolicy::DELIVERY->value
             ? $line->qty_delivered
-            : $line->product_uom_qty;
+            : $line->product_qty;
 
         $priceReduce = $line->price_unit * (1 - (($line->discount ?? 0.0) / 100.0));
 

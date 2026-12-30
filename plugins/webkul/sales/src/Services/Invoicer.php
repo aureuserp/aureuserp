@@ -64,7 +64,7 @@ class Invoicer
         $policy = $orderLine->product?->invoice_policy ?? $this->invoiceSettings->invoice_policy->value;
 
         $quantity = $policy === InvoicePolicy::ORDER->value
-            ? $orderLine->product_uom_qty
+            ? $orderLine->product_qty
             : $orderLine->qty_to_invoice;
 
         $accountMoveLine = $accountMove->lines()->create([
