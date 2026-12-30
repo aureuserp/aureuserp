@@ -4,6 +4,7 @@ use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
+use Webkul\Inventory\Enums\RuleAction;
 use Webkul\Inventory\Filament\Clusters\Configurations\Resources\RuleResource\Pages\EditRule;
 use Webkul\Inventory\Filament\Clusters\Configurations\Resources\RuleResource\Pages\ViewRule;
 use Webkul\Inventory\Models\Route;
@@ -76,3 +77,13 @@ it('shows the lead time with a translated day unit', function () {
         ->assertOk()
         ->assertSee(trans_choice('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.entries.lead-time-days', 3, ['count' => 3]));
 });
+
+it('escapes the destination name in the rule description', function (RuleAction $action): void {
+    $rule = Rule::factory()->create(['action' => $action]);
+    $location = $rule->operationType->destinationLocation;
+    $location->update(['name' => 'Stock <East> & West']);
+
+    Livewire::test(ViewRule::class, ['record' => $rule->id])
+        ->assertSeeHtml('<b>'.e($location->full_name).'</b>')
+        ->assertDontSeeHtml('Stock <East> & West');
+})->with([RuleAction::BUY, RuleAction::MANUFACTURE]);

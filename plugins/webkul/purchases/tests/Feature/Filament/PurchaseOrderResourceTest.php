@@ -461,3 +461,24 @@ it('edits the deadline, assignee and note of a meeting activity', function () {
         ->and((int) $activity->assigned_to)->toBe($user->id)
         ->and($activity->body)->toContain('Bring the price list');
 });
+
+it('escapes activity plan summaries in the chatter preview', function (): void {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $order = purchaseOrderRecord($user->id);
+    $summary = 'Collect <Badge> & Keys';
+    $plan = strictActivityPlan($order, [$summary]);
+
+    $panel = Livewire::test(ChatterPanel::class, [
+        'record'        => $order,
+        'resourceClass' => PurchaseOrderResource::class,
+        'activityPlans' => collect([$plan->id => $plan->name]),
+    ])
+        ->mountAction('activity')
+        ->fillForm(['activity_plan_id' => $plan->id])
+        ->assertSchemaComponentVisible('plan_summary')
+        ->instance();
+
+    $preview = $panel->getSchema($panel->getMountedActionSchemaName())->getFlatComponents()['plan_summary'];
+
+    expect($preview->getState()->toHtml())->toContain(e($summary))->not->toContain($summary);
+});
