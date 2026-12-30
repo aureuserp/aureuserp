@@ -679,6 +679,21 @@ it('moves the payment out of draft when its journal entry is confirmed again', f
         ->and($payment->move->state)->toBe(MoveState::POSTED);
 });
 
+it('keeps the payment in process when its entry is confirmed again after the invoice was paid by another payment', function (): void {
+    $invoice = AccountHelper::pay(postedPostingInvoice());
+    $payment = $invoice->matchedPayments->first();
+
+    $entry = AccountFacade::resetToDraftMove($payment->move);
+
+    AccountHelper::pay($invoice->refresh());
+
+    expect($invoice->refresh()->payment_state)->toBe(PaymentState::PAID);
+
+    AccountFacade::confirmMove($entry);
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::IN_PROCESS);
+});
+
 it('resets a payment and its entry to draft together', function () {
     $invoice = AccountHelper::pay(postedPostingInvoice());
 
