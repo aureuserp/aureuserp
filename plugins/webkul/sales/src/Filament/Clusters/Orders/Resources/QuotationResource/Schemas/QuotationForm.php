@@ -100,18 +100,18 @@ class QuotationForm
                                             ->required()
                                             ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state, $old) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('user_id', $partner?->user?->id);
 
-                                                $previousTermId = $old ? Partner::withTrashed()->find($old)?->property_payment_term_id : null;
-
                                                 if ($partner?->propertyPaymentTerm) {
                                                     $set('payment_term_id', $partner->propertyPaymentTerm->id);
-                                                } elseif ($previousTermId && (int) $get('payment_term_id') === (int) $previousTermId) {
+                                                } elseif ($get('partner_payment_term_id') && (int) $get('payment_term_id') === (int) $get('partner_payment_term_id')) {
                                                     $set('payment_term_id', null);
                                                 }
+
+                                                $set('partner_payment_term_id', $partner?->propertyPaymentTerm?->id);
 
                                                 static::applyPartnerPriceList($partner, $set, $get);
                                             })
@@ -296,6 +296,9 @@ class QuotationForm
                                         Hidden::make('currency_id')
                                             ->dehydrated(false)
                                             ->default(current_company()?->currency_id),
+                                        Hidden::make('partner_payment_term_id')
+                                            ->dehydrated(false)
+                                            ->formatStateUsing(fn ($record) => $record?->partner?->property_payment_term_id),
                                         ...$customFormFields,
                                     ]),
                             ]),

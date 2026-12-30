@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -452,4 +453,23 @@ it('clears the payment term of a deleted previous customer when the new customer
 
     $component->fillForm(['partner_id' => $noTermCustomer->id])
         ->assertFormSet(['payment_term_id' => null]);
+});
+
+it('clears the payment term of the previous customer when a new customer without one is created from the customer field', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation', 'create_partner_partner']);
+
+    $termCustomer = SaleHelper::partner();
+    $termCustomer->update(['property_payment_term_id' => PaymentTerm::query()->value('id')]);
+
+    Livewire::test(CreateQuotation::class)
+        ->fillForm(['partner_id' => $termCustomer->id])
+        ->assertFormSet(['payment_term_id' => $termCustomer->property_payment_term_id])
+        ->callAction(TestAction::make('createOption')->schemaComponent('partner_id'), data: [
+            'account_type' => 'individual',
+            'name'         => 'Inline Customer',
+        ])
+        ->assertHasNoActionErrors()
+        ->assertFormSet(['payment_term_id' => null]);
+
+    expect(Partner::query()->where('name', 'Inline Customer')->exists())->toBeTrue();
 });
