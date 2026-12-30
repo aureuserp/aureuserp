@@ -25,6 +25,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource;
 use Webkul\PointOfSale\Filament\Pos\Pages\Pos;
 use Webkul\PointOfSale\Filament\Pos\Pages\Registers;
+use Webkul\PointOfSale\Http\Middleware\AuthorizeTill;
 
 class PosPanelProvider extends PanelProvider
 {
@@ -113,6 +114,9 @@ class PosPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->authMiddleware([
+                AuthorizeTill::class,
+            ], isPersistent: true);
     }
 }

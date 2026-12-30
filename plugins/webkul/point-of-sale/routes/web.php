@@ -22,6 +22,7 @@ use Webkul\PointOfSale\Http\Controllers\API\V1\SessionController;
 use Webkul\PointOfSale\Http\Controllers\API\V1\TerminalProductController;
 use Webkul\PointOfSale\Http\Controllers\LogoutController;
 use Webkul\PointOfSale\Http\Controllers\PwaController;
+use Webkul\PointOfSale\Http\Middleware\AuthorizeTill;
 
 Route::post('pos/sign-out', LogoutController::class)
     ->middleware(['web'])
@@ -29,7 +30,7 @@ Route::post('pos/sign-out', LogoutController::class)
 
 Route::name('point-of-sale.till.')
     ->prefix('pos/till')
-    ->middleware(['web', Authenticate::class, SubstituteBindings::class])
+    ->middleware(['web', Authenticate::class, AuthorizeTill::class, SubstituteBindings::class])
     ->group(function (): void {
         Route::post('orders/sync', [OrderSyncController::class, 'store'])->name('orders.sync');
         Route::post('orders/cancel', [OrderCancelController::class, 'store'])->name('orders.cancel');
