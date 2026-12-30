@@ -22,11 +22,11 @@ trait HasCRMKanbanBoard
 
     public function kanbanCardFooterAction(): Action
     {
-        $record = null;
+        $records = [];
 
         return $this->baseKanbanCardFooterAction()
-            ->record(function (array $arguments) use (&$record): Model {
-                return $record ??= static::getResource()::getModel()::findOrFail($arguments['record']);
+            ->record(function (array $arguments) use (&$records): Model {
+                return $records[$arguments['record']] ??= static::getResource()::getModel()::findOrFail($arguments['record']);
             });
     }
 

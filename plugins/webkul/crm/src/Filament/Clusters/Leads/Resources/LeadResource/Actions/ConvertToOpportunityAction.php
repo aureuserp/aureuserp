@@ -25,7 +25,7 @@ use Webkul\Security\Models\User;
 
 class ConvertToOpportunityAction extends Action
 {
-    protected bool $hasConverted = false;
+    protected mixed $convertedRecordKey = null;
 
     public static function getDefaultName(): ?string
     {
@@ -43,7 +43,7 @@ class ConvertToOpportunityAction extends Action
             ->modalHeading(__('crm::filament/clusters/leads/resources/lead.actions.convert.modal.heading'))
             ->modalSubmitActionLabel(__('crm::filament/clusters/leads/resources/lead.actions.convert.modal.submit'))
             ->modalWidth('lg')
-            ->visible(fn (Lead $record): bool => $this->hasConverted || ($record->isLead() && ! $record->trashed() && LeadResource::canEdit($record)))
+            ->visible(fn (Lead $record): bool => $record->getKey() === $this->convertedRecordKey || ($record->isLead() && ! $record->trashed() && LeadResource::canEdit($record)))
             ->fillForm(fn (Lead $record): array => [
                 'action'        => LeadConversionAction::CONVERT,
                 'duplicate_ids' => static::mergeableDuplicates($record)->modelKeys(),
@@ -138,6 +138,8 @@ class ConvertToOpportunityAction extends Action
                     $action->halt();
                 }
 
+                $convertedRecordKey = $record->getKey();
+
                 $record = app(LeadConverter::class)->convert($record, $data, $duplicates)->opportunity;
 
                 Notification::make()
@@ -146,7 +148,7 @@ class ConvertToOpportunityAction extends Action
                     ->body(__('crm::filament/clusters/leads/resources/lead.actions.convert.notification.body', ['name' => $record->name]))
                     ->send();
 
-                $this->hasConverted = true;
+                $this->convertedRecordKey = $convertedRecordKey;
 
                 $action->redirect(OpportunityResource::getUrl('view', ['record' => $record]));
 
