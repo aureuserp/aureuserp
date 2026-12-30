@@ -11,6 +11,9 @@ use Webkul\Account\Enums\PaymentStatus;
 use Webkul\Account\Enums\PostingOperation;
 use Webkul\Account\Exceptions\PostingRejectedException;
 use Webkul\Account\Facades\Account as AccountFacade;
+use Webkul\Account\Filament\Resources\PaymentResource\Actions\CancelAction;
+use Webkul\Account\Filament\Resources\PaymentResource\Actions\ConfirmAction;
+use Webkul\Account\Filament\Resources\PaymentResource\Actions\MarkAsSendAdnUnsentAction;
 use Webkul\Account\Filament\Resources\PaymentResource\Actions\ResetToDraftAction;
 use Webkul\Account\Filament\Resources\PaymentResource\Pages\ViewPayment;
 use Webkul\Account\Models\Payment;
@@ -82,4 +85,46 @@ it('keeps the payment and its entry unchanged and shows the reason when a valida
     expect($payment->refresh()->state)->toBe($state)
         ->and($payment->move->state)->toBe(MoveState::POSTED)
         ->and($payment->move->lines->every(fn ($line) => $line->parent_state === MoveState::POSTED))->toBeTrue();
+});
+
+it('hides the draft payment actions from a view-only user and refuses a crafted confirm', function () {
+    $payment = paidInvoicePayment();
+    $payment->update(['state' => PaymentStatus::DRAFT]);
+    AccountFacade::resetToDraftMove($payment->move);
+
+    FilamentHelper::actingAs(['view_any_account_payment', 'view_account_payment']);
+
+    Livewire::test(ViewPayment::class, ['record' => $payment->id])
+        ->assertActionHidden(ConfirmAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', ConfirmAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($payment->refresh()->state)->toBe(PaymentStatus::DRAFT)
+        ->and($payment->move->state)->toBe(MoveState::DRAFT);
+});
+
+it('hides the posted payment actions from a view-only user and refuses a crafted reset', function () {
+    $payment = paidInvoicePayment();
+    $state = $payment->state;
+
+    FilamentHelper::actingAs(['view_any_account_payment', 'view_account_payment']);
+
+    Livewire::test(ViewPayment::class, ['record' => $payment->id])
+        ->assertActionHidden(ResetToDraftAction::class)
+        ->assertActionHidden(MarkAsSendAdnUnsentAction::class)
+        ->call('mountAction', ResetToDraftAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($payment->refresh()->state)->toBe($state)
+        ->and($payment->move->state)->toBe(MoveState::POSTED);
+});
+
+it('offers the payment actions to a user who can update payments', function () {
+    $payment = paidInvoicePayment();
+
+    FilamentHelper::actingAs(['view_any_account_payment', 'view_account_payment', 'update_account_payment']);
+
+    Livewire::test(ViewPayment::class, ['record' => $payment->id])
+        ->assertActionVisible(ResetToDraftAction::class);
 });

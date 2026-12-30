@@ -30,6 +30,7 @@ class CancelAction extends Action
 
                 $livewire->refreshFormData(['state']);
             })
+            ->authorize('update')
             ->visible(fn (Payment $record) => $record->state === PaymentStatus::DRAFT);
     }
 }

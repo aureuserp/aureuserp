@@ -50,6 +50,7 @@ class ConfirmAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->hidden(fn (Payment $record) => $record->state != PaymentStatus::DRAFT);
     }
 }
