@@ -41,10 +41,10 @@ trait PDFHandler
     protected function savePDF(string $html, ?string $fileName = null): string
     {
         $fileName = $fileName ? Str::slug($fileName).'.pdf' : Str::uuid().'.pdf';
-        $filePath = "pdfs/{$fileName}";
+        $filePath = 'pdfs/'.Str::uuid().'/'.$fileName;
 
         $pdf = $this->generatePDF($html);
-        Storage::disk('public')->put($filePath, $pdf->output());
+        Storage::disk('local')->put($filePath, $pdf->output());
 
         return $filePath;
     }

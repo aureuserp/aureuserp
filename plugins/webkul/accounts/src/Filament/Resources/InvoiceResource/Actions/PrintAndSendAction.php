@@ -81,7 +81,7 @@ class PrintAndSendAction extends Action
                         ->downloadable()
                         ->openable()
                         ->multiple()
-                        ->disk('public')
+                        ->disk('local')
                         ->hiddenLabel(),
                 ]);
             }
