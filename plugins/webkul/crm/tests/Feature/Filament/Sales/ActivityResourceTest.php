@@ -548,3 +548,19 @@ it('shows the due-status progress of each activity type and filters a column fro
         ->toContain($overdue->id)
         ->not->toContain($planned->id);
 });
+
+it('marks each activity done from its own card when several cards are marked in the same request', function () {
+    actingAsActivityPlanner();
+
+    $opportunity = CRMHelper::opportunity();
+    $activities = collect(range(1, 3))->map(fn (int $index): Activity => scheduledCRMActivity($opportunity, ['summary' => "Card call {$index}"]));
+
+    $page = Livewire::withQueryParams(['layout' => 'kanban'])->test(ListActivities::class)->instance();
+
+    foreach ($activities as $activity) {
+        $page->mountAction('kanbanCardFooter', ['record' => (string) $activity->id, 'actionName' => 'done']);
+        $page->callMountedAction();
+    }
+
+    expect(Activity::query()->whereKey($activities->pluck('id'))->exists())->toBeFalse();
+});

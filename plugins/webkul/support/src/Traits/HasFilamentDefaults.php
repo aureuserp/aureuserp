@@ -2,6 +2,7 @@
 
 namespace Webkul\Support\Traits;
 
+use Filament\Actions\Exports\ExportColumn;
 use Filament\Facades\Filament;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
@@ -28,6 +29,8 @@ trait HasFilamentDefaults
         Table::configureUsing(fn (Table $table) => $table->defaultCurrency(fn (): string => default_currency_code()));
 
         Schema::configureUsing(fn (Schema $schema) => $schema->defaultCurrency(fn (): string => default_currency_code()));
+
+        ExportColumn::configureUsing(fn (ExportColumn $column) => $column->preventFormulaInjection());
     }
 
     protected function registerHooks(): void
