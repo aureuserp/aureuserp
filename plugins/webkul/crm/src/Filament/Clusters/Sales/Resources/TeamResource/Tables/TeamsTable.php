@@ -104,7 +104,7 @@ class TeamsTable
                             ->money(fn (Team $record): ?string => $record->company?->currency?->code)
                             ->alignEnd(),
                     ])
-                        ->visible(fn (Team $record, ListTeams $livewire): bool => $livewire->getTeamDashboard($record)['quotations'] > 0),
+                        ->visible(fn (?Team $record, ListTeams $livewire): bool => blank($record) || $livewire->getTeamDashboard($record)['quotations'] > 0),
                     Split::make([
                         TextColumn::make('orders_to_invoice_count')
                             ->state(fn (Team $record, ListTeams $livewire): int => $livewire->getTeamDashboard($record)['orders_to_invoice'])
@@ -116,7 +116,7 @@ class TeamsTable
                             ->money(fn (Team $record): ?string => $record->company?->currency?->code)
                             ->alignEnd(),
                     ])
-                        ->visible(fn (Team $record, ListTeams $livewire): bool => $livewire->getTeamDashboard($record)['orders_to_invoice'] > 0),
+                        ->visible(fn (?Team $record, ListTeams $livewire): bool => blank($record) || $livewire->getTeamDashboard($record)['orders_to_invoice'] > 0),
                     Split::make([
                         TextColumn::make('invoiced_month_label')
                             ->state(fn (): string => __('crm::filament/clusters/sales/resources/team.grid.invoiced-month'))
@@ -128,7 +128,7 @@ class TeamsTable
                             ]))
                             ->alignEnd(),
                     ])
-                        ->visible(fn (Team $record): bool => (float) $record->invoiced_target > 0),
+                        ->visible(fn (?Team $record): bool => blank($record) || (float) $record->invoiced_target > 0),
                 ])->space(2),
                 TextColumn::make('weekly_opportunities')
                     ->state(fn (Team $record, ListTeams $livewire): Htmlable => static::weeklyChart($livewire->getTeamDashboard($record)['weeks']))
