@@ -161,6 +161,26 @@ it('replaces a stale completion date when an old reopened milestone is completed
         ->and($milestone->completed_at)->toEqual(now());
 });
 
+it('fills the missing completion date of a completed milestone when it is completed again', function () {
+    actingAsMilestoneApiUser(['update_project_milestone']);
+
+    $this->travelTo(now()->startOfSecond());
+
+    $milestone = Milestone::factory()->create(['is_completed' => true]);
+
+    $milestone->updateQuietly(['completed_at' => null]);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['name' => 'Renamed'])
+        ->assertOk()
+        ->assertJsonPath('data.completed_at', null);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->is_completed)->toBeTrue()
+        ->and($milestone->completed_at)->toEqual(now());
+});
+
 it('deletes a milestone for authorized users', function () {
     actingAsMilestoneApiUser(['delete_project_milestone']);
 

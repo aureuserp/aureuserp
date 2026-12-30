@@ -93,7 +93,14 @@ class MilestoneController extends Controller
 
         Gate::authorize('update', $milestone);
 
-        $milestone->update($request->validated());
+        $data = $request->validated();
+
+        // The old form saved completed milestones without a date; completing them again fills it in.
+        if (($data['is_completed'] ?? false) && ! $milestone->completed_at) {
+            $data['completed_at'] = now();
+        }
+
+        $milestone->update($data);
 
         return (new MilestoneResource($milestone->load(['project', 'creator'])))
             ->additional(['message' => 'Milestone updated successfully.']);
