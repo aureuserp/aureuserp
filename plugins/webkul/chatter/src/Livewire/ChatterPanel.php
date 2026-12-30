@@ -23,6 +23,8 @@ use Filament\Schemas\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Throwable;
@@ -38,6 +40,7 @@ use Webkul\Chatter\Filament\Infolists\Components\Activities\TitleTextEntry as Ac
 use Webkul\Chatter\Filament\Infolists\Components\Messages\ContentTextEntry as MessageContentTextEntry;
 use Webkul\Chatter\Filament\Infolists\Components\Messages\MessageRepeatableEntry;
 use Webkul\Chatter\Filament\Infolists\Components\Messages\TitleTextEntry as MessageTitleTextEntry;
+use Webkul\Chatter\Models\Message;
 use Webkul\Chatter\Support\ChatterMentions;
 use Webkul\Partner\Models\Partner;
 use Webkul\Security\Models\User;
@@ -49,6 +52,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
     public Model $record;
 
+    #[Locked]
     public string $resourceClass = '';
 
     public Collection $activityPlans;
@@ -442,6 +446,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function markAsDoneAction(): Action
     {
         return Action::make('markAsDone')
+            ->authorize(fn (array $arguments): bool => $this->canManageActivity($arguments))
             ->icon('heroicon-o-check-circle')
             ->color('success')
             ->modalIcon('heroicon-o-check-circle')
@@ -520,6 +525,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function editActivityAction(): Action
     {
         return Action::make('editActivity')
+            ->authorize(fn (array $arguments): bool => $this->canManageActivity($arguments))
             ->icon('heroicon-o-pencil-square')
             ->modalIcon('heroicon-o-pencil-square')
             ->color('primary')
@@ -599,6 +605,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function deleteMessageAction(): Action
     {
         return Action::make('deleteMessage')
+            ->authorize(fn (array $arguments): bool => $this->canDeleteMessage($arguments))
             ->requiresConfirmation()
             ->action(function (array $arguments) {
                 $this->record->removeMessage($arguments['id']);
@@ -609,6 +616,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     public function cancelActivityAction(): Action
     {
         return Action::make('cancelActivity')
+            ->authorize(fn (array $arguments): bool => $this->canManageActivity($arguments))
             ->icon('heroicon-o-trash')
             ->label(__('chatter::livewire/chatter-panel.cancel-activity-plan-action.title'))
             ->color('danger')
@@ -617,6 +625,37 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
                 $this->record->removeMessage($arguments['id'], 'activities');
                 $this->refreshMessages();
             });
+    }
+
+    protected function canManageActivity(array $arguments): bool
+    {
+        $activity = $this->record->activities()->find($arguments['id'] ?? null);
+
+        if (! $activity || ! Auth::user() instanceof User) {
+            return false;
+        }
+
+        return (int) $activity->assigned_to === Auth::id()
+            || $this->isChatterAuthor($activity)
+            || $this->resourceClass::canEdit($this->record);
+    }
+
+    protected function canDeleteMessage(array $arguments): bool
+    {
+        $message = $this->record->messages()->find($arguments['id'] ?? null);
+
+        if (! $message || ! Auth::user() instanceof User || ! in_array($message->type, ['comment', 'note'])) {
+            return false;
+        }
+
+        return $this->isChatterAuthor($message)
+            || $this->resourceClass::canEdit($this->record);
+    }
+
+    protected function isChatterAuthor(Message $message): bool
+    {
+        return $message->causer_type === Auth::user()->getMorphClass()
+            && (int) $message->causer_id === Auth::id();
     }
 
     public function chatInfolist(Schema $schema): Schema
