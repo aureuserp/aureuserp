@@ -41,6 +41,11 @@ return [
                 'title' => 'Impossible de déplacer le même contenu de colis',
                 'body'  => 'Vous ne pouvez pas déplacer le contenu du même colis plus d\'une fois au sein d\'un même transfert, ni répartir le colis entre deux emplacements.',
             ],
+
+            'insufficient-stock' => [
+                'title' => 'Stock insuffisant',
+                'body'  => 'Vous ne pouvez pas expédier :quantity :unit de :product car seulement :available :unit sont en stock dans :location. Réduisez la quantité ou ajoutez du stock avant de valider.',
+            ],
         ],
     ],
 ];

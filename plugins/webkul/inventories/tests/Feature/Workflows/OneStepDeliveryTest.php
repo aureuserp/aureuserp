@@ -1145,3 +1145,83 @@ it('leaves the backorder of a manually reserved delivery waiting rather than rea
         ->and($backorder->moves->first()->state)->toBe(MoveState::CONFIRMED)
         ->and($backorder->state)->toBe(OperationState::CONFIRMED);
 });
+
+it('takes a quantity picked above the reservation from the sub-location that holds the stock', function () {
+    InventoryHelper::stockUp($this->product, $this->shelfA, 10);
+
+    $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 0, 6);
+
+    $move = InventoryHelper::pick($operation->moves->first(), 10);
+
+    expect($move->lines->pluck('source_location_id')->unique()->all())->toBe([$this->shelfA->id]);
+
+    Inventory::completeTransfer($operation->refresh());
+
+    expect($operation->refresh()->state)->toBe(OperationState::DONE)
+        ->and(InventoryHelper::onHand($this->product, $this->shelfA))->toBe(0.0);
+});
+
+it('refuses a delivery in the product unit and shows the quantities in that unit', function () {
+    InventoryHelper::stockUp($this->product, $this->stock, 12);
+
+    $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 2, InventoryHelper::dozensUom()]]);
+
+    Inventory::confirmTransfer($operation);
+
+    InventoryHelper::pick($operation->refresh()->moves->first(), 2);
+
+    expect(fn () => Inventory::completeTransfer($operation->refresh()))
+        ->toThrow(Exception::class, "cannot ship 24 Units of {$this->product->name} because only 12 Units are on hand");
+});
+
+it('does not count stock without a lot once for every lot of the delivery', function () {
+    $product = InventoryHelper::lotTrackedProduct();
+    $lotA = InventoryHelper::lot($product, 'CHEESE-A');
+    $lotB = InventoryHelper::lot($product, 'CHEESE-B');
+
+    InventoryHelper::stockUp($product, $this->stock, 2, $lotA->id);
+    InventoryHelper::stockUp($product, $this->stock, 2, $lotB->id);
+    InventoryHelper::stockUp($product, $this->stock, 5);
+
+    $operation = InventoryHelper::delivery($this->warehouse, [[$product, 12]]);
+
+    Inventory::confirmTransfer($operation);
+
+    $move = $operation->refresh()->moves->first();
+
+    $move->lines->each->delete();
+
+    $move->refresh();
+
+    $move->lines()->create(array_merge($move->buildLineAttributes(quantity: 0), ['qty' => 6, 'lot_id' => $lotA->id]));
+    $move->lines()->create(array_merge($move->buildLineAttributes(quantity: 0), ['qty' => 6, 'lot_id' => $lotB->id]));
+
+    InventoryHelper::pick($move->refresh(), 12);
+
+    expect(fn () => Inventory::completeTransfer($operation->refresh()))
+        ->toThrow(Exception::class, 'only 9 Units are on hand');
+});
+
+it('validates a delivery line that names its lot only by lot name when that lot holds the stock', function () {
+    $product = InventoryHelper::lotTrackedProduct();
+    $lot = InventoryHelper::lot($product, 'NAMED-LOT');
+
+    InventoryHelper::stockUp($product, $this->stock, 5, $lot->id);
+
+    $operation = InventoryHelper::delivery($this->warehouse, [[$product, 5]]);
+
+    Inventory::confirmTransfer($operation);
+
+    $move = $operation->refresh()->moves->first();
+
+    $move->lines->each->delete();
+
+    $move->refresh()->lines()->create(array_merge($move->buildLineAttributes(quantity: 0), ['qty' => 5, 'lot_name' => 'NAMED-LOT']));
+
+    InventoryHelper::pick($move->refresh(), 5);
+
+    Inventory::completeTransfer($operation->refresh());
+
+    expect($operation->refresh()->state)->toBe(OperationState::DONE)
+        ->and(InventoryHelper::onHand($product, $this->stock))->toBe(0.0);
+});

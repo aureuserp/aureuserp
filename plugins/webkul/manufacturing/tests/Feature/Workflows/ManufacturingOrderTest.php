@@ -379,6 +379,20 @@ it('expands a kit component into its parts in the kit line unit with strict mode
         ->and($part->raw_material_order_id)->toBe($order->id);
 });
 
+it('still produces the order when a component is short on hand', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 5]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 1);
+
+    ManufacturingHelper::confirm($order);
+
+    ManufacturingHelper::produce($order, 1);
+
+    expect($order->refresh()->state)->toBe(ManufacturingOrderState::DONE);
+});
+
 it('checks that a component serial number is used only once in the order', function (bool $reuseSerial) {
     $component = InventoryHelper::product(['tracking' => ProductTracking::SERIAL]);
 

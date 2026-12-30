@@ -853,6 +853,8 @@ class OperationForm
                         if (isset($data['quantity_id'])) {
                             $productQuantity = ProductQuantity::find($data['quantity_id']);
 
+                            $data['source_location_id'] = $productQuantity?->location_id ?? $data['source_location_id'] ?? null;
+
                             $data['lot_id'] = $productQuantity?->lot_id;
 
                             $data['package_id'] = $productQuantity?->package_id;
@@ -866,6 +868,8 @@ class OperationForm
                     ->mutateRelationshipDataBeforeSaveUsing(function (array $data) use ($move): array {
                         if (isset($data['quantity_id'])) {
                             $productQuantity = ProductQuantity::find($data['quantity_id']);
+
+                            $data['source_location_id'] = $productQuantity?->location_id ?? $data['source_location_id'] ?? null;
 
                             $data['lot_id'] = $productQuantity?->lot_id;
 

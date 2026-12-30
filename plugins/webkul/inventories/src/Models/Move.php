@@ -646,15 +646,21 @@ class Move extends Model
             $quantity -= $sameUom ? $taken : $line->uom->computeQuantity($taken, $this->uom, round: false);
         }
 
-        $newLines = $this->buildOverflowLines($quantity);
-
         MoveLine::whereIn('id', $emptied)->get()->each->delete();
 
         foreach ($adjustments as $lineId => $qty) {
             MoveLine::find($lineId)?->update(['qty' => $qty]);
         }
 
-        return $newLines->map(fn (array $attributes) => $this->lines()->create($attributes));
+        if (! $this->bypassesReservation() && float_compare($quantity, 0.0, precisionRounding: $this->uom->rounding) > 0) {
+            $this->load('lines');
+
+            $taken = $this->reserveFrom($this->uom->computeQuantity($quantity, $this->product->uom, round: false), $this->sourceLocation, strict: false);
+
+            $quantity -= $this->product->uom->computeQuantity($taken, $this->uom, round: false);
+        }
+
+        return $this->buildOverflowLines($quantity)->map(fn (array $attributes) => $this->lines()->create($attributes));
     }
 
     protected function buildOverflowLines(float $quantity): Collection
