@@ -50,7 +50,7 @@ class PortalContributions
                 ->icon('heroicon-o-globe-alt'),
         ])
             ->extraAttributes(['class' => 'fi-ta-card-portal-access'])
-            ->visible(fn (Partner $record): bool => PortalAccess::isAvailable() && PortalAccess::hasAccess($record));
+            ->visible(fn (?Partner $record): bool => blank($record) || (PortalAccess::isAvailable() && PortalAccess::hasAccess($record)));
     }
 
     protected static function portalConstraint(): Constraint
