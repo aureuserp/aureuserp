@@ -87,7 +87,7 @@ class FiscalPosition extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($fiscalPosition) {
+        static::creating(function ($fiscalPosition): void {
             $fiscalPosition->creator_id ??= Auth::id();
         });
     }

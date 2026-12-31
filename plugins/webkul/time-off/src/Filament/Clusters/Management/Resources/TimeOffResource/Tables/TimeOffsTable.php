@@ -78,7 +78,7 @@ class TimeOffsTable
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
                         ->hidden(fn ($record) => $record->state === State::VALIDATE_TWO->value)
-                        ->action(function ($record) {
+                        ->action(function ($record): void {
                             if ($record->state === State::VALIDATE_ONE->value) {
                                 $record->update(['state' => State::VALIDATE_TWO->value]);
                             } else {
@@ -102,7 +102,7 @@ class TimeOffsTable
                         ->icon('heroicon-o-x-circle')
                         ->hidden(fn ($record) => $record->state === State::REFUSE->value)
                         ->color('danger')
-                        ->action(function ($record) {
+                        ->action(function ($record): void {
                             $record->update(['state' => State::REFUSE->value]);
 
                             Notification::make()

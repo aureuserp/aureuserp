@@ -52,7 +52,7 @@ class AdvancedPaymentInvoice extends Model
     {
         parent::boot();
 
-        static::creating(function ($advancedPaymentInvoice) {
+        static::creating(function ($advancedPaymentInvoice): void {
             $advancedPaymentInvoice->creator_id ??= Auth::id();
         });
     }

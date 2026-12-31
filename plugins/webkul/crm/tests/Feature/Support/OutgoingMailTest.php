@@ -10,13 +10,13 @@ use Webkul\Crm\Services\Mail\OutgoingMailer;
 use Webkul\Crm\Settings\OutgoingMailSettings;
 use Webkul\Support\Filament\Clusters\Settings;
 
-it('lists the email pages in the global settings', function () {
+it('lists the email pages in the global settings', function (): void {
     expect(MailServerResource::getCluster())->toBe(Settings::class)
         ->and(InboundEmailResource::getCluster())->toBe(Settings::class)
         ->and(ManageOutgoingMail::getCluster())->toBe(Settings::class);
 });
 
-it('saves the outgoing mail server and keeps the password when left empty', function () {
+it('saves the outgoing mail server and keeps the password when left empty', function (): void {
     CRMHelper::actingAs(['page_crm_manage_outgoing_mail']);
 
     Livewire::test(ManageOutgoingMail::class)
@@ -45,13 +45,13 @@ it('saves the outgoing mail server and keeps the password when left empty', func
         ->and(app(OutgoingMailer::class)->usesCustomServer())->toBeTrue();
 });
 
-it('is forbidden without its page permission', function () {
+it('is forbidden without its page permission', function (): void {
     CRMHelper::actingAs([]);
 
     Livewire::test(ManageOutgoingMail::class)->assertForbidden();
 });
 
-it('sends through the application mailer while the custom server is off', function () {
+it('sends through the application mailer while the custom server is off', function (): void {
     Mail::fake();
 
     $settings = app(OutgoingMailSettings::class);

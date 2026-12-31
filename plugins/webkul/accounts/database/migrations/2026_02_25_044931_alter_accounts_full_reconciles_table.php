@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('accounts_full_reconciles', function (Blueprint $table) {
+        Schema::table('accounts_full_reconciles', function (Blueprint $table): void {
             $table->dropForeign(['created_id']);
 
             $table->renameColumn('created_id', 'creator_id');
@@ -22,7 +22,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('accounts_full_reconciles', function (Blueprint $table) {
+        Schema::table('accounts_full_reconciles', function (Blueprint $table): void {
             $table->dropForeign(['creator_id']);
 
             $table->renameColumn('creator_id', 'created_id');

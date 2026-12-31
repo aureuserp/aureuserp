@@ -46,7 +46,7 @@ class OwnershipScope implements Scope
             return;
         }
 
-        $builder->where(function (Builder $query) use ($sources, $userIds, $model) {
+        $builder->where(function (Builder $query) use ($sources, $userIds, $model): void {
             foreach ($sources as $source) {
                 $this->applySource($query, $source, $userIds, $model);
             }
@@ -77,7 +77,7 @@ class OwnershipScope implements Scope
 
     protected function applyRelation(Builder $query, OwnerSource $source, array $userIds): void
     {
-        $query->orWhereHas($source->params['name'], function (Builder $relation) use ($source, $userIds) {
+        $query->orWhereHas($source->params['name'], function (Builder $relation) use ($source, $userIds): void {
             $relation->whereIn($source->params['key'], $userIds);
         });
     }
@@ -88,7 +88,7 @@ class OwnershipScope implements Scope
         $foreignKey = $source->params['foreignKey'];
         $relatedKey = $source->params['relatedKey'];
 
-        $query->orWhereExists(function ($exists) use ($table, $foreignKey, $relatedKey, $userIds, $model) {
+        $query->orWhereExists(function ($exists) use ($table, $foreignKey, $relatedKey, $userIds, $model): void {
             $exists->select(DB::raw(1))
                 ->from($table)
                 ->whereColumn($model->getTable().'.id', $table.'.'.$foreignKey)
@@ -104,7 +104,7 @@ class OwnershipScope implements Scope
             return;
         }
 
-        $query->orWhereHas('followers', function (Builder $followers) use ($partnerIds) {
+        $query->orWhereHas('followers', function (Builder $followers) use ($partnerIds): void {
             $followers->whereIn('partner_id', $partnerIds);
         });
     }

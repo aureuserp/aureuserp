@@ -14,7 +14,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -60,7 +60,7 @@ function postedInvoice(MoveType $type): Move
     return AccountHelper::post(AccountHelper::compute($move));
 }
 
-it('offers the journal bank account as the only recipient bank for an inbound payment', function () {
+it('offers the journal bank account as the only recipient bank for an inbound payment', function (): void {
     $journal = AccountHelper::bankJournal();
 
     $bankAccount = BankAccount::factory()->create([
@@ -78,7 +78,7 @@ it('offers the journal bank account as the only recipient bank for an inbound pa
         ->and($available->first()->id)->toBe($bankAccount->id);
 });
 
-it('offers no recipient bank for an inbound payment when the journal has no bank account', function () {
+it('offers no recipient bank for an inbound payment when the journal has no bank account', function (): void {
     $journal = AccountHelper::bankJournal();
 
     $journal->update(['bank_account_id' => null]);
@@ -90,7 +90,7 @@ it('offers no recipient bank for an inbound payment when the journal has no bank
     expect($available)->toBeEmpty();
 });
 
-it('offers the vendor bank accounts as recipient banks for an outbound payment', function () {
+it('offers the vendor bank accounts as recipient banks for an outbound payment', function (): void {
     $journal = AccountHelper::bankJournal();
 
     $bill = postedInvoice(MoveType::IN_INVOICE);
@@ -110,7 +110,7 @@ it('offers the vendor bank accounts as recipient banks for an outbound payment',
         ->toBe([$bill->partner_id]);
 });
 
-it('resolves the batch account to a bank account model for an inbound payment', function () {
+it('resolves the batch account to a bank account model for an inbound payment', function (): void {
     $journal = AccountHelper::bankJournal();
 
     $bankAccount = BankAccount::factory()->create([
@@ -127,7 +127,7 @@ it('resolves the batch account to a bank account model for an inbound payment', 
         ->and($account->id)->toBe($bankAccount->id);
 });
 
-it('resolves the batch account to the bank account already set on the bill', function () {
+it('resolves the batch account to the bank account already set on the bill', function (): void {
     $journal = AccountHelper::bankJournal();
 
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE);

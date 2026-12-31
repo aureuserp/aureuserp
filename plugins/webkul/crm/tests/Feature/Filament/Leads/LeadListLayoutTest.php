@@ -13,18 +13,18 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('opens the leads list as the index page without a kanban board', function () {
+it('opens the leads list as the index page without a kanban board', function (): void {
     expect(LeadResource::getPages()['index']->getPage())->toBe(ListLeads::class)
         ->and(LeadResource::getPages())->not->toHaveKey('list');
 });
 
-it('forbids the leads list without the lead permission', function () {
+it('forbids the leads list without the lead permission', function (): void {
     CRMHelper::actingAs([]);
 
     Livewire::test(ListLeads::class)->assertForbidden();
 });
 
-it('shows lead, email, city, country, salesperson and sales team in the list', function () {
+it('shows lead, email, city, country, salesperson and sales team in the list', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead(['name' => 'List layout lead', 'city' => 'Pune']);
@@ -42,7 +42,7 @@ it('shows lead, email, city, country, salesperson and sales team in the list', f
     expect($component->instance()->getViewLayout())->toBe(ViewLayout::LIST);
 });
 
-it('offers the medium in the column manager, hidden until toggled on', function () {
+it('offers the medium in the column manager, hidden until toggled on', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead(['utm_medium_id' => UTMMedium::query()->firstOrCreate(['name' => 'Website'])->getKey()]);
@@ -54,7 +54,7 @@ it('offers the medium in the column manager, hidden until toggled on', function 
         ->assertTableColumnStateSet('medium.name', 'Website', $lead);
 });
 
-it('opens the kanban grouped by sales team and asks for a group by once it is cleared', function () {
+it('opens the kanban grouped by sales team and asks for a group by once it is cleared', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $component = Livewire::withQueryParams(['layout' => 'kanban'])
@@ -73,13 +73,13 @@ it('opens the kanban grouped by sales team and asks for a group by once it is cl
         ->and($component->instance()->getTableRecords())->toBeEmpty();
 });
 
-it('falls back to the list for an unknown or removed layout', function (string $layout) {
+it('falls back to the list for an unknown or removed layout', function (string $layout): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     expect(Livewire::withQueryParams(['layout' => $layout])->test(ListLeads::class)->instance()->getViewLayout())->toBe(ViewLayout::LIST);
 })->with(['grid', 'nope']);
 
-it('switches list, kanban and graph from the toolbar icons without reloading the page', function () {
+it('switches list, kanban and graph from the toolbar icons without reloading the page', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead(['name' => 'Switcher lead']);
@@ -108,7 +108,7 @@ it('switches list, kanban and graph from the toolbar icons without reloading the
         ->assertSet('viewLayout', 'list');
 });
 
-it('heads the graph by its group like the dashboard charts', function () {
+it('heads the graph by its group like the dashboard charts', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $component = Livewire::withQueryParams(['layout' => 'graph'])->test(ListLeads::class);
@@ -121,7 +121,7 @@ it('heads the graph by its group like the dashboard charts', function () {
     expect($component->instance()->getRecordsGraphHeading())->toBe('Leads by Salesperson');
 });
 
-it('shows every month between the first and last lead with short month names', function () {
+it('shows every month between the first and last lead with short month names', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     CRMHelper::lead(['created_at' => '2019-01-15 10:00:00']);
@@ -135,7 +135,7 @@ it('shows every month between the first and last lead with short month names', f
         ->and($counts['Jan 2019'])->toBeGreaterThanOrEqual(1);
 });
 
-it('counts the leads per group in the graph layout', function () {
+it('counts the leads per group in the graph layout', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead']);
 
     CRMHelper::lead(['name' => 'Graph lead mine', 'user_id' => $user->id]);
@@ -154,7 +154,7 @@ it('counts the leads per group in the graph layout', function () {
         ->and($component->instance()->getKanbanColumns())->toBe([]);
 });
 
-it('shows the leads as a board with one column per group on the kanban', function () {
+it('shows the leads as a board with one column per group on the kanban', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead']);
 
     $mine = CRMHelper::lead(['name' => 'Grouped lead mine', 'user_id' => $user->id]);
@@ -175,7 +175,7 @@ it('shows the leads as a board with one column per group on the kanban', functio
     expect($unassigned->fresh()->user_id)->toBe($user->id);
 });
 
-it('limits the cards in each lead kanban column and loads more on request', function () {
+it('limits the cards in each lead kanban column and loads more on request', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead']);
 
     $total = ListLeads::KANBAN_RECORDS_PER_COLUMN + 5;
@@ -213,7 +213,7 @@ it('limits the cards in each lead kanban column and loads more on request', func
         ->and(array_slice($column->records->modelKeys(), 0, ListLeads::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
 });
 
-it('keeps the list when no group is chosen', function () {
+it('keeps the list when no group is chosen', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead(['name' => 'Plain list lead']);
@@ -221,7 +221,7 @@ it('keeps the list when no group is chosen', function () {
     Livewire::test(ListLeads::class)->assertCanSeeTableRecords([$lead]);
 });
 
-it('opens on My Leads and shows unassigned leads on the Unassigned and All views', function () {
+it('opens on My Leads and shows unassigned leads on the Unassigned and All views', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $unassigned = CRMHelper::lead(['name' => 'Unassigned website lead']);
@@ -236,7 +236,7 @@ it('opens on My Leads and shows unassigned leads on the Unassigned and All views
         ->assertCanSeeTableRecords([$unassigned]);
 });
 
-it('opens the All Leads view with the team as a table filter for a sales team link', function () {
+it('opens the All Leads view with the team as a table filter for a sales team link', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);

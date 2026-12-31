@@ -27,7 +27,7 @@ class PointOfSalePlugin implements Plugin
         }
 
         $panel
-            ->when($panel->getId() == 'admin', function (Panel $panel) {
+            ->when($panel->getId() == 'admin', function (Panel $panel): void {
                 $panel
                     ->assets(static::assets(), 'point-of-sale')
                     ->discoverResources(
@@ -47,7 +47,7 @@ class PointOfSalePlugin implements Plugin
                         for: 'Webkul\\PointOfSale\\Filament\\Admin\\Widgets'
                     );
             })
-            ->when($panel->getId() == 'pos', function (Panel $panel) {
+            ->when($panel->getId() == 'pos', function (Panel $panel): void {
                 $panel
                     ->assets(static::assets(), 'point-of-sale')
                     ->discoverPages(

@@ -31,7 +31,7 @@ class SendByEmailAction extends Action
 
         $this
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
-            ->beforeFormFilled(function (Order $record, Action $action) {
+            ->beforeFormFilled(function (Order $record, Action $action): void {
                 $html = view('sales::sales.quotation', ['record' => $record, 'isPdf' => true])->render();
 
                 $pdf = Pdf::loadHTML(SupportServiceProvider::isRtl() ? prepare_rtl_html($html) : $html)
@@ -86,7 +86,7 @@ class SendByEmailAction extends Action
             ->modalIcon('heroicon-s-envelope')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.heading'))
             ->hidden(fn (Order $record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
-            ->action(function (Order $record, array $data, Component $livewire) {
+            ->action(function (Order $record, array $data, Component $livewire): void {
                 $result = SaleOrder::sendQuotationOrOrderByEmail($record, $data);
 
                 $this->handleEmailResults($result);

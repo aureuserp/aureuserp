@@ -146,7 +146,7 @@ class StagesTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (Stage $record, DeleteAction $action) {
+                    ->action(function (Stage $record, DeleteAction $action): void {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {

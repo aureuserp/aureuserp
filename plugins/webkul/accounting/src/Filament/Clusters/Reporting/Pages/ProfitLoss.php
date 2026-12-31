@@ -96,7 +96,7 @@ class ProfitLoss extends Page implements HasForms
                         'currency' => $this->reportCurrency(),
                     ]);
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, $filename);
                 }),

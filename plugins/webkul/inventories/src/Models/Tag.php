@@ -44,7 +44,7 @@ class Tag extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($tag) {
+        static::creating(function ($tag): void {
             $tag->creator_id ??= Auth::id();
         });
     }

@@ -67,7 +67,7 @@ class JournalForm
                                                                     ->preload()
                                                                     ->searchable()
                                                                     ->live()
-                                                                    ->afterStateUpdated(function (Set $set, Get $get) {
+                                                                    ->afterStateUpdated(function (Set $set, Get $get): void {
                                                                         $journalType = $get('type');
 
                                                                         if (! in_array($journalType, [JournalType::BANK, JournalType::CASH, JournalType::CREDIT_CARD])) {
@@ -163,7 +163,7 @@ class JournalForm
                                                                     ->relationship(
                                                                         name: 'bankAccount',
                                                                         titleAttribute: 'account_number',
-                                                                        modifyQueryUsing: function ($query, Get $get) {
+                                                                        modifyQueryUsing: function ($query, Get $get): void {
                                                                             $company = Company::find(
                                                                                 $get('company_id') ?? current_company_id()
                                                                             );
@@ -357,7 +357,7 @@ class JournalForm
                                                     ->options(JournalType::class)
                                                     ->required()
                                                     ->live()
-                                                    ->afterStateUpdated(function ($state, Set $set) {
+                                                    ->afterStateUpdated(function ($state, Set $set): void {
                                                         if (in_array($state, [JournalType::BANK, JournalType::CASH, JournalType::CREDIT_CARD])) {
                                                             $set('inboundPaymentMethodLines', Journal::getDefaultInboundPaymentMethodLines());
                                                             $set('outboundPaymentMethodLines', Journal::getDefaultOutboundPaymentMethodLines());

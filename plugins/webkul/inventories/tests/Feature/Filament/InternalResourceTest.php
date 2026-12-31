@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -50,19 +50,19 @@ function internalTransferRecord($context)
     );
 }
 
-it('forbids listing internal transfers without permission', function () {
+it('forbids listing internal transfers without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListInternals::class)->assertForbidden();
 });
 
-it('lists internal transfers for authorized users', function () {
+it('lists internal transfers for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal']);
 
     Livewire::test(ListInternals::class)->assertOk();
 });
 
-it('lists an internal transfer with its key columns for authorized users', function () {
+it('lists an internal transfer with its key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -77,7 +77,7 @@ it('lists an internal transfer with its key columns for authorized users', funct
         ->assertTableColumnExists('destinationLocation.full_name');
 });
 
-it('finds an internal transfer by searching its reference', function () {
+it('finds an internal transfer by searching its reference', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -87,13 +87,13 @@ it('finds an internal transfer by searching its reference', function () {
         ->assertCanSeeTableRecords([$transfer]);
 });
 
-it('renders the internal transfer create page', function () {
+it('renders the internal transfer create page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'create_inventory_internal']);
 
     Livewire::test(CreateInternal::class)->assertOk();
 });
 
-it('renders the internal transfer edit page', function () {
+it('renders the internal transfer edit page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -101,7 +101,7 @@ it('renders the internal transfer edit page', function () {
     Livewire::test(EditInternal::class, ['record' => $transfer->id])->assertOk();
 });
 
-it('warns about insufficient stock on a draft internal transfer that exceeds the source stock', function () {
+it('warns about insufficient stock on a draft internal transfer that exceeds the source stock', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'update_inventory_internal']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -115,7 +115,7 @@ it('warns about insufficient stock on a draft internal transfer that exceeds the
         ->assertSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('does not warn about insufficient stock on a covered draft internal transfer', function () {
+it('does not warn about insufficient stock on a covered draft internal transfer', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'update_inventory_internal']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -129,7 +129,7 @@ it('does not warn about insufficient stock on a covered draft internal transfer'
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('warns about insufficient stock when the stock sits in another warehouse', function () {
+it('warns about insufficient stock when the stock sits in another warehouse', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'update_inventory_internal']);
 
     $otherWarehouse = InventoryHelper::warehouse();
@@ -145,7 +145,7 @@ it('warns about insufficient stock when the stock sits in another warehouse', fu
         ->assertSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('does not warn about insufficient stock for a non storable product', function () {
+it('does not warn about insufficient stock for a non storable product', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'update_inventory_internal']);
 
     $consumable = InventoryHelper::product(['is_storable' => false]);
@@ -159,7 +159,7 @@ it('does not warn about insufficient stock for a non storable product', function
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('offers the todo action on a draft internal transfer', function () {
+it('offers the todo action on a draft internal transfer', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -169,7 +169,7 @@ it('offers the todo action on a draft internal transfer', function () {
         ->assertActionVisible(OperationActions\TodoAction::class);
 });
 
-it('offers the check availability action once the internal transfer is confirmed', function () {
+it('offers the check availability action once the internal transfer is confirmed', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -181,7 +181,7 @@ it('offers the check availability action once the internal transfer is confirmed
         ->assertActionVisible(OperationActions\CheckAvailabilityAction::class);
 });
 
-it('cancels an internal transfer through the cancel action', function () {
+it('cancels an internal transfer through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_internal', 'view_inventory_internal', 'update_inventory_internal']);
 
     $transfer = internalTransferRecord($this);
@@ -193,7 +193,7 @@ it('cancels an internal transfer through the cancel action', function () {
     expect($transfer->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('lists an internal transfer to a user of the owning company', function () {
+it('lists an internal transfer to a user of the owning company', function (): void {
     $transfer = internalTransferRecord($this);
 
     FilamentHelper::actingAsCompanyUser(InventoryHelper::company(), ['view_any_inventory_internal']);
@@ -203,7 +203,7 @@ it('lists an internal transfer to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$transfer]);
 });
 
-it('hides an internal transfer owned by another company from the list', function () {
+it('hides an internal transfer owned by another company from the list', function (): void {
     $transfer = internalTransferRecord($this);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), ['view_any_inventory_internal']);
@@ -213,7 +213,7 @@ it('hides an internal transfer owned by another company from the list', function
         ->assertCanNotSeeTableRecords([$transfer]);
 });
 
-it('refuses to open an internal transfer owned by another company', function () {
+it('refuses to open an internal transfer owned by another company', function (): void {
     $transfer = internalTransferRecord($this);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), [
@@ -225,7 +225,7 @@ it('refuses to open an internal transfer owned by another company', function () 
         ->assertNotFound();
 });
 
-it('checks the permission of the operation type on a generic operation', function () {
+it('checks the permission of the operation type on a generic operation', function (): void {
     $receipt = InventoryHelper::receipt($this->warehouse, [[$this->product, 1]]);
     $transfer = internalTransferRecord($this);
 

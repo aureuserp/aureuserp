@@ -235,15 +235,15 @@ class PaymentTerm extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($paymentTerm) {
+        static::creating(function ($paymentTerm): void {
             $paymentTerm->creator_id ??= Auth::id();
         });
 
-        static::deleting(function (self $paymentTerm) {
+        static::deleting(function (self $paymentTerm): void {
             $paymentTerm->guardAgainstDeletionWhileInUse();
         });
 
-        static::created(function ($paymentTerm) {
+        static::created(function ($paymentTerm): void {
             $paymentTerm->dueTerms()->create([
                 'value'           => DueTermValue::PERCENT->value,
                 'value_amount'    => 100,

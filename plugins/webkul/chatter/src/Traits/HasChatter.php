@@ -368,7 +368,7 @@ trait HasChatter
         if (! empty($filters['search'])) {
             $searchTerm = '%'.$filters['search'].'%';
 
-            $query->where(function ($query) use ($searchTerm) {
+            $query->where(function ($query) use ($searchTerm): void {
                 $query->whereLike('subject', $searchTerm)
                     ->orWhereLike('body', $searchTerm)
                     ->orWhereLike('summary', $searchTerm)

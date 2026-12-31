@@ -67,7 +67,7 @@ class CreateInvoiceAction extends Action
                     ]),
             ])
             ->hidden(fn ($record) => $record->invoice_status != InvoiceStatus::TO_INVOICE)
-            ->action(function (Order $record, $data) {
+            ->action(function (Order $record, $data): void {
                 if ($record->qty_to_invoice == 0) {
                     Notification::make()
                         ->title(__('sales::filament/clusters/orders/resources/quotation/actions/create-invoice.notification.no-invoiceable-lines.title'))

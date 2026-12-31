@@ -13,7 +13,7 @@ use Webkul\Product\Support\ProductUsageRegistry;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
@@ -25,7 +25,7 @@ beforeEach(function () {
     ProductUsageRegistry::register(Lot::class);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(...$this->registeredModels);
 
@@ -74,7 +74,7 @@ function twoAttributeProduct(): array
     return [$product, $rows];
 }
 
-it('reuses existing variants when regenerating combinations', function () {
+it('reuses existing variants when regenerating combinations', function (): void {
     [$product] = twoAttributeProduct();
 
     $variantIds = $product->variants()->orderBy('id')->pluck('id')->all();
@@ -98,7 +98,7 @@ it('reuses existing variants when regenerating combinations', function () {
             ->toArray())->toBe($combinations);
 });
 
-it('deletes every variant when none of them is in use', function () {
+it('deletes every variant when none of them is in use', function (): void {
     [$product, $rows] = twoAttributeProduct();
 
     expect($product->variants()->count())->toBe(4);
@@ -109,7 +109,7 @@ it('deletes every variant when none of them is in use', function () {
         ->and(ProductAttribute::find($rows['Neck']->id))->toBeNull();
 });
 
-it('refuses to delete an attribute row while any variant of the product is in use', function () {
+it('refuses to delete an attribute row while any variant of the product is in use', function (): void {
     [$product, $rows] = twoAttributeProduct();
 
     $variant = $product->variants()->orderBy('id')->first();
@@ -122,7 +122,7 @@ it('refuses to delete an attribute row while any variant of the product is in us
         ->and(ProductAttribute::find($rows['Neck']->id))->not->toBeNull();
 });
 
-it('refuses even when the in-use variant has already lost its attribute links', function () {
+it('refuses even when the in-use variant has already lost its attribute links', function (): void {
     [$product, $rows] = twoAttributeProduct();
 
     $variant = $product->variants()->orderBy('id')->first();

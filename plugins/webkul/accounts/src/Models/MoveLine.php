@@ -264,11 +264,11 @@ class MoveLine extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($moveLine) {
+        static::creating(function ($moveLine): void {
             $moveLine->creator_id ??= Auth::id();
         });
 
-        static::saving(function (MoveLine $line) {
+        static::saving(function (MoveLine $line): void {
             $line->inheritFromMove();
 
             $line->computeUOMId();
@@ -420,7 +420,7 @@ class MoveLine extends Model implements Sortable
                     ?? Account::query()
                         ->where('account_type', $accountType)
                         ->where('deprecated', false)
-                        ->where(function ($query) {
+                        ->where(function ($query): void {
                             $query->whereHas('companies', fn ($companyQuery) => $companyQuery->where('companies.id', $this->move->company_id))
                                 ->orWhereDoesntHave('companies');
                         })

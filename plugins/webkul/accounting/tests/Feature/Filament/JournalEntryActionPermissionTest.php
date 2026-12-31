@@ -16,7 +16,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -30,7 +30,7 @@ beforeEach(function () {
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
 });
 
-it('hides the draft journal entry actions from a view-only user and refuses a crafted confirm', function () {
+it('hides the draft journal entry actions from a view-only user and refuses a crafted confirm', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'view_accounting_journal::entry']);
 
     $entry = AccountHelper::journalEntry();
@@ -46,7 +46,7 @@ it('hides the draft journal entry actions from a view-only user and refuses a cr
     expect($entry->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('hides the posted journal entry actions from a view-only user and refuses a crafted reset', function () {
+it('hides the posted journal entry actions from a view-only user and refuses a crafted reset', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'view_accounting_journal::entry']);
 
     $entry = AccountHelper::journalEntry();
@@ -63,7 +63,7 @@ it('hides the posted journal entry actions from a view-only user and refuses a c
     expect($entry->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('offers confirm and reverse on a journal entry to a user who may update and create entries', function () {
+it('offers confirm and reverse on a journal entry to a user who may update and create entries', function (): void {
     FilamentHelper::actingAs(['view_any_accounting_journal::entry', 'view_accounting_journal::entry', 'update_accounting_journal::entry', 'create_accounting_journal::entry']);
 
     $entry = AccountHelper::journalEntry();

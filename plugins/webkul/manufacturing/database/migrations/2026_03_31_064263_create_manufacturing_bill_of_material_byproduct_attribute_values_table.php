@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_bill_of_material_byproduct_attribute_values', function (Blueprint $table) {
+        Schema::create('manufacturing_bill_of_material_byproduct_attribute_values', function (Blueprint $table): void {
             $table->foreignId('byproduct_id')
                 ->constrained(table: 'manufacturing_bill_of_material_byproducts', indexName: 'mfg_bom_bypr_attr_bypr_fk')
                 ->cascadeOnDelete();

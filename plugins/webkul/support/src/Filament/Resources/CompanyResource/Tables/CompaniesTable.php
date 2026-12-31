@@ -158,7 +158,7 @@ class CompaniesTable
                     ForceDeleteAction::make()
                         ->visible(fn ($record, $livewire = null) => $record->trashed() && static::isArchivedTab($livewire))
                         ->before(fn ($record, $action) => static::cancelIfDefaultCompany($record->id, $action))
-                        ->action(function (ForceDeleteAction $action, Company $record) {
+                        ->action(function (ForceDeleteAction $action, Company $record): void {
                             try {
                                 $record->forceDelete();
                             } catch (QueryException $e) {
@@ -191,7 +191,7 @@ class CompaniesTable
                                 ->body(__('support::filament/resources/company.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (ForceDeleteBulkAction $action, Collection $records) {
+                        ->action(function (ForceDeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

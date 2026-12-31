@@ -41,7 +41,7 @@ class TaskRequest extends FormRequest
 
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $taskId = $this->route('task');
             $existingTask = $taskId ? Task::find($taskId) : null;
 

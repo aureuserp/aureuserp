@@ -84,7 +84,7 @@ MD;
                     ->downloadable()
                     ->openable(),
             ])
-            ->action(function (array $data, Order $record, Component $livewire) {
+            ->action(function (array $data, Order $record, Component $livewire): void {
                 try {
                     $record = PurchaseOrder::sendPurchaseOrder($record, $data);
                 } catch (Exception $e) {

@@ -36,7 +36,7 @@ const SALES_ORDER_REQUIRED_FIELDS = [
     'lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
     SecurityHelper::disableUserEvents();
 });
@@ -109,19 +109,19 @@ function createOrderViaApi(array $overrides = []): TestResponse
         ->assertCreated();
 }
 
-it('requires authentication to list orders', function () {
+it('requires authentication to list orders', function (): void {
     $this->getJson(salesOrderRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing orders without permission', function () {
+it('forbids listing orders without permission', function (): void {
     actingAsSalesOrderApiUser();
 
     $this->getJson(salesOrderRoute('index'))
         ->assertForbidden();
 });
 
-it('creates an order with lines in a single API call', function () {
+it('creates an order with lines in a single API call', function (): void {
     actingAsSalesOrderApiUser(['create_sale_order']);
 
     $payload = salesOrderPayload(lineCount: 2);
@@ -145,7 +145,7 @@ it('creates an order with lines in a single API call', function () {
     $this->assertDatabaseCount('sales_order_lines', 2);
 });
 
-it('validates required fields when creating an order', function (string $field) {
+it('validates required fields when creating an order', function (string $field): void {
     actingAsSalesOrderApiUser(['create_sale_order']);
 
     $payload = salesOrderPayload();
@@ -156,7 +156,7 @@ it('validates required fields when creating an order', function (string $field) 
         ->assertJsonValidationErrors([$field]);
 })->with(SALES_ORDER_REQUIRED_FIELDS);
 
-it('shows an order for authorized users', function () {
+it('shows an order for authorized users', function (): void {
     actingAsSalesOrderApiUser(['view_sale_order']);
 
     $order = Order::factory()->create();
@@ -167,14 +167,14 @@ it('shows an order for authorized users', function () {
         ->assertJsonStructure(['data' => SALES_ORDER_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent order', function () {
+it('returns 404 for a non-existent order', function (): void {
     actingAsSalesOrderApiUser(['view_sale_order']);
 
     $this->getJson(salesOrderRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates an order and syncs its lines via API payload', function () {
+it('updates an order and syncs its lines via API payload', function (): void {
     actingAsSalesOrderApiUser(['create_sale_order', 'update_sale_order']);
 
     $order = Order::factory()->create();
@@ -215,7 +215,7 @@ it('updates an order and syncs its lines via API payload', function () {
     expect(OrderLine::query()->where('order_id', $order->id)->count())->toBe(1);
 });
 
-it('forbids updating an order without permission', function () {
+it('forbids updating an order without permission', function (): void {
     actingAsSalesOrderApiUser();
 
     $order = Order::factory()->create();
@@ -224,7 +224,7 @@ it('forbids updating an order without permission', function () {
         ->assertForbidden();
 });
 
-it('rejects confirming orders that are not draft or sent', function (OrderState $state) {
+it('rejects confirming orders that are not draft or sent', function (OrderState $state): void {
     actingAsSalesOrderApiUser(['update_sale_order']);
 
     $order = Order::factory()->create(['state' => $state]);
@@ -237,7 +237,7 @@ it('rejects confirming orders that are not draft or sent', function (OrderState 
     'sale order'      => [OrderState::SALE],
 ]);
 
-it('rejects cancellation by email without changing the order when a recipient has no address', function () {
+it('rejects cancellation by email without changing the order when a recipient has no address', function (): void {
     Mail::fake();
 
     actingAsSalesOrderApiUser(['update_sale_order']);
@@ -257,7 +257,7 @@ it('rejects cancellation by email without changing the order when a recipient ha
     Mail::assertNotSent(SaleOrderCancelQuotation::class);
 });
 
-it('soft deletes an order for authorized users', function () {
+it('soft deletes an order for authorized users', function (): void {
     actingAsSalesOrderApiUser(['delete_sale_order']);
 
     $order = Order::factory()->create();
@@ -269,7 +269,7 @@ it('soft deletes an order for authorized users', function () {
     $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 });
 
-it('forbids deleting an order without permission', function () {
+it('forbids deleting an order without permission', function (): void {
     actingAsSalesOrderApiUser();
 
     $order = Order::factory()->create();
@@ -278,7 +278,7 @@ it('forbids deleting an order without permission', function () {
         ->assertForbidden();
 });
 
-it('restores a soft deleted order for authorized users', function () {
+it('restores a soft deleted order for authorized users', function (): void {
     actingAsSalesOrderApiUser(['restore_sale_order']);
 
     $order = Order::factory()->create();
@@ -291,7 +291,7 @@ it('restores a soft deleted order for authorized users', function () {
     $this->assertNotSoftDeleted('sales_orders', ['id' => $order->id]);
 });
 
-it('force deletes an order for authorized users', function () {
+it('force deletes an order for authorized users', function (): void {
     actingAsSalesOrderApiUser(['force_delete_sale_order']);
 
     $order = Order::factory()->create();
@@ -304,7 +304,7 @@ it('force deletes an order for authorized users', function () {
     $this->assertDatabaseMissing('sales_orders', ['id' => $order->id]);
 });
 
-it('takes the order currency from the price list sent in the payload', function () {
+it('takes the order currency from the price list sent in the payload', function (): void {
     actingAsSalesOrderApiUser(['create_sale_order']);
 
     $otherCurrency = Currency::query()->whereKeyNot(1)->first();
@@ -319,7 +319,7 @@ it('takes the order currency from the price list sent in the payload', function 
     expect(Order::query()->find($response->json('data.id'))->currency_id)->toBe($otherCurrency->id);
 });
 
-it('prices an order line from the price list when no unit price is sent', function () {
+it('prices an order line from the price list when no unit price is sent', function (): void {
     actingAsSalesOrderApiUser(['create_sale_order']);
 
     $priceList = PriceList::factory()->create(['currency_id' => 1]);

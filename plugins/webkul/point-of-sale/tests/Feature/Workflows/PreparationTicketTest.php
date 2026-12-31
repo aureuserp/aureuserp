@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -34,7 +34,7 @@ beforeEach(function () {
     $this->config->printers()->attach($this->kitchen);
 });
 
-it('routes every line to a printer without category filters', function () {
+it('routes every line to a printer without category filters', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -47,7 +47,7 @@ it('routes every line to a printer without category filters', function () {
     expect($tickets)->toHaveCount(0);
 });
 
-it('builds a ticket for the printer categories', function () {
+it('builds a ticket for the printer categories', function (): void {
     $category = PosHelper::posCategory();
 
     $this->kitchen->categories()->attach($category);
@@ -72,7 +72,7 @@ it('builds a ticket for the printer categories', function () {
         ->and($tickets->first()['lines'])->toHaveCount(1);
 });
 
-it('marks routed lines so they are not sent twice', function () {
+it('marks routed lines so they are not sent twice', function (): void {
     $category = PosHelper::posCategory();
 
     $this->kitchen->categories()->attach($category);
@@ -90,7 +90,7 @@ it('marks routed lines so they are not sent twice', function () {
         ->and(PointOfSale::routePreparationTickets($order->refresh()))->toHaveCount(0);
 });
 
-it('dispatches the routed event for a restaurant order', function () {
+it('dispatches the routed event for a restaurant order', function (): void {
     Event::fake([PreparationTicketsRouted::class]);
 
     $category = PosHelper::posCategory();
@@ -109,7 +109,7 @@ it('dispatches the routed event for a restaurant order', function () {
     Event::assertDispatched(PreparationTicketsRouted::class);
 });
 
-it('routes nothing for a retail terminal', function () {
+it('routes nothing for a retail terminal', function (): void {
     $config = PosHelper::configWithCashMethod(InventoryHelper::warehouse());
 
     $session = PointOfSale::confirmSessionOpeningControl(PointOfSale::openSession($config), 0.0);
@@ -124,7 +124,7 @@ it('routes nothing for a retail terminal', function () {
     expect(PointOfSale::routePreparationTickets($order->refresh()))->toHaveCount(0);
 });
 
-it('ships the preparation printers of the register to the till', function () {
+it('ships the preparation printers of the register to the till', function (): void {
     $printers = app(BootLoader::class)->load($this->config->refresh(), $this->session)['config']['preparation_printers'];
 
     expect($printers)->toHaveCount(1)
@@ -132,7 +132,7 @@ it('ships the preparation printers of the register to the till', function () {
         ->and($printers[0]['category_ids'])->toBe([]);
 });
 
-it('keeps what was sent to the kitchen on a shared draft', function () {
+it('keeps what was sent to the kitchen on a shared draft', function (): void {
     $line = PosHelper::line($this->product->id, 2, 100.0);
 
     $state = [

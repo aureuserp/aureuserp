@@ -12,7 +12,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('sales_orders', function (Blueprint $table) {
+        Schema::table('sales_orders', function (Blueprint $table): void {
             $table->foreignId('price_list_id')
                 ->nullable()
                 ->comment('Price List')
@@ -27,7 +27,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('sales_orders', function (Blueprint $table) {
+        Schema::table('sales_orders', function (Blueprint $table): void {
             $table->dropForeign(['price_list_id']);
 
             $table->dropColumn('price_list_id');

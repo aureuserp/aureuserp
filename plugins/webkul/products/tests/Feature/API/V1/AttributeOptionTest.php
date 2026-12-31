@@ -18,7 +18,7 @@ const PRODUCTS_ATTRIBUTE_OPTION_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -56,35 +56,35 @@ function productsAttributeOptionPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list attribute options', function () {
+it('requires authentication to list attribute options', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->getJson(productsAttributeOptionRoute('index', $attribute))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an attribute option', function () {
+it('requires authentication to create an attribute option', function (): void {
     $attribute = Attribute::factory()->create();
 
     $this->postJson(productsAttributeOptionRoute('store', $attribute), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show an attribute option', function () {
+it('requires authentication to show an attribute option', function (): void {
     $option = AttributeOption::factory()->create();
 
     $this->getJson(productsAttributeOptionRoute('show', $option->attribute_id, $option))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update an attribute option', function () {
+it('requires authentication to update an attribute option', function (): void {
     $option = AttributeOption::factory()->create();
 
     $this->patchJson(productsAttributeOptionRoute('update', $option->attribute_id, $option), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete an attribute option', function () {
+it('requires authentication to delete an attribute option', function (): void {
     $option = AttributeOption::factory()->create();
 
     $this->deleteJson(productsAttributeOptionRoute('destroy', $option->attribute_id, $option))
@@ -93,7 +93,7 @@ it('requires authentication to delete an attribute option', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing attribute options without permission', function () {
+it('forbids listing attribute options without permission', function (): void {
     actingAsProductsAttributeOptionApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -102,7 +102,7 @@ it('forbids listing attribute options without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids creating an attribute option without permission', function () {
+it('forbids creating an attribute option without permission', function (): void {
     actingAsProductsAttributeOptionApiUser();
 
     $attribute = Attribute::factory()->create();
@@ -111,7 +111,7 @@ it('forbids creating an attribute option without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids creating an option with only view permission (needs update)', function () {
+it('forbids creating an option with only view permission (needs update)', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -120,7 +120,7 @@ it('forbids creating an option with only view permission (needs update)', functi
         ->assertForbidden();
 });
 
-it('forbids showing an attribute option without permission', function () {
+it('forbids showing an attribute option without permission', function (): void {
     actingAsProductsAttributeOptionApiUser();
 
     $option = AttributeOption::factory()->create();
@@ -129,7 +129,7 @@ it('forbids showing an attribute option without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating an attribute option without permission', function () {
+it('forbids updating an attribute option without permission', function (): void {
     actingAsProductsAttributeOptionApiUser();
 
     $option = AttributeOption::factory()->create();
@@ -138,7 +138,7 @@ it('forbids updating an attribute option without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an attribute option without permission', function () {
+it('forbids deleting an attribute option without permission', function (): void {
     actingAsProductsAttributeOptionApiUser();
 
     $option = AttributeOption::factory()->create();
@@ -149,7 +149,7 @@ it('forbids deleting an attribute option without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists attribute options for authorized users', function () {
+it('lists attribute options for authorized users', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -160,7 +160,7 @@ it('lists attribute options for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns options belonging to the given attribute', function () {
+it('only returns options belonging to the given attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -178,7 +178,7 @@ it('only returns options belonging to the given attribute', function () {
         ->and($ids)->not->toContain($otherOption->id);
 });
 
-it('filters attribute options by name', function () {
+it('filters attribute options by name', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -196,7 +196,7 @@ it('filters attribute options by name', function () {
     expect($ids)->toContain($option->id);
 });
 
-it('returns 404 when listing options for a non-existent attribute', function () {
+it('returns 404 when listing options for a non-existent attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $this->getJson(productsAttributeOptionRoute('index', 999999))
@@ -205,7 +205,7 @@ it('returns 404 when listing options for a non-existent attribute', function () 
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates an attribute option', function () {
+it('creates an attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -223,7 +223,7 @@ it('creates an attribute option', function () {
     ]);
 });
 
-it('creates an attribute option with extra_price', function () {
+it('creates an attribute option with extra_price', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -236,7 +236,7 @@ it('creates an attribute option with extra_price', function () {
         ->assertJsonPath('data.extra_price', 9.99);
 });
 
-it('validates required fields when creating an attribute option', function (string $field) {
+it('validates required fields when creating an attribute option', function (string $field): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -248,7 +248,7 @@ it('validates required fields when creating an attribute option', function (stri
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_ATTRIBUTE_OPTION_REQUIRED_FIELDS);
 
-it('returns 404 when creating an option for a non-existent attribute', function () {
+it('returns 404 when creating an option for a non-existent attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $this->postJson(productsAttributeOptionRoute('store', 999999), productsAttributeOptionPayload())
@@ -257,7 +257,7 @@ it('returns 404 when creating an option for a non-existent attribute', function 
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows an attribute option for authorized users', function () {
+it('shows an attribute option for authorized users', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $option = AttributeOption::factory()->create();
@@ -270,7 +270,7 @@ it('shows an attribute option for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_ATTRIBUTE_OPTION_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent attribute option', function () {
+it('returns 404 for a non-existent attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -279,7 +279,7 @@ it('returns 404 for a non-existent attribute option', function () {
         ->assertNotFound();
 });
 
-it('returns 404 when option does not belong to the given attribute', function () {
+it('returns 404 when option does not belong to the given attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['view_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -292,7 +292,7 @@ it('returns 404 when option does not belong to the given attribute', function ()
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates an attribute option', function () {
+it('updates an attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $option = AttributeOption::factory()->create();
@@ -308,14 +308,14 @@ it('updates an attribute option', function () {
     ]);
 });
 
-it('returns 404 when updating an option for a non-existent attribute', function () {
+it('returns 404 when updating an option for a non-existent attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $this->patchJson(productsAttributeOptionRoute('update', 999999, 1), ['name' => 'X'])
         ->assertNotFound();
 });
 
-it('returns 404 when updating a non-existent attribute option', function () {
+it('returns 404 when updating a non-existent attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -326,7 +326,7 @@ it('returns 404 when updating a non-existent attribute option', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes an attribute option', function () {
+it('deletes an attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $option = AttributeOption::factory()->create();
@@ -338,7 +338,7 @@ it('deletes an attribute option', function () {
     $this->assertDatabaseMissing('products_attribute_options', ['id' => $option->id]);
 });
 
-it('returns 404 when deleting a non-existent attribute option', function () {
+it('returns 404 when deleting a non-existent attribute option', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();
@@ -347,7 +347,7 @@ it('returns 404 when deleting a non-existent attribute option', function () {
         ->assertNotFound();
 });
 
-it('returns 404 when deleting an option that does not belong to the given attribute', function () {
+it('returns 404 when deleting an option that does not belong to the given attribute', function (): void {
     actingAsProductsAttributeOptionApiUser(['update_product_attribute']);
 
     $attribute = Attribute::factory()->create();

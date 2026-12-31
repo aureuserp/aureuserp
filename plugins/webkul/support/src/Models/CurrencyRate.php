@@ -55,7 +55,7 @@ class CurrencyRate extends Model
     {
         parent::boot();
 
-        static::creating(function ($currencyRate) {
+        static::creating(function ($currencyRate): void {
             $currencyRate->creator_id ??= Auth::id();
         });
     }

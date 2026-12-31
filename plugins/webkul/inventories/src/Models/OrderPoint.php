@@ -81,7 +81,7 @@ class OrderPoint extends Model
     {
         parent::boot();
 
-        static::creating(function ($orderPoint) {
+        static::creating(function ($orderPoint): void {
             $orderPoint->creator_id ??= Auth::id();
         });
     }

@@ -14,7 +14,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -32,7 +32,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('computes customer credit note totals from a product line', function () {
+it('computes customer credit note totals from a product line', function (): void {
     $creditNote = AccountHelper::invoice(MoveType::OUT_REFUND, $this->partner);
     AccountHelper::productLine($creditNote, $this->income, qty: 2, priceUnit: 100);
 
@@ -42,7 +42,7 @@ it('computes customer credit note totals from a product line', function () {
         ->and((float) $creditNote->amount_total)->toBe(200.0);
 });
 
-it('posts a customer credit note and keeps the entry balanced', function () {
+it('posts a customer credit note and keeps the entry balanced', function (): void {
     $creditNote = AccountHelper::invoice(MoveType::OUT_REFUND, $this->partner);
     AccountHelper::productLine($creditNote, $this->income, qty: 2, priceUnit: 100);
 
@@ -55,7 +55,7 @@ it('posts a customer credit note and keeps the entry balanced', function () {
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('reverses a posted invoice into a linked reversing entry', function () {
+it('reverses a posted invoice into a linked reversing entry', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -67,7 +67,7 @@ it('reverses a posted invoice into a linked reversing entry', function () {
         ->and($reversal->reversed_entry_id)->toBe($invoice->id);
 });
 
-it('mirrors the original debit and credit on the reversing entry', function () {
+it('mirrors the original debit and credit on the reversing entry', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -81,7 +81,7 @@ it('mirrors the original debit and credit on the reversing entry', function () {
         ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
 });
 
-it('uses the refund repartition line for a taxed credit note', function () {
+it('uses the refund repartition line for a taxed credit note', function (): void {
     $tax = AccountHelper::taxWithAccounts(10);
 
     $creditNote = AccountHelper::invoice(MoveType::OUT_REFUND, $this->partner);
@@ -96,7 +96,7 @@ it('uses the refund repartition line for a taxed credit note', function () {
         ->and($repartition->document_type)->toBe(DocumentType::REFUND);
 });
 
-it('reverses and reconciles a posted invoice, marking it reversed', function () {
+it('reverses and reconciles a posted invoice, marking it reversed', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);
@@ -109,7 +109,7 @@ it('reverses and reconciles a posted invoice, marking it reversed', function () 
         ->and((float) abs($invoice->amount_residual))->toBe(0.0);
 });
 
-it('reverses and cancels a posted invoice in one step, marking it reversed', function () {
+it('reverses and cancels a posted invoice in one step, marking it reversed', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);

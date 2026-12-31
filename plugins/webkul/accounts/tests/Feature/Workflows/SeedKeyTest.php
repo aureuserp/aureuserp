@@ -9,13 +9,13 @@ use Webkul\Support\Models\Company;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     AccountHelper::actingAsAdmin();
 });
 
-it('gives every seeded journal a key unique within its company', function () {
+it('gives every seeded journal a key unique within its company', function (): void {
     $keys = DB::table('accounts_journals')->whereBetween('id', [1, 6])->pluck('key');
 
     expect($keys->filter())->toHaveCount(6)
@@ -23,13 +23,13 @@ it('gives every seeded journal a key unique within its company', function () {
         ->and(DB::table('accounts_journals')->where('id', 1)->value('key'))->toBe('journal.sale');
 });
 
-it('gives seeded accounts and tax groups a key', function () {
+it('gives seeded accounts and tax groups a key', function (): void {
     expect(DB::table('accounts_accounts')->where('id', 1)->value('key'))->toBe('account.current-assets')
         ->and(DB::table('accounts_accounts')->whereNotNull('key')->distinct()->count('key'))->toBeGreaterThanOrEqual(51)
         ->and(DB::table('accounts_tax_groups')->where('id', 1)->value('key'))->toBe('tax-group.tax-15');
 });
 
-it('keeps renamed journals and accounts when the seeders run again', function () {
+it('keeps renamed journals and accounts when the seeders run again', function (): void {
     DB::table('accounts_journals')->where('key', 'journal.sale')->update(['name' => 'Ventes', 'code' => 'VTE']);
 
     DB::table('accounts_accounts')->where('key', 'account.current-assets')->update(['name' => 'Actif courant', 'code' => '411000']);
@@ -45,7 +45,7 @@ it('keeps renamed journals and accounts when the seeders run again', function ()
         ->and(DB::table('accounts_accounts')->where('id', 1)->value('code'))->toBe('411000');
 });
 
-it('carries keys over when accounting is copied to a new company', function () {
+it('carries keys over when accounting is copied to a new company', function (): void {
     $company = Company::factory()->create();
 
     app(AccountingSetupService::class)->setUp($company);
@@ -63,7 +63,7 @@ it('carries keys over when accounting is copied to a new company', function () {
         ->and(DB::table('accounts_tax_groups')->where('company_id', $company->id)->pluck('key'))->toContain('tax-group.tax-15');
 });
 
-it('restores accounting keys from the seeded ids when names and codes are translated', function () {
+it('restores accounting keys from the seeded ids when names and codes are translated', function (): void {
     app(AccountingSetupService::class)->setUp(Company::factory()->create());
 
     $expected = [

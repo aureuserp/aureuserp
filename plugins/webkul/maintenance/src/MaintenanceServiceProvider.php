@@ -36,8 +36,8 @@ class MaintenanceServiceProvider extends PackageServiceProvider
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([MaintenanceRequest::class]);
                 });
             })

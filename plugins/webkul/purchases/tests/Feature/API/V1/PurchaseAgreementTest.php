@@ -31,7 +31,7 @@ const PURCHASE_AGREEMENT_REQUIRED_FIELDS = [
     'lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -89,33 +89,33 @@ function purchaseAgreementPayload(int $lineCount = 1, array $overrides = []): ar
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list purchase agreements', function () {
+it('requires authentication to list purchase agreements', function (): void {
     $this->getJson(purchaseAgreementRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a purchase agreement', function () {
+it('requires authentication to create a purchase agreement', function (): void {
     $this->postJson(purchaseAgreementRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing purchase agreements without permission', function () {
+it('forbids listing purchase agreements without permission', function (): void {
     actingAsPurchaseAgreementApiUser();
 
     $this->getJson(purchaseAgreementRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a purchase agreement without permission', function () {
+it('forbids creating a purchase agreement without permission', function (): void {
     actingAsPurchaseAgreementApiUser();
 
     $this->postJson(purchaseAgreementRoute('store'), purchaseAgreementPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a purchase agreement without permission', function () {
+it('forbids updating a purchase agreement without permission', function (): void {
     actingAsPurchaseAgreementApiUser();
 
     $agreement = Requisition::factory()->create();
@@ -124,7 +124,7 @@ it('forbids updating a purchase agreement without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a purchase agreement without permission', function () {
+it('forbids deleting a purchase agreement without permission', function (): void {
     actingAsPurchaseAgreementApiUser();
 
     $agreement = Requisition::factory()->create();
@@ -135,7 +135,7 @@ it('forbids deleting a purchase agreement without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists purchase agreements for authorized users', function () {
+it('lists purchase agreements for authorized users', function (): void {
     actingAsPurchaseAgreementApiUser(['view_any_purchase_purchase::agreement']);
 
     Requisition::factory()->count(3)->create();
@@ -147,7 +147,7 @@ it('lists purchase agreements for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a purchase agreement with lines', function () {
+it('creates a purchase agreement with lines', function (): void {
     actingAsPurchaseAgreementApiUser(['create_purchase_purchase::agreement']);
 
     $payload = purchaseAgreementPayload(lineCount: 2);
@@ -167,7 +167,7 @@ it('creates a purchase agreement with lines', function () {
     ]);
 });
 
-it('validates required fields when creating a purchase agreement', function (string $field) {
+it('validates required fields when creating a purchase agreement', function (string $field): void {
     actingAsPurchaseAgreementApiUser(['create_purchase_purchase::agreement']);
 
     $payload = purchaseAgreementPayload();
@@ -180,7 +180,7 @@ it('validates required fields when creating a purchase agreement', function (str
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a purchase agreement for authorized users', function () {
+it('shows a purchase agreement for authorized users', function (): void {
     actingAsPurchaseAgreementApiUser(['view_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create();
@@ -191,7 +191,7 @@ it('shows a purchase agreement for authorized users', function () {
         ->assertJsonStructure(['data' => PURCHASE_AGREEMENT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent purchase agreement', function () {
+it('returns 404 for a non-existent purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['view_purchase_purchase::agreement']);
 
     $this->getJson(purchaseAgreementRoute('show', 999999))
@@ -200,7 +200,7 @@ it('returns 404 for a non-existent purchase agreement', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a purchase agreement and syncs lines', function () {
+it('updates a purchase agreement and syncs lines', function (): void {
     actingAsPurchaseAgreementApiUser(['create_purchase_purchase::agreement', 'update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create();
@@ -237,7 +237,7 @@ it('updates a purchase agreement and syncs lines', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('soft deletes a purchase agreement for authorized users', function () {
+it('soft deletes a purchase agreement for authorized users', function (): void {
     actingAsPurchaseAgreementApiUser(['delete_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create();
@@ -251,7 +251,7 @@ it('soft deletes a purchase agreement for authorized users', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted purchase agreement', function () {
+it('restores a soft-deleted purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['restore_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create();
@@ -266,7 +266,7 @@ it('restores a soft-deleted purchase agreement', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('permanently deletes a purchase agreement', function () {
+it('permanently deletes a purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['force_delete_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create();
@@ -281,7 +281,7 @@ it('permanently deletes a purchase agreement', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('confirms a draft purchase agreement', function () {
+it('confirms a draft purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->draft()->create();
@@ -292,7 +292,7 @@ it('confirms a draft purchase agreement', function () {
         ->assertJsonPath('data.state', RequisitionState::CONFIRMED->value);
 });
 
-it('rejects confirming a non-draft purchase agreement', function (RequisitionState $state) {
+it('rejects confirming a non-draft purchase agreement', function (RequisitionState $state): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create(['state' => $state]);
@@ -308,7 +308,7 @@ it('rejects confirming a non-draft purchase agreement', function (RequisitionSta
 
 // ── Close ──────────────────────────────────────────────────────────────────────
 
-it('closes a confirmed purchase agreement', function () {
+it('closes a confirmed purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->confirmed()->create();
@@ -319,7 +319,7 @@ it('closes a confirmed purchase agreement', function () {
         ->assertJsonPath('data.state', RequisitionState::CLOSED->value);
 });
 
-it('rejects closing a non-confirmed purchase agreement', function (RequisitionState $state) {
+it('rejects closing a non-confirmed purchase agreement', function (RequisitionState $state): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create(['state' => $state]);
@@ -334,7 +334,7 @@ it('rejects closing a non-confirmed purchase agreement', function (RequisitionSt
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('cancels a draft purchase agreement', function () {
+it('cancels a draft purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->draft()->create();
@@ -345,7 +345,7 @@ it('cancels a draft purchase agreement', function () {
         ->assertJsonPath('data.state', RequisitionState::CANCELED->value);
 });
 
-it('cancels a confirmed purchase agreement', function () {
+it('cancels a confirmed purchase agreement', function (): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->confirmed()->create();
@@ -356,7 +356,7 @@ it('cancels a confirmed purchase agreement', function () {
         ->assertJsonPath('data.state', RequisitionState::CANCELED->value);
 });
 
-it('rejects canceling a closed or already-canceled purchase agreement', function (RequisitionState $state) {
+it('rejects canceling a closed or already-canceled purchase agreement', function (RequisitionState $state): void {
     actingAsPurchaseAgreementApiUser(['update_purchase_purchase::agreement']);
 
     $agreement = Requisition::factory()->create(['state' => $state]);

@@ -94,7 +94,7 @@ class Department extends Model
     {
         parent::boot();
 
-        static::creating(function ($department) {
+        static::creating(function ($department): void {
             $department->creator_id ??= Auth::id();
 
             if (! static::validateNoRecursion($department)) {
@@ -104,7 +104,7 @@ class Department extends Model
             static::handleDepartmentData($department);
         });
 
-        static::updating(function ($department) {
+        static::updating(function ($department): void {
             if (! static::validateNoRecursion($department)) {
                 throw new InvalidArgumentException('Circular reference detected in department hierarchy');
             }

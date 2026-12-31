@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -46,7 +46,7 @@ function offlineOrderPayload(array $partner, $config, $session, $product, $cash,
     ];
 }
 
-it('creates a customer captured while the terminal was offline', function () {
+it('creates a customer captured while the terminal was offline', function (): void {
     $before = Partner::query()->count();
 
     $order = PointOfSale::syncOrder(offlineOrderPayload(
@@ -66,7 +66,7 @@ it('creates a customer captured while the terminal was offline', function () {
     expect($order->partner->company_id)->toBe($this->config->company_id);
 });
 
-it('reuses an existing customer instead of duplicating them', function () {
+it('reuses an existing customer instead of duplicating them', function (): void {
     $existing = Partner::create([
         'account_type' => AccountType::INDIVIDUAL,
         'sub_type'     => 'customer',
@@ -90,7 +90,7 @@ it('reuses an existing customer instead of duplicating them', function () {
     expect($order->partner_id)->toBe($existing->id);
 });
 
-it('leaves the order without a customer when no draft is sent', function () {
+it('leaves the order without a customer when no draft is sent', function (): void {
     $order = PointOfSale::syncOrder(offlineOrderPayload(
         [],
         $this->config,
@@ -102,7 +102,7 @@ it('leaves the order without a customer when no draft is sent', function () {
     expect($order->partner_id)->toBeNull();
 });
 
-it('prefers an explicit partner id over a draft', function () {
+it('prefers an explicit partner id over a draft', function (): void {
     $partner = Partner::create([
         'account_type' => AccountType::INDIVIDUAL,
         'sub_type'     => 'customer',

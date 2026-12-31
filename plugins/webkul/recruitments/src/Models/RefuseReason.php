@@ -31,7 +31,7 @@ class RefuseReason extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($refuseReason) {
+        static::creating(function ($refuseReason): void {
             $refuseReason->creator_id ??= Auth::id();
         });
     }

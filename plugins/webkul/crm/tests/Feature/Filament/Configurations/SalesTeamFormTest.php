@@ -24,7 +24,7 @@ use Webkul\Support\Models\Company;
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('crm');
 
     foreach (['sales', 'crm'] as $plugin) {
@@ -58,7 +58,7 @@ function memberTeamIds(User $user): array
     return DB::table('sales_team_members')->where('user_id', $user->id)->orderBy('team_id')->pluck('team_id')->map(fn ($id): int => (int) $id)->all();
 }
 
-it('creates a sales team from the crm configuration and redirects inside crm', function () {
+it('creates a sales team from the crm configuration and redirects inside crm', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     $component = Livewire::test(CreateTeam::class)
@@ -76,7 +76,7 @@ it('creates a sales team from the crm configuration and redirects inside crm', f
     expect(Team::query()->where('name', 'CRM Team')->where('user_id', $user->id)->exists())->toBeTrue();
 });
 
-it('opens the create page for a user with every team permission without the record buttons', function () {
+it('opens the create page for a user with every team permission without the record buttons', function (): void {
     FilamentHelper::actingAs([
         'view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team',
         'delete_crm_team', 'delete_any_crm_team', 'restore_crm_team', 'restore_any_crm_team',
@@ -89,13 +89,13 @@ it('opens the create page for a user with every team permission without the reco
         ->assertActionDoesNotExist('delete');
 });
 
-it('forbids creating a crm sales team without the crm create permission', function () {
+it('forbids creating a crm sales team without the crm create permission', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'create_sale_team']);
 
     Livewire::test(CreateTeam::class)->assertForbidden();
 });
 
-it('keeps assignment rules, email alias and members off the create form', function () {
+it('keeps assignment rules, email alias and members off the create form', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     useRuleBasedTeamAssignment();
@@ -103,7 +103,7 @@ it('keeps assignment rules, email alias and members off the create form', functi
     expect(Livewire::test(CreateTeam::class)->get('data'))->not->toHaveKeys(['crmTeam', 'crmAlias', 'crmMembers']);
 });
 
-it('adds, edits and removes team members from the members tab', function () {
+it('adds, edits and removes team members from the members tab', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     useRuleBasedTeamAssignment();
@@ -136,7 +136,7 @@ it('adds, edits and removes team members from the members tab', function () {
         ->and($team->members()->exists())->toBeFalse();
 });
 
-it('shows the members as core cards with the lead limit and the status badges', function () {
+it('shows the members as core cards with the lead limit and the status badges', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     useRuleBasedTeamAssignment();
@@ -156,7 +156,7 @@ it('shows the members as core cards with the lead limit and the status badges', 
         ->assertTableColumnStateSet('assignment_badges', ['inactive', 'skipped'], $member);
 });
 
-it('asks with a warning before moving a member who is already in another team', function () {
+it('asks with a warning before moving a member who is already in another team', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     useSalespeopleInMultipleTeams(false);
@@ -185,7 +185,7 @@ it('asks with a warning before moving a member who is already in another team', 
         ->and(TeamMember::query()->where('team_id', $second->id)->where('user_id', $user->id)->value('assignment_max'))->toBe(25);
 });
 
-it('adds the member to the other team without asking when salespeople can be in multiple teams', function () {
+it('adds the member to the other team without asking when salespeople can be in multiple teams', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     useSalespeopleInMultipleTeams(true);
@@ -202,7 +202,7 @@ it('adds the member to the other team without asking when salespeople can be in 
     expect(memberTeamIds($user))->toBe([$first->id, $second->id]);
 });
 
-it('saves the team email alias from its own tab', function () {
+it('saves the team email alias from its own tab', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_crm_team']);
 
     $team = Team::factory()->create(['company_id' => Company::query()->value('id'), 'is_active' => true]);
@@ -215,7 +215,7 @@ it('saves the team email alias from its own tab', function () {
     expect($team->refresh()->crmAlias?->alias_name)->toBe('tabbed-sales');
 });
 
-it('shows the team record tabs and assign leads and delete as buttons without an actions menu', function () {
+it('shows the team record tabs and assign leads and delete as buttons without an actions menu', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team', 'delete_crm_team']);
 
     $team = Team::factory()->create(['company_id' => Company::query()->value('id'), 'is_active' => true]);
@@ -237,7 +237,7 @@ it('shows the team record tabs and assign leads and delete as buttons without an
         ->assertActionDoesNotExist('forceDelete');
 });
 
-it('creates a new salesperson for a member row', function () {
+it('creates a new salesperson for a member row', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team', 'create_security_user']);
 
     $roleId = Role::query()->value('id');
@@ -259,7 +259,7 @@ it('creates a new salesperson for a member row', function () {
         ->and($user->roles()->pluck('id')->all())->toBe([$roleId]);
 });
 
-it('refuses the admin role for a new salesperson when the creator is not an admin', function () {
+it('refuses the admin role for a new salesperson when the creator is not an admin', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_crm_team', 'create_security_user']);
 
     $team = Team::factory()->create(['company_id' => $user->default_company_id, 'is_active' => true]);
@@ -278,7 +278,7 @@ it('refuses the admin role for a new salesperson when the creator is not an admi
     expect(User::query()->where('email', 'admin.seller@example.test')->exists())->toBeFalse();
 });
 
-it('does not create a salesperson without permission to create users', function () {
+it('does not create a salesperson without permission to create users', function (): void {
     FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_crm_team']);
 
     TeamResource::createSalesperson([
@@ -286,7 +286,7 @@ it('does not create a salesperson without permission to create users', function 
     ], null);
 })->throws(HttpException::class);
 
-it('does not create a salesperson in a company the user cannot use', function () {
+it('does not create a salesperson in a company the user cannot use', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_crm_team', 'create_security_user']);
 
     $otherCompany = Company::factory()->create();
@@ -297,7 +297,7 @@ it('does not create a salesperson in a company the user cannot use', function ()
     ], $otherCompany->id);
 })->throws(HttpException::class);
 
-it('only lets a team be created for a company that is switched on', function () {
+it('only lets a team be created for a company that is switched on', function (): void {
     $user = FilamentHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'create_crm_team', 'update_crm_team']);
 
     $otherCompany = Company::factory()->create();

@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run($parameters = [])
     {
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             $this->call([
                 CurrencySeeder::class,
                 CountrySeeder::class,

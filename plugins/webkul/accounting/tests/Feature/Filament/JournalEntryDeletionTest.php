@@ -17,7 +17,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -53,7 +53,7 @@ function deletionTestEntry(bool $posted): JournalEntry
     return JournalEntry::query()->findOrFail($entry->id);
 }
 
-it('offers delete on the view and edit pages only for entries that are not posted', function (string $page) {
+it('offers delete on the view and edit pages only for entries that are not posted', function (string $page): void {
     $posted = deletionTestEntry(posted: true);
     $draft = deletionTestEntry(posted: false);
 
@@ -71,7 +71,7 @@ it('offers delete on the view and edit pages only for entries that are not poste
     'edit page' => EditJournalEntry::class,
 ]);
 
-it('offers delete in the row menu only for entries that are not posted', function () {
+it('offers delete in the row menu only for entries that are not posted', function (): void {
     $posted = deletionTestEntry(posted: true);
     $draft = deletionTestEntry(posted: false);
 
@@ -81,7 +81,7 @@ it('offers delete in the row menu only for entries that are not posted', functio
         ->assertActionVisible(TestAction::make(DeleteAction::class)->table($draft));
 });
 
-it('does not let a posted entry be selected for bulk delete', function () {
+it('does not let a posted entry be selected for bulk delete', function (): void {
     $posted = deletionTestEntry(posted: true);
     $draft = deletionTestEntry(posted: false);
 

@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->config = PosHelper::configWithCashMethod($this->warehouse);
 });
 
-it('loads only products flagged available in pos', function () {
+it('loads only products flagged available in pos', function (): void {
     $available = InventoryHelper::product(['name' => 'Counter Coffee', 'price' => 3.0]);
     InventoryHelper::product(['name' => 'Back Office Service', 'price' => 50.0]);
 
@@ -33,7 +33,7 @@ it('loads only products flagged available in pos', function () {
         ->and($names)->not->toContain('Back Office Service');
 });
 
-it('lists a configurable template and flags it for the configurator', function () {
+it('lists a configurable template and flags it for the configurator', function (): void {
     $template = InventoryHelper::product(['name' => 'Configurable Shirt', 'price' => 20.0]);
 
     DB::table('products_products')->where('id', $template->id)->update([
@@ -49,7 +49,7 @@ it('lists a configurable template and flags it for the configurator', function (
         ->and($listed['is_configurable'])->toBeTrue();
 });
 
-it('keeps the variants of a template out of the catalogue', function () {
+it('keeps the variants of a template out of the catalogue', function (): void {
     $template = InventoryHelper::product(['name' => 'Configurable Shirt', 'price' => 20.0]);
 
     $variant = InventoryHelper::product(['name' => 'Configurable Shirt - S', 'price' => 20.0]);
@@ -72,7 +72,7 @@ it('keeps the variants of a template out of the catalogue', function () {
         ->not->toContain('Configurable Shirt - S');
 });
 
-it('carries the terminal display settings into the catalogue payload', function () {
+it('carries the terminal display settings into the catalogue payload', function (): void {
     $this->config->update([
         'tax_display'              => TaxDisplay::TOTAL,
         'show_product_images'      => false,
@@ -92,7 +92,7 @@ it('carries the terminal display settings into the catalogue payload', function 
         ->and($catalog['config']['receipt_footer'])->toBe('Thanks for shopping');
 });
 
-it('offers only the categories picked on the terminal when they are restricted', function () {
+it('offers only the categories picked on the terminal when they are restricted', function (): void {
     $allowed = PosHelper::posCategory(['name' => 'Drinks']);
 
     PosHelper::posCategory(['name' => 'Back Office Only']);
@@ -109,7 +109,7 @@ it('offers only the categories picked on the terminal when they are restricted',
         ->and($names)->not->toContain('Back Office Only');
 });
 
-it('falls back to every category when the terminal restricts but picks none', function () {
+it('falls back to every category when the terminal restricts but picks none', function (): void {
     PosHelper::posCategory(['name' => 'Drinks']);
 
     PosHelper::posCategory(['name' => 'Back Office Only']);
@@ -126,7 +126,7 @@ it('falls back to every category when the terminal restricts but picks none', fu
         ->and($names)->toContain('Back Office Only');
 });
 
-it('caps the catalogue at the configured product limit', function () {
+it('caps the catalogue at the configured product limit', function (): void {
     foreach (range(1, 3) as $index) {
         $product = InventoryHelper::product(['name' => "Counter Item {$index}", 'price' => 5.0]);
 
@@ -140,7 +140,7 @@ it('caps the catalogue at the configured product limit', function () {
     expect($catalog['products'])->toHaveCount(2);
 });
 
-it('offers only the products of the picked categories when they are restricted', function () {
+it('offers only the products of the picked categories when they are restricted', function (): void {
     $drinks = PosHelper::posCategory(['name' => 'Drinks']);
     $backOffice = PosHelper::posCategory(['name' => 'Back Office Only']);
 

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_order_backorder_lines', function (Blueprint $table) {
+        Schema::create('manufacturing_order_backorder_lines', function (Blueprint $table): void {
             $table->id();
             $table->boolean('to_backorder')->nullable();
 

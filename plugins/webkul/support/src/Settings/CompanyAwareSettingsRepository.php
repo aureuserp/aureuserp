@@ -186,7 +186,7 @@ class CompanyAwareSettingsRepository extends DatabaseSettingsRepository
 
         return $this->getBuilder()
             ->where('group', $group)
-            ->where(function ($query) use ($currentId, $defaultId) {
+            ->where(function ($query) use ($currentId, $defaultId): void {
                 $query->where('company_id', $currentId)
                     ->orWhere('company_id', $defaultId)
                     ->orWhereNull('company_id');

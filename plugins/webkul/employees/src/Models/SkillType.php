@@ -48,7 +48,7 @@ class SkillType extends Model
     {
         parent::boot();
 
-        static::creating(function ($skillType) {
+        static::creating(function ($skillType): void {
             $skillType->creator_id ??= Auth::id();
         });
     }

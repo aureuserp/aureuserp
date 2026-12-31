@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('partners_partners', function (Blueprint $table) {
+        Schema::table('partners_partners', function (Blueprint $table): void {
             $table->dropForeign('fk_partners_account_position');
 
             $table->foreign('property_account_position_id', 'fk_partners_fiscal_position')
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('partners_partners', function (Blueprint $table) {
+        Schema::table('partners_partners', function (Blueprint $table): void {
             $table->dropForeign('fk_partners_fiscal_position');
 
             $table->foreign('property_account_position_id', 'fk_partners_account_position')

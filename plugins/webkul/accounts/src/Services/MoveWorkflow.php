@@ -114,7 +114,7 @@ class MoveWorkflow
 
         $reconciler = app(Reconciler::class);
 
-        $move->lines->each(function (MoveLine $line) use ($reconciler) {
+        $move->lines->each(function (MoveLine $line) use ($reconciler): void {
             $line->matchedDebits->each(fn ($partial) => $reconciler->unReconcile($partial));
 
             $line->matchedCredits->each(fn ($partial) => $reconciler->unReconcile($partial));
@@ -153,7 +153,7 @@ class MoveWorkflow
         if ($cancel) {
             $reconciler = app(Reconciler::class);
 
-            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) use ($reconciler) {
+            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) use ($reconciler): void {
                 $line->matchedDebits->each(fn ($partial) => $reconciler->unReconcile($partial));
 
                 $line->matchedCredits->each(fn ($partial) => $reconciler->unReconcile($partial));

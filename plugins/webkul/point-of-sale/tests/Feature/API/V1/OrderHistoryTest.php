@@ -7,7 +7,7 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -25,7 +25,7 @@ beforeEach(function () {
     $this->actingAs($this->user, 'sanctum');
 });
 
-it('lists the orders of a session with lines and payments', function () {
+it('lists the orders of a session with lines and payments', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -41,7 +41,7 @@ it('lists the orders of a session with lines and payments', function () {
         ->assertJsonStructure(['data' => [['id', 'uuid', 'state', 'lines', 'payments']]]);
 });
 
-it('hides canceled orders by default and lists them on request', function () {
+it('hides canceled orders by default and lists them on request', function (): void {
     $draft = PointOfSale::saveDraftOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -62,7 +62,7 @@ it('hides canceled orders by default and lists them on request', function () {
         ->assertJsonCount(1, 'data');
 });
 
-it('searches orders by name', function () {
+it('searches orders by name', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,

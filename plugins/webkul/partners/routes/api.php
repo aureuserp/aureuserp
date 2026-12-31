@@ -8,7 +8,7 @@ use Webkul\Partner\Http\Controllers\API\V1\PartnerController;
 use Webkul\Partner\Http\Controllers\API\V1\TagController;
 use Webkul\Partner\Http\Controllers\API\V1\TitleController;
 
-Route::name('admin.api.v1.partners.')->prefix('admin/api/v1/partners')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.partners.')->prefix('admin/api/v1/partners')->middleware(['auth:sanctum'])->group(function (): void {
     Route::apiResource('titles', TitleController::class);
 
     Route::softDeletableApiResource('tags', TagController::class);

@@ -56,7 +56,7 @@ class OperationTypeCardWidget extends Component
     {
         return $this->baseQuery()
             ->whereIn('state', [OperationState::ASSIGNED, OperationState::WAITING, OperationState::CONFIRMED])
-            ->where(function (Builder $query) {
+            ->where(function (Builder $query): void {
                 $query->where('has_deadline_issue', true)
                     ->orWhereDate('deadline', '<', today())
                     ->orWhereDate('scheduled_at', '<', today());

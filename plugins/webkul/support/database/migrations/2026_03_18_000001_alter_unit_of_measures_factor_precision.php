@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('unit_of_measures', function (Blueprint $table) {
+        Schema::table('unit_of_measures', function (Blueprint $table): void {
             $table->double('factor')->nullable()->default(0)->change();
         });
 
@@ -58,7 +58,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('unit_of_measures', function (Blueprint $table) {
+        Schema::table('unit_of_measures', function (Blueprint $table): void {
             $table->decimal('factor', 15, 4)->nullable()->default(0)->change();
         });
     }

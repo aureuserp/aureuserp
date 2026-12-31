@@ -29,7 +29,7 @@ class CompanySeeder extends Seeder
      */
     protected function seedDefaultCompany(): void
     {
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             if (
                 ! Schema::hasTable('users')
                 || ! Schema::hasTable('companies')

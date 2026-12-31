@@ -146,12 +146,12 @@ class Company extends Model implements Sortable
     {
         parent::boot();
 
-        static::forceDeleting(function ($company) {
+        static::forceDeleting(function ($company): void {
             if (! Schema::hasTable('sequences')) {
                 return;
             }
 
-            Sequence::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->get()->each(function (Sequence $sequence) {
+            Sequence::withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->get()->each(function (Sequence $sequence): void {
                 try {
                     $sequence->update(['company_id' => null]);
                 } catch (UniqueConstraintViolationException) {
@@ -160,7 +160,7 @@ class Company extends Model implements Sortable
             });
         });
 
-        static::creating(function ($company) {
+        static::creating(function ($company): void {
             $company->creator_id ??= Auth::id();
 
             if (! $company->partner_id) {
@@ -189,13 +189,13 @@ class Company extends Model implements Sortable
             }
         });
 
-        static::saving(function ($company) {
+        static::saving(function ($company): void {
             $company->currency?->update([
                 'active' => true,
             ]);
         });
 
-        static::created(function ($company) {
+        static::created(function ($company): void {
             if (! $company->creator_id) {
                 return;
             }
@@ -205,7 +205,7 @@ class Company extends Model implements Sortable
                 ->syncWithoutDetaching([$company->id]);
         });
 
-        static::saved(function ($company) {
+        static::saved(function ($company): void {
             Partner::withoutGlobalScopes()->updateOrCreate(
                 [
                     'id' => $company->partner_id,

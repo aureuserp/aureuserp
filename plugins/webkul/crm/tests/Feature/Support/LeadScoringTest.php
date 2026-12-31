@@ -16,7 +16,7 @@ use Webkul\Sale\Models\Team;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     $settings = app(CRMSettings::class);
@@ -46,7 +46,7 @@ function scoringHistory(Team $team, int $won = 6, int $lost = 6): void
     app(LeadScoring::class)->rebuild();
 }
 
-it('learns won and lost counts per team', function () {
+it('learns won and lost counts per team', function (): void {
     CRMHelper::actingAs();
 
     $team = scoringTeam();
@@ -59,7 +59,7 @@ it('learns won and lost counts per team', function () {
         ->and((float) DB::table('crm_lead_scoring_frequencies')->where('team_id', $team->id)->where('variable', 'phone')->where('value', 'valid')->value('won_count'))->toBe(3.0);
 });
 
-it('scores records like the won ones higher and explains why', function () {
+it('scores records like the won ones higher and explains why', function (): void {
     CRMHelper::actingAs();
 
     $team = scoringTeam();
@@ -79,7 +79,7 @@ it('scores records like the won ones higher and explains why', function () {
         ->and($scoring->explain($bad->fresh())['negatives'])->toContain(__('crm::filament/lead-scoring.factors.email-invalid'));
 });
 
-it('gives no score without won or lost history', function () {
+it('gives no score without won or lost history', function (): void {
     CRMHelper::actingAs();
 
     DB::table('crm_lead_scoring_frequencies')->delete();
@@ -89,7 +89,7 @@ it('gives no score without won or lost history', function () {
     expect(app(LeadScoring::class)->score($lead)['probability'])->toBeNull();
 });
 
-it('follows the computed probability until it is set by hand, and can go back to it', function () {
+it('follows the computed probability until it is set by hand, and can go back to it', function (): void {
     CRMHelper::actingAs();
 
     $team = scoringTeam();
@@ -113,7 +113,7 @@ it('follows the computed probability until it is set by hand, and can go back to
     expect((float) $lead->fresh()->probability)->toBe((float) $lead->fresh()->automated_probability);
 });
 
-it('keeps a probability given when the record is created', function () {
+it('keeps a probability given when the record is created', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead(['probability' => 25])->fresh();
@@ -122,7 +122,7 @@ it('keeps a probability given when the record is created', function () {
         ->and((float) $lead->probability)->toBe(25.0);
 });
 
-it('relearns when a record is won or lost', function () {
+it('relearns when a record is won or lost', function (): void {
     CRMHelper::actingAs();
 
     $team = scoringTeam();
@@ -133,7 +133,7 @@ it('relearns when a record is won or lost', function () {
     expect((float) DB::table('crm_lead_scoring_frequencies')->where('team_id', $team->id)->where('variable', LeadScoring::TOTAL)->value('won_count'))->toBe(1.0);
 });
 
-it('updates probabilities from the settings page', function () {
+it('updates probabilities from the settings page', function (): void {
     CRMHelper::actingAs(['page_crm_manage_lead_scoring']);
 
     Livewire::test(ManageLeadScoring::class)
@@ -146,7 +146,7 @@ it('updates probabilities from the settings page', function () {
     expect(app(CRMSettings::class)->refresh()->scoring_variables)->toBe(['country_id', 'tags']);
 });
 
-it('converts a lead to an opportunity when assignment gives it a salesperson', function () {
+it('converts a lead to an opportunity when assignment gives it a salesperson', function (): void {
     $user = CRMHelper::actingAs();
 
     $settings = app(CRMSettings::class);
@@ -168,7 +168,7 @@ it('converts a lead to an opportunity when assignment gives it a salesperson', f
         ->and(LeadConversion::query()->where('original_lead_id', $lead->id)->exists())->toBeTrue();
 });
 
-it('refuses to convert a lead at 100 percent', function () {
+it('refuses to convert a lead at 100 percent', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $lead = CRMHelper::lead();
@@ -180,7 +180,7 @@ it('refuses to convert a lead at 100 percent', function () {
     expect($lead->fresh()->type)->toBe(LeadType::LEAD);
 });
 
-it('offers every scoring variable except the always-used stage in the settings', function () {
+it('offers every scoring variable except the always-used stage in the settings', function (): void {
     expect(LeadScoringVariable::selectableValues())->toBe(['country_id', 'state_id', 'phone', 'email', 'utm_source_id', 'tags'])
         ->and(LeadScoringVariable::options())->toHaveKeys(['country_id', 'state_id', 'phone', 'email', 'utm_source_id', 'tags'])
         ->and(LeadScoringVariable::options())->not->toHaveKey('stage');

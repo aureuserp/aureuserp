@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('lists sales teams with the crm team permission', function () {
+it('lists sales teams with the crm team permission', function (): void {
     CRMHelper::actingAsCRMUser(['team']);
 
     $team = Team::factory()->create([
@@ -26,7 +26,7 @@ it('lists sales teams with the crm team permission', function () {
         ->assertCanSeeTableRecords([$team]);
 });
 
-it('shows a sales team', function () {
+it('shows a sales team', function (): void {
     CRMHelper::actingAsCRMUser(['team']);
 
     $team = Team::factory()->create([
@@ -38,7 +38,7 @@ it('shows a sales team', function () {
         ->assertSee('Inside Sales (crm test)');
 });
 
-it('edits a sales team', function () {
+it('edits a sales team', function (): void {
     CRMHelper::actingAsCRMUser(['team']);
 
     $team = Team::factory()->create([
@@ -62,7 +62,7 @@ it('edits a sales team', function () {
         ->and((bool) $team->is_active)->toBeFalse();
 });
 
-it('shows the configuration menu on the sales team record pages', function () {
+it('shows the configuration menu on the sales team record pages', function (): void {
     CRMHelper::actingAs([
         ...CRMHelper::permissionsFor(['team']),
         'view_any_crm_stage',
@@ -76,7 +76,7 @@ it('shows the configuration menu on the sales team record pages', function () {
     expect(count($component->instance()->getSubNavigation()))->toBeGreaterThan(1);
 });
 
-it('forbids the crm sales teams with only the sales team permissions', function () {
+it('forbids the crm sales teams with only the sales team permissions', function (): void {
     CRMHelper::actingAs([
         'view_any_sale_team',
         'view_sale_team',
@@ -90,7 +90,7 @@ it('forbids the crm sales teams with only the sales team permissions', function 
     Livewire::test(EditTeam::class, ['record' => $team->getRouteKey()])->assertForbidden();
 });
 
-it('forbids editing a sales team without the crm update permission', function () {
+it('forbids editing a sales team without the crm update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_team', 'view_crm_team', 'update_sale_team']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -98,7 +98,7 @@ it('forbids editing a sales team without the crm update permission', function ()
     Livewire::test(EditTeam::class, ['record' => $team->getRouteKey()])->assertForbidden();
 });
 
-it('authorizes the sales teams resource against the crm team policy', function () {
+it('authorizes the sales teams resource against the crm team policy', function (): void {
     expect(TeamResource::getCRMPolicy())->toBe(TeamPolicy::class)
         ->and(TeamResource::getCluster())->toBe(Configurations::class)
         ->and(TeamResource::getNavigationSort())->toBe(1)

@@ -16,7 +16,7 @@ const TAX_GROUP_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -43,33 +43,33 @@ function taxGroupRoute(string $action, mixed $taxGroup = null): string
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list tax groups', function () {
+it('requires authentication to list tax groups', function (): void {
     $this->getJson(taxGroupRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a tax group', function () {
+it('requires authentication to create a tax group', function (): void {
     $this->postJson(taxGroupRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing tax groups without permission', function () {
+it('forbids listing tax groups without permission', function (): void {
     actingAsTaxGroupApiUser();
 
     $this->getJson(taxGroupRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a tax group without permission', function () {
+it('forbids creating a tax group without permission', function (): void {
     actingAsTaxGroupApiUser();
 
     $this->postJson(taxGroupRoute('store'), ['name' => 'VAT Group'])
         ->assertForbidden();
 });
 
-it('forbids updating a tax group without permission', function () {
+it('forbids updating a tax group without permission', function (): void {
     actingAsTaxGroupApiUser();
 
     $taxGroup = TaxGroup::factory()->create();
@@ -78,7 +78,7 @@ it('forbids updating a tax group without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a tax group without permission', function () {
+it('forbids deleting a tax group without permission', function (): void {
     actingAsTaxGroupApiUser();
 
     $taxGroup = TaxGroup::factory()->create();
@@ -89,7 +89,7 @@ it('forbids deleting a tax group without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists tax groups for authorized users', function () {
+it('lists tax groups for authorized users', function (): void {
     actingAsTaxGroupApiUser(['view_any_account_tax::group']);
 
     TaxGroup::factory()->count(3)->create();
@@ -101,7 +101,7 @@ it('lists tax groups for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a tax group', function () {
+it('creates a tax group', function (): void {
     actingAsTaxGroupApiUser(['create_account_tax::group']);
 
     $payload = ['name' => 'Standard VAT Group'];
@@ -115,7 +115,7 @@ it('creates a tax group', function () {
     $this->assertDatabaseHas('accounts_tax_groups', ['name' => 'Standard VAT Group']);
 });
 
-it('validates required fields when creating a tax group', function (string $field) {
+it('validates required fields when creating a tax group', function (string $field): void {
     actingAsTaxGroupApiUser(['create_account_tax::group']);
 
     $payload = ['name' => 'VAT Group'];
@@ -128,7 +128,7 @@ it('validates required fields when creating a tax group', function (string $fiel
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a tax group for authorized users', function () {
+it('shows a tax group for authorized users', function (): void {
     actingAsTaxGroupApiUser(['view_account_tax::group']);
 
     $taxGroup = TaxGroup::factory()->create();
@@ -139,7 +139,7 @@ it('shows a tax group for authorized users', function () {
         ->assertJsonStructure(['data' => TAX_GROUP_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent tax group', function () {
+it('returns 404 for a non-existent tax group', function (): void {
     actingAsTaxGroupApiUser(['view_account_tax::group']);
 
     $this->getJson(taxGroupRoute('show', 999999))
@@ -148,7 +148,7 @@ it('returns 404 for a non-existent tax group', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a tax group', function () {
+it('updates a tax group', function (): void {
     actingAsTaxGroupApiUser(['update_account_tax::group']);
 
     $taxGroup = TaxGroup::factory()->create();
@@ -166,7 +166,7 @@ it('updates a tax group', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a tax group', function () {
+it('deletes a tax group', function (): void {
     actingAsTaxGroupApiUser(['delete_account_tax::group']);
 
     $taxGroup = TaxGroup::factory()->create();

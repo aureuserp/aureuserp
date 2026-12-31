@@ -14,7 +14,7 @@ use Webkul\Inventory\Services\PackageLevelSynchronizer;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -55,7 +55,7 @@ function validatedOneStepDelivery($warehouse, $product, float $stock, float $dem
     return $operation->refresh();
 }
 
-it('creates a one step delivery in draft with a single draft move', function () {
+it('creates a one step delivery in draft with a single draft move', function (): void {
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->state)->toBe(OperationState::DRAFT)
@@ -69,7 +69,7 @@ it('creates a one step delivery in draft with a single draft move', function () 
         ->and($move->lines)->toHaveCount(0);
 });
 
-it('routes a one step delivery from stock straight to the customer location', function () {
+it('routes a one step delivery from stock straight to the customer location', function (): void {
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
 
     expect($operation->operation_type_id)->toBe($this->warehouse->out_type_id)
@@ -77,7 +77,7 @@ it('routes a one step delivery from stock straight to the customer location', fu
         ->and($operation->destinationLocation->type)->toBe(LocationType::CUSTOMER);
 });
 
-it('reserves the full demand from stock on confirm when quantity is available', function () {
+it('reserves the full demand from stock on confirm when quantity is available', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $move = $operation->moves->first();
@@ -97,7 +97,7 @@ it('reserves the full demand from stock on confirm when quantity is available', 
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('leaves the move confirmed with no move lines when nothing is available', function () {
+it('leaves the move confirmed with no move lines when nothing is available', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 0, 10);
 
     $move = $operation->moves->first();
@@ -108,7 +108,7 @@ it('leaves the move confirmed with no move lines when nothing is available', fun
         ->and($move->lines)->toHaveCount(0);
 });
 
-it('partially assigns the move when demand exceeds the available quantity', function () {
+it('partially assigns the move when demand exceeds the available quantity', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 4, 10);
 
     $move = $operation->moves->first();
@@ -120,7 +120,7 @@ it('partially assigns the move when demand exceeds the available quantity', func
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(4.0);
 });
 
-it('mirrors the move state onto its move lines when partially assigned', function () {
+it('mirrors the move state onto its move lines when partially assigned', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 4, 10);
 
     $move = $operation->moves->first();
@@ -128,7 +128,7 @@ it('mirrors the move state onto its move lines when partially assigned', functio
     expect($move->lines->pluck('state')->unique()->all())->toBe([MoveState::PARTIALLY_ASSIGNED]);
 });
 
-it('creates one move line per source location when stock is split across two locations', function () {
+it('creates one move line per source location when stock is split across two locations', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelfA, 5);
     InventoryHelper::stockUp($this->product, $this->shelfB, 5);
 
@@ -148,7 +148,7 @@ it('creates one move line per source location when stock is split across two loc
         ->and(InventoryHelper::reserved($this->product, $this->shelfB))->toBe(5.0);
 });
 
-it('splits a partial draw across two locations and stays fully assigned', function () {
+it('splits a partial draw across two locations and stays fully assigned', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelfA, 5);
     InventoryHelper::stockUp($this->product, $this->shelfB, 5);
 
@@ -167,7 +167,7 @@ it('splits a partial draw across two locations and stays fully assigned', functi
         ->and(InventoryHelper::onHandUnder($this->product, $this->stock))->toBe(10.0);
 });
 
-it('keeps the reserved quantity per location consistent with the move lines', function () {
+it('keeps the reserved quantity per location consistent with the move lines', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelfA, 5);
     InventoryHelper::stockUp($this->product, $this->shelfB, 5);
 
@@ -183,7 +183,7 @@ it('keeps the reserved quantity per location consistent with the move lines', fu
     }
 });
 
-it('gives the first delivery its full demand and only the remainder to the second', function () {
+it('gives the first delivery its full demand and only the remainder to the second', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelfA, 5);
     InventoryHelper::stockUp($this->product, $this->shelfB, 5);
 
@@ -208,7 +208,7 @@ it('gives the first delivery its full demand and only the remainder to the secon
     expect(InventoryHelper::reservedUnder($this->product, $this->stock))->toBe(10.0);
 });
 
-it('validates a delivery drawn from two locations and clears both quants', function () {
+it('validates a delivery drawn from two locations and clears both quants', function (): void {
     InventoryHelper::stockUp($this->product, $this->shelfA, 5);
     InventoryHelper::stockUp($this->product, $this->shelfB, 5);
 
@@ -228,7 +228,7 @@ it('validates a delivery drawn from two locations and clears both quants', funct
         ->and(InventoryHelper::reservedUnder($this->product, $this->stock))->toBe(0.0);
 });
 
-it('releases the reservation and removes the stock when the delivery is validated', function () {
+it('releases the reservation and removes the stock when the delivery is validated', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $move = $operation->moves->first();
@@ -241,7 +241,7 @@ it('releases the reservation and removes the stock when the delivery is validate
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('keeps the done move lines and the reserved quantity when a done line is deleted', function () {
+it('keeps the done move lines and the reserved quantity when a done line is deleted', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 17, 5);
 
     $move = $operation->moves->first();
@@ -256,7 +256,7 @@ it('keeps the done move lines and the reserved quantity when a done line is dele
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('credits the customer location when the delivery is validated', function () {
+it('credits the customer location when the delivery is validated', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $customer = $operation->destinationLocation;
@@ -266,14 +266,14 @@ it('credits the customer location when the delivery is validated', function () {
     expect(InventoryHelper::onHand($this->product, $customer))->toBe(10.0);
 });
 
-it('leaves the remaining stock untouched when delivering part of it', function () {
+it('leaves the remaining stock untouched when delivering part of it', function (): void {
     validatedOneStepDelivery($this->warehouse, $this->product, 25, 10);
 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(15.0)
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('unreserves a delivery move and drops it back to confirmed', function () {
+it('unreserves a delivery move and drops it back to confirmed', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::releaseMoves($operation->moves);
@@ -288,7 +288,7 @@ it('unreserves a delivery move and drops it back to confirmed', function () {
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(10.0);
 });
 
-it('re-reserves the full demand when availability is checked again', function () {
+it('re-reserves the full demand when availability is checked again', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::releaseMoves($operation->moves);
@@ -306,7 +306,7 @@ it('re-reserves the full demand when availability is checked again', function ()
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('re-reserves only what is still available after stock shrinks', function () {
+it('re-reserves only what is still available after stock shrinks', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::releaseMoves($operation->moves);
@@ -323,7 +323,7 @@ it('re-reserves only what is still available after stock shrinks', function () {
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(4.0);
 });
 
-it('does not double reserve when availability is checked twice', function () {
+it('does not double reserve when availability is checked twice', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::reserveTransfer($operation);
@@ -336,7 +336,7 @@ it('does not double reserve when availability is checked twice', function () {
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('tops up a partially assigned move when stock arrives', function () {
+it('tops up a partially assigned move when stock arrives', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 4, 10);
 
     expect($operation->moves->first()->state)->toBe(MoveState::PARTIALLY_ASSIGNED);
@@ -353,7 +353,7 @@ it('tops up a partially assigned move when stock arrives', function () {
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('frees the stock for another delivery once unreserved', function () {
+it('frees the stock for another delivery once unreserved', function (): void {
     $first = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::releaseMoves($first->moves);
@@ -366,7 +366,7 @@ it('frees the stock for another delivery once unreserved', function () {
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('silently skips a validated move because validation marks it picked', function () {
+it('silently skips a validated move because validation marks it picked', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $move = $operation->moves->first();
@@ -380,7 +380,7 @@ it('silently skips a validated move because validation marks it picked', functio
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('refuses to unreserve a done move that was never picked', function () {
+it('refuses to unreserve a done move that was never picked', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $operation->moves->first()
@@ -391,7 +391,7 @@ it('refuses to unreserve a done move that was never picked', function () {
         ->toThrow(Exception::class, __('inventories::system.inventory-manager.unreserve-move.already-done'));
 });
 
-it('creates a backorder for the unpicked remainder', function () {
+it('creates a backorder for the unpicked remainder', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10, 6);
 
     expect($operation->state)->toBe(OperationState::DONE)
@@ -420,7 +420,7 @@ it('creates a backorder for the unpicked remainder', function () {
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(4.0);
 });
 
-it('creates a backorder of a backorder when the remainder is again partially picked', function () {
+it('creates a backorder of a backorder when the remainder is again partially picked', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10, 6);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -436,7 +436,7 @@ it('creates a backorder of a backorder when the remainder is again partially pic
         ->and($second->moves->first()->additional)->toBeFalse();
 });
 
-it('creates a backorder on a partially available delivery', function () {
+it('creates a backorder on a partially available delivery', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 4, 10);
 
     $move = $operation->moves->first();
@@ -454,7 +454,7 @@ it('creates a backorder on a partially available delivery', function () {
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('creates no backorder when validating with cancelBackorder', function () {
+it('creates no backorder when validating with cancelBackorder', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     InventoryHelper::pick($operation->moves->first(), 6);
@@ -474,7 +474,7 @@ it('creates no backorder when validating with cancelBackorder', function () {
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('refuses to validate a delivery with no picked quantity', function () {
+it('refuses to validate a delivery with no picked quantity', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     InventoryHelper::pick($operation->moves->first(), 0);
@@ -483,7 +483,7 @@ it('refuses to validate a delivery with no picked quantity', function () {
         ->toThrow(Exception::class, __('inventories::filament/clusters/operations/actions/validate.notification.warning.no-quantities-reserved.body'));
 });
 
-it('cancels a draft delivery', function () {
+it('cancels a draft delivery', function (): void {
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
 
     Inventory::cancelTransfer($operation);
@@ -494,7 +494,7 @@ it('cancels a draft delivery', function () {
         ->and($operation->moves->first()->state)->toBe(MoveState::CANCELED);
 });
 
-it('cancels a confirmed delivery and releases its reservation', function () {
+it('cancels a confirmed delivery and releases its reservation', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0)
@@ -514,7 +514,7 @@ it('cancels a confirmed delivery and releases its reservation', function () {
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(10.0);
 });
 
-it('cancels every move of a multi product delivery', function () {
+it('cancels every move of a multi product delivery', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::delivery($this->warehouse, [
@@ -532,14 +532,14 @@ it('cancels every move of a multi product delivery', function () {
         ->and($operation->moves->pluck('state')->unique()->all())->toBe([MoveState::CANCELED]);
 });
 
-it('refuses to cancel a delivery that is already done', function () {
+it('refuses to cancel a delivery that is already done', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect(fn () => Inventory::cancelTransfer($operation->refresh()))
         ->toThrow(Exception::class, __('inventories::system.inventory-manager.cancel-move.already-done'));
 });
 
-it('leaves a cancelled delivery cancelled when cancelled again', function () {
+it('leaves a cancelled delivery cancelled when cancelled again', function (): void {
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
 
     Inventory::cancelTransfer($operation);
@@ -549,7 +549,7 @@ it('leaves a cancelled delivery cancelled when cancelled again', function () {
     expect($operation->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('returns a delivery back into stock', function () {
+it('returns a delivery back into stock', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
@@ -566,7 +566,7 @@ it('returns a delivery back into stock', function () {
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(3.0);
 });
 
-it('leaves the original delivery untouched by the return', function () {
+it('leaves the original delivery untouched by the return', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     Inventory::createReturn($operation, [$operation->moves->first()->id => 3]);
@@ -578,7 +578,7 @@ it('leaves the original delivery untouched by the return', function () {
         ->and((float) $operation->moves->first()->product_uom_qty)->toBe(10.0);
 });
 
-it('schedules the returned move for today instead of inheriting the original schedule', function () {
+it('schedules the returned move for today instead of inheriting the original schedule', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $sourceMove = $operation->refresh()->moves->first();
@@ -594,7 +594,7 @@ it('schedules the returned move for today instead of inheriting the original sch
     expect($returnMove->scheduled_at->isToday())->toBeTrue();
 });
 
-it('resets the returned move picking and procurement fields instead of inheriting them', function () {
+it('resets the returned move picking and procurement fields instead of inheriting them', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $sourceMove = $operation->refresh()->moves->first();
@@ -614,7 +614,7 @@ it('resets the returned move picking and procurement fields instead of inheritin
         ->and((float) $returnMove->product_qty)->toBe(3.0);
 });
 
-it('resets the backorder move picking flag instead of inheriting it', function () {
+it('resets the backorder move picking flag instead of inheriting it', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10, 4);
 
     $backorder = InventoryHelper::backorderOf($operation);
@@ -625,7 +625,7 @@ it('resets the backorder move picking flag instead of inheriting it', function (
         ->and($backorder->destination_location_id)->toBe($operation->destination_location_id);
 });
 
-it('reserves a decimal quantity from stock', function () {
+it('reserves a decimal quantity from stock', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 2.5, 1.25);
 
     $move = $operation->moves->first();
@@ -637,14 +637,14 @@ it('reserves a decimal quantity from stock', function () {
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(1.25);
 });
 
-it('leaves the decimal remainder in stock after a decimal delivery', function () {
+it('leaves the decimal remainder in stock after a decimal delivery', function (): void {
     validatedOneStepDelivery($this->warehouse, $this->product, 2.5, 1.25);
 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(1.25)
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('assigns each delivery move independently against its own stock', function () {
+it('assigns each delivery move independently against its own stock', function (): void {
     $other = InventoryHelper::product();
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -669,7 +669,7 @@ it('assigns each delivery move independently against its own stock', function ()
     expect($operation->refresh()->state)->toBe(OperationState::ASSIGNED);
 });
 
-it('reports the operation as confirmed when no move is available', function () {
+it('reports the operation as confirmed when no move is available', function (): void {
     $other = InventoryHelper::product();
 
     $operation = InventoryHelper::delivery($this->warehouse, [
@@ -682,7 +682,7 @@ it('reports the operation as confirmed when no move is available', function () {
     expect($operation->refresh()->state)->toBe(OperationState::CONFIRMED);
 });
 
-it('keeps per product reservations separate', function () {
+it('keeps per product reservations separate', function (): void {
     $other = InventoryHelper::product();
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -703,7 +703,7 @@ it('keeps per product reservations separate', function () {
     expect($byProduct[$other->id]->state)->toBe(MoveState::PARTIALLY_ASSIGNED);
 });
 
-it('reserves a delivery from the lot held in stock', function () {
+it('reserves a delivery from the lot held in stock', function (): void {
     InventoryHelper::trackLots($this->warehouse->outType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -722,7 +722,7 @@ it('reserves a delivery from the lot held in stock', function () {
         ->and($move->lines->first()->lot_id)->toBe($lot->id);
 });
 
-it('draws from two lots in receipt order when one lot is not enough', function () {
+it('draws from two lots in receipt order when one lot is not enough', function (): void {
     InventoryHelper::trackLots($this->warehouse->outType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -744,7 +744,7 @@ it('draws from two lots in receipt order when one lot is not enough', function (
         ->and($move->lines->pluck('qty')->map(fn ($qty) => (float) $qty)->all())->toBe([5.0, 3.0]);
 });
 
-it('removes only the delivered lot quantity from stock', function () {
+it('removes only the delivered lot quantity from stock', function (): void {
     InventoryHelper::trackLots($this->warehouse->outType);
 
     $product = InventoryHelper::lotTrackedProduct();
@@ -764,7 +764,7 @@ it('removes only the delivered lot quantity from stock', function () {
         ->and((float) $quant->reserved_quantity)->toBe(0.0);
 });
 
-it('creates one move line per serial number on a delivery', function () {
+it('creates one move line per serial number on a delivery', function (): void {
     InventoryHelper::trackLots($this->warehouse->outType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -786,7 +786,7 @@ it('creates one move line per serial number on a delivery', function () {
         ->and($move->lines->pluck('lot_id')->all())->toBe([$first->id, $second->id]);
 });
 
-it('never reserves a fractional quantity of a serial tracked product', function () {
+it('never reserves a fractional quantity of a serial tracked product', function (): void {
     InventoryHelper::trackLots($this->warehouse->outType);
 
     $product = InventoryHelper::serialTrackedProduct();
@@ -804,7 +804,7 @@ it('never reserves a fractional quantity of a serial tracked product', function 
         ->and($move->lines)->toHaveCount(0);
 });
 
-it('packs an entire disposable package into a package level on confirm', function () {
+it('packs an entire disposable package into a package level on confirm', function (): void {
     $package = InventoryHelper::package(PackageUse::DISPOSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -822,7 +822,7 @@ it('packs an entire disposable package into a package level on confirm', functio
         ->and($line->result_package_id)->toBe($package->id);
 });
 
-it('links the move to the package level of a fully packed package with strict model writes', function () {
+it('links the move to the package level of a fully packed package with strict model writes', function (): void {
     $package = InventoryHelper::package(PackageUse::REUSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -844,7 +844,7 @@ it('links the move to the package level of a fully packed package with strict mo
         ->and($move->lines->first()->package_level_id)->toBe($move->package_level_id);
 });
 
-it('does not carry the package level of a packed delivery onto its return', function () {
+it('does not carry the package level of a packed delivery onto its return', function (): void {
     $package = InventoryHelper::package(PackageUse::REUSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -870,7 +870,7 @@ it('does not carry the package level of a packed delivery onto its return', func
         ->and($return->moves->first()->package_level_id)->toBeNull();
 });
 
-it('packs an entire reusable package without setting a result package', function () {
+it('packs an entire reusable package without setting a result package', function (): void {
     $package = InventoryHelper::package(PackageUse::REUSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -887,7 +887,7 @@ it('packs an entire reusable package without setting a result package', function
         ->and($line->result_package_id)->toBeNull();
 });
 
-it('does not pack a package when only part of it is moved', function () {
+it('does not pack a package when only part of it is moved', function (): void {
     $package = InventoryHelper::package(PackageUse::DISPOSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -905,7 +905,7 @@ it('does not pack a package when only part of it is moved', function () {
         ->and($line->result_package_id)->toBeNull();
 });
 
-it('takes the goods out of the package when a partial package is delivered', function () {
+it('takes the goods out of the package when a partial package is delivered', function (): void {
     $package = InventoryHelper::package(PackageUse::DISPOSABLE, $this->stock);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -923,7 +923,7 @@ it('takes the goods out of the package when a partial package is delivered', fun
     expect(InventoryHelper::onHand($this->product, $customer))->toBe(4.0);
 });
 
-it('packs an entire untyped package into a package level', function () {
+it('packs an entire untyped package into a package level', function (): void {
     $package = InventoryHelper::package(PackageUse::DISPOSABLE, $this->stock, typed: false);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -942,7 +942,7 @@ it('packs an entire untyped package into a package level', function () {
         ->and($line->result_package_id)->toBe($package->id);
 });
 
-it('releases the freed reservation when the delivery move line quantity is decreased', function () {
+it('releases the freed reservation when the delivery move line quantity is decreased', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $operation->moves->first()->lines->first()->update(['qty' => 6]);
@@ -955,7 +955,7 @@ it('releases the freed reservation when the delivery move line quantity is decre
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(6.0);
 });
 
-it('reserves more when the delivery move line quantity is increased and stock is available', function () {
+it('reserves more when the delivery move line quantity is increased and stock is available', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 4, 10);
 
     InventoryHelper::quantOf($this->product, $this->stock)->update(['quantity' => 10]);
@@ -970,14 +970,14 @@ it('reserves more when the delivery move line quantity is increased and stock is
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('refuses to set a negative reserved quantity on the delivery move line', function () {
+it('refuses to set a negative reserved quantity on the delivery move line', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect(fn () => $operation->moves->first()->lines->first()->update(['qty' => -1]))
         ->toThrow(Exception::class, __('inventories::system.move-line.negative-quantity-not-allowed'));
 });
 
-it('releases the reservation when a reserved delivery move line is deleted', function () {
+it('releases the reservation when a reserved delivery move line is deleted', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $move = $operation->moves->first();
@@ -993,7 +993,7 @@ it('releases the reservation when a reserved delivery move line is deleted', fun
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('releases the reservation when a reserved delivery move is deleted', function () {
+it('releases the reservation when a reserved delivery move is deleted', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     $operation->moves->first()->delete();
@@ -1003,7 +1003,7 @@ it('releases the reservation when a reserved delivery move is deleted', function
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('releases a fractional reservation when a delivery move line is deleted', function () {
+it('releases a fractional reservation when a delivery move line is deleted', function (): void {
     $operation = confirmedOneStepDelivery($this->warehouse, $this->product, 0.5, 0.5);
 
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.5);
@@ -1013,14 +1013,14 @@ it('releases a fractional reservation when a delivery move line is deleted', fun
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('deletes the source quant record when the delivery empties the location', function () {
+it('deletes the source quant record when the delivery empties the location', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect($operation->state)->toBe(OperationState::DONE)
         ->and(InventoryHelper::quantOf($this->product, $this->stock))->toBeNull();
 });
 
-it('keeps the source quant with the remainder after a partial delivery', function () {
+it('keeps the source quant with the remainder after a partial delivery', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 4]]);
@@ -1035,7 +1035,7 @@ it('keeps the source quant with the remainder after a partial delivery', functio
         ->and((float) $quant->quantity)->toBe(6.0);
 });
 
-it('does not resync reservation when a done move line quantity is edited', function () {
+it('does not resync reservation when a done move line quantity is edited', function (): void {
     $operation = validatedOneStepDelivery($this->warehouse, $this->product, 10, 10);
 
     expect(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
@@ -1048,7 +1048,7 @@ it('does not resync reservation when a done move line quantity is edited', funct
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(0.0);
 });
 
-it('does not auto reserve a delivery when the operation type uses manual reservation', function () {
+it('does not auto reserve a delivery when the operation type uses manual reservation', function (): void {
     InventoryHelper::setReservationMethod($this->warehouse->outType, ReservationMethod::MANUAL);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -1066,7 +1066,7 @@ it('does not auto reserve a delivery when the operation type uses manual reserva
         ->and(InventoryHelper::reserved($this->product, $this->stock))->toBe(10.0);
 });
 
-it('delivers more than the demand when the picked quantity is increased', function () {
+it('delivers more than the demand when the picked quantity is increased', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 15);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 10]]);
@@ -1083,7 +1083,7 @@ it('delivers more than the demand when the picked quantity is increased', functi
         ->and(InventoryHelper::onHand($this->product, $customer))->toBe(12.0);
 });
 
-it('reserves the product uom equivalent when the delivery demand is in dozens', function () {
+it('reserves the product uom equivalent when the delivery demand is in dozens', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 12);
 
     $operation = InventoryHelper::delivery($this->warehouse, [[$this->product, 1, InventoryHelper::dozensUom()]]);
@@ -1102,7 +1102,7 @@ it('reserves the product uom equivalent when the delivery demand is in dozens', 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('throws when only part of a source package is moved while keeping the same result package', function () {
+it('throws when only part of a source package is moved while keeping the same result package', function (): void {
     $package = InventoryHelper::package(PackageUse::REUSABLE, $this->stock, typed: false);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10, null, $package->id);
@@ -1121,7 +1121,7 @@ it('throws when only part of a source package is moved while keeping the same re
         ->toThrow(Exception::class, __('inventories::filament/clusters/operations/actions/validate.notification.warning.partial-package.body'));
 });
 
-it('leaves the backorder of a manually reserved delivery waiting rather than ready', function () {
+it('leaves the backorder of a manually reserved delivery waiting rather than ready', function (): void {
     InventoryHelper::setReservationMethod($this->warehouse->outType, ReservationMethod::MANUAL);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);

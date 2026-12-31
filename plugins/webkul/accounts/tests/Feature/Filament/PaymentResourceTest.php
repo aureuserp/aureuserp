@@ -22,7 +22,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -46,7 +46,7 @@ function paidInvoicePayment(): Payment
     return AccountHelper::pay(AccountHelper::post($invoice))->matchedPayments->first();
 }
 
-it('resets a paid payment and its entry to draft through the action', function () {
+it('resets a paid payment and its entry to draft through the action', function (): void {
     $payment = paidInvoicePayment();
 
     Livewire::test(ViewPayment::class, ['record' => $payment->id])
@@ -57,7 +57,7 @@ it('resets a paid payment and its entry to draft through the action', function (
         ->and($payment->move->state)->toBe(MoveState::DRAFT);
 });
 
-it('keeps the payment and its entry unchanged and shows the reason when a validator refuses reset to draft', function () {
+it('keeps the payment and its entry unchanged and shows the reason when a validator refuses reset to draft', function (): void {
     $payment = paidInvoicePayment();
 
     $state = $payment->state;

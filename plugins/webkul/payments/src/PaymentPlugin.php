@@ -25,7 +25,7 @@ class PaymentPlugin implements Plugin
         }
 
         $panel
-            ->when($panel->getId() == 'admin', function (Panel $panel) {
+            ->when($panel->getId() == 'admin', function (Panel $panel): void {
                 $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Resources',

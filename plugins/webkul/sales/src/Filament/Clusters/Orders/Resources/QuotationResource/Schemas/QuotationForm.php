@@ -100,7 +100,7 @@ class QuotationForm
                                             ->required()
                                             ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get, $state) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, $state): void {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('user_id', $partner?->user?->id);
@@ -330,10 +330,10 @@ class QuotationForm
             ->collapsible()
             ->defaultItems(0)
             ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
-            ->deleteAction(function (Action $action) {
+            ->deleteAction(function (Action $action): void {
                 $action->requiresConfirmation();
 
-                $action->before(function (Action $action, $livewire) {
+                $action->before(function (Action $action, $livewire): void {
                     $arguments = $action->getArguments();
 
                     if (
@@ -356,7 +356,7 @@ class QuotationForm
                     }
                 });
 
-                $action->after(function (Get $get, $livewire) {
+                $action->after(function (Get $get, $livewire): void {
                     $totals = self::calculateQuotationTotals($get, $livewire);
 
                     $livewire->dispatch('itemUpdated', $totals);
@@ -579,7 +579,7 @@ class QuotationForm
                             }
                         };
                     })
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterProductQtyUpdated($set, $get);
                     })
                     ->disabled(fn (): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
@@ -836,7 +836,7 @@ class QuotationForm
                             ->filter(fn (mixed $siblingItemState): bool => filled($siblingItemState))
                             ->contains($value);
                     })
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if (! $get('product_id')) {
                             return;
                         }
@@ -913,7 +913,7 @@ class QuotationForm
                         ? 'success'
                         : 'gray')
                     ->disabled(fn (array $arguments, Get $get): bool => $isPresent($arguments, $get))
-                    ->action(function ($state, $livewire, $record, $arguments) use ($parentGet, $parentSet) {
+                    ->action(function ($state, $livewire, $record, $arguments) use ($parentGet, $parentSet): void {
                         $uuid = $arguments['item'];
                         $productData = $state[$uuid] ?? null;
 
@@ -975,7 +975,7 @@ class QuotationForm
 
                         $tempState = $newLineData;
 
-                        $tempSet = function ($key, $value) use (&$tempState) {
+                        $tempSet = function ($key, $value) use (&$tempState): void {
                             $tempState[$key] = $value;
                         };
 

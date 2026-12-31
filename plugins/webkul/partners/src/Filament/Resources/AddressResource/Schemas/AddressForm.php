@@ -67,7 +67,7 @@ class AddressForm
                 ->searchable()
                 ->preload()
                 ->live()
-                ->afterStateUpdated(function (Set $set, Get $get) {
+                ->afterStateUpdated(function (Set $set, Get $get): void {
                     $set('state_id', null);
                 }),
             Select::make('state_id')
@@ -94,7 +94,7 @@ class AddressForm
                                 ->preload()
                                 ->live()
                                 ->default($get('country_id'))
-                                ->afterStateUpdated(function (Get $get) use ($set) {
+                                ->afterStateUpdated(function (Get $get) use ($set): void {
                                     $set('country_id', $get('country_id'));
                                 }),
                         ]);

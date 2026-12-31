@@ -56,7 +56,7 @@ class TaxGroup extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($taxGroup) {
+        static::creating(function ($taxGroup): void {
             $taxGroup->creator_id ??= Auth::id();
         });
     }

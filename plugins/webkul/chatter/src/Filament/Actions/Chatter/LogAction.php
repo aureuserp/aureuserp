@@ -34,7 +34,7 @@ class LogAction extends Action
         $this
             ->color('gray')
             ->outlined()
-            ->mountUsing(function (Schema $schema) {
+            ->mountUsing(function (Schema $schema): void {
                 $schema->fill();
             })
             ->schema(
@@ -45,7 +45,7 @@ class LogAction extends Action
                                 ->label(function ($get) {
                                     return $get('showSubject') ? __('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.hide-subject') : __('chatter::filament/resources/actions/chatter/log-action.setup.form.fields.add-subject');
                                 })
-                                ->action(function ($set, $get) {
+                                ->action(function ($set, $get): void {
                                     if ($get('showSubject')) {
                                         $set('showSubject', false);
 
@@ -108,7 +108,7 @@ class LogAction extends Action
                 ])
                     ->columns(1)
             )
-            ->action(function (array $data, ?Model $record = null) {
+            ->action(function (array $data, ?Model $record = null): void {
                 try {
                     $user = Filament::auth()->user() ?? Auth::user();
 
@@ -144,12 +144,12 @@ class LogAction extends Action
             ->icon('heroicon-o-chat-bubble-oval-left')
             ->modalIcon('heroicon-o-chat-bubble-oval-left')
             ->extraModalWindowAttributes(['class' => 'fi-chatter-modal'])
-            ->modalSubmitAction(function ($action) {
+            ->modalSubmitAction(function ($action): void {
                 $action->label(__('chatter::filament/resources/actions/chatter/log-action.setup.submit-title'));
 
                 $action->icon('heroicon-m-paper-airplane');
             })
-            ->after(function ($livewire) {
+            ->after(function ($livewire): void {
                 if (method_exists($livewire, 'dispatch')) {
                     $livewire->dispatch('chatter.refresh');
                 }

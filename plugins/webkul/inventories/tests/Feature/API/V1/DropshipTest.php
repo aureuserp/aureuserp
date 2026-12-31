@@ -12,7 +12,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -59,19 +59,19 @@ function createDropshipRecord(array $overrides = []): Dropship
     return Dropship::query()->findOrFail($operation->id);
 }
 
-it('requires authentication to list dropships', function () {
+it('requires authentication to list dropships', function (): void {
     $this->getJson(dropshipRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids creating a dropship without permission', function () {
+it('forbids creating a dropship without permission', function (): void {
     actingAsInventoryDropshipApiUser();
 
     $this->postJson(dropshipRoute('store'), dropshipPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a dropship without permission', function () {
+it('forbids showing a dropship without permission', function (): void {
     actingAsInventoryDropshipApiUser();
 
     $dropship = createDropshipRecord();
@@ -80,14 +80,14 @@ it('forbids showing a dropship without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids listing dropships without permission', function () {
+it('forbids listing dropships without permission', function (): void {
     actingAsInventoryDropshipApiUser();
 
     $this->getJson(dropshipRoute('index'))
         ->assertForbidden();
 });
 
-it('lists dropships for authorized users', function () {
+it('lists dropships for authorized users', function (): void {
     actingAsInventoryDropshipApiUser(['view_any_inventory_dropship']);
 
     $dropship = createDropshipRecord();
@@ -98,7 +98,7 @@ it('lists dropships for authorized users', function () {
     expect(collect($response->json('data'))->pluck('id'))->toContain($dropship->id);
 });
 
-it('creates a dropship with valid payload', function () {
+it('creates a dropship with valid payload', function (): void {
     actingAsInventoryDropshipApiUser(['create_inventory_dropship']);
 
     $response = $this->postJson(dropshipRoute('store'), dropshipPayload())
@@ -108,7 +108,7 @@ it('creates a dropship with valid payload', function () {
     expect(Dropship::query()->whereKey($response->json('data.id'))->exists())->toBeTrue();
 });
 
-it('shows a dropship for authorized users', function () {
+it('shows a dropship for authorized users', function (): void {
     actingAsInventoryDropshipApiUser(['view_inventory_dropship']);
 
     $dropship = createDropshipRecord();
@@ -118,14 +118,14 @@ it('shows a dropship for authorized users', function () {
         ->assertJsonPath('data.id', $dropship->id);
 });
 
-it('returns 404 for a non-existent dropship', function () {
+it('returns 404 for a non-existent dropship', function (): void {
     actingAsInventoryDropshipApiUser(['view_inventory_dropship']);
 
     $this->getJson(dropshipRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('validates required move product_id when creating a dropship', function () {
+it('validates required move product_id when creating a dropship', function (): void {
     actingAsInventoryDropshipApiUser(['create_inventory_dropship']);
 
     $payload = dropshipPayload([
@@ -140,7 +140,7 @@ it('validates required move product_id when creating a dropship', function () {
         ->assertJsonValidationErrors(['moves.0.product_id']);
 });
 
-it('returns 404 when showing a non-dropship operation id', function () {
+it('returns 404 when showing a non-dropship operation id', function (): void {
     actingAsInventoryDropshipApiUser(['view_inventory_dropship']);
 
     $receipt = Receipt::query()->findOrFail(Operation::factory()->receipt()->create()->id);
@@ -149,7 +149,7 @@ it('returns 404 when showing a non-dropship operation id', function () {
         ->assertNotFound();
 });
 
-it('rejects check availability when dropship is not confirmed or assigned', function () {
+it('rejects check availability when dropship is not confirmed or assigned', function (): void {
     actingAsInventoryDropshipApiUser(['update_inventory_dropship']);
 
     $dropship = createDropshipRecord();
@@ -159,7 +159,7 @@ it('rejects check availability when dropship is not confirmed or assigned', func
         ->assertJsonPath('message', 'Only waiting, confirmed or assigned operations can check availability.');
 });
 
-it('forbids check availability without update permission', function () {
+it('forbids check availability without update permission', function (): void {
     actingAsInventoryDropshipApiUser();
 
     $dropship = createDropshipRecord();
@@ -168,7 +168,7 @@ it('forbids check availability without update permission', function () {
         ->assertForbidden();
 });
 
-it('returns todo validation error when dropship has no moves', function () {
+it('returns todo validation error when dropship has no moves', function (): void {
     actingAsInventoryDropshipApiUser(['update_inventory_dropship']);
 
     $dropship = createDropshipRecord();
@@ -178,7 +178,7 @@ it('returns todo validation error when dropship has no moves', function () {
         ->assertJsonPath('message', 'Cannot set operation to todo without moves.');
 });
 
-it('returns validate validation error for done dropship', function () {
+it('returns validate validation error for done dropship', function (): void {
     actingAsInventoryDropshipApiUser(['update_inventory_dropship']);
 
     $dropship = createDropshipRecord(['state' => OperationState::DONE]);
@@ -188,7 +188,7 @@ it('returns validate validation error for done dropship', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be validated.');
 });
 
-it('returns cancel validation error for canceled dropship', function () {
+it('returns cancel validation error for canceled dropship', function (): void {
     actingAsInventoryDropshipApiUser(['update_inventory_dropship']);
 
     $dropship = createDropshipRecord(['state' => OperationState::CANCELED]);
@@ -198,7 +198,7 @@ it('returns cancel validation error for canceled dropship', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be canceled.');
 });
 
-it('returns return validation error when dropship is not done', function () {
+it('returns return validation error when dropship is not done', function (): void {
     actingAsInventoryDropshipApiUser(['update_inventory_dropship']);
 
     $dropship = createDropshipRecord(['state' => OperationState::DRAFT]);

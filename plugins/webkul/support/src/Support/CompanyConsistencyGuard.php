@@ -49,7 +49,7 @@ class CompanyConsistencyGuard
             $names = $model::query()
                 ->withoutGlobalScopes()
                 ->whereKey($foreign)
-                ->where(function ($query) use ($allowedCompanyIds) {
+                ->where(function ($query) use ($allowedCompanyIds): void {
                     foreach ($allowedCompanyIds as $allowedCompanyId) {
                         $query->orWhere(owned_by_company($allowedCompanyId));
                     }

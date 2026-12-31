@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('accounts_fiscal_position_accounts', function (Blueprint $table) {
+        Schema::create('accounts_fiscal_position_accounts', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('fiscal_position_id')

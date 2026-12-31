@@ -173,11 +173,11 @@ class Scrap extends Model
     {
         parent::boot();
 
-        static::creating(function ($scrap) {
+        static::creating(function ($scrap): void {
             $scrap->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($scrap) {
+        static::saving(function ($scrap): void {
             $scrap->updateName();
         });
     }

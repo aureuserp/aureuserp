@@ -11,7 +11,7 @@ require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 require_once __DIR__.'/../../Helpers/TaxParityHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -115,7 +115,7 @@ function phpOutcome(array $scenario, $currency): array
     ];
 }
 
-it('computes identical totals in php and javascript for every tax shape', function () {
+it('computes identical totals in php and javascript for every tax shape', function (): void {
     $scenarios = parityScenarios($this->roundingMethod, $this->currency);
 
     $javascript = TaxParityHelper::runJavascript($scenarios);
@@ -139,7 +139,7 @@ it('computes identical totals in php and javascript for every tax shape', functi
     }
 });
 
-it('computes identical per-tax amounts in php and javascript', function () {
+it('computes identical per-tax amounts in php and javascript', function (): void {
     $scenarios = collect(parityScenarios($this->roundingMethod, $this->currency))
         ->reject(fn (array $scenario): bool => $scenario['name'] === 'negative factor')
         ->values()
@@ -166,7 +166,7 @@ it('computes identical per-tax amounts in php and javascript', function () {
     }
 });
 
-it('rounds floats identically in php and javascript', function () {
+it('rounds floats identically in php and javascript', function (): void {
     $cases = [
         [2.675, 0.01, 'HALF-UP'],
         [-2.675, 0.01, 'HALF-UP'],

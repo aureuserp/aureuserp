@@ -46,7 +46,7 @@ class Milestone extends Model
     {
         parent::boot();
 
-        static::creating(function ($milestone) {
+        static::creating(function ($milestone): void {
             $milestone->creator_id ??= Auth::id();
         });
     }

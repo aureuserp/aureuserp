@@ -70,7 +70,7 @@ class RuleForm
 
                                                         return $record->warehouse->name.': '.$record->name;
                                                     })
-                                                    ->afterStateUpdated(function (Set $set, Get $get) {
+                                                    ->afterStateUpdated(function (Set $set, Get $get): void {
                                                         $operationType = OperationType::find($get('operation_type_id'));
 
                                                         $set('source_location_id', $operationType?->source_location_id);

@@ -87,7 +87,7 @@ class CategoriesTable
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
-                    ->action(function (Category $record, Action $action) {
+                    ->action(function (Category $record, Action $action): void {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {
@@ -109,7 +109,7 @@ class CategoriesTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->action(function (Collection $records, Action $action) {
+                    ->action(function (Collection $records, Action $action): void {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
                         } catch (QueryException $e) {

@@ -120,7 +120,7 @@ class TaxComputer
             $precisionRounding,
             $roundingMethod,
             $specialMode
-        ) {
+        ): void {
             $this->resolveTaxAmount(
                 [$tax, $method],
                 $tax,
@@ -277,7 +277,7 @@ class TaxComputer
 
         $isBaseAffected = false;
 
-        $flush = function () use (&$batch, &$batchPerTax) {
+        $flush = function () use (&$batch, &$batchPerTax): void {
             foreach ($batch as $batchedTax) {
                 $batchPerTax[$batchedTax->id] = $batch;
             }
@@ -339,7 +339,7 @@ class TaxComputer
             }
         };
 
-        $shift = function ($otherTax, int $sign) use (&$taxesData, $tax) {
+        $shift = function ($otherTax, int $sign) use (&$taxesData, $tax): void {
             if (! isset($taxesData[$tax->id]['tax_amount'])) {
                 return;
             }

@@ -13,7 +13,7 @@ use Webkul\Crm\Mail\LeadMessageMail;
 use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Models\LostReason;
 
-it('offers the lead bulk actions on the pipeline list', function () {
+it('offers the lead bulk actions on the pipeline list', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $component = Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class);
@@ -26,7 +26,7 @@ it('offers the lead bulk actions on the pipeline list', function () {
         ->assertTableBulkActionDoesNotExist('duplicateLeads');
 });
 
-it('soft-deletes and marks opportunities as lost in bulk', function () {
+it('soft-deletes and marks opportunities as lost in bulk', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $deleted = CRMHelper::opportunity();
@@ -41,7 +41,7 @@ it('soft-deletes and marks opportunities as lost in bulk', function () {
         ->and(Lead::withTrashed()->find($lost->id)->lost_reason_id)->toBe($reason->id);
 });
 
-it('emails the selected opportunities', function () {
+it('emails the selected opportunities', function (): void {
     Mail::fake();
 
     CRMHelper::actingAsCRMUser(['opportunity']);
@@ -54,7 +54,7 @@ it('emails the selected opportunities', function () {
     Mail::assertSent(LeadMessageMail::class, fn (LeadMessageMail $mail): bool => $mail->hasTo('pipeline@acme.test'));
 });
 
-it('shows chatter first and email, SMS and delete as buttons without an actions menu', function (string $page, string $type) {
+it('shows chatter first and email, SMS and delete as buttons without an actions menu', function (string $page, string $type): void {
     CRMHelper::actingAsCRMUser([$type]);
 
     $attributes = ['email' => 'view@acme.test', 'phone' => '+91 98765 43210'];
@@ -78,7 +78,7 @@ it('shows chatter first and email, SMS and delete as buttons without an actions 
     'opportunity' => [ViewOpportunity::class, 'opportunity'],
 ]);
 
-it('soft-deletes an opportunity from its page and can restore it', function () {
+it('soft-deletes an opportunity from its page and can restore it', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -96,7 +96,7 @@ it('soft-deletes an opportunity from its page and can restore it', function () {
     expect(Lead::query()->find($opportunity->id))->not->toBeNull();
 });
 
-it('puts chatter first on the lead and opportunity edit pages', function (string $page, string $type) {
+it('puts chatter first on the lead and opportunity edit pages', function (string $page, string $type): void {
     CRMHelper::actingAsCRMUser([$type]);
 
     $record = $type === 'lead' ? CRMHelper::lead() : CRMHelper::opportunity();

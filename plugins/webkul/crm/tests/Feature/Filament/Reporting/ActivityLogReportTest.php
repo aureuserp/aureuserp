@@ -97,8 +97,8 @@ function activityLogReportTotals(array $result): array
     return array_combine($result['labels'], $result['series'][0]['data']);
 }
 
-describe('logging', function () {
-    it('logs an activity marked as done, with the lead details at that moment', function () {
+describe('logging', function (): void {
+    it('logs an activity marked as done, with the lead details at that moment', function (): void {
         $user = CRMHelper::actingAs([]);
 
         $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -125,7 +125,7 @@ describe('logging', function () {
             ->and(Activity::query()->whereKey($activity->id)->exists())->toBeFalse();
     });
 
-    it('logs activities done on leads with the lead type', function () {
+    it('logs activities done on leads with the lead type', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::lead();
@@ -135,7 +135,7 @@ describe('logging', function () {
         expect(ActivityLog::query()->where('lead_id', $lead->id)->sole()->lead_type)->toBe(LeadType::LEAD);
     });
 
-    it('does not log a cancelled activity', function () {
+    it('does not log a cancelled activity', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity();
@@ -147,7 +147,7 @@ describe('logging', function () {
             ->and(ActivityLog::query()->where('lead_id', $lead->id)->exists())->toBeFalse();
     });
 
-    it('keeps the salesperson of the moment even after the lead is reassigned', function () {
+    it('keeps the salesperson of the moment even after the lead is reassigned', function (): void {
         $user = CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity();
@@ -162,8 +162,8 @@ describe('logging', function () {
     });
 });
 
-describe('counting', function () {
-    it('counts only completed activities, never cancelled or still scheduled ones', function () {
+describe('counting', function (): void {
+    it('counts only completed activities, never cancelled or still scheduled ones', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity();
@@ -181,7 +181,7 @@ describe('counting', function () {
         expect(activityLogReportTotals($result))->toBe(['Count Test Call' => 2.0]);
     });
 
-    it('builds the default graph: completion month split by activity type', function () {
+    it('builds the default graph: completion month split by activity type', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity();
@@ -215,8 +215,8 @@ describe('counting', function () {
     });
 });
 
-describe('rules', function () {
-    it('rebuilds each former quick filter as a rule', function (string $rule, array $expected) {
+describe('rules', function (): void {
+    it('rebuilds each former quick filter as a rule', function (string $rule, array $expected): void {
         $user = CRMHelper::actingAs(['view_any_crm_activity::analysis']);
 
         $other = activityLogReportUser();
@@ -251,11 +251,11 @@ describe('rules', function () {
         'leads'          => ['leads', ['recent done by me lead', 'recent assigned me lead']],
     ]);
 
-    it('pre-adds a completion date rule for the last 12 months instead of quick filters', function () {
+    it('pre-adds a completion date rule for the last 12 months instead of quick filters', function (): void {
         expect(ActivityReport::getDefaultRules())->toBe([LeadTableFilters::relativeDateRule('done_at', 'past_year')]);
     });
 
-    it('filters by the salesperson and team recorded on the log', function () {
+    it('filters by the salesperson and team recorded on the log', function (): void {
         CRMHelper::actingAs([]);
 
         $other = activityLogReportUser();
@@ -272,8 +272,8 @@ describe('rules', function () {
     });
 });
 
-describe('grouping', function () {
-    it('groups by activity type', function () {
+describe('grouping', function (): void {
+    it('groups by activity type', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity();
@@ -291,7 +291,7 @@ describe('grouping', function () {
             ->and($result['series'][0]['data'])->toBe([1.0, 2.0, 1.0]);
     });
 
-    it('groups by salesperson', function () {
+    it('groups by salesperson', function (): void {
         $user = CRMHelper::actingAs([]);
 
         $other = activityLogReportUser();
@@ -309,7 +309,7 @@ describe('grouping', function () {
         ]);
     });
 
-    it('groups by stage in the pipeline order', function () {
+    it('groups by stage in the pipeline order', function (): void {
         CRMHelper::actingAs([]);
 
         $earlier = Stage::factory()->create(['name' => 'Group Stage Earlier']);
@@ -326,7 +326,7 @@ describe('grouping', function () {
             ->and($result['series'][0]['data'])->toBe([1.0, 2.0]);
     });
 
-    it('groups by the expected closing month of the lead', function () {
+    it('groups by the expected closing month of the lead', function (): void {
         CRMHelper::actingAs([]);
 
         $may = CRMHelper::opportunity(['expected_closing_date' => '2026-05-10']);
@@ -344,7 +344,7 @@ describe('grouping', function () {
             ->and($result['series'][0]['data'])->toBe([1.0, 2.0, 1.0]);
     });
 
-    it('reads the lead expected closing date live, not from the log', function () {
+    it('reads the lead expected closing date live, not from the log', function (): void {
         CRMHelper::actingAs([]);
 
         $lead = CRMHelper::opportunity(['expected_closing_date' => '2026-05-10']);
@@ -358,7 +358,7 @@ describe('grouping', function () {
         expect($result['labels'])->toBe([Dimension::monthLabel('2026-09')]);
     });
 
-    it('groups by the record type the activity was done on', function () {
+    it('groups by the record type the activity was done on', function (): void {
         CRMHelper::actingAs([]);
 
         $opportunity = CRMHelper::opportunity();

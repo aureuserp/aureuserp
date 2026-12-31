@@ -56,13 +56,13 @@ class ProductServiceProvider extends PackageServiceProvider
                 '2026_09_15_000300_add_enable_price_lists_to_products_product_settings',
             ])
             ->runsSettings()
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Category::class, Product::class]);
                 });
             });

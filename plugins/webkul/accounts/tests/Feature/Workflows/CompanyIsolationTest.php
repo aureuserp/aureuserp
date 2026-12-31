@@ -5,14 +5,14 @@ use Webkul\Account\Models\Tax;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides taxes owned by another company', function () {
+it('hides taxes owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -27,7 +27,7 @@ it('hides taxes owned by another company', function () {
         ->not->toContain($otherTax->id);
 });
 
-it('stamps a new tax with the active company', function () {
+it('stamps a new tax with the active company', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);

@@ -79,14 +79,14 @@ class PurchaseServiceProvider extends PackageServiceProvider
                 'invoices',
             ])
             ->hasSeeder(DatabaseSeeder::class)
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
-                $command->endWith(function () {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
+                $command->endWith(function (): void {
                     ChatterCleanupService::purgeForModels([Order::class, Requisition::class]);
 
                     SequenceService::purge(['purchases.order']);

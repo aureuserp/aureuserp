@@ -93,8 +93,8 @@ class Message extends Model
 
         static::updating($assignCauser);
 
-        static::created(function (Message $message) {
-            app()->terminating(function () use ($message) {
+        static::created(function (Message $message): void {
+            app()->terminating(function () use ($message): void {
                 $message->unsetRelation('messageable');
 
                 app(ChatterNotificationService::class)->notifyFollowers($message);

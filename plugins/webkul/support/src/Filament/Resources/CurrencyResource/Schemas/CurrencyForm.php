@@ -129,12 +129,12 @@ class CurrencyForm
                                     ->minValue(0.000001)
                                     ->default(1.000000)
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(function ($state, callable $set) {
+                                    ->afterStateUpdated(function ($state, callable $set): void {
                                         if ($state && $state > 0) {
                                             $set('rate_temp', round(1 / $state, 6));
                                         }
                                     })
-                                    ->afterStateHydrated(function ($state, callable $set) {
+                                    ->afterStateHydrated(function ($state, callable $set): void {
                                         if ($state && $state > 0) {
                                             $set('rate_temp', round(1 / $state, 6));
                                         }

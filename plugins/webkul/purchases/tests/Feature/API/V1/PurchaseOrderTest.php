@@ -36,7 +36,7 @@ const PURCHASE_ORDER_REQUIRED_FIELDS = [
     'lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -94,33 +94,33 @@ function purchaseOrderPayload(int $lineCount = 2, array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list purchase orders', function () {
+it('requires authentication to list purchase orders', function (): void {
     $this->getJson(purchaseOrderRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a purchase order', function () {
+it('requires authentication to create a purchase order', function (): void {
     $this->postJson(purchaseOrderRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing purchase orders without permission', function () {
+it('forbids listing purchase orders without permission', function (): void {
     actingAsPurchaseOrderApiUser();
 
     $this->getJson(purchaseOrderRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a purchase order without permission', function () {
+it('forbids creating a purchase order without permission', function (): void {
     actingAsPurchaseOrderApiUser();
 
     $this->postJson(purchaseOrderRoute('store'), purchaseOrderPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a purchase order without permission', function () {
+it('forbids updating a purchase order without permission', function (): void {
     actingAsPurchaseOrderApiUser();
 
     $order = Order::factory()->create();
@@ -129,7 +129,7 @@ it('forbids updating a purchase order without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a purchase order without permission', function () {
+it('forbids deleting a purchase order without permission', function (): void {
     actingAsPurchaseOrderApiUser();
 
     $order = Order::factory()->create();
@@ -140,7 +140,7 @@ it('forbids deleting a purchase order without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists purchase orders for authorized users', function () {
+it('lists purchase orders for authorized users', function (): void {
     actingAsPurchaseOrderApiUser(['view_any_purchase_purchase::order']);
 
     Order::factory()->count(3)->create();
@@ -152,7 +152,7 @@ it('lists purchase orders for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a purchase order with lines in a single API call', function () {
+it('creates a purchase order with lines in a single API call', function (): void {
     actingAsPurchaseOrderApiUser(['create_purchase_purchase::order']);
 
     $payload = purchaseOrderPayload(lineCount: 2);
@@ -176,7 +176,7 @@ it('creates a purchase order with lines in a single API call', function () {
     $this->assertDatabaseCount('purchases_order_lines', 2);
 });
 
-it('validates required fields when creating a purchase order', function (string $field) {
+it('validates required fields when creating a purchase order', function (string $field): void {
     actingAsPurchaseOrderApiUser(['create_purchase_purchase::order']);
 
     $payload = purchaseOrderPayload();
@@ -189,7 +189,7 @@ it('validates required fields when creating a purchase order', function (string 
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a purchase order for authorized users', function () {
+it('shows a purchase order for authorized users', function (): void {
     actingAsPurchaseOrderApiUser(['view_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -200,7 +200,7 @@ it('shows a purchase order for authorized users', function () {
         ->assertJsonStructure(['data' => PURCHASE_ORDER_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent purchase order', function () {
+it('returns 404 for a non-existent purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['view_purchase_purchase::order']);
 
     $this->getJson(purchaseOrderRoute('show', 999999))
@@ -209,7 +209,7 @@ it('returns 404 for a non-existent purchase order', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a purchase order and syncs its lines', function () {
+it('updates a purchase order and syncs its lines', function (): void {
     actingAsPurchaseOrderApiUser(['create_purchase_purchase::order', 'update_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -288,7 +288,7 @@ function expectApiOrderTotalsFromStoredLines(int $orderId, array $responseData):
     return $order;
 }
 
-it('builds api order totals from stored line amounts at the order currency precision', function (int $decimalPlaces, float $rounding) {
+it('builds api order totals from stored line amounts at the order currency precision', function (int $decimalPlaces, float $rounding): void {
     actingAsPurchaseOrderApiUser(['create_purchase_purchase::order', 'update_purchase_purchase::order']);
 
     $payload = purchaseOrderPayload();
@@ -366,7 +366,7 @@ it('builds api order totals from stored line amounts at the order currency preci
     'three decimals' => [3, 0.001],
 ]);
 
-it('rejects changing the currency or order deadline of a confirmed purchase order', function (OrderState $state, string $field, string $messageKey) {
+it('rejects changing the currency or order deadline of a confirmed purchase order', function (OrderState $state, string $field, string $messageKey): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->create(['state' => $state])->refresh();
@@ -392,7 +392,7 @@ it('rejects changing the currency or order deadline of a confirmed purchase orde
     'done deadline'     => [OrderState::DONE, 'ordered_at', 'purchases::app.api.purchase-order.order-date-locked'],
 ]);
 
-it('accepts the unchanged currency and order deadline on a confirmed purchase order', function () {
+it('accepts the unchanged currency and order deadline on a confirmed purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->purchase()->create()->refresh();
@@ -406,7 +406,7 @@ it('accepts the unchanged currency and order deadline on a confirmed purchase or
     expect($order->fresh()->partner_reference)->toBe('VEN-REF-LOCKED');
 });
 
-it('lets a request for quotation change its currency and order deadline', function (OrderState $state) {
+it('lets a request for quotation change its currency and order deadline', function (OrderState $state): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->create(['state' => $state])->refresh();
@@ -431,7 +431,7 @@ it('lets a request for quotation change its currency and order deadline', functi
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a purchase order for authorized users', function () {
+it('deletes a purchase order for authorized users', function (): void {
     actingAsPurchaseOrderApiUser(['delete_purchase_purchase::order']);
 
     $order = Order::factory()->create();
@@ -445,7 +445,7 @@ it('deletes a purchase order for authorized users', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('confirms a draft purchase order', function () {
+it('confirms a draft purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->draft()->create();
@@ -456,7 +456,7 @@ it('confirms a draft purchase order', function () {
         ->assertJsonPath('data.state', OrderState::PURCHASE->value);
 });
 
-it('confirms a sent purchase order', function () {
+it('confirms a sent purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->sent()->create();
@@ -466,7 +466,7 @@ it('confirms a sent purchase order', function () {
         ->assertJsonPath('message', 'Purchase order confirmed successfully.');
 });
 
-it('rejects confirming a purchase order that is already confirmed', function () {
+it('rejects confirming a purchase order that is already confirmed', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->purchase()->create();
@@ -476,7 +476,7 @@ it('rejects confirming a purchase order that is already confirmed', function () 
         ->assertJsonPath('message', 'Only draft or sent purchase orders can be confirmed.');
 });
 
-it('rejects confirming a canceled purchase order', function () {
+it('rejects confirming a canceled purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->canceled()->create();
@@ -488,7 +488,7 @@ it('rejects confirming a canceled purchase order', function () {
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('cancels a draft purchase order', function () {
+it('cancels a draft purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->draft()->create();
@@ -499,7 +499,7 @@ it('cancels a draft purchase order', function () {
         ->assertJsonPath('data.state', OrderState::CANCELED->value);
 });
 
-it('rejects canceling a locked (done) purchase order', function () {
+it('rejects canceling a locked (done) purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->done()->create();
@@ -509,7 +509,7 @@ it('rejects canceling a locked (done) purchase order', function () {
         ->assertJsonPath('message', 'Only non-locked and non-canceled purchase orders can be canceled.');
 });
 
-it('rejects canceling an already canceled purchase order', function () {
+it('rejects canceling an already canceled purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->canceled()->create();
@@ -521,7 +521,7 @@ it('rejects canceling an already canceled purchase order', function () {
 
 // ── Draft ──────────────────────────────────────────────────────────────────────
 
-it('sets a canceled purchase order back to draft', function () {
+it('sets a canceled purchase order back to draft', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->canceled()->create();
@@ -532,7 +532,7 @@ it('sets a canceled purchase order back to draft', function () {
         ->assertJsonPath('data.state', OrderState::DRAFT->value);
 });
 
-it('rejects setting a non-canceled purchase order to draft', function (OrderState $state) {
+it('rejects setting a non-canceled purchase order to draft', function (OrderState $state): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->create(['state' => $state]);
@@ -547,7 +547,7 @@ it('rejects setting a non-canceled purchase order to draft', function (OrderStat
 
 // ── Toggle Lock ────────────────────────────────────────────────────────────────
 
-it('locks a confirmed (purchase) order via toggle-lock', function () {
+it('locks a confirmed (purchase) order via toggle-lock', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->purchase()->create();
@@ -558,7 +558,7 @@ it('locks a confirmed (purchase) order via toggle-lock', function () {
         ->assertJsonPath('data.state', OrderState::DONE->value);
 });
 
-it('unlocks a done order via toggle-lock', function () {
+it('unlocks a done order via toggle-lock', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->done()->create();
@@ -569,7 +569,7 @@ it('unlocks a done order via toggle-lock', function () {
         ->assertJsonPath('data.state', OrderState::PURCHASE->value);
 });
 
-it('rejects toggle-lock on a draft order', function () {
+it('rejects toggle-lock on a draft order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->draft()->create();
@@ -581,7 +581,7 @@ it('rejects toggle-lock on a draft order', function () {
 
 // ── Confirm Receipt Date ───────────────────────────────────────────────────────
 
-it('confirms receipt date for a purchase order', function () {
+it('confirms receipt date for a purchase order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->purchase()->create([
@@ -598,7 +598,7 @@ it('confirms receipt date for a purchase order', function () {
     ]);
 });
 
-it('rejects confirming receipt date when already confirmed', function () {
+it('rejects confirming receipt date when already confirmed', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->purchase()->create([
@@ -610,7 +610,7 @@ it('rejects confirming receipt date when already confirmed', function () {
         ->assertJsonPath('message', 'Only unconfirmed purchase or done orders can confirm receipt date.');
 });
 
-it('rejects confirming receipt date for a draft order', function () {
+it('rejects confirming receipt date for a draft order', function (): void {
     actingAsPurchaseOrderApiUser(['update_purchase_purchase::order']);
 
     $order = Order::factory()->draft()->create([

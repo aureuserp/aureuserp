@@ -14,7 +14,7 @@ const INVENTORY_PACKAGE_JSON_STRUCTURE = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -48,31 +48,31 @@ function inventoryPackagePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list packages', function () {
+it('requires authentication to list packages', function (): void {
     $this->getJson(inventoryPackageRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a package', function () {
+it('requires authentication to create a package', function (): void {
     $this->postJson(inventoryPackageRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a package', function () {
+it('requires authentication to show a package', function (): void {
     $package = Package::factory()->create();
 
     $this->getJson(inventoryPackageRoute('show', $package))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a package', function () {
+it('requires authentication to update a package', function (): void {
     $package = Package::factory()->create();
 
     $this->patchJson(inventoryPackageRoute('update', $package), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a package', function () {
+it('requires authentication to delete a package', function (): void {
     $package = Package::factory()->create();
 
     $this->deleteJson(inventoryPackageRoute('destroy', $package))
@@ -81,21 +81,21 @@ it('requires authentication to delete a package', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing packages without permission', function () {
+it('forbids listing packages without permission', function (): void {
     actingAsInventoryPackageApiUser();
 
     $this->getJson(inventoryPackageRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a package without permission', function () {
+it('forbids creating a package without permission', function (): void {
     actingAsInventoryPackageApiUser();
 
     $this->postJson(inventoryPackageRoute('store'), inventoryPackagePayload())
         ->assertForbidden();
 });
 
-it('forbids showing a package without permission', function () {
+it('forbids showing a package without permission', function (): void {
     actingAsInventoryPackageApiUser();
 
     $package = Package::factory()->create();
@@ -104,7 +104,7 @@ it('forbids showing a package without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a package without permission', function () {
+it('forbids updating a package without permission', function (): void {
     actingAsInventoryPackageApiUser();
 
     $package = Package::factory()->create();
@@ -113,7 +113,7 @@ it('forbids updating a package without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a package without permission', function () {
+it('forbids deleting a package without permission', function (): void {
     actingAsInventoryPackageApiUser();
 
     $package = Package::factory()->create();
@@ -124,7 +124,7 @@ it('forbids deleting a package without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists packages for authorized users', function () {
+it('lists packages for authorized users', function (): void {
     actingAsInventoryPackageApiUser(['view_any_inventory_package']);
 
     Package::factory()->count(3)->create();
@@ -134,7 +134,7 @@ it('lists packages for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters packages by name', function () {
+it('filters packages by name', function (): void {
     actingAsInventoryPackageApiUser(['view_any_inventory_package']);
 
     $package = Package::factory()->create(['name' => 'UNIQUE-PKG-XYZ']);
@@ -150,7 +150,7 @@ it('filters packages by name', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a package', function () {
+it('creates a package', function (): void {
     actingAsInventoryPackageApiUser(['create_inventory_package']);
 
     $payload = inventoryPackagePayload();
@@ -164,7 +164,7 @@ it('creates a package', function () {
     $this->assertDatabaseHas('inventories_packages', ['name' => $payload['name']]);
 });
 
-it('validates that name is required when creating a package', function () {
+it('validates that name is required when creating a package', function (): void {
     actingAsInventoryPackageApiUser(['create_inventory_package']);
 
     $this->postJson(inventoryPackageRoute('store'), [])
@@ -172,7 +172,7 @@ it('validates that name is required when creating a package', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('creates a package with an optional package type and location', function () {
+it('creates a package with an optional package type and location', function (): void {
     actingAsInventoryPackageApiUser(['create_inventory_package']);
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -194,7 +194,7 @@ it('creates a package with an optional package type and location', function () {
     ]);
 });
 
-it('rejects an invalid package_type_id', function () {
+it('rejects an invalid package_type_id', function (): void {
     actingAsInventoryPackageApiUser(['create_inventory_package']);
 
     $this->postJson(inventoryPackageRoute('store'), inventoryPackagePayload(['package_type_id' => 999999]))
@@ -204,7 +204,7 @@ it('rejects an invalid package_type_id', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a package for authorized users', function () {
+it('shows a package for authorized users', function (): void {
     actingAsInventoryPackageApiUser(['view_inventory_package']);
 
     $package = Package::factory()->create();
@@ -216,7 +216,7 @@ it('shows a package for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_PACKAGE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent package', function () {
+it('returns 404 for a non-existent package', function (): void {
     actingAsInventoryPackageApiUser(['view_inventory_package']);
 
     $this->getJson(inventoryPackageRoute('show', 999999))
@@ -225,7 +225,7 @@ it('returns 404 for a non-existent package', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a package', function () {
+it('updates a package', function (): void {
     actingAsInventoryPackageApiUser(['update_inventory_package']);
 
     $package = Package::factory()->create();
@@ -241,7 +241,7 @@ it('updates a package', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent package', function () {
+it('returns 404 when updating a non-existent package', function (): void {
     actingAsInventoryPackageApiUser(['update_inventory_package']);
 
     $this->patchJson(inventoryPackageRoute('update', 999999), ['name' => 'X'])
@@ -250,7 +250,7 @@ it('returns 404 when updating a non-existent package', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a package', function () {
+it('deletes a package', function (): void {
     actingAsInventoryPackageApiUser(['delete_inventory_package']);
 
     $package = Package::factory()->create();
@@ -262,7 +262,7 @@ it('deletes a package', function () {
     $this->assertDatabaseMissing('inventories_packages', ['id' => $package->id]);
 });
 
-it('returns 404 when deleting a non-existent package', function () {
+it('returns 404 when deleting a non-existent package', function (): void {
     actingAsInventoryPackageApiUser(['delete_inventory_package']);
 
     $this->deleteJson(inventoryPackageRoute('destroy', 999999))

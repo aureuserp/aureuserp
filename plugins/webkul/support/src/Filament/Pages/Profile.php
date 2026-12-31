@@ -103,7 +103,7 @@ class Profile extends Page implements HasForms
                                     ->validationAttribute(__('support::filament/pages/profile.fields.name'))
                                     ->rules(['required', 'string', 'max:255'])
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(function ($state, Set $set) {
+                                    ->afterStateUpdated(function ($state, Set $set): void {
                                         $set('name', trim($state));
                                     }),
 
@@ -117,7 +117,7 @@ class Profile extends Page implements HasForms
                                     ->validationAttribute(__('support::filament/pages/profile.fields.email'))
                                     ->rules(['required', 'email', 'max:255'])
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(function ($state, Set $set) {
+                                    ->afterStateUpdated(function ($state, Set $set): void {
                                         $set('email', strtolower(trim($state)));
                                     }),
 

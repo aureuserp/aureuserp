@@ -76,7 +76,7 @@ class Category extends Model
     {
         parent::boot();
 
-        static::creating(function ($category) {
+        static::creating(function ($category): void {
             if (! static::validateNoRecursion($category)) {
                 throw new InvalidArgumentException('Circular reference detected in product category hierarchy');
             }
@@ -88,7 +88,7 @@ class Category extends Model
             static::handleProductCategoryData($category);
         });
 
-        static::updating(function ($category) {
+        static::updating(function ($category): void {
             if (! static::validateNoRecursion($category)) {
                 throw new InvalidArgumentException('Circular reference detected in product category hierarchy');
             }

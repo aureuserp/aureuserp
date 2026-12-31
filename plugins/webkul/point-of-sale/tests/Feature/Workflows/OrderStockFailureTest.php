@@ -11,7 +11,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->tracked = InventoryHelper::lotTrackedProduct();
 });
 
-it('settles the sale even when there is no stock on hand', function () {
+it('settles the sale even when there is no stock on hand', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -38,7 +38,7 @@ it('settles the sale even when there is no stock on hand', function () {
         ->and((float) $order->amount_total)->toBe(100.0);
 });
 
-it('drives the stock negative when more is sold than is on hand', function () {
+it('drives the stock negative when more is sold than is on hand', function (): void {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 2);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -53,7 +53,7 @@ it('drives the stock negative when more is sold than is on hand', function () {
         ->and(PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation))->toBe(-7.0);
 });
 
-it('flags the order and the session when the operation cannot complete', function () {
+it('flags the order and the session when the operation cannot complete', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -65,7 +65,7 @@ it('flags the order and the session when the operation cannot complete', functio
         ->and($this->session->refresh()->has_failed_operations)->toBeTrue();
 });
 
-it('settles the sale even when the operation could not complete', function () {
+it('settles the sale even when the operation could not complete', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -76,7 +76,7 @@ it('settles the sale even when the operation could not complete', function () {
     expect($order->state)->toBe(OrderState::PAID);
 });
 
-it('keeps the operation record behind for the back office', function () {
+it('keeps the operation record behind for the back office', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -91,7 +91,7 @@ it('keeps the operation record behind for the back office', function () {
         ->and($operation->moves()->count())->toBe(1);
 });
 
-it('leaves stock untouched when the operation failed', function () {
+it('leaves stock untouched when the operation failed', function (): void {
     $lot = InventoryHelper::lot($this->tracked, 'POS-FAIL-1');
 
     InventoryHelper::stockUp($this->tracked, $this->warehouse->lotStockLocation, 2, $lot->id);
@@ -108,7 +108,7 @@ it('leaves stock untouched when the operation failed', function () {
     expect(PosHelper::quantityOnHand($this->tracked->id, $this->warehouse->lotStockLocation))->toBe($before);
 });
 
-it('keeps the order lines and payments after a failed operation', function () {
+it('keeps the order lines and payments after a failed operation', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -120,7 +120,7 @@ it('keeps the order lines and payments after a failed operation', function () {
         ->and($order->payments()->count())->toBe(1);
 });
 
-it('dispatches the failed operation event with the order', function () {
+it('dispatches the failed operation event with the order', function (): void {
     Event::fake([OrderOperationFailed::class]);
 
     PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -133,7 +133,7 @@ it('dispatches the failed operation event with the order', function () {
     Event::assertDispatched(OrderOperationFailed::class);
 });
 
-it('completes the operation on retry once the lot arrives in stock', function () {
+it('completes the operation on retry once the lot arrives in stock', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -153,7 +153,7 @@ it('completes the operation on retry once the lot arrives in stock', function ()
         ->and($order->operation->refresh()->state)->toBe(OperationState::DONE);
 });
 
-it('reserves an available lot when the till captured none', function () {
+it('reserves an available lot when the till captured none', function (): void {
     $lot = InventoryHelper::lot($this->tracked, 'POS-AUTO-1');
 
     InventoryHelper::stockUp($this->tracked, $this->warehouse->lotStockLocation, 10, $lot->id);
@@ -170,7 +170,7 @@ it('reserves an available lot when the till captured none', function () {
         ->and(PosHelper::quantityOnHand($this->tracked->id, $this->warehouse->lotStockLocation))->toBe(8.0);
 });
 
-it('creates no operation for a service product', function () {
+it('creates no operation for a service product', function (): void {
     $service = InventoryHelper::product(['type' => ProductType::SERVICE, 'is_storable' => false]);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -185,7 +185,7 @@ it('creates no operation for a service product', function () {
         ->and($order->has_failed_operation)->toBeFalse();
 });
 
-it('delivers a consumable good that tracks no inventory', function () {
+it('delivers a consumable good that tracks no inventory', function (): void {
     $consumable = InventoryHelper::product(['is_storable' => false]);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -200,7 +200,7 @@ it('delivers a consumable good that tracks no inventory', function () {
         ->and($order->operation->moves()->where('product_id', $consumable->id)->exists())->toBeTrue();
 });
 
-it('includes a consumable good alongside storable goods in one delivery', function () {
+it('includes a consumable good alongside storable goods in one delivery', function (): void {
     $storable = InventoryHelper::product();
     $consumable = InventoryHelper::product(['is_storable' => false]);
 

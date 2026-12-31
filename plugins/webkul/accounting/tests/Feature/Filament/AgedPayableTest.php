@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/ReportHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -33,11 +33,11 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('renders the aged payable page', function () {
+it('renders the aged payable page', function (): void {
     Livewire::test(AgedPayable::class)->assertOk();
 });
 
-it('places an invoice that is not yet due in the at-date bucket', function () {
+it('places an invoice that is not yet due in the at-date bucket', function (): void {
     ReportHelper::postedBillDueOn('2026-03-01', '2026-04-15', 2, 100, $this->expense, $this->partner);
 
     $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-03-31']);
@@ -49,7 +49,7 @@ it('places an invoice that is not yet due in the at-date bucket', function () {
         ->and((float) $row['total'])->toBe(200.0);
 });
 
-it('places an invoice overdue by less than one period in the first bucket', function () {
+it('places an invoice overdue by less than one period in the first bucket', function (): void {
     ReportHelper::postedBillDueOn('2026-03-01', '2026-03-20', 2, 100, $this->expense, $this->partner);
 
     $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', [
@@ -63,7 +63,7 @@ it('places an invoice overdue by less than one period in the first bucket', func
         ->and((float) $row['at_date'])->toBe(0.0);
 });
 
-it('places an invoice overdue by more than one period in the second bucket', function () {
+it('places an invoice overdue by more than one period in the second bucket', function (): void {
     ReportHelper::postedBillDueOn('2026-01-01', '2026-02-10', 2, 100, $this->expense, $this->partner);
 
     $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', [
@@ -77,7 +77,7 @@ it('places an invoice overdue by more than one period in the second bucket', fun
         ->and((float) $row['period_1'])->toBe(0.0);
 });
 
-it('totals every bucket for a partner', function () {
+it('totals every bucket for a partner', function (): void {
     ReportHelper::postedBillDueOn('2026-03-01', '2026-04-15', 1, 100, $this->expense, $this->partner);
     ReportHelper::postedBillDueOn('2026-03-01', '2026-03-20', 1, 50, $this->expense, $this->partner);
 
@@ -95,7 +95,7 @@ it('totals every bucket for a partner', function () {
         ->and($buckets)->toBe((float) $row['total']);
 });
 
-it('excludes draft invoices from the ageing', function () {
+it('excludes draft invoices from the ageing', function (): void {
     ReportHelper::draftBill('2026-03-01', 9, 100, $this->expense, $this->partner);
     ReportHelper::postedBillDueOn('2026-03-01', '2026-04-15', 2, 100, $this->expense, $this->partner);
 
@@ -104,7 +104,7 @@ it('excludes draft invoices from the ageing', function () {
     expect((float) $data['partners'][$this->partner->id]['total'])->toBe(200.0);
 });
 
-it('keeps only the selected partner when filtering', function () {
+it('keeps only the selected partner when filtering', function (): void {
     $other = AccountHelper::partner();
 
     ReportHelper::postedBillDueOn('2026-03-01', '2026-04-15', 2, 100, $this->expense, $this->partner);
@@ -119,7 +119,7 @@ it('keeps only the selected partner when filtering', function () {
         ->and($data['partners'])->not->toHaveKey($other->id);
 });
 
-it('leaves out invoices dated after the as-of date', function () {
+it('leaves out invoices dated after the as-of date', function (): void {
     ReportHelper::postedBillDueOn('2026-03-01', '2026-03-10', 2, 100, $this->expense, $this->partner);
     ReportHelper::postedBillDueOn('2026-04-10', '2026-04-20', 5, 100, $this->expense, $this->partner);
 
@@ -128,7 +128,7 @@ it('leaves out invoices dated after the as-of date', function () {
     expect((float) $data['partners'][$this->partner->id]['total'])->toBe(200.0);
 });
 
-it('places an invoice due on the as-of date in the at-date bucket', function () {
+it('places an invoice due on the as-of date in the at-date bucket', function (): void {
     ReportHelper::postedBillDueOn('2026-03-01', '2026-03-31', 2, 100, $this->expense, $this->partner);
 
     $data = ReportHelper::data(AgedPayable::class, 'agedPayableData', ['as_of_date' => '2026-03-31']);
@@ -139,7 +139,7 @@ it('places an invoice due on the as-of date in the at-date bucket', function () 
         ->and((float) $row['period_1'])->toBe(0.0);
 });
 
-it('keeps an invoice that was paid after the as-of date', function () {
+it('keeps an invoice that was paid after the as-of date', function (): void {
     $move = ReportHelper::postedBillDueOn('2026-03-01', '2026-03-10', 2, 100, $this->expense, $this->partner);
 
     $lines = $move->refresh()->lines;

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_lead_seniorities', function (Blueprint $table) {
+        Schema::create('crm_lead_seniorities', function (Blueprint $table): void {
             $table->id();
 
             $table->string('name')->comment('Contact seniority used by Visits to Leads rules');

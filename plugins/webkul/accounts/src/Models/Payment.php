@@ -231,21 +231,21 @@ class Payment extends Model
     {
         parent::boot();
 
-        static::creating(function ($payment) {
+        static::creating(function ($payment): void {
             $payment->creator_id ??= Auth::id();
         });
 
-        static::created(function ($move) {
+        static::created(function ($move): void {
             $move->computeName();
 
             $move->save();
         });
 
-        static::deleted(function ($payment) {
+        static::deleted(function ($payment): void {
             $payment->move?->delete();
         });
 
-        static::saving(function ($payment) {
+        static::saving(function ($payment): void {
             $payment->computeState();
 
             $payment->computePartnerType();

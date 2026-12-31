@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->actingAs($this->user, 'sanctum');
 });
 
-it('reports the refundable lines of an order', function () {
+it('reports the refundable lines of an order', function (): void {
     $line = $this->order->lines()->first();
 
     $this->getJson(route('admin.api.v1.point-of-sale.orders.refundable', ['order' => $this->order->id]))
@@ -46,7 +46,7 @@ it('reports the refundable lines of an order', function () {
         ->assertJsonPath("data.{$line->id}", fn ($quantity): bool => (float) $quantity === 4.0);
 });
 
-it('prepares a pending refund over the api', function () {
+it('prepares a pending refund over the api', function (): void {
     $line = $this->order->lines()->first();
 
     $this->postJson(route('admin.api.v1.point-of-sale.orders.refund', ['order' => $this->order->id]), [
@@ -58,7 +58,7 @@ it('prepares a pending refund over the api', function () {
         ->assertJsonPath('data.lines.0.refunded_order_line_id', $line->id);
 });
 
-it('rejects a refund above the sold quantity', function () {
+it('rejects a refund above the sold quantity', function (): void {
     $line = $this->order->lines()->first();
 
     $this->postJson(route('admin.api.v1.point-of-sale.orders.refund', ['order' => $this->order->id]), [
@@ -66,13 +66,13 @@ it('rejects a refund above the sold quantity', function () {
     ])->assertStatus(422);
 });
 
-it('rejects a refund with no quantities', function () {
+it('rejects a refund with no quantities', function (): void {
     $this->postJson(route('admin.api.v1.point-of-sale.orders.refund', ['order' => $this->order->id]), [
         'quantities' => [],
     ])->assertStatus(422);
 });
 
-it('invoices a settled order over the api', function () {
+it('invoices a settled order over the api', function (): void {
     $this->postJson(route('admin.api.v1.point-of-sale.orders.invoice', ['order' => $this->order->id]))
         ->assertOk()
         ->assertJsonPath('data.is_invoiced', true);
@@ -80,7 +80,7 @@ it('invoices a settled order over the api', function () {
     expect($this->order->refresh()->is_invoiced)->toBeTrue();
 });
 
-it('streams the invoice pdf for an invoiced order', function () {
+it('streams the invoice pdf for an invoiced order', function (): void {
     PointOfSale::invoiceOrder($this->order);
 
     expect($this->order->refresh()->account_move_id)->not->toBeNull();
@@ -90,20 +90,20 @@ it('streams the invoice pdf for an invoiced order', function () {
         ->assertHeader('content-type', 'application/pdf');
 });
 
-it('rejects the invoice pdf for an order that has not been invoiced', function () {
+it('rejects the invoice pdf for an order that has not been invoiced', function (): void {
     expect($this->order->refresh()->account_move_id)->toBeNull();
 
     $this->get(route('admin.api.v1.point-of-sale.orders.invoice-pdf', ['order' => $this->order->id]))
         ->assertNotFound();
 });
 
-it('returns a receipt for an order', function () {
+it('returns a receipt for an order', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.orders.receipt', ['order' => $this->order->id]))
         ->assertOk()
         ->assertJsonStructure(['data']);
 });
 
-it('denies order actions to a user with no allowed companies', function () {
+it('denies order actions to a user with no allowed companies', function (): void {
     $this->actingAs(User::factory()->create(), 'sanctum');
 
     app()->forgetInstance(CompanyContext::class);

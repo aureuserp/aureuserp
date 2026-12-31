@@ -64,8 +64,8 @@ class ListJournalItems extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('account', fn ($q) => $q->where('account_type', AccountType::ASSET_RECEIVABLE))),
             'pl_accounts' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-item.table.saved-filters.pl-accounts'))
                 ->icon('heroicon-s-chart-bar')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('account', function ($q) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('account', function ($q): void {
                         $q->whereIn('account_type', [
                             AccountType::INCOME,
                             AccountType::INCOME_OTHER,

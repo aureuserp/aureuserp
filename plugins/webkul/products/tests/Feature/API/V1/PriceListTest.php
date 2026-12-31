@@ -18,7 +18,7 @@ const PRODUCTS_PRICE_LIST_JSON_STRUCTURE = [
     'is_active',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -58,31 +58,31 @@ function productsPriceListPayload(array $overrides = []): array
     ], $overrides);
 }
 
-it('requires authentication to list price lists', function () {
+it('requires authentication to list price lists', function (): void {
     $this->getJson(productsPriceListRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a price list', function () {
+it('requires authentication to create a price list', function (): void {
     $this->postJson(productsPriceListRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('forbids listing price lists without permission', function () {
+it('forbids listing price lists without permission', function (): void {
     actingAsProductsPriceListApiUser();
 
     $this->getJson(productsPriceListRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a price list without permission', function () {
+it('forbids creating a price list without permission', function (): void {
     actingAsProductsPriceListApiUser();
 
     $this->postJson(productsPriceListRoute('store'), productsPriceListPayload())
         ->assertForbidden();
 });
 
-it('lists price lists', function () {
+it('lists price lists', function (): void {
     actingAsProductsPriceListApiUser(['view_any_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -93,7 +93,7 @@ it('lists price lists', function () {
         ->assertJsonFragment(['id' => $priceList->id]);
 });
 
-it('shows a price list with its rules', function () {
+it('shows a price list with its rules', function (): void {
     actingAsProductsPriceListApiUser(['view_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -110,7 +110,7 @@ it('shows a price list with its rules', function () {
         ->assertJsonPath('data.items.0.fixed_price', fn ($value): bool => (float) $value === 30.0);
 });
 
-it('creates a price list with its rules', function () {
+it('creates a price list with its rules', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $this->postJson(productsPriceListRoute('store'), productsPriceListPayload())
@@ -124,7 +124,7 @@ it('creates a price list with its rules', function () {
         ->and($priceList->items()->count())->toBe(1);
 });
 
-it('rejects a price list without a name', function () {
+it('rejects a price list without a name', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $this->postJson(productsPriceListRoute('store'), productsPriceListPayload(['name' => null]))
@@ -132,7 +132,7 @@ it('rejects a price list without a name', function () {
         ->assertJsonValidationErrors(['name']);
 });
 
-it('treats a rule with no product as covering all products', function () {
+it('treats a rule with no product as covering all products', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $this->postJson(productsPriceListRoute('store'), productsPriceListPayload())
@@ -140,7 +140,7 @@ it('treats a rule with no product as covering all products', function () {
         ->assertJsonPath('data.items.0.apply_to', PriceRuleApplyTo::GLOBAL->value);
 });
 
-it('derives a product scope from the product sent with the rule', function () {
+it('derives a product scope from the product sent with the rule', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $product = Product::factory()->create();
@@ -154,7 +154,7 @@ it('derives a product scope from the product sent with the rule', function () {
         ->assertJsonPath('data.items.0.product_id', $product->id);
 });
 
-it('derives a variant scope when the rule points at a variant', function () {
+it('derives a variant scope when the rule points at a variant', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $template = Product::factory()->create(['is_configurable' => true]);
@@ -169,7 +169,7 @@ it('derives a variant scope when the rule points at a variant', function () {
         ->assertJsonPath('data.items.0.apply_to', PriceRuleApplyTo::VARIANT->value);
 });
 
-it('derives a category scope from the category sent with the rule', function () {
+it('derives a category scope from the category sent with the rule', function (): void {
     actingAsProductsPriceListApiUser(['create_product_price::list']);
 
     $category = Category::factory()->create();
@@ -184,7 +184,7 @@ it('derives a category scope from the category sent with the rule', function () 
         ->assertJsonPath('data.items.0.category_id', $category->id);
 });
 
-it('replaces the rules when updating a price list', function () {
+it('replaces the rules when updating a price list', function (): void {
     actingAsProductsPriceListApiUser(['update_product_price::list']);
 
     $priceList = PriceList::factory()->create();
@@ -210,7 +210,7 @@ it('replaces the rules when updating a price list', function () {
         ->and((float) $items->first()->percent_price)->toBe(15.0);
 });
 
-it('deletes a price list', function () {
+it('deletes a price list', function (): void {
     actingAsProductsPriceListApiUser(['delete_product_price::list']);
 
     $priceList = PriceList::factory()->create();

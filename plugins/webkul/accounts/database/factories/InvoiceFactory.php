@@ -16,9 +16,9 @@ class InvoiceFactory extends MoveFactory
      */
     public function configure(): static
     {
-        return $this->afterMaking(function (Invoice $invoice) {
+        return $this->afterMaking(function (Invoice $invoice): void {
             //
-        })->afterCreating(function (Invoice $invoice) {
+        })->afterCreating(function (Invoice $invoice): void {
             //
         })->invoice();
     }

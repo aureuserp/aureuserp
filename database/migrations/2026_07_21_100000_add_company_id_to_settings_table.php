@@ -18,7 +18,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->foreignId('company_id')
                 ->nullable()
                 ->after('name')
@@ -27,7 +27,7 @@ return new class extends Migration
                 ->restrictOnDelete();
         });
 
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->dropUnique('settings_group_name_unique');
             $table->unique(['group', 'name', 'company_id'], 'settings_group_name_company_unique');
         });
@@ -52,12 +52,12 @@ return new class extends Migration
             ->whereNotIn('company_id', [$this->defaultCompanyId()])
             ->delete();
 
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->dropUnique('settings_group_name_company_unique');
             $table->dropConstrainedForeignId('company_id');
         });
 
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->unique(['group', 'name'], 'settings_group_name_unique');
         });
     }

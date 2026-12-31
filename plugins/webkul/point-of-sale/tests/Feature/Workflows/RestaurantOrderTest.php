@@ -14,7 +14,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -35,7 +35,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('assigns an order to a table', function () {
+it('assigns an order to a table', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -48,13 +48,13 @@ it('assigns an order to a table', function () {
         ->and($order->customer_count)->toBe(3);
 });
 
-it('lists the tables of a floor', function () {
+it('lists the tables of a floor', function (): void {
     PosHelper::table($this->floor, ['table_number' => 'T3']);
 
     expect($this->floor->refresh()->tables)->toHaveCount(2);
 });
 
-it('reports a table as occupied while a draft order is open', function () {
+it('reports a table as occupied while a draft order is open', function (): void {
     $order = Order::create([
         'session_id' => $this->session->id,
         'config_id'  => $this->config->id,
@@ -68,7 +68,7 @@ it('reports a table as occupied while a draft order is open', function () {
     expect($this->table->refresh()->isOccupied())->toBeFalse();
 });
 
-it('sums the open amount of a table', function () {
+it('sums the open amount of a table', function (): void {
     Order::create([
         'session_id'   => $this->session->id,
         'config_id'    => $this->config->id,
@@ -79,7 +79,7 @@ it('sums the open amount of a table', function () {
     expect($this->table->refresh()->openAmount())->toBe(240.0);
 });
 
-it('splits a draft order into a second bill', function () {
+it('splits a draft order into a second bill', function (): void {
     $order = Order::create([
         'session_id' => $this->session->id,
         'config_id'  => $this->config->id,
@@ -99,7 +99,7 @@ it('splits a draft order into a second bill', function () {
         ->and($split->table_id)->toBe($this->table->id);
 });
 
-it('removes an emptied line from the original bill when fully split', function () {
+it('removes an emptied line from the original bill when fully split', function (): void {
     $order = Order::create([
         'session_id' => $this->session->id,
         'config_id'  => $this->config->id,
@@ -117,12 +117,12 @@ it('removes an emptied line from the original bill when fully split', function (
     expect($order->refresh()->lines()->count())->toBe(0);
 });
 
-it('keeps the round shape on a table', function () {
+it('keeps the round shape on a table', function (): void {
     expect($this->table->shape)->toBe(TableShape::ROUND)
         ->and($this->table->seats)->toBe(4);
 });
 
-it('provisions a default floor with one table when a restaurant terminal has none', function () {
+it('provisions a default floor with one table when a restaurant terminal has none', function (): void {
     $this->config->floors()->detach();
 
     $this->config->refresh()->syncRestaurantFloors();
@@ -136,13 +136,13 @@ it('provisions a default floor with one table when a restaurant terminal has non
         ->and($floors->first()->tables->first()->seats)->toBe(1);
 });
 
-it('keeps the chosen floors of a restaurant terminal', function () {
+it('keeps the chosen floors of a restaurant terminal', function (): void {
     $this->config->refresh()->syncRestaurantFloors();
 
     expect($this->config->refresh()->floors->pluck('id')->all())->toBe([$this->floor->id]);
 });
 
-it('keeps the floors when restaurant mode is turned off and on again', function () {
+it('keeps the floors when restaurant mode is turned off and on again', function (): void {
     $this->config->update(['is_restaurant' => false]);
 
     $this->config->refresh()->syncRestaurantFloors();
@@ -154,7 +154,7 @@ it('keeps the floors when restaurant mode is turned off and on again', function 
     expect($this->config->refresh()->floors->pluck('id')->all())->toBe([$this->floor->id]);
 });
 
-it('drops a table that belongs to a floor the terminal does not use', function () {
+it('drops a table that belongs to a floor the terminal does not use', function (): void {
     $foreignTable = PosHelper::table(PosHelper::floor(), ['table_number' => 'X1']);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -168,7 +168,7 @@ it('drops a table that belongs to a floor the terminal does not use', function (
     expect($order->table_id)->toBeNull();
 });
 
-it('drops the table once restaurant mode is off', function () {
+it('drops the table once restaurant mode is off', function (): void {
     $this->config->update(['is_restaurant' => false]);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -182,7 +182,7 @@ it('drops the table once restaurant mode is off', function () {
     expect($order->table_id)->toBeNull();
 });
 
-it('applies the takeaway fiscal position even when flexible taxes are off', function () {
+it('applies the takeaway fiscal position even when flexible taxes are off', function (): void {
     $takeaway = FiscalPosition::create([
         'name'       => 'Takeaway',
         'company_id' => PosHelper::company()->id,
@@ -203,7 +203,7 @@ it('applies the takeaway fiscal position even when flexible taxes are off', func
     expect(app(FiscalPositionResolver::class)->resolveFor($order->refresh())?->id)->toBe($takeaway->id);
 });
 
-it('keeps a dine-in order off the takeaway fiscal position', function () {
+it('keeps a dine-in order off the takeaway fiscal position', function (): void {
     $takeaway = FiscalPosition::create([
         'name'       => 'Takeaway',
         'company_id' => PosHelper::company()->id,
@@ -223,14 +223,14 @@ it('keeps a dine-in order off the takeaway fiscal position', function () {
     expect(app(FiscalPositionResolver::class)->resolveFor($order->refresh()))->toBeNull();
 });
 
-it('adds a floor to the terminal from the floor plan editor', function () {
+it('adds a floor to the terminal from the floor plan editor', function (): void {
     $floor = PointOfSale::createFloor($this->config, 'Terrace');
 
     expect($floor->name)->toBe('Terrace')
         ->and($this->config->refresh()->floors->pluck('id'))->toContain($floor->id);
 });
 
-it('saves the tables of a floor and removes the ones left out', function () {
+it('saves the tables of a floor and removes the ones left out', function (): void {
     $kept = PosHelper::table($this->floor, ['table_number' => 'T5']);
 
     $floor = PointOfSale::saveFloor($this->floor, [
@@ -252,7 +252,7 @@ it('saves the tables of a floor and removes the ones left out', function () {
         ->and($this->table->refresh()->trashed())->toBeTrue();
 });
 
-it('refuses to remove a table that still has an open order', function () {
+it('refuses to remove a table that still has an open order', function (): void {
     Order::create([
         'session_id' => $this->session->id,
         'config_id'  => $this->config->id,
@@ -265,14 +265,14 @@ it('refuses to remove a table that still has an open order', function () {
     expect($this->table->refresh()->trashed())->toBeFalse();
 });
 
-it('deletes a floor without open orders and detaches it from the terminal', function () {
+it('deletes a floor without open orders and detaches it from the terminal', function (): void {
     PointOfSale::deleteFloor($this->floor);
 
     expect($this->floor->refresh()->trashed())->toBeTrue()
         ->and($this->config->refresh()->floors)->toBeEmpty();
 });
 
-it('stores and removes the background image of a floor', function () {
+it('stores and removes the background image of a floor', function (): void {
     Storage::fake('public');
 
     $floor = PointOfSale::setFloorBackgroundImage($this->floor, UploadedFile::fake()->image('plan.png', 800, 500));

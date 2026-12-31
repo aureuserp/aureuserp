@@ -149,7 +149,7 @@ class BranchesRelationManager extends RelationManager
                                                                     ->preload()
                                                                     ->live()
                                                                     ->default($get('country_id'))
-                                                                    ->afterStateUpdated(function (Get $get) use ($set) {
+                                                                    ->afterStateUpdated(function (Get $get) use ($set): void {
                                                                         $set('country_id', $get('country_id'));
                                                                     }),
                                                             ]);

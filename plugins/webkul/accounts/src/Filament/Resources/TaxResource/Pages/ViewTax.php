@@ -22,7 +22,7 @@ class ViewTax extends ViewRecord
         return [
             EditAction::make(),
             DeleteAction::make()
-                ->action(function (Tax $record) {
+                ->action(function (Tax $record): void {
                     try {
                         $record->delete();
                     } catch (QueryException $e) {

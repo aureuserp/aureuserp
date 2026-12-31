@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_inbound_emails', function (Blueprint $table) {
+        Schema::create('crm_inbound_emails', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('mail_server_id')->nullable()->constrained('crm_mail_servers')->nullOnDelete();

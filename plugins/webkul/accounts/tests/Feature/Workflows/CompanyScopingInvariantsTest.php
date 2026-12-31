@@ -11,22 +11,22 @@ $shared = [
     PaymentTerm::class,
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 });
 
-it('finds the models of this plugin that opt into company scoping', function () use ($plugin) {
+it('finds the models of this plugin that opt into company scoping', function () use ($plugin): void {
     expect(CompanyScopeHelper::companyModels($plugin))->not->toBeEmpty();
 });
 
-it('stamps the active company on every model that is not declared shared', function () use ($plugin, $shared) {
+it('stamps the active company on every model that is not declared shared', function () use ($plugin, $shared): void {
     expect(CompanyScopeHelper::unexpectedlyShared($plugin, $shared))->toBe([]);
 });
 
-it('keeps every model declared shared free of an automatic company', function () use ($shared) {
+it('keeps every model declared shared free of an automatic company', function () use ($shared): void {
     expect(CompanyScopeHelper::unexpectedlyScoped($shared))->toBe([]);
 });
 
-it('lets every model declared shared hold no company', function () use ($shared) {
+it('lets every model declared shared hold no company', function () use ($shared): void {
     expect(CompanyScopeHelper::withNonNullableCompanyColumn($shared))->toBe([]);
 });

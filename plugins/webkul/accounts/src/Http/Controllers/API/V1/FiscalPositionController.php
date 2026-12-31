@@ -142,7 +142,7 @@ class FiscalPositionController extends Controller
         $accounts = $data['accounts'] ?? null;
         unset($data['taxes'], $data['accounts']);
 
-        DB::transaction(function () use ($fiscalPosition, $data, $taxes, $accounts) {
+        DB::transaction(function () use ($fiscalPosition, $data, $taxes, $accounts): void {
             $fiscalPosition->update($data);
 
             if ($taxes !== null) {

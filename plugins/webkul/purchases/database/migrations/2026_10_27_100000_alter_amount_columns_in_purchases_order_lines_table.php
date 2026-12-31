@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('purchases_order_lines', function (Blueprint $table) {
+        Schema::table('purchases_order_lines', function (Blueprint $table): void {
             $table->decimal('price_unit', 15, 4)->default(0)->change();
             $table->decimal('price_subtotal', 15, 4)->default(0)->change();
             $table->decimal('price_tax', 15, 4)->nullable()->default(0)->change();
@@ -19,7 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('purchases_order_lines', function (Blueprint $table) {
+        Schema::table('purchases_order_lines', function (Blueprint $table): void {
             $table->decimal('price_unit', 15, 2)->default(0)->change();
             $table->decimal('price_subtotal', 15, 2)->default(0)->change();
             $table->double('price_tax')->nullable()->default(null)->change();

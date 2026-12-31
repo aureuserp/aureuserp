@@ -18,7 +18,7 @@ const PRODUCTS_PRODUCT_VARIANT_JSON_STRUCTURE = [
     'updated_at',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -61,21 +61,21 @@ function createProductVariant($parent)
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list product variants', function () {
+it('requires authentication to list product variants', function (): void {
     $parent = createVariantProduct();
 
     $this->getJson(productsVariantRoute('index', $parent))
         ->assertUnauthorized();
 });
 
-it('requires authentication to sync product variants', function () {
+it('requires authentication to sync product variants', function (): void {
     $parent = createVariantProduct();
 
     $this->postJson(productsVariantRoute('store', $parent))
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a product variant', function () {
+it('requires authentication to show a product variant', function (): void {
     $parent = createVariantProduct();
     $variant = createProductVariant($parent);
 
@@ -83,7 +83,7 @@ it('requires authentication to show a product variant', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a product variant', function () {
+it('requires authentication to update a product variant', function (): void {
     $parent = createVariantProduct();
     $variant = createProductVariant($parent);
 
@@ -91,7 +91,7 @@ it('requires authentication to update a product variant', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a product variant', function () {
+it('requires authentication to delete a product variant', function (): void {
     $parent = createVariantProduct();
     $variant = createProductVariant($parent);
 
@@ -99,7 +99,7 @@ it('requires authentication to delete a product variant', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a product variant', function () {
+it('requires authentication to restore a product variant', function (): void {
     $parent = createVariantProduct();
     $variant = createProductVariant($parent);
     $variant->delete();
@@ -108,7 +108,7 @@ it('requires authentication to restore a product variant', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a product variant', function () {
+it('requires authentication to force-delete a product variant', function (): void {
     $parent = createVariantProduct();
     $variant = createProductVariant($parent);
     $variant->delete();
@@ -119,7 +119,7 @@ it('requires authentication to force-delete a product variant', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing product variants without permission', function () {
+it('forbids listing product variants without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -128,7 +128,7 @@ it('forbids listing product variants without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids syncing product variants without permission', function () {
+it('forbids syncing product variants without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -137,7 +137,7 @@ it('forbids syncing product variants without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids showing a product variant without permission', function () {
+it('forbids showing a product variant without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -147,7 +147,7 @@ it('forbids showing a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a product variant without permission', function () {
+it('forbids updating a product variant without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -157,7 +157,7 @@ it('forbids updating a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a product variant without permission', function () {
+it('forbids deleting a product variant without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -167,7 +167,7 @@ it('forbids deleting a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a product variant without permission', function () {
+it('forbids restoring a product variant without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -178,7 +178,7 @@ it('forbids restoring a product variant without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a product variant without permission', function () {
+it('forbids force-deleting a product variant without permission', function (): void {
     actingAsProductsProductVariantApiUser();
 
     $parent = createVariantProduct();
@@ -191,7 +191,7 @@ it('forbids force-deleting a product variant without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists product variants for authorized users', function () {
+it('lists product variants for authorized users', function (): void {
     actingAsProductsProductVariantApiUser(['view_any_product_product']);
 
     $parent = createVariantProduct();
@@ -203,7 +203,7 @@ it('lists product variants for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns variants belonging to the given parent product', function () {
+it('only returns variants belonging to the given parent product', function (): void {
     actingAsProductsProductVariantApiUser(['view_any_product_product']);
 
     $parent = createVariantProduct();
@@ -221,7 +221,7 @@ it('only returns variants belonging to the given parent product', function () {
         ->and($ids)->not->toContain($otherVariant->id);
 });
 
-it('excludes soft-deleted variants from default listing', function () {
+it('excludes soft-deleted variants from default listing', function (): void {
     actingAsProductsProductVariantApiUser(['view_any_product_product']);
 
     $parent = createVariantProduct();
@@ -238,7 +238,7 @@ it('excludes soft-deleted variants from default listing', function () {
         ->and($ids)->not->toContain($deletedVariant->id);
 });
 
-it('includes soft-deleted variants with filter[trashed]=with', function () {
+it('includes soft-deleted variants with filter[trashed]=with', function (): void {
     actingAsProductsProductVariantApiUser(['view_any_product_product']);
 
     $parent = createVariantProduct();
@@ -255,7 +255,7 @@ it('includes soft-deleted variants with filter[trashed]=with', function () {
 
 // ── Store (Sync Variants) ─────────────────────────────────────────────────────
 
-it('syncs product variants for authorized users', function () {
+it('syncs product variants for authorized users', function (): void {
     actingAsProductsProductVariantApiUser(['create_product_product']);
 
     $parent = createVariantProduct();
@@ -265,7 +265,7 @@ it('syncs product variants for authorized users', function () {
         ->assertJsonPath('message', 'Product variants synced successfully.');
 });
 
-it('returns 404 when syncing variants for a non-existent product', function () {
+it('returns 404 when syncing variants for a non-existent product', function (): void {
     actingAsProductsProductVariantApiUser(['create_product_product']);
 
     $this->postJson(productsVariantRoute('store', 999999))
@@ -274,7 +274,7 @@ it('returns 404 when syncing variants for a non-existent product', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a product variant for authorized users', function () {
+it('shows a product variant for authorized users', function (): void {
     actingAsProductsProductVariantApiUser(['view_product_product']);
 
     $parent = createVariantProduct();
@@ -287,7 +287,7 @@ it('shows a product variant for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_PRODUCT_VARIANT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a variant not belonging to the given parent', function () {
+it('returns 404 for a variant not belonging to the given parent', function (): void {
     actingAsProductsProductVariantApiUser(['view_product_product']);
 
     $parent = createVariantProduct();
@@ -298,7 +298,7 @@ it('returns 404 for a variant not belonging to the given parent', function () {
         ->assertNotFound();
 });
 
-it('returns 404 for a non-existent variant', function () {
+it('returns 404 for a non-existent variant', function (): void {
     actingAsProductsProductVariantApiUser(['view_product_product']);
 
     $parent = createVariantProduct();
@@ -309,7 +309,7 @@ it('returns 404 for a non-existent variant', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a product variant name', function () {
+it('updates a product variant name', function (): void {
     actingAsProductsProductVariantApiUser(['update_product_product']);
 
     $parent = createVariantProduct();
@@ -326,7 +326,7 @@ it('updates a product variant name', function () {
     ]);
 });
 
-it('returns 404 when updating a variant not belonging to the given parent', function () {
+it('returns 404 when updating a variant not belonging to the given parent', function (): void {
     actingAsProductsProductVariantApiUser(['update_product_product']);
 
     $parent = createVariantProduct();
@@ -339,7 +339,7 @@ it('returns 404 when updating a variant not belonging to the given parent', func
 
 // ── Destroy (Soft Delete) ─────────────────────────────────────────────────────
 
-it('soft deletes a product variant', function () {
+it('soft deletes a product variant', function (): void {
     actingAsProductsProductVariantApiUser(['delete_product_product']);
 
     $parent = createVariantProduct();
@@ -352,7 +352,7 @@ it('soft deletes a product variant', function () {
     $this->assertSoftDeleted('products_products', ['id' => $variant->id]);
 });
 
-it('returns 404 when deleting a variant not belonging to the given parent', function () {
+it('returns 404 when deleting a variant not belonging to the given parent', function (): void {
     actingAsProductsProductVariantApiUser(['delete_product_product']);
 
     $parent = createVariantProduct();
@@ -365,7 +365,7 @@ it('returns 404 when deleting a variant not belonging to the given parent', func
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted product variant', function () {
+it('restores a soft-deleted product variant', function (): void {
     actingAsProductsProductVariantApiUser(['restore_product_product']);
 
     $parent = createVariantProduct();
@@ -382,7 +382,7 @@ it('restores a soft-deleted product variant', function () {
     ]);
 });
 
-it('returns 404 when restoring a variant not belonging to the given parent', function () {
+it('returns 404 when restoring a variant not belonging to the given parent', function (): void {
     actingAsProductsProductVariantApiUser(['restore_product_product']);
 
     $parent = createVariantProduct();
@@ -396,7 +396,7 @@ it('returns 404 when restoring a variant not belonging to the given parent', fun
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a product variant', function () {
+it('permanently deletes a product variant', function (): void {
     actingAsProductsProductVariantApiUser(['force_delete_product_product']);
 
     $parent = createVariantProduct();
@@ -410,7 +410,7 @@ it('permanently deletes a product variant', function () {
     $this->assertDatabaseMissing('products_products', ['id' => $variant->id]);
 });
 
-it('returns 404 when force-deleting a variant not belonging to the given parent', function () {
+it('returns 404 when force-deleting a variant not belonging to the given parent', function (): void {
     actingAsProductsProductVariantApiUser(['force_delete_product_product']);
 
     $parent = createVariantProduct();

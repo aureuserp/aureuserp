@@ -55,7 +55,7 @@ class WorkLocation extends Model
     {
         parent::boot();
 
-        static::creating(function ($workLocation) {
+        static::creating(function ($workLocation): void {
             $workLocation->creator_id ??= Auth::id();
         });
     }

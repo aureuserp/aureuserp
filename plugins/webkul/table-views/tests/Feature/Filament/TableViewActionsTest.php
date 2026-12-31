@@ -13,7 +13,7 @@ use Webkul\TableViews\Models\TableViewFavorite;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -28,7 +28,7 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('saves a favorite table view on the invoices list with strict model writes', function () {
+it('saves a favorite table view on the invoices list with strict model writes', function (): void {
     $user = FilamentHelper::actingAs(['view_any_account_invoice']);
 
     Model::preventSilentlyDiscardingAttributes();
@@ -56,7 +56,7 @@ it('saves a favorite table view on the invoices list with strict model writes', 
         ->and((bool) $favorite->is_favorite)->toBeTrue();
 });
 
-it('edits a saved table view on the invoices list with strict model writes', function () {
+it('edits a saved table view on the invoices list with strict model writes', function (): void {
     $user = FilamentHelper::actingAs(['view_any_account_invoice']);
 
     $view = TableView::create([

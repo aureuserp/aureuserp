@@ -16,7 +16,7 @@ const SALES_TAG_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
     SecurityHelper::disableUserEvents();
@@ -35,19 +35,19 @@ function salesTagRoute(string $action, mixed $tag = null): string
     return $tag ? route($name, $tag) : route($name);
 }
 
-it('requires authentication to list sales tags', function () {
+it('requires authentication to list sales tags', function (): void {
     $this->getJson(salesTagRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing sales tags without permission', function () {
+it('forbids listing sales tags without permission', function (): void {
     actingAsSalesTagApiUser();
 
     $this->getJson(salesTagRoute('index'))
         ->assertForbidden();
 });
 
-it('lists sales tags for authorized users', function () {
+it('lists sales tags for authorized users', function (): void {
     actingAsSalesTagApiUser(['view_any_sale_tag']);
 
     $firstTag = Tag::factory()->create();
@@ -66,7 +66,7 @@ it('lists sales tags for authorized users', function () {
         ->toContain($secondTag->id);
 });
 
-it('creates a sales tag with valid payload', function () {
+it('creates a sales tag with valid payload', function (): void {
     actingAsSalesTagApiUser(['create_sale_tag']);
 
     $payload = Tag::factory()->make()->toArray();
@@ -78,7 +78,7 @@ it('creates a sales tag with valid payload', function () {
         ->assertJsonStructure(['data' => SALES_TAG_JSON_STRUCTURE]);
 });
 
-it('validates required fields when creating a sales tag', function (string $field) {
+it('validates required fields when creating a sales tag', function (string $field): void {
     actingAsSalesTagApiUser(['create_sale_tag']);
 
     $payload = Tag::factory()->make()->toArray();
@@ -89,7 +89,7 @@ it('validates required fields when creating a sales tag', function (string $fiel
         ->assertJsonValidationErrors([$field]);
 })->with(SALES_TAG_REQUIRED_FIELDS);
 
-it('shows a sales tag for authorized users', function () {
+it('shows a sales tag for authorized users', function (): void {
     actingAsSalesTagApiUser(['view_sale_tag']);
 
     $tag = Tag::factory()->create();
@@ -100,14 +100,14 @@ it('shows a sales tag for authorized users', function () {
         ->assertJsonStructure(['data' => SALES_TAG_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent sales tag', function () {
+it('returns 404 for a non-existent sales tag', function (): void {
     actingAsSalesTagApiUser(['view_sale_tag']);
 
     $this->getJson(salesTagRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a sales tag for authorized users', function () {
+it('updates a sales tag for authorized users', function (): void {
     actingAsSalesTagApiUser(['update_sale_tag']);
 
     $tag = Tag::factory()->create();
@@ -119,7 +119,7 @@ it('updates a sales tag for authorized users', function () {
         ->assertJsonPath('data.name', $updatedName);
 });
 
-it('forbids updating a sales tag without permission', function () {
+it('forbids updating a sales tag without permission', function (): void {
     actingAsSalesTagApiUser();
 
     $tag = Tag::factory()->create();
@@ -128,7 +128,7 @@ it('forbids updating a sales tag without permission', function () {
         ->assertForbidden();
 });
 
-it('deletes a sales tag for authorized users', function () {
+it('deletes a sales tag for authorized users', function (): void {
     actingAsSalesTagApiUser(['delete_sale_tag']);
 
     $tag = Tag::factory()->create();
@@ -140,7 +140,7 @@ it('deletes a sales tag for authorized users', function () {
     $this->assertDatabaseMissing('sales_tags', ['id' => $tag->id]);
 });
 
-it('forbids deleting a sales tag without permission', function () {
+it('forbids deleting a sales tag without permission', function (): void {
     actingAsSalesTagApiUser();
 
     $tag = Tag::factory()->create();

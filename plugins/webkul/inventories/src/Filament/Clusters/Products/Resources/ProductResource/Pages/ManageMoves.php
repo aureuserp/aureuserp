@@ -53,24 +53,24 @@ class ManageMoves extends ManageRelatedRecords
             'incoming_moves' => PresetView::make(__('inventories::filament/clusters/products/resources/product/pages/manage-moves.tabs.incoming'))
                 ->favorite()
                 ->icon('heroicon-o-arrow-down-tray')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('operation.operationType', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('operation.operationType', function (Builder $query): void {
                         $query->where('type', OperationType::INCOMING);
                     });
                 }),
             'outgoing_moves' => PresetView::make(__('inventories::filament/clusters/products/resources/product/pages/manage-moves.tabs.outgoing'))
                 ->favorite()
                 ->icon('heroicon-o-arrow-up-tray')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('operation.operationType', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('operation.operationType', function (Builder $query): void {
                         $query->where('type', OperationType::OUTGOING);
                     });
                 }),
             'internal_moves' => PresetView::make(__('inventories::filament/clusters/products/resources/product/pages/manage-moves.tabs.internal'))
                 ->favorite()
                 ->icon('heroicon-o-arrows-right-left')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('operation.operationType', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('operation.operationType', function (Builder $query): void {
                         $query->where('type', OperationType::INTERNAL);
                     });
                 }),
@@ -139,7 +139,7 @@ class ManageMoves extends ManageRelatedRecords
                     ),
             ])
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->where('state', MoveState::DONE);
             });
     }

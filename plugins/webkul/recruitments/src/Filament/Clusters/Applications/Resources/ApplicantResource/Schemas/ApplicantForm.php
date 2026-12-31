@@ -50,9 +50,9 @@ class ApplicantForm
                                     return true;
                                 }
                             })
-                            ->afterStateUpdated(function ($state, Applicant $record) {
+                            ->afterStateUpdated(function ($state, Applicant $record): void {
                                 if ($record && $state) {
-                                    DB::transaction(function () use ($state, $record) {
+                                    DB::transaction(function () use ($state, $record): void {
                                         $selectedStage = RecruitmentStage::find($state);
 
                                         if ($selectedStage && $selectedStage->hired_stage) {
@@ -86,7 +86,7 @@ class ApplicantForm
                                                 ->size(Size::Large)
                                                 ->iconButton()
                                                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.evaluation-good'))
-                                                ->action(function ($record) {
+                                                ->action(function ($record): void {
                                                     if ($record?->priority == 1) {
                                                         $record->update(['priority' => 0]);
                                                         $record->candidate->update(['priority' => 0]);
@@ -102,7 +102,7 @@ class ApplicantForm
                                                 ->size(Size::Large)
                                                 ->iconButton()
                                                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.evaluation-very-good'))
-                                                ->action(function ($record) {
+                                                ->action(function ($record): void {
                                                     if ($record?->priority == 2) {
                                                         $record->update(['priority' => 0]);
                                                         $record->candidate->update(['priority' => 0]);
@@ -118,7 +118,7 @@ class ApplicantForm
                                                 ->size(Size::Large)
                                                 ->iconButton()
                                                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.evaluation-very-excellent'))
-                                                ->action(function ($record) {
+                                                ->action(function ($record): void {
                                                     if ($record?->priority == 3) {
                                                         $record->update(['priority' => 0]);
                                                         $record->candidate->update(['priority' => 0]);
@@ -159,7 +159,7 @@ class ApplicantForm
                                             ->searchable()
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.candidate-name'))
                                             ->live()
-                                            ->afterStateHydrated(function (Set $set, Get $get, $state) {
+                                            ->afterStateHydrated(function (Set $set, Get $get, $state): void {
                                                 if ($state) {
                                                     $candidate = Candidate::find($state);
 
@@ -191,12 +191,12 @@ class ApplicantForm
                                             ->preload()
                                             ->live()
                                             ->reactive()
-                                            ->afterStateHydrated(function (Set $set, Get $get, $state) {
+                                            ->afterStateHydrated(function (Set $set, Get $get, $state): void {
                                                 if (! $get('stage_id') && $state) {
                                                     $set('stage_id', RecruitmentStage::where('is_default', true)->first()->id ?? null);
                                                 }
                                             })
-                                            ->afterStateUpdated(function (Set $set, Get $get, ?string $state, ?string $old) {
+                                            ->afterStateUpdated(function (Set $set, Get $get, ?string $state, ?string $old): void {
                                                 if (is_null($state)) {
                                                     $set('stage_id', null);
 
@@ -247,12 +247,12 @@ class ApplicantForm
                                             ->multiple()
                                             ->searchable()
                                             ->dehydrated(true)
-                                            ->saveRelationshipsUsing(function () {})
+                                            ->saveRelationshipsUsing(function (): void {})
                                             ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
                                         Select::make('recruitments_applicant_applicant_categories')
                                             ->multiple()
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.form.sections.general-information.fields.tags'))
-                                            ->afterStateHydrated(function (Select $component, $state, $record) {
+                                            ->afterStateHydrated(function (Select $component, $state, $record): void {
                                                 if (
                                                     empty($state)
                                                     && $record?->candidate

@@ -30,7 +30,7 @@ class Title extends Model
     {
         parent::boot();
 
-        static::creating(function ($title) {
+        static::creating(function ($title): void {
             $title->creator_id ??= Auth::id();
         });
     }

@@ -88,7 +88,7 @@ class ListCandidates extends ListRecords
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
                         ->join('recruitments_applicants', 'recruitments_applicants.candidate_id', '=', 'recruitments_candidates.id')
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->whereNotNull('recruitments_applicants.deleted_at')
                                 ->orWhere('recruitments_applicants.is_active', false);
@@ -103,7 +103,7 @@ class ListCandidates extends ListRecords
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
                         ->join('recruitments_applicants', 'recruitments_applicants.candidate_id', '=', 'recruitments_candidates.id')
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->where('recruitments_applicants.is_active', false)
                                 ->orWhere('recruitments_applicants.state', RecruitmentState::BLOCKED->value);
@@ -118,7 +118,7 @@ class ListCandidates extends ListRecords
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query
                         ->join('recruitments_applicants', 'recruitments_applicants.candidate_id', '=', 'recruitments_candidates.id')
-                        ->where(function (Builder $subQuery) {
+                        ->where(function (Builder $subQuery): void {
                             $subQuery
                                 ->where('recruitments_candidates.availability_date', '<=', now()->format('Y-m-d'))
                                 ->orWhere('recruitments_candidates.availability_date', false);

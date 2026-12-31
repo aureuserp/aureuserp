@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('products_price_rule_items', function (Blueprint $table) {
+        Schema::table('products_price_rule_items', function (Blueprint $table): void {
             $table->dropForeign(['price_rule_id']);
             $table->dropColumn('price_rule_id');
 
@@ -19,12 +19,12 @@ return new class extends Migration
             $table->dropForeign(['category_id']);
         });
 
-        Schema::table('products_price_rule_items', function (Blueprint $table) {
+        Schema::table('products_price_rule_items', function (Blueprint $table): void {
             $table->foreignId('product_id')->nullable()->change();
             $table->foreignId('category_id')->nullable()->change();
         });
 
-        Schema::table('products_price_rule_items', function (Blueprint $table) {
+        Schema::table('products_price_rule_items', function (Blueprint $table): void {
             $table->foreign('product_id')->references('id')->on('products_products')->cascadeOnDelete();
             $table->foreign('category_id')->references('id')->on('products_categories')->cascadeOnDelete();
 
@@ -47,7 +47,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::create('products_price_rules', function (Blueprint $table) {
+        Schema::create('products_price_rules', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->integer('sort')->nullable();
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::table('products_price_rule_items', function (Blueprint $table) {
+        Schema::table('products_price_rule_items', function (Blueprint $table): void {
             $table->dropForeign(['price_list_id']);
             $table->dropColumn('price_list_id');
 
@@ -71,7 +71,7 @@ return new class extends Migration
             $table->dropForeign(['category_id']);
         });
 
-        Schema::table('products_price_rule_items', function (Blueprint $table) {
+        Schema::table('products_price_rule_items', function (Blueprint $table): void {
             $table->foreign('product_id')->references('id')->on('products_products')->cascadeOnDelete();
             $table->foreign('category_id')->references('id')->on('products_categories')->cascadeOnDelete();
 

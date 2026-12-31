@@ -31,7 +31,7 @@ class CompaniesScope implements Scope
             ? $model->companyScopeRelation()
             : 'companies';
 
-        $builder->where(function (Builder $query) use ($ids, $relation) {
+        $builder->where(function (Builder $query) use ($ids, $relation): void {
             $query->whereHas($relation, fn (Builder $related) => $related->whereIn('companies.id', $ids))
                 ->orWhereDoesntHave($relation);
         });

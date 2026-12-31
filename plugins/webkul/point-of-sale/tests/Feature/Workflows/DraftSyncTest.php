@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -44,7 +44,7 @@ function posDraftPayload($test, array $lines, array $overrides = []): array
     return $payload;
 }
 
-it('saves a booked table draft without lines or payments', function () {
+it('saves a booked table draft without lines or payments', function (): void {
     $payload = posDraftPayload($this, [], [
         'table_id'       => $this->table->id,
         'is_booked'      => true,
@@ -63,7 +63,7 @@ it('saves a booked table draft without lines or payments', function () {
         ->and($order->lines)->toHaveCount(0);
 });
 
-it('updates a saved draft and prunes the lines removed since', function () {
+it('updates a saved draft and prunes the lines removed since', function (): void {
     $first = PosHelper::line($this->product->id, 1, 40.0);
     $second = PosHelper::line($this->product->id, 2, 40.0);
 
@@ -84,7 +84,7 @@ it('updates a saved draft and prunes the lines removed since', function () {
         ->and($order->customer_count)->toBe(3);
 });
 
-it('settles a shared draft with only the lines the till still has', function () {
+it('settles a shared draft with only the lines the till still has', function (): void {
     $kept = PosHelper::line($this->product->id, 1, 40.0);
     $dropped = PosHelper::line($this->product->id, 1, 40.0);
 
@@ -105,7 +105,7 @@ it('settles a shared draft with only the lines the till still has', function () 
         ->and((float) $order->amount_total)->toBe(40.0);
 });
 
-it('lists shared drafts with their table, name, booking and manual prices', function () {
+it('lists shared drafts with their table, name, booking and manual prices', function (): void {
     $line = PosHelper::line($this->product->id, 1, 35.0, ['price_type' => PriceType::MANUAL->value]);
 
     $payload = posDraftPayload($this, [$line], [
@@ -124,7 +124,7 @@ it('lists shared drafts with their table, name, booking and manual prices', func
         ->and($draft['lines'][0]['price_unit'])->toBe(35.0);
 });
 
-it('refuses to save a draft into a closed session', function () {
+it('refuses to save a draft into a closed session', function (): void {
     $this->session->forceFill(['state' => SessionState::CLOSED])->save();
 
     $payload = posDraftPayload($this, [], ['table_id' => $this->table->id, 'is_booked' => true]);
@@ -135,7 +135,7 @@ it('refuses to save a draft into a closed session', function () {
         ->and(Order::where('uuid', $payload['uuid'])->exists())->toBeFalse();
 });
 
-it('leaves a paid order untouched when another till saves it as a draft', function () {
+it('leaves a paid order untouched when another till saves it as a draft', function (): void {
     $line = PosHelper::line($this->product->id, 1, 40.0);
 
     $payload = posDraftPayload($this, [$line], ['table_id' => $this->table->id]);
@@ -163,7 +163,7 @@ it('leaves a paid order untouched when another till saves it as a draft', functi
         ->and((float) $order->amount_total)->toBe(40.0);
 });
 
-it('accepts a replayed payment but refuses a new payment on an order another till already paid', function () {
+it('accepts a replayed payment but refuses a new payment on an order another till already paid', function (): void {
     $line = PosHelper::line($this->product->id, 1, 40.0);
 
     $payload = posDraftPayload($this, [$line], ['table_id' => $this->table->id]);
@@ -193,7 +193,7 @@ it('accepts a replayed payment but refuses a new payment on an order another til
         ->and($paid->refresh()->payments)->toHaveCount(1);
 });
 
-it('reads a refund draft back with its lots and refund links and keeps the order link when it is paid', function () {
+it('reads a refund draft back with its lots and refund links and keeps the order link when it is paid', function (): void {
     $sold = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -229,7 +229,7 @@ it('reads a refund draft back with its lots and refund links and keeps the order
     expect($refund->refresh()->refunded_order_id)->toBe($sold->id);
 });
 
-it('refuses to move a line that belongs to another order', function () {
+it('refuses to move a line that belongs to another order', function (): void {
     $line = PosHelper::line($this->product->id, 1, 40.0);
 
     $paid = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -246,7 +246,7 @@ it('refuses to move a line that belongs to another order', function () {
         ->and($paid->refresh()->lines)->toHaveCount(1);
 });
 
-it('refuses to change an order of another register', function () {
+it('refuses to change an order of another register', function (): void {
     $payload = posDraftPayload($this, [PosHelper::line($this->product->id, 1, 40.0)], ['table_id' => $this->table->id]);
 
     PointOfSale::saveDraftOrders([$payload]);
@@ -260,7 +260,7 @@ it('refuses to change an order of another register', function () {
         ->and(Order::where('uuid', $payload['uuid'])->firstOrFail()->lines)->toHaveCount(1);
 });
 
-it('refuses a draft for a register whose session it does not carry and opens no session there', function () {
+it('refuses a draft for a register whose session it does not carry and opens no session there', function (): void {
     $other = PosHelper::configWithCashMethod($this->warehouse);
 
     $payload = posDraftPayload($this, [], ['config_id' => $other->id, 'is_booked' => true]);

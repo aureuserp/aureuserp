@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_consumption_warning_lines', function (Blueprint $table) {
+        Schema::create('manufacturing_consumption_warning_lines', function (Blueprint $table): void {
             $table->id();
             $table->decimal('product_consumed_quantity', 15, 4)->nullable();
             $table->decimal('product_expected_quantity', 15, 4)->nullable();

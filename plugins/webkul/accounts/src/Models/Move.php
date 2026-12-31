@@ -451,7 +451,7 @@ class Move extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($move) {
+        static::creating(function ($move): void {
             $move->computeCreatorId();
 
             $move->computeCompanyId();
@@ -461,13 +461,13 @@ class Move extends Model implements Sortable
             $move->date ??= now();
         });
 
-        static::created(function ($move) {
+        static::created(function ($move): void {
             $move->computeName();
 
             $move->saveQuietly();
         });
 
-        static::saving(function ($move) {
+        static::saving(function ($move): void {
             $move->computeCreatorId();
 
             $move->computeCompanyId();
@@ -902,7 +902,7 @@ class Move extends Model implements Sortable
             ->where('parent_state', MoveState::POSTED)
             ->where('partner_id', $this->commercial_partner_id)
             ->where('reconciled', false)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('amount_residual', '!=', 0.0)
                     ->orWhere('amount_residual_currency', '!=', 0.0);
             })

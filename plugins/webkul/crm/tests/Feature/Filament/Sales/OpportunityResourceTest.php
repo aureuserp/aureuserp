@@ -64,7 +64,7 @@ function opportunityActivity(Lead $lead, array $attributes = []): Activity
     return Activity::query()->findOrFail($message->getKey());
 }
 
-it('lists the current user\'s open opportunities by default', function () {
+it('lists the current user\'s open opportunities by default', function (): void {
     actingAsOpportunityManager();
 
     $mine = CRMHelper::opportunity();
@@ -79,7 +79,7 @@ it('lists the current user\'s open opportunities by default', function () {
         ->assertCanNotSeeTableRecords([$someoneElses, $lost]);
 });
 
-it('offers the medium in the opportunity column manager, hidden until toggled on', function () {
+it('offers the medium in the opportunity column manager, hidden until toggled on', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity(['utm_medium_id' => UTMMedium::query()->firstOrCreate(['name' => 'Website'])->getKey()]);
@@ -91,7 +91,7 @@ it('offers the medium in the opportunity column manager, hidden until toggled on
         ->assertTableColumnStateSet('medium.name', 'Website', $opportunity);
 });
 
-it('does not list leads among the opportunities', function () {
+it('does not list leads among the opportunities', function (): void {
     actingAsOpportunityManager();
 
     $lead = CRMHelper::lead(['name' => 'Not an opportunity lead']);
@@ -102,7 +102,7 @@ it('does not list leads among the opportunities', function () {
         ->assertCanNotSeeTableRecords([$lead]);
 });
 
-it('filters the list through its table views', function (string $view, string $visible, array $hidden) {
+it('filters the list through its table views', function (string $view, string $visible, array $hidden): void {
     actingAsOpportunityManager();
 
     $records = [
@@ -128,13 +128,13 @@ it('filters the list through its table views', function (string $view, string $v
     'unassigned' => ['unassigned', 'unassigned', ['open', 'won', 'lost']],
 ]);
 
-it('forbids the list without the view any permission', function () {
+it('forbids the list without the view any permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead']);
 
     Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class)->assertForbidden();
 });
 
-it('creates an opportunity', function () {
+it('creates an opportunity', function (): void {
     $user = actingAsOpportunityManager();
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId(), 'is_active' => true]);
@@ -160,7 +160,7 @@ it('creates an opportunity', function () {
         ->and($lead->stage_id)->toBe(Stage::query()->orderBy('sort')->value('id'));
 });
 
-it('requires a name to create an opportunity', function () {
+it('requires a name to create an opportunity', function (): void {
     actingAsOpportunityManager();
 
     Livewire::test(CreateOpportunity::class)
@@ -169,7 +169,7 @@ it('requires a name to create an opportunity', function () {
         ->assertHasFormErrors(['name' => 'required']);
 });
 
-it('rejects a sales team of another company', function () {
+it('rejects a sales team of another company', function (): void {
     actingAsOpportunityManager();
 
     $foreignTeam = Team::factory()->create(['company_id' => Company::factory()->create()->id, 'is_active' => true]);
@@ -185,7 +185,7 @@ it('rejects a sales team of another company', function () {
     expect(Lead::query()->where('name', 'Foreign team deal')->exists())->toBeFalse();
 });
 
-it('rejects a salesperson who may not work in the company', function (bool $sameCompany, bool $isActive) {
+it('rejects a salesperson who may not work in the company', function (bool $sameCompany, bool $isActive): void {
     actingAsOpportunityManager();
 
     $company = $sameCompany ? Company::query()->findOrFail(CRMHelper::companyId()) : Company::factory()->create();
@@ -206,7 +206,7 @@ it('rejects a salesperson who may not work in the company', function (bool $same
     'inactive, same company' => [true, false],
 ]);
 
-it('accepts a salesperson allowed in the company', function () {
+it('accepts a salesperson allowed in the company', function (): void {
     actingAsOpportunityManager();
 
     $salesperson = opportunitySalespersonIn(Company::factory()->create());
@@ -224,7 +224,7 @@ it('accepts a salesperson allowed in the company', function () {
     expect(Lead::query()->where('name', 'Allowed salesperson deal')->value('user_id'))->toBe($salesperson->id);
 });
 
-it('scopes salespeople to active users of the company', function () {
+it('scopes salespeople to active users of the company', function (): void {
     actingAsOpportunityManager();
 
     $companyId = CRMHelper::companyId();
@@ -240,13 +240,13 @@ it('scopes salespeople to active users of the company', function () {
         ->not->toContain($elsewhere->id);
 });
 
-it('forbids the create page without the create permission', function () {
+it('forbids the create page without the create permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     Livewire::test(CreateOpportunity::class)->assertForbidden();
 });
 
-it('shows an opportunity', function () {
+it('shows an opportunity', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity(['name' => 'Visible opportunity']);
@@ -256,7 +256,7 @@ it('shows an opportunity', function () {
         ->assertSee('Visible opportunity');
 });
 
-it('forbids viewing an opportunity without the view permission', function () {
+it('forbids viewing an opportunity without the view permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -264,7 +264,7 @@ it('forbids viewing an opportunity without the view permission', function () {
     Livewire::test(ViewOpportunity::class, ['record' => $opportunity->id])->assertForbidden();
 });
 
-it('edits an opportunity', function () {
+it('edits an opportunity', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity(['name' => 'Before edit']);
@@ -285,7 +285,7 @@ it('edits an opportunity', function () {
         ->and((float) $opportunity->expected_revenue)->toBe(9000.0);
 });
 
-it('forbids editing an opportunity without the update permission', function () {
+it('forbids editing an opportunity without the update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -293,7 +293,7 @@ it('forbids editing an opportunity without the update permission', function () {
     Livewire::test(EditOpportunity::class, ['record' => $opportunity->id])->assertForbidden();
 });
 
-it('marks an opportunity as won', function () {
+it('marks an opportunity as won', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity(['probability' => 30]);
@@ -313,7 +313,7 @@ it('marks an opportunity as won', function () {
         ->and($opportunity->closed_at)->not->toBeNull();
 });
 
-it('warns instead of winning when no won stage exists', function () {
+it('warns instead of winning when no won stage exists', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -329,7 +329,7 @@ it('warns instead of winning when no won stage exists', function () {
     expect($opportunity->refresh()->stage_id)->toBe($stageId);
 });
 
-it('marks an opportunity as lost with a reason and feedback', function () {
+it('marks an opportunity as lost with a reason and feedback', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity(['probability' => 60]);
@@ -353,7 +353,7 @@ it('marks an opportunity as lost with a reason and feedback', function () {
         ->and($lost->closed_at)->not->toBeNull();
 });
 
-it('goes back to the view page after marking an opportunity as lost from the edit page', function () {
+it('goes back to the view page after marking an opportunity as lost from the edit page', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -365,7 +365,7 @@ it('goes back to the view page after marking an opportunity as lost from the edi
     expect(Lead::withTrashed()->findOrFail($opportunity->id)->trashed())->toBeTrue();
 });
 
-it('restores a lost opportunity and clears the lost reason', function () {
+it('restores a lost opportunity and clears the lost reason', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -384,7 +384,7 @@ it('restores a lost opportunity and clears the lost reason', function () {
         ->and($restored->closed_at)->toBeNull();
 });
 
-it('offers restore but no permanent delete on a lost opportunity page', function () {
+it('offers restore but no permanent delete on a lost opportunity page', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -396,7 +396,7 @@ it('offers restore but no permanent delete on a lost opportunity page', function
         ->assertActionDoesNotExist('forceDelete');
 });
 
-it('hides restore without its permission', function () {
+it('hides restore without its permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -407,7 +407,7 @@ it('hides restore without its permission', function () {
         ->assertActionDoesNotExist('forceDelete');
 });
 
-it('shows Won and Lost as header actions on the view and edit pages', function (string $page) {
+it('shows Won and Lost as header actions on the view and edit pages', function (string $page): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -420,7 +420,7 @@ it('shows Won and Lost as header actions on the view and edit pages', function (
     'edit' => [EditOpportunity::class],
 ]);
 
-it('only offers the header actions that apply to the record', function (string $state, bool $wonVisible, bool $lostVisible) {
+it('only offers the header actions that apply to the record', function (string $state, bool $wonVisible, bool $lostVisible): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -438,7 +438,7 @@ it('only offers the header actions that apply to the record', function (string $
     'lost' => ['lost', false, false],
 ]);
 
-it('hides Won and Lost without the update and delete permissions', function () {
+it('hides Won and Lost without the update and delete permissions', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -448,7 +448,7 @@ it('hides Won and Lost without the update and delete permissions', function () {
         ->assertActionHidden('markAsLost');
 });
 
-it('shows activities as a record tab on opportunities', function () {
+it('shows activities as a record tab on opportunities', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity', 'activity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -457,7 +457,7 @@ it('shows activities as a record tab on opportunities', function () {
         ->and(OpportunityResource::getUrl('activities', ['record' => $opportunity]))->toEndWith("/{$opportunity->id}/activities");
 });
 
-it('lists the opportunity\'s own activities on its page', function () {
+it('lists the opportunity\'s own activities on its page', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity', 'activity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -476,7 +476,7 @@ it('lists the opportunity\'s own activities on its page', function () {
         ->assertCanNotSeeTableRecords([$otherActivity]);
 });
 
-it('hides the activities section without the activity permission', function () {
+it('hides the activities section without the activity permission', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();
@@ -485,7 +485,7 @@ it('hides the activities section without the activity permission', function () {
         ->and(ManageActivities::navigationItems(Livewire::test(ViewOpportunity::class, ['record' => $opportunity->id])->instance()))->toBe([]);
 });
 
-it('picks the priority with stars on the create and edit forms', function () {
+it('picks the priority with stars on the create and edit forms', function (): void {
     actingAsOpportunityManager();
 
     Livewire::test(CreateOpportunity::class)
@@ -508,7 +508,7 @@ it('picks the priority with stars on the create and edit forms', function () {
     expect($opportunity->refresh()->priority)->toBe(OpportunityPriority::VERY_HIGH);
 });
 
-it('hides the stage on the view page of a lost opportunity and shows the lost section in red', function () {
+it('hides the stage on the view page of a lost opportunity and shows the lost section in red', function (): void {
     actingAsOpportunityManager();
 
     $opportunity = CRMHelper::opportunity();

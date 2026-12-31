@@ -224,11 +224,11 @@ class Tax extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($tax) {
+        static::creating(function ($tax): void {
             $tax->creator_id ??= Auth::id();
         });
 
-        static::saved(function (self $tax) {
+        static::saved(function (self $tax): void {
             // Only group taxes are made of children, so a tax that stops being
             // one must not keep them around.
             if ($tax->wasChanged('amount_type') && $tax->amount_type !== AmountType::GROUP) {

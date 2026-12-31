@@ -16,7 +16,7 @@ const CURRENCY_JSON_STRUCTURE = [
     'active',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
     SecurityHelper::disableUserEvents();
 });
@@ -37,19 +37,19 @@ function currencyRoute(string $action, mixed $currency = null): string
     return $currency ? route($name, $currency) : route($name);
 }
 
-it('requires authentication to list currencies', function () {
+it('requires authentication to list currencies', function (): void {
     $this->getJson(currencyRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing currencies without permission', function () {
+it('forbids listing currencies without permission', function (): void {
     actingWithPermissions([]);
 
     $this->getJson(currencyRoute('index'))
         ->assertForbidden();
 });
 
-it('lists currencies for authorized users', function () {
+it('lists currencies for authorized users', function (): void {
     actingWithPermissions(['view_any_support_currency']);
 
     $response = $this->getJson(currencyRoute('index'))
@@ -60,7 +60,7 @@ it('lists currencies for authorized users', function () {
     expect($response->json('data'))->not->toBeEmpty();
 });
 
-it('creates a currency with valid payload', function () {
+it('creates a currency with valid payload', function (): void {
     actingWithPermissions(['create_support_currency']);
 
     $payload = Currency::factory()->make([
@@ -79,7 +79,7 @@ it('creates a currency with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a currency', function (string $field) {
+it('validates required fields when creating a currency', function (string $field): void {
     actingWithPermissions(['create_support_currency']);
 
     $payload = Currency::factory()->make()->toArray();
@@ -90,7 +90,7 @@ it('validates required fields when creating a currency', function (string $field
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'symbol', 'decimal_places', 'active']);
 
-it('rejects a rounding outside the allowed range', function (float|int|null $rounding) {
+it('rejects a rounding outside the allowed range', function (float|int|null $rounding): void {
     actingWithPermissions(['create_support_currency']);
 
     $payload = Currency::factory()->make([
@@ -103,7 +103,7 @@ it('rejects a rounding outside the allowed range', function (float|int|null $rou
         ->assertJsonValidationErrors(['rounding']);
 })->with([0, -0.01, 0.0000001, 1000000, null]);
 
-it('rejects decimal places outside the allowed range', function (int|float $decimalPlaces) {
+it('rejects decimal places outside the allowed range', function (int|float $decimalPlaces): void {
     actingWithPermissions(['create_support_currency']);
 
     $payload = Currency::factory()->make([
@@ -116,7 +116,7 @@ it('rejects decimal places outside the allowed range', function (int|float $deci
         ->assertJsonValidationErrors(['decimal_places']);
 })->with([-1, 7, 10, 1.5]);
 
-it('accepts the largest allowed decimal places', function () {
+it('accepts the largest allowed decimal places', function (): void {
     actingWithPermissions(['create_support_currency']);
 
     $payload = Currency::factory()->make([
@@ -130,7 +130,7 @@ it('accepts the largest allowed decimal places', function () {
         ->assertJsonPath('data.decimal_places', 6);
 });
 
-it('shows a currency for authorized users', function () {
+it('shows a currency for authorized users', function (): void {
     actingWithPermissions(['view_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -141,14 +141,14 @@ it('shows a currency for authorized users', function () {
         ->assertJsonStructure(['data' => CURRENCY_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent currency', function () {
+it('returns 404 for a non-existent currency', function (): void {
     actingWithPermissions(['view_support_currency']);
 
     $this->getJson(currencyRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a currency for authorized users', function () {
+it('updates a currency for authorized users', function (): void {
     actingWithPermissions(['update_support_currency']);
 
     $currency = Currency::factory()->create([
@@ -167,7 +167,7 @@ it('updates a currency for authorized users', function () {
     ]);
 });
 
-it('forbids updating a currency without permission', function () {
+it('forbids updating a currency without permission', function (): void {
     actingWithPermissions([]);
 
     $currency = Currency::factory()->create();
@@ -176,7 +176,7 @@ it('forbids updating a currency without permission', function () {
         ->assertForbidden();
 });
 
-it('deletes a currency for authorized users', function () {
+it('deletes a currency for authorized users', function (): void {
     actingWithPermissions(['delete_support_currency']);
 
     $currency = Currency::factory()->create();
@@ -190,7 +190,7 @@ it('deletes a currency for authorized users', function () {
     ]);
 });
 
-it('forbids deleting a currency without permission', function () {
+it('forbids deleting a currency without permission', function (): void {
     actingWithPermissions([]);
 
     $currency = Currency::factory()->create();

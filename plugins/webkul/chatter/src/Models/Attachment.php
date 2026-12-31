@@ -59,11 +59,11 @@ class Attachment extends Model
     {
         parent::boot();
 
-        static::creating(function ($attachment) {
+        static::creating(function ($attachment): void {
             $attachment->creator_id ??= Auth::id();
         });
 
-        static::deleted(function ($attachment) {
+        static::deleted(function ($attachment): void {
             $filePath = $attachment->file_path;
 
             if (

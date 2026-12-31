@@ -276,7 +276,7 @@ class WorkOrder extends Model implements Sortable
             $workOrder->state ??= WorkOrderState::PENDING;
         });
 
-        static::saving(function ($workOrder) {
+        static::saving(function ($workOrder): void {
             $workOrder->computeName();
 
             $workOrder->computeUOMId();
@@ -292,16 +292,16 @@ class WorkOrder extends Model implements Sortable
             }
         });
 
-        static::created(function ($workOrder) {
+        static::created(function ($workOrder): void {
             $workOrder->updateQuietly([
                 'name'    => $workOrder->name,
                 'barcode' => 'MO/'.$workOrder->manufacturingOrder->id.'/'.$workOrder->id,
             ]);
         });
 
-        static::updated(function ($workOrder) {
+        static::updated(function ($workOrder): void {
             if ($workOrder->wasChanged('state') || $workOrder->wasChanged('production_availability')) {
-                $workOrder->dependentWorkOrders->each(function ($dependentWorkOrder) {
+                $workOrder->dependentWorkOrders->each(function ($dependentWorkOrder): void {
                     $dependentWorkOrder->withoutDependentCascade();
 
                     $dependentWorkOrder->computeState();

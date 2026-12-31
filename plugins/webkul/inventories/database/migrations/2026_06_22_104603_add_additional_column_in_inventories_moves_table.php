@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('inventories_moves', function (Blueprint $table) {
+        Schema::table('inventories_moves', function (Blueprint $table): void {
             $table->boolean('additional')->default(0)->after('is_inventory');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('inventories_moves', function (Blueprint $table) {
+        Schema::table('inventories_moves', function (Blueprint $table): void {
             $table->dropColumn('additional');
         });
     }

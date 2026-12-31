@@ -19,7 +19,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -40,19 +40,19 @@ beforeEach(function () {
     $this->product = InventoryHelper::product();
 });
 
-it('forbids listing dropships without permission', function () {
+it('forbids listing dropships without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListDropships::class)->assertForbidden();
 });
 
-it('lists dropships for authorized users', function () {
+it('lists dropships for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship']);
 
     Livewire::test(ListDropships::class)->assertOk();
 });
 
-it('lists a dropship with its key columns for authorized users', function () {
+it('lists a dropship with its key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -67,7 +67,7 @@ it('lists a dropship with its key columns for authorized users', function () {
         ->assertTableColumnExists('destinationLocation.full_name');
 });
 
-it('finds a dropship by searching its reference', function () {
+it('finds a dropship by searching its reference', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -77,13 +77,13 @@ it('finds a dropship by searching its reference', function () {
         ->assertCanSeeTableRecords([$dropship]);
 });
 
-it('renders the dropship create page', function () {
+it('renders the dropship create page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'create_inventory_dropship']);
 
     Livewire::test(CreateDropship::class)->assertOk();
 });
 
-it('renders the dropship edit page', function () {
+it('renders the dropship edit page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -91,7 +91,7 @@ it('renders the dropship edit page', function () {
     Livewire::test(EditDropship::class, ['record' => $dropship->id])->assertOk();
 });
 
-it('does not warn about insufficient stock on a dropship because it ships from the supplier', function () {
+it('does not warn about insufficient stock on a dropship because it ships from the supplier', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -101,7 +101,7 @@ it('does not warn about insufficient stock on a dropship because it ships from t
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('offers the todo action on a draft dropship', function () {
+it('offers the todo action on a draft dropship', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -111,7 +111,7 @@ it('offers the todo action on a draft dropship', function () {
         ->assertActionVisible(OperationActions\TodoAction::class);
 });
 
-it('hides the todo action once the dropship is assigned on confirm', function () {
+it('hides the todo action once the dropship is assigned on confirm', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -126,7 +126,7 @@ it('hides the todo action once the dropship is assigned on confirm', function ()
         ->assertActionVisible(OperationActions\ValidateAction::class);
 });
 
-it('hides the validate and cancel actions on a done dropship', function () {
+it('hides the validate and cancel actions on a done dropship', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -142,7 +142,7 @@ it('hides the validate and cancel actions on a done dropship', function () {
         ->assertActionHidden(OperationActions\CancelAction::class);
 });
 
-it('cancels a dropship through the cancel action', function () {
+it('cancels a dropship through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_dropship', 'view_inventory_dropship', 'update_inventory_dropship']);
 
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
@@ -154,7 +154,7 @@ it('cancels a dropship through the cancel action', function () {
     expect($dropship->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('lists a dropship to a user of the owning company', function () {
+it('lists a dropship to a user of the owning company', function (): void {
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 
     FilamentHelper::actingAsCompanyUser(InventoryHelper::company(), ['view_any_inventory_dropship']);
@@ -164,7 +164,7 @@ it('lists a dropship to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$dropship]);
 });
 
-it('hides a dropship owned by another company from the list', function () {
+it('hides a dropship owned by another company from the list', function (): void {
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), ['view_any_inventory_dropship']);
@@ -174,7 +174,7 @@ it('hides a dropship owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$dropship]);
 });
 
-it('refuses to open a dropship owned by another company', function () {
+it('refuses to open a dropship owned by another company', function (): void {
     $dropship = InventoryHelper::dropship([[$this->product, 10]]);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), [

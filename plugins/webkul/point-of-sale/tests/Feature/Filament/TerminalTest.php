@@ -19,7 +19,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -52,13 +52,13 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('renders the terminal for a live session', function () {
+it('renders the terminal for a live session', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(Register::class, ['config' => $session->config])->assertOk();
 });
 
-it('shows the opening control until the drawer is counted', function () {
+it('shows the opening control until the drawer is counted', function (): void {
     $session = PointOfSale::openSession($this->config);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -71,7 +71,7 @@ it('shows the opening control until the drawer is counted', function () {
     expect($session->refresh()->state)->toBe(SessionState::OPENED);
 });
 
-it('counts the drawer through the coins and notes dialog', function () {
+it('counts the drawer through the coins and notes dialog', function (): void {
     $session = PointOfSale::openSession($this->config);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -84,7 +84,7 @@ it('counts the drawer through the coins and notes dialog', function () {
         ->assertSet('openingCash', 450.0);
 });
 
-it('records the counted drawer as the opening balance', function () {
+it('records the counted drawer as the opening balance', function (): void {
     $session = PointOfSale::openSession($this->config);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -97,7 +97,7 @@ it('records the counted drawer as the opening balance', function () {
         ->and($session->opening_notes)->toContain('100.00');
 });
 
-it('hands the catalogue to the client through the boot payload', function () {
+it('hands the catalogue to the client through the boot payload', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $payload = Livewire::test(Register::class, ['config' => $session->config])
@@ -110,7 +110,7 @@ it('hands the catalogue to the client through the boot payload', function () {
         ->and($payload['config']['id'])->toBe($session->config_id);
 });
 
-it('ships the locale and translations the client renders with', function () {
+it('ships the locale and translations the client renders with', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $payload = Livewire::test(Register::class, ['config' => $session->config])
@@ -124,7 +124,7 @@ it('ships the locale and translations the client renders with', function () {
         ->toBe(__('point-of-sale::filament/pos/pages/terminal.cart.total'));
 });
 
-it('records a cash movement from the terminal', function () {
+it('records a cash movement from the terminal', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -138,7 +138,7 @@ it('records a cash movement from the terminal', function () {
     expect((float) $session->refresh()->cashMovements()->sum('amount'))->toBe(40.0);
 });
 
-it('counts the drawer again when closing the register', function () {
+it('counts the drawer again when closing the register', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -150,7 +150,7 @@ it('counts the drawer again when closing the register', function () {
         ->assertSet('closingCash', 200.0);
 });
 
-it('opens the register dialogs from the user menu events', function () {
+it('opens the register dialogs from the user menu events', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -160,7 +160,7 @@ it('opens the register dialogs from the user menu events', function () {
         ->assertDispatched('open-modal', id: 'pos-closing');
 });
 
-it('keeps a live session reachable once its register is deactivated', function () {
+it('keeps a live session reachable once its register is deactivated', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $session->config->update(['is_active' => false]);
@@ -168,7 +168,7 @@ it('keeps a live session reachable once its register is deactivated', function (
     Livewire::test(Register::class, ['config' => $session->config->refresh()])->assertSuccessful();
 });
 
-it('forbids a closed session on a deactivated register', function () {
+it('forbids a closed session on a deactivated register', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     $session->forceFill(['state' => SessionState::CLOSED])->save();
@@ -178,14 +178,14 @@ it('forbids a closed session on a deactivated register', function () {
     Livewire::test(Home::class, ['session' => $session->refresh()])->assertForbidden();
 });
 
-it('refuses to open a session on an inactive register', function () {
+it('refuses to open a session on an inactive register', function (): void {
     $this->config->update(['is_active' => false]);
 
     expect(fn () => PointOfSale::openSession($this->config))
         ->toThrow(PosConfigurationException::class);
 });
 
-it('returns the cashier to the registers page after closing the register', function () {
+it('returns the cashier to the registers page after closing the register', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(RegisterControls::class, ['session' => $session])
@@ -196,7 +196,7 @@ it('returns the cashier to the registers page after closing the register', funct
     expect($session->refresh()->state)->toBe(SessionState::CLOSED);
 });
 
-it('sends a session to the register terminal of its config', function () {
+it('sends a session to the register terminal of its config', function (): void {
     $closed = PosHelper::openSession($this->warehouse);
 
     PointOfSale::closeSession($closed, 0.0);
@@ -207,7 +207,7 @@ it('sends a session to the register terminal of its config', function () {
         ->assertRedirect(Register::getUrl(['config' => $closed->config_id], panel: 'pos'));
 });
 
-it('sends a closed session to its register terminal when nothing is open', function () {
+it('sends a closed session to its register terminal when nothing is open', function (): void {
     $closed = PosHelper::openSession($this->warehouse);
 
     PointOfSale::closeSession($closed, 0.0);

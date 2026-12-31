@@ -57,7 +57,7 @@ class CandidateSkill extends Model
     {
         parent::boot();
 
-        static::creating(function ($candidateSkill) {
+        static::creating(function ($candidateSkill): void {
             $candidateSkill->creator_id ??= Auth::id();
         });
     }

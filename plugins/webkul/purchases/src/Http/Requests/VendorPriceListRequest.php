@@ -50,7 +50,7 @@ class VendorPriceListRequest extends FormRequest
      */
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $productId = $this->input('product_id');
 
             if (! $productId) {

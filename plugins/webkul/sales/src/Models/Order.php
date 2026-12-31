@@ -296,13 +296,13 @@ class Order extends Model
     {
         parent::boot();
 
-        static::creating(function ($order) {
+        static::creating(function ($order): void {
             $order->handleOrderCreation();
 
             $order->computeWarehouseId();
         });
 
-        static::saving(function ($order) {
+        static::saving(function ($order): void {
             $order->computeCurrencyId();
 
             $order->updateName();
@@ -310,11 +310,11 @@ class Order extends Model
             $order->lines->each->update(['state' => $order->state]);
         });
 
-        static::created(function ($order) {
+        static::created(function ($order): void {
             $order->update(['name' => $order->name]);
         });
 
-        static::updated(function ($order) {
+        static::updated(function ($order): void {
             if (! $order->wasChanged('commitment_date') || ! Package::isPluginInstalled('inventories')) {
                 return;
             }

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('products_category_company_accounts', function (Blueprint $table) {
+        Schema::create('products_category_company_accounts', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('category_id')

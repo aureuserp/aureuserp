@@ -27,7 +27,7 @@ class PackageAction extends Action
 
                 $pdf->setPaper('a4', 'portrait');
 
-                return response()->streamDownload(function () use ($pdf) {
+                return response()->streamDownload(function () use ($pdf): void {
                     echo $pdf->output();
                 }, 'Package-'.str_replace('/', '_', $record->name).'.pdf');
             });

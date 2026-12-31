@@ -24,7 +24,7 @@ class MySqlDialect implements DatabaseDialect
 
     public function alterColumnType(string $table, string $column, string $blueprintMethod, string $postgresType, string $postgresUsing): void
     {
-        Schema::table($table, function (Blueprint $blueprint) use ($column, $blueprintMethod) {
+        Schema::table($table, function (Blueprint $blueprint) use ($column, $blueprintMethod): void {
             $blueprint->{$blueprintMethod}($column)->change();
         });
     }

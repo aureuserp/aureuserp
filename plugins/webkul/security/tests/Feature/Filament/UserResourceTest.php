@@ -18,7 +18,7 @@ use Webkul\Support\Models\Company;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
@@ -69,7 +69,7 @@ function newUserFormData(array $roleIds, string $email): array
     ];
 }
 
-it('creates a user with a confirmed password through the create form with strict model writes', function () {
+it('creates a user with a confirmed password through the create form with strict model writes', function (): void {
     FilamentHelper::actingAs(['view_any_security_user', 'create_security_user']);
 
     $company = Company::query()->orderBy('id')->firstOrFail();
@@ -101,7 +101,7 @@ it('creates a user with a confirmed password through the create form with strict
         ->and($user->roles->pluck('id')->all())->toBe([$role->id]);
 });
 
-it('still rejects a password confirmation that does not match', function () {
+it('still rejects a password confirmation that does not match', function (): void {
     FilamentHelper::actingAs(['view_any_security_user', 'create_security_user']);
 
     $company = Company::query()->orderBy('id')->firstOrFail();
@@ -128,7 +128,7 @@ it('still rejects a password confirmation that does not match', function () {
     expect(User::query()->where('email', 'strict-writes-mismatch@example.com')->exists())->toBeFalse();
 });
 
-it('refuses a user who only manages users from editing an administrator', function () {
+it('refuses a user who only manages users from editing an administrator', function (): void {
     FilamentHelper::actingAs(['view_any_security_user', 'view_security_user', 'update_security_user']);
 
     $admin = User::withoutEvents(fn (): User => User::factory()->create());
@@ -137,7 +137,7 @@ it('refuses a user who only manages users from editing an administrator', functi
     Livewire::test(EditUser::class, ['record' => $admin->getRouteKey()])->assertForbidden();
 });
 
-it('refuses a user who only manages users from deleting or restoring an administrator', function () {
+it('refuses a user who only manages users from deleting or restoring an administrator', function (): void {
     $manager = FilamentHelper::actingAs(['delete_security_user', 'restore_security_user', 'force_delete_security_user']);
 
     $admin = User::withoutEvents(fn (): User => User::factory()->create());
@@ -148,7 +148,7 @@ it('refuses a user who only manages users from deleting or restoring an administ
         ->and($manager->can('forceDelete', $admin))->toBeFalse();
 });
 
-it('locks the roles field on the own record and ignores a forged roles payload', function () {
+it('locks the roles field on the own record and ignores a forged roles payload', function (): void {
     $user = FilamentHelper::actingAs(userManagerPermissions());
     $managerRole = roleWithPermissions('QA User Manager', userManagerPermissions());
     $user->assignRole($managerRole);
@@ -163,7 +163,7 @@ it('locks the roles field on the own record and ignores a forged roles payload',
     expect($user->fresh()->hasRole('Admin'))->toBeFalse();
 });
 
-it('refuses to let a user who only manages users grant the admin role to another user', function () {
+it('refuses to let a user who only manages users grant the admin role to another user', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $target = userWithRoles([roleWithPermissions('Viewer', ['view_any_security_user'])]);
@@ -177,7 +177,7 @@ it('refuses to let a user who only manages users grant the admin role to another
     expect($target->fresh()->hasRole('Admin'))->toBeFalse();
 });
 
-it('refuses a role that grants permissions the editor does not have', function () {
+it('refuses a role that grants permissions the editor does not have', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $target = userWithRoles([roleWithPermissions('Viewer', ['view_any_security_user'])]);
@@ -191,7 +191,7 @@ it('refuses a role that grants permissions the editor does not have', function (
     expect($target->fresh()->hasRole('Broader'))->toBeFalse();
 });
 
-it('allows a role whose permissions the editor already has', function () {
+it('allows a role whose permissions the editor already has', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $target = userWithRoles([roleWithPermissions('Viewer', ['view_any_security_user'])]);
@@ -205,7 +205,7 @@ it('allows a role whose permissions the editor already has', function () {
     expect($target->fresh()->hasRole('Narrower'))->toBeTrue();
 });
 
-it('refuses to create a user with the admin role when the creator is not an admin', function () {
+it('refuses to create a user with the admin role when the creator is not an admin', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
@@ -218,7 +218,7 @@ it('refuses to create a user with the admin role when the creator is not an admi
     expect(User::query()->where('email', 'created-admin@example.com')->exists())->toBeFalse();
 });
 
-it('refuses to create a user with a role that exceeds the creator permissions', function () {
+it('refuses to create a user with a role that exceeds the creator permissions', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $broader = roleWithPermissions('Broader', [...userManagerPermissions(), 'delete_security_user']);
@@ -231,7 +231,7 @@ it('refuses to create a user with a role that exceeds the creator permissions', 
     expect(User::query()->where('email', 'created-broader@example.com')->exists())->toBeFalse();
 });
 
-it('lets an admin create a user with the admin role', function () {
+it('lets an admin create a user with the admin role', function (): void {
     $user = FilamentHelper::actingAs(userManagerPermissions());
     $admin = Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
     $user->assignRole($admin);
@@ -244,7 +244,7 @@ it('lets an admin create a user with the admin role', function () {
     expect(User::query()->where('email', 'created-by-admin@example.com')->first()?->hasRole('Admin'))->toBeTrue();
 });
 
-it('refuses a user from editing someone with permissions they do not have', function () {
+it('refuses a user from editing someone with permissions they do not have', function (): void {
     $user = FilamentHelper::actingAs(userManagerPermissions());
 
     $broader = userWithRoles([roleWithPermissions('Broader', [...userManagerPermissions(), 'delete_security_user'])]);
@@ -254,7 +254,7 @@ it('refuses a user from editing someone with permissions they do not have', func
         ->and($user->can('update', $equal))->toBeTrue();
 });
 
-it('refuses an invitation from a user who is not an admin when new users get the admin role', function () {
+it('refuses an invitation from a user who is not an admin when new users get the admin role', function (): void {
     FilamentHelper::actingAs(userManagerPermissions());
 
     $settings = app(UserSettings::class);

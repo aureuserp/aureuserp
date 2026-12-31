@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -33,19 +33,19 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-it('forbids listing inventory quantities without permission', function () {
+it('forbids listing inventory quantities without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ManageQuantities::class)->assertForbidden();
 });
 
-it('lists inventory quantities for authorized users', function () {
+it('lists inventory quantities for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_quantity']);
 
     Livewire::test(ManageQuantities::class)->assertOk();
 });
 
-it('lists a quant with its adjustment columns for authorized users', function () {
+it('lists a quant with its adjustment columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_quantity']);
 
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -59,7 +59,7 @@ it('lists a quant with its adjustment columns for authorized users', function ()
         ->assertCanRenderTableColumn('counted_quantity');
 });
 
-it('finds a quant by searching its product name', function () {
+it('finds a quant by searching its product name', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_quantity']);
 
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -69,7 +69,7 @@ it('finds a quant by searching its product name', function () {
         ->assertCanSeeTableRecords([$quant]);
 });
 
-it('shows the on hand quantity of a stocked up quant', function () {
+it('shows the on hand quantity of a stocked up quant', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_quantity']);
 
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -79,7 +79,7 @@ it('shows the on hand quantity of a stocked up quant', function () {
         ->assertTableColumnStateSet('quantity', 10, record: $quant);
 });
 
-it('exposes the inventory adjustment preset views', function () {
+it('exposes the inventory adjustment preset views', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_quantity']);
 
     $views = Livewire::test(ManageQuantities::class)
@@ -96,7 +96,7 @@ it('exposes the inventory adjustment preset views', function () {
     ]);
 });
 
-it('lists a quant to a user of the owning company', function () {
+it('lists a quant to a user of the owning company', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     FilamentHelper::actingAsCompanyUser(InventoryHelper::company(), ['view_any_inventory_quantity']);
@@ -106,7 +106,7 @@ it('lists a quant to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$quant]);
 });
 
-it('hides a quant owned by another company from the list', function () {
+it('hides a quant owned by another company from the list', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), ['view_any_inventory_quantity']);
@@ -116,7 +116,7 @@ it('hides a quant owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$quant]);
 });
 
-it('hides apply and clear from a user who cannot update quantities', function () {
+it('hides apply and clear from a user who cannot update quantities', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
     $quant->update(['counted_quantity' => 0, 'inventory_quantity_set' => true]);
 
@@ -127,7 +127,7 @@ it('hides apply and clear from a user who cannot update quantities', function ()
         ->assertTableActionHidden('clear', $quant);
 });
 
-it('refuses apply when a user who cannot update quantities forces the call', function () {
+it('refuses apply when a user who cannot update quantities forces the call', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
     $quant->update(['counted_quantity' => 4, 'inventory_quantity_set' => true]);
 
@@ -140,7 +140,7 @@ it('refuses apply when a user who cannot update quantities forces the call', fun
     expect((float) $quant->refresh()->quantity)->toBe(10.0);
 });
 
-it('lets a user who may update quantities apply a count', function () {
+it('lets a user who may update quantities apply a count', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
     $quant->update(['counted_quantity' => 4, 'inventory_quantity_set' => true]);
 

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_cash_movements', function (Blueprint $table) {
+        Schema::create('pos_cash_movements', function (Blueprint $table): void {
             $table->id();
             $table->string('type')->index();
             $table->decimal('amount', 15, 4)->default(0);

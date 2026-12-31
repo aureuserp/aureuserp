@@ -44,7 +44,7 @@ class ProcurementGroup extends Model
     {
         parent::boot();
 
-        static::creating(function ($procurementGroup) {
+        static::creating(function ($procurementGroup): void {
             $procurementGroup->creator_id ??= Auth::id();
         });
     }

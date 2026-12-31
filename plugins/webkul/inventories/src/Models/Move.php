@@ -341,7 +341,7 @@ class Move extends Model
     {
         parent::boot();
 
-        static::creating(function (Move $move) {
+        static::creating(function (Move $move): void {
             $move->creator_id ??= Auth::id();
 
             $move->company_id ??= $move->operation?->company_id ?? $move->operationType?->company_id;
@@ -357,7 +357,7 @@ class Move extends Model
             }
         });
 
-        static::created(function (Move $move) {
+        static::created(function (Move $move): void {
             if (! $move->isAdditionalCandidate || ! $move->additional) {
                 return;
             }
@@ -365,11 +365,11 @@ class Move extends Model
             $move->operation->confirmAdditionalMoves();
         });
 
-        static::saving(function (Move $move) {
+        static::saving(function (Move $move): void {
             $move->applyDefaults();
         });
 
-        static::updated(function (Move $move) {
+        static::updated(function (Move $move): void {
             if ($move->wasChanged('quantity')) {
                 $move->syncLinesToQuantity();
             }
@@ -411,7 +411,7 @@ class Move extends Model
             }
         });
 
-        static::deleting(function (Move $move) {
+        static::deleting(function (Move $move): void {
             $move->lines->each->delete();
         });
     }

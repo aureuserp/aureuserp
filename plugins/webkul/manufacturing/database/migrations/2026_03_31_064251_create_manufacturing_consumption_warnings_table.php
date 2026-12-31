@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_consumption_warnings', function (Blueprint $table) {
+        Schema::create('manufacturing_consumption_warnings', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('creator_id')

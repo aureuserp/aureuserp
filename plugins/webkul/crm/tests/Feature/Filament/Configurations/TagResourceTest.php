@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('lists the tags', function () {
+it('lists the tags', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     $tags = Tag::factory()->count(2)->create();
@@ -18,7 +18,7 @@ it('lists the tags', function () {
         ->assertCanSeeTableRecords($tags);
 });
 
-it('searches tags by name', function () {
+it('searches tags by name', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     $hot = Tag::factory()->create(['name' => 'Hot lead (test)']);
@@ -30,7 +30,7 @@ it('searches tags by name', function () {
         ->assertCanNotSeeTableRecords([$cold]);
 });
 
-it('creates a tag with a color', function () {
+it('creates a tag with a color', function (): void {
     $user = CRMHelper::actingAsCRMUser(['tag']);
 
     Livewire::test(ManageTags::class)
@@ -47,7 +47,7 @@ it('creates a tag with a color', function () {
         ->and($tag->creator_id)->toBe($user->id);
 });
 
-it('rejects a duplicate tag name', function () {
+it('rejects a duplicate tag name', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     Tag::factory()->create(['name' => 'Duplicate (test)']);
@@ -59,7 +59,7 @@ it('rejects a duplicate tag name', function () {
     expect(Tag::query()->where('name', 'Duplicate (test)')->count())->toBe(1);
 });
 
-it('edits a tag and keeps its own name valid', function () {
+it('edits a tag and keeps its own name valid', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     $tag = Tag::factory()->create(['name' => 'Renew (test)', 'color' => '#000000']);
@@ -74,7 +74,7 @@ it('edits a tag and keeps its own name valid', function () {
     expect($tag->refresh()->color)->toBe('#00ff00');
 });
 
-it('rejects renaming a tag to an existing name', function () {
+it('rejects renaming a tag to an existing name', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     Tag::factory()->create(['name' => 'Taken (test)']);
@@ -87,7 +87,7 @@ it('rejects renaming a tag to an existing name', function () {
     expect($tag->refresh()->name)->toBe('Free (test)');
 });
 
-it('deletes a tag', function () {
+it('deletes a tag', function (): void {
     CRMHelper::actingAsCRMUser(['tag']);
 
     $tag = Tag::factory()->create();
@@ -98,14 +98,14 @@ it('deletes a tag', function () {
     expect(Tag::query()->whereKey($tag->id)->exists())->toBeFalse();
 });
 
-it('hides the create action without the create permission', function () {
+it('hides the create action without the create permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_tag', 'view_crm_tag']);
 
     Livewire::test(ManageTags::class)
         ->assertActionHidden('create');
 });
 
-it('forbids the tags page without crm tag permissions', function () {
+it('forbids the tags page without crm tag permissions', function (): void {
     CRMHelper::actingAs(['view_any_sale_tag', 'view_any_crm_stage']);
 
     Livewire::test(ManageTags::class)->assertForbidden();

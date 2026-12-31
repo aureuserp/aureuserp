@@ -24,8 +24,8 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-describe('finding similar records', function () {
-    it('stores a normalized email and a digits-only phone', function () {
+describe('finding similar records', function (): void {
+    it('stores a normalized email and a digits-only phone', function (): void {
         CRMHelper::actingAs();
 
         $lead = CRMHelper::lead(['email' => '  Robin@Example.COM ', 'phone' => '+1 (555) 010-1999']);
@@ -34,13 +34,13 @@ describe('finding similar records', function () {
             ->and($lead->phone_sanitized)->toBe('15550101999');
     });
 
-    it('ignores phone numbers that are too short to compare', function () {
+    it('ignores phone numbers that are too short to compare', function (): void {
         expect(Lead::sanitizePhone('12-34'))->toBeNull()
             ->and(Lead::sanitizePhone(null))->toBeNull()
             ->and(Lead::normalizeEmail('  '))->toBeNull();
     });
 
-    it('matches leads and opportunities by email, phone or customer', function () {
+    it('matches leads and opportunities by email, phone or customer', function (): void {
         CRMHelper::actingAs();
 
         $partner = Partner::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -58,7 +58,7 @@ describe('finding similar records', function () {
             ->not->toContain($sameDomainOtherPerson->id, $record->id);
     });
 
-    it('includes lost records and leaves out other companies', function () {
+    it('includes lost records and leaves out other companies', function (): void {
         CRMHelper::actingAs();
 
         $record = CRMHelper::lead(['email' => 'lost-match@acme.test']);
@@ -79,8 +79,8 @@ describe('finding similar records', function () {
     });
 });
 
-describe('similar leads tab and board', function () {
-    it('shows the similar leads tab with the number of matches', function () {
+describe('similar leads tab and board', function (): void {
+    it('shows the similar leads tab with the number of matches', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::lead(['email' => 'tab@acme.test']);
@@ -95,7 +95,7 @@ describe('similar leads tab and board', function () {
             ->and($items[0]->getUrl())->toContain('/'.$record->id.'/similar');
     });
 
-    it('has no similar leads tab when nothing matches', function () {
+    it('has no similar leads tab when nothing matches', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $record = CRMHelper::lead(['email' => 'unique-'.uniqid().'@acme.test', 'phone' => null]);
@@ -105,7 +105,7 @@ describe('similar leads tab and board', function () {
         expect(SimilarLeads::navigationItems($page, SimilarLeadsPage::class))->toBeEmpty();
     });
 
-    it('shows the record and its matches on the similar board, lost ones included', function () {
+    it('shows the record and its matches on the similar board, lost ones included', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'board@acme.test']);
@@ -122,7 +122,7 @@ describe('similar leads tab and board', function () {
         expect($ids)->toContain($record->id, $lead->id, $lost->id);
     });
 
-    it('does not move cards on the similar board', function () {
+    it('does not move cards on the similar board', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'nomove@acme.test']);
@@ -137,7 +137,7 @@ describe('similar leads tab and board', function () {
         expect($record->fresh()->stage_id)->toBe($stageBefore);
     });
 
-    it('only counts and shows similar records the user may view', function () {
+    it('only counts and shows similar records the user may view', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'visible@acme.test']);
@@ -156,7 +156,7 @@ describe('similar leads tab and board', function () {
         expect($board)->not->toContain($lead->id);
     });
 
-    it('shows the similar records under the record tabs with the kanban, list and graph switcher', function () {
+    it('shows the similar records under the record tabs with the kanban, list and graph switcher', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::lead(['email' => 'views@acme.test']);
@@ -195,7 +195,7 @@ describe('similar leads tab and board', function () {
             ->assertSet('viewLayout', 'graph');
     });
 
-    it('forbids the similar board without permission to view the record', function () {
+    it('forbids the similar board without permission to view the record', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'forbidden@acme.test']);
@@ -206,8 +206,8 @@ describe('similar leads tab and board', function () {
     });
 });
 
-describe('merging', function () {
-    it('keeps the most advanced opportunity by default', function () {
+describe('merging', function (): void {
+    it('keeps the most advanced opportunity by default', function (): void {
         CRMHelper::actingAs();
 
         $lead = CRMHelper::lead(['email' => 'head@acme.test']);
@@ -216,7 +216,7 @@ describe('merging', function () {
         expect(app(LeadMerger::class)->pickHead(collect([$lead, $opportunity]))->id)->toBe($opportunity->id);
     });
 
-    it('merges fields, notes, tags, chatter and history into the kept record and deletes the others', function () {
+    it('merges fields, notes, tags, chatter and history into the kept record and deletes the others', function (): void {
         $user = CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $tagA = Tag::factory()->create();
@@ -250,7 +250,7 @@ describe('merging', function () {
             ->and($mergeRecord->merged_records[0]['name'])->toBe($other->name);
     });
 
-    it('writes the merged records\' details into the kept record\'s chatter', function () {
+    it('writes the merged records\' details into the kept record\'s chatter', function (): void {
         $user = CRMHelper::actingAs();
 
         $kept = CRMHelper::opportunity(['email' => 'details@acme.test']);
@@ -279,7 +279,7 @@ describe('merging', function () {
             ->toContain('Phone: +1 555 0100');
     });
 
-    it('makes the result active when the kept record was lost', function () {
+    it('makes the result active when the kept record was lost', function (): void {
         CRMHelper::actingAs();
 
         $lost = CRMHelper::opportunity(['email' => 'revive@acme.test']);
@@ -293,7 +293,7 @@ describe('merging', function () {
             ->and($merged->lost_reason_id)->toBeNull();
     });
 
-    it('turns the result into an opportunity when one of the records is an opportunity', function () {
+    it('turns the result into an opportunity when one of the records is an opportunity', function (): void {
         CRMHelper::actingAs();
 
         $lead = CRMHelper::lead(['email' => 'type@acme.test']);
@@ -305,7 +305,7 @@ describe('merging', function () {
             ->and($merged->converted_at)->not->toBeNull();
     });
 
-    it('refuses to merge a single record or records of different companies', function () {
+    it('refuses to merge a single record or records of different companies', function (): void {
         CRMHelper::actingAs();
 
         $lead = CRMHelper::lead();
@@ -320,7 +320,7 @@ describe('merging', function () {
             ->and(fn () => app(LeadMerger::class)->merge(collect([$lead, $foreign])))->toThrow(InvalidArgumentException::class);
     });
 
-    it('requires edit permission on the kept record and force delete permission on the others', function () {
+    it('requires edit permission on the kept record and force delete permission on the others', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $kept = CRMHelper::opportunity(['email' => 'perm@acme.test']);
@@ -333,7 +333,7 @@ describe('merging', function () {
         expect(MergeLeadsBulkAction::canMerge($kept, collect([$other])))->toBeFalse();
     });
 
-    it('requires restore permission when the kept record is lost', function () {
+    it('requires restore permission when the kept record is lost', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $kept = CRMHelper::opportunity(['email' => 'perm-lost@acme.test']);
@@ -349,7 +349,7 @@ describe('merging', function () {
         expect(MergeLeadsBulkAction::canMerge($kept, collect([$other])))->toBeFalse();
     });
 
-    it('merges from the similar records list', function () {
+    it('merges from the similar records list', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'board-merge@acme.test']);
@@ -364,7 +364,7 @@ describe('merging', function () {
             ->and(Lead::query()->find($record->id))->not->toBeNull();
     });
 
-    it('ignores records outside the similar group when merging from the list', function () {
+    it('ignores records outside the similar group when merging from the list', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $record = CRMHelper::opportunity(['email' => 'scope@acme.test']);
@@ -379,7 +379,7 @@ describe('merging', function () {
         expect(Lead::query()->find($unrelated->id))->not->toBeNull();
     });
 
-    it('offers a salesperson and team choice only when the records differ', function () {
+    it('offers a salesperson and team choice only when the records differ', function (): void {
         $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
         $otherUser = User::withoutEvents(fn () => User::factory()->create(['default_company_id' => CRMHelper::companyId(), 'is_active' => true]));
@@ -392,7 +392,7 @@ describe('merging', function () {
             ->and(MergeLeadsBulkAction::conflictOptions(collect([$a, $c]), 'user_id', 'user'))->toHaveCount(1);
     });
 
-    it('requires choosing the salesperson when the merged records have different ones', function () {
+    it('requires choosing the salesperson when the merged records have different ones', function (): void {
         $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
         $otherUser = User::withoutEvents(fn () => User::factory()->create(['default_company_id' => CRMHelper::companyId(), 'is_active' => true]));
@@ -416,7 +416,7 @@ describe('merging', function () {
             ->and(Lead::withTrashed()->find($duplicate->id))->toBeNull();
     });
 
-    it('refuses a salesperson that none of the merged records has', function () {
+    it('refuses a salesperson that none of the merged records has', function (): void {
         $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
         $otherUser = User::withoutEvents(fn () => User::factory()->create(['default_company_id' => CRMHelper::companyId(), 'is_active' => true]));
@@ -428,7 +428,7 @@ describe('merging', function () {
             ->toThrow(InvalidArgumentException::class);
     });
 
-    it('merges selected records from the pipeline list', function () {
+    it('merges selected records from the pipeline list', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $first = CRMHelper::opportunity(['email' => 'bulk@acme.test', 'expected_revenue' => 100]);
@@ -442,7 +442,7 @@ describe('merging', function () {
     });
 });
 
-it('opens the merge modal from the similar board without the page record in the click', function () {
+it('opens the merge modal from the similar board without the page record in the click', function (): void {
     CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
     $record = CRMHelper::lead(['email' => 'merge-modal@acme.test']);

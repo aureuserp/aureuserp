@@ -56,7 +56,7 @@ class FiscalPositionAccount extends Model
     {
         parent::boot();
 
-        static::creating(function ($fiscalPositionAccount) {
+        static::creating(function ($fiscalPositionAccount): void {
             $fiscalPositionAccount->creator_id ??= Auth::id();
         });
     }

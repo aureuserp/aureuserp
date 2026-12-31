@@ -9,11 +9,11 @@ use Webkul\Purchase\Http\Controllers\API\V1\PurchaseOrderLineController;
 use Webkul\Purchase\Http\Controllers\API\V1\PurchaseOrderReceiptController;
 use Webkul\Purchase\Http\Controllers\API\V1\VendorPriceListController;
 
-Route::name('admin.api.v1.purchases.')->prefix('admin/api/v1/purchases')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.purchases.')->prefix('admin/api/v1/purchases')->middleware(['auth:sanctum'])->group(function (): void {
     Route::apiResource('vendor-price-lists', VendorPriceListController::class);
 
     Route::apiResource('purchase-orders', PurchaseOrderController::class);
-    Route::prefix('purchase-orders/{id}')->name('purchase-orders.')->group(function () {
+    Route::prefix('purchase-orders/{id}')->name('purchase-orders.')->group(function (): void {
         Route::post('confirm', [PurchaseOrderController::class, 'confirm'])->name('confirm');
         Route::post('cancel', [PurchaseOrderController::class, 'cancel'])->name('cancel');
         Route::post('draft', [PurchaseOrderController::class, 'draft'])->name('draft');
@@ -25,7 +25,7 @@ Route::name('admin.api.v1.purchases.')->prefix('admin/api/v1/purchases')->middle
     Route::apiResource('purchase-orders.bills', PurchaseOrderBillController::class)->only(['index']);
 
     Route::softDeletableApiResource('purchase-agreements', PurchaseAgreementController::class);
-    Route::prefix('purchase-agreements/{id}')->name('purchase-agreements.')->group(function () {
+    Route::prefix('purchase-agreements/{id}')->name('purchase-agreements.')->group(function (): void {
         Route::post('confirm', [PurchaseAgreementController::class, 'confirm'])->name('confirm');
         Route::post('close', [PurchaseAgreementController::class, 'close'])->name('close');
         Route::post('cancel', [PurchaseAgreementController::class, 'cancel'])->name('cancel');

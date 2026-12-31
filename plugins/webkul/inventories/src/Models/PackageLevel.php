@@ -66,7 +66,7 @@ class PackageLevel extends Model
     {
         parent::boot();
 
-        static::creating(function ($packageLevel) {
+        static::creating(function ($packageLevel): void {
             $packageLevel->creator_id ??= Auth::id();
         });
     }

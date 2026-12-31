@@ -9,7 +9,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -50,45 +50,45 @@ function scrapPayload(array $overrides = []): array
     ], $overrides);
 }
 
-it('requires authentication to list scraps', function () {
+it('requires authentication to list scraps', function (): void {
     $this->getJson(scrapRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create scraps', function () {
+it('requires authentication to create scraps', function (): void {
     $this->postJson(scrapRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show scraps', function () {
+it('requires authentication to show scraps', function (): void {
     $scrap = Scrap::factory()->create();
 
     $this->getJson(scrapRoute('show', $scrap->id))
         ->assertUnauthorized();
 });
 
-it('requires authentication to validate scraps', function () {
+it('requires authentication to validate scraps', function (): void {
     $scrap = Scrap::factory()->create();
 
     $this->postJson(scrapRoute('validate', $scrap->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing scraps without permission', function () {
+it('forbids listing scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $this->getJson(scrapRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating scraps without permission', function () {
+it('forbids creating scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $this->postJson(scrapRoute('store'), scrapPayload())
         ->assertForbidden();
 });
 
-it('forbids showing scraps without permission', function () {
+it('forbids showing scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $scrap = Scrap::factory()->create();
@@ -97,7 +97,7 @@ it('forbids showing scraps without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating scraps without permission', function () {
+it('forbids updating scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $scrap = Scrap::factory()->create();
@@ -106,7 +106,7 @@ it('forbids updating scraps without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting scraps without permission', function () {
+it('forbids deleting scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $scrap = Scrap::factory()->create();
@@ -115,7 +115,7 @@ it('forbids deleting scraps without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids validating scraps without permission', function () {
+it('forbids validating scraps without permission', function (): void {
     actingAsInventoryScrapApiUser();
 
     $scrap = Scrap::factory()->create();
@@ -124,7 +124,7 @@ it('forbids validating scraps without permission', function () {
         ->assertForbidden();
 });
 
-it('lists scraps for authorized users', function () {
+it('lists scraps for authorized users', function (): void {
     actingAsInventoryScrapApiUser(['view_any_inventory_scrap']);
 
     $scrap = Scrap::factory()->create();
@@ -137,7 +137,7 @@ it('lists scraps for authorized users', function () {
     expect($ids)->toContain($scrap->id);
 });
 
-it('creates a scrap with valid payload', function () {
+it('creates a scrap with valid payload', function (): void {
     actingAsInventoryScrapApiUser(['create_inventory_scrap']);
 
     $payload = scrapPayload();
@@ -149,7 +149,7 @@ it('creates a scrap with valid payload', function () {
     expect(Scrap::query()->whereKey($response->json('data.id'))->exists())->toBeTrue();
 });
 
-it('validates required qty when creating scraps', function () {
+it('validates required qty when creating scraps', function (): void {
     actingAsInventoryScrapApiUser(['create_inventory_scrap']);
 
     $payload = scrapPayload();
@@ -160,7 +160,7 @@ it('validates required qty when creating scraps', function () {
         ->assertJsonValidationErrors(['qty']);
 });
 
-it('shows a scrap for authorized users', function () {
+it('shows a scrap for authorized users', function (): void {
     actingAsInventoryScrapApiUser(['view_inventory_scrap']);
 
     $scrap = Scrap::factory()->create();
@@ -170,14 +170,14 @@ it('shows a scrap for authorized users', function () {
         ->assertJsonPath('data.id', $scrap->id);
 });
 
-it('returns 404 for a non-existent scrap', function () {
+it('returns 404 for a non-existent scrap', function (): void {
     actingAsInventoryScrapApiUser(['view_inventory_scrap']);
 
     $this->getJson(scrapRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('rejects validating a done scrap', function () {
+it('rejects validating a done scrap', function (): void {
     actingAsInventoryScrapApiUser(['update_inventory_scrap']);
 
     $scrap = Scrap::factory()->done()->create();
@@ -187,7 +187,7 @@ it('rejects validating a done scrap', function () {
         ->assertJsonPath('message', 'Only draft scraps can be validated.');
 });
 
-it('rejects updating a done scrap', function () {
+it('rejects updating a done scrap', function (): void {
     actingAsInventoryScrapApiUser(['update_inventory_scrap']);
 
     $scrap = Scrap::factory()->done()->create();
@@ -197,7 +197,7 @@ it('rejects updating a done scrap', function () {
         ->assertJsonPath('message', 'Done scraps cannot be updated.');
 });
 
-it('updates a draft scrap', function () {
+it('updates a draft scrap', function (): void {
     actingAsInventoryScrapApiUser(['update_inventory_scrap']);
 
     $scrap = Scrap::factory()->create();
@@ -210,7 +210,7 @@ it('updates a draft scrap', function () {
         ->assertJsonPath('message', 'Scrap updated successfully.');
 });
 
-it('rejects deleting a done scrap', function () {
+it('rejects deleting a done scrap', function (): void {
     actingAsInventoryScrapApiUser(['delete_inventory_scrap']);
 
     $scrap = Scrap::factory()->done()->create();
@@ -220,7 +220,7 @@ it('rejects deleting a done scrap', function () {
         ->assertJsonPath('message', 'Done scraps cannot be deleted.');
 });
 
-it('deletes a draft scrap', function () {
+it('deletes a draft scrap', function (): void {
     actingAsInventoryScrapApiUser(['delete_inventory_scrap']);
 
     $scrap = Scrap::factory()->create();

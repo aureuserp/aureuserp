@@ -36,7 +36,7 @@ class OrdersTable
             ->recordActions([
                 ViewAction::make(),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->where('partner_id', Auth::guard('customer')->id());
             });
     }

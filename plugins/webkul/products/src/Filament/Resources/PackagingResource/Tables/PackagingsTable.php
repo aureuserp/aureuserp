@@ -85,7 +85,7 @@ class PackagingsTable
                             ->body(__('products::filament/resources/packaging.table.actions.edit.notification.body')),
                     ),
                 DeleteAction::make()
-                    ->action(function (Packaging $record) {
+                    ->action(function (Packaging $record): void {
                         try {
                             $record->delete();
                         } catch (QueryException $e) {
@@ -115,12 +115,12 @@ class PackagingsTable
 
                             $pdf->setPaper('a4', 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Packaging-Barcode.pdf');
                         }),
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (QueryException $e) {

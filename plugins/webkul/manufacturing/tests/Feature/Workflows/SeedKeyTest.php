@@ -11,7 +11,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -29,7 +29,7 @@ beforeEach(function () {
     ManufacturingHelper::actingAsAdmin();
 });
 
-it('restores manufacturing rule keys from the warehouse structure when names are translated', function () {
+it('restores manufacturing rule keys from the warehouse structure when names are translated', function (): void {
     $otherCompany = Company::factory()->create();
 
     $warehouse = ManufacturingHelper::multiStepWarehouse(ManufactureStep::THREE_STEPS);

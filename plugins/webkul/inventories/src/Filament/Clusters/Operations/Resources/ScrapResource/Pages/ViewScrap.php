@@ -29,7 +29,7 @@ class ViewScrap extends ViewRecord
                 ->label(__('inventories::filament/clusters/operations/resources/scrap/pages/view-scrap.header-actions.validate.label'))
                 ->authorize('update')
                 ->color('gray')
-                ->action(function (Scrap $record) {
+                ->action(function (Scrap $record): void {
                     if (! $record->validate()) {
                         Notification::make()
                             ->success()
@@ -42,7 +42,7 @@ class ViewScrap extends ViewRecord
                 ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE)
-                ->action(function (DeleteAction $action, Scrap $record) {
+                ->action(function (DeleteAction $action, Scrap $record): void {
                     try {
                         $record->delete();
 

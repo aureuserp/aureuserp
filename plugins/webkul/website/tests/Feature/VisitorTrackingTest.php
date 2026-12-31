@@ -32,7 +32,7 @@ function visitorPage(bool $tracked = true): Page
     return Page::factory()->create(['is_published' => true, 'is_tracked' => $tracked]);
 }
 
-it('creates an anonymous visitor with a page view', function () {
+it('creates an anonymous visitor with a page view', function (): void {
     $page = visitorPage();
 
     $visitor = app(VisitorTracker::class)->track(visitorRequest(headers: ['CF-IPCountry' => 'IN']), null, $page);
@@ -45,7 +45,7 @@ it('creates an anonymous visitor with a page view', function () {
         ->and($visitor->tracks()->pluck('page_id')->all())->toBe([$page->id]);
 });
 
-it('reuses the visitor from its cookie and does not repeat a page view within 30 minutes', function () {
+it('reuses the visitor from its cookie and does not repeat a page view within 30 minutes', function (): void {
     $page = visitorPage();
     $tracker = app(VisitorTracker::class);
 
@@ -62,7 +62,7 @@ it('reuses the visitor from its cookie and does not repeat a page view within 30
     expect($visitor->tracks()->count())->toBe(2);
 });
 
-it('counts a new visit after 8 hours without activity', function () {
+it('counts a new visit after 8 hours without activity', function (): void {
     $page = visitorPage();
     $tracker = app(VisitorTracker::class);
 
@@ -74,7 +74,7 @@ it('counts a new visit after 8 hours without activity', function () {
     expect($visitor->fresh()->visit_count)->toBe(2);
 });
 
-it('ignores bots and does not add views of untracked pages', function () {
+it('ignores bots and does not add views of untracked pages', function (): void {
     $tracker = app(VisitorTracker::class);
 
     expect($tracker->track(visitorRequest(userAgent: 'Googlebot/2.1'), null, visitorPage()))->toBeNull();
@@ -85,7 +85,7 @@ it('ignores bots and does not add views of untracked pages', function () {
         ->and($visitor->tracks()->count())->toBe(0);
 });
 
-it('stores the browser timezone and maps old names', function () {
+it('stores the browser timezone and maps old names', function (): void {
     $request = visitorRequest();
     $request->cookies->set(VisitorCookie::TIMEZONE->value, 'Asia/Calcutta');
 
@@ -94,7 +94,7 @@ it('stores the browser timezone and maps old names', function () {
     expect($visitor->timezone)->toBe('Asia/Kolkata');
 });
 
-it('links the visitor to the contact on login and merges earlier visits', function () {
+it('links the visitor to the contact on login and merges earlier visits', function (): void {
     $tracker = app(VisitorTracker::class);
     $partner = Partner::factory()->create();
 
@@ -113,7 +113,7 @@ it('links the visitor to the contact on login and merges earlier visits', functi
         ->and($merged->tracks()->count())->toBe(2);
 });
 
-it('deletes anonymous visitors inactive for 60 days but keeps contacts', function () {
+it('deletes anonymous visitors inactive for 60 days but keeps contacts', function (): void {
     $old = Visitor::query()->create(['access_token' => str_repeat('b', 32), 'last_connection_datetime' => now()->subDays(61)]);
     $recent = Visitor::query()->create(['access_token' => str_repeat('c', 32), 'last_connection_datetime' => now()]);
     $contact = Visitor::query()->create(['access_token' => 'partner-999999', 'partner_id' => Partner::factory()->create()->id, 'last_connection_datetime' => now()->subDays(90)]);
@@ -125,7 +125,7 @@ it('deletes anonymous visitors inactive for 60 days but keeps contacts', functio
         ->and(Visitor::query()->whereKey($contact->id)->exists())->toBeTrue();
 });
 
-it('finds the country from the IP address and uses its timezone', function () {
+it('finds the country from the IP address and uses its timezone', function (): void {
     DB::table(IpGeolocation::TABLE)->insertOrIgnore([
         'ip_from'      => IpGeolocation::toSqlBinary(IpGeolocation::toBinary('49.36.0.0')),
         'ip_to'        => IpGeolocation::toSqlBinary(IpGeolocation::toBinary('49.36.255.255')),
@@ -148,7 +148,7 @@ it('finds the country from the IP address and uses its timezone', function () {
         ->and($visitor->timezone)->toBe('Asia/Kolkata');
 });
 
-it('takes the country from the browser timezone when the IP address has none', function () {
+it('takes the country from the browser timezone when the IP address has none', function (): void {
     $request = Request::create('http://site.test/', 'GET', [], [VisitorCookie::TIMEZONE->value => 'Asia/Calcutta'], [], [
         'HTTP_USER_AGENT' => 'Mozilla/5.0 Chrome/120',
         'REMOTE_ADDR'     => '192.168.1.20',

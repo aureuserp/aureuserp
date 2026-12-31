@@ -160,7 +160,7 @@ class SessionPreflight
     protected function assertTaxAccounts(Config $config): void
     {
         $taxes = Tax::withoutGlobalScopes()
-            ->where(function ($query) use ($config) {
+            ->where(function ($query) use ($config): void {
                 $query
                     ->whereNull('company_id')
                     ->orWhere('company_id', $config->company_id);

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('inventories_putaway_rules', function (Blueprint $table) {
+        Schema::create('inventories_putaway_rules', function (Blueprint $table): void {
             $table->id();
             $table->string('sub_location')->nullable();
             $table->integer('sort')->nullable();

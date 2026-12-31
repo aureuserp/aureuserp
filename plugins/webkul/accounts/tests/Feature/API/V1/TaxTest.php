@@ -30,7 +30,7 @@ const TAX_REQUIRED_FIELDS = [
     'tax_group_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -78,33 +78,33 @@ function taxPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list taxes', function () {
+it('requires authentication to list taxes', function (): void {
     $this->getJson(taxRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a tax', function () {
+it('requires authentication to create a tax', function (): void {
     $this->postJson(taxRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing taxes without permission', function () {
+it('forbids listing taxes without permission', function (): void {
     actingAsTaxApiUser();
 
     $this->getJson(taxRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a tax without permission', function () {
+it('forbids creating a tax without permission', function (): void {
     actingAsTaxApiUser();
 
     $this->postJson(taxRoute('store'), taxPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a tax without permission', function () {
+it('forbids updating a tax without permission', function (): void {
     actingAsTaxApiUser();
 
     $tax = Tax::factory()->create();
@@ -113,7 +113,7 @@ it('forbids updating a tax without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a tax without permission', function () {
+it('forbids deleting a tax without permission', function (): void {
     actingAsTaxApiUser();
 
     $tax = Tax::factory()->create();
@@ -124,7 +124,7 @@ it('forbids deleting a tax without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists taxes for authorized users', function () {
+it('lists taxes for authorized users', function (): void {
     actingAsTaxApiUser(['view_any_account_tax']);
 
     Tax::factory()->count(3)->create();
@@ -136,7 +136,7 @@ it('lists taxes for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a tax with repartition lines', function () {
+it('creates a tax with repartition lines', function (): void {
     $user = actingAsTaxApiUser(['create_account_tax']);
 
     $currency = Currency::first() ?? Currency::factory()->create();
@@ -169,7 +169,7 @@ it('creates a tax with repartition lines', function () {
     expect(TaxPartition::where('tax_id', $taxId)->count())->toBe(4);
 });
 
-it('validates required fields when creating a tax', function (string $field) {
+it('validates required fields when creating a tax', function (string $field): void {
     actingAsTaxApiUser(['create_account_tax']);
 
     $payload = taxPayload();
@@ -180,7 +180,7 @@ it('validates required fields when creating a tax', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(TAX_REQUIRED_FIELDS);
 
-it('validates that invoice_repartition_lines must have exactly 1 base line', function () {
+it('validates that invoice_repartition_lines must have exactly 1 base line', function (): void {
     actingAsTaxApiUser(['create_account_tax']);
 
     $payload = taxPayload([
@@ -195,7 +195,7 @@ it('validates that invoice_repartition_lines must have exactly 1 base line', fun
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a tax for authorized users', function () {
+it('shows a tax for authorized users', function (): void {
     actingAsTaxApiUser(['view_account_tax']);
 
     $tax = Tax::factory()->create();
@@ -206,7 +206,7 @@ it('shows a tax for authorized users', function () {
         ->assertJsonStructure(['data' => TAX_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent tax', function () {
+it('returns 404 for a non-existent tax', function (): void {
     actingAsTaxApiUser(['view_account_tax']);
 
     $this->getJson(taxRoute('show', 999999))
@@ -215,7 +215,7 @@ it('returns 404 for a non-existent tax', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a tax name', function () {
+it('updates a tax name', function (): void {
     actingAsTaxApiUser(['update_account_tax']);
 
     $tax = Tax::factory()->create();
@@ -233,7 +233,7 @@ it('updates a tax name', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a tax', function () {
+it('deletes a tax', function (): void {
     actingAsTaxApiUser(['delete_account_tax']);
 
     $tax = Tax::factory()->create();

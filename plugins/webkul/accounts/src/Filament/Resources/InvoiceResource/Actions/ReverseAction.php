@@ -85,7 +85,7 @@ class ReverseAction extends Action
             }
         );
 
-        $this->action(function (Move $record, array $data, $livewire) {
+        $this->action(function (Move $record, array $data, $livewire): void {
             try {
                 $moveReversal = MoveReversal::create([
                     'journal_id' => $data['journal_id'],
@@ -103,7 +103,7 @@ class ReverseAction extends Action
                     collect([$record]),
                     [$defaultValues],
                     $isCancelNeeded
-                )->each(function (Move $move) use ($moveReversal) {
+                )->each(function (Move $move) use ($moveReversal): void {
                     $moveReversal->newMoves()->attach($move->id);
                 });
 

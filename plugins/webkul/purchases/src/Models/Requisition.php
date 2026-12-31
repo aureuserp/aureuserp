@@ -119,17 +119,17 @@ class Requisition extends Model
     {
         parent::boot();
 
-        static::creating(function ($requisition) {
+        static::creating(function ($requisition): void {
             $requisition->creator_id ??= Auth::id();
 
             $requisition->state ??= RequisitionState::DRAFT;
         });
 
-        static::saving(function ($requisition) {
+        static::saving(function ($requisition): void {
             $requisition->updateName();
         });
 
-        static::created(function ($requisition) {
+        static::created(function ($requisition): void {
             $requisition->update(['name' => $requisition->name]);
         });
     }

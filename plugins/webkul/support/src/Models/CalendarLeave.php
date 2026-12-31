@@ -53,7 +53,7 @@ class CalendarLeave extends Model
     {
         parent::boot();
 
-        static::creating(function ($calendarLeave) {
+        static::creating(function ($calendarLeave): void {
             $authUser = Auth::user();
 
             $calendarLeave->creator_id ??= $authUser?->id;

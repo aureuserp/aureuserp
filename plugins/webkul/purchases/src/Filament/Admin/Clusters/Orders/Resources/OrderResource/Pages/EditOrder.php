@@ -71,7 +71,7 @@ class EditOrder extends EditRecord
             OrderActions\CancelAction::make(),
             DeleteAction::make()
                 ->hidden(fn () => $this->getRecord()->state == OrderState::DONE)
-                ->action(function (DeleteAction $action, Order $record) {
+                ->action(function (DeleteAction $action, Order $record): void {
                     try {
                         $record->delete();
 

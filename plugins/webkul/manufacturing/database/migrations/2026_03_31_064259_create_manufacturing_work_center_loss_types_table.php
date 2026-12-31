@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_work_center_loss_types', function (Blueprint $table) {
+        Schema::create('manufacturing_work_center_loss_types', function (Blueprint $table): void {
             $table->id();
             $table->string('loss_type')->unique();
 

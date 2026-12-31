@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('employees_employees', function (Blueprint $table) {
+        Schema::table('employees_employees', function (Blueprint $table): void {
             $table->unique('user_id');
         });
     }

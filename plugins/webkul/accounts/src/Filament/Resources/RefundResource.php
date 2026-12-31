@@ -32,7 +32,7 @@ class RefundResource extends BillResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->when(Str::contains(static::class, 'RefundResource'), function (Builder $query) {
+            ->when(Str::contains(static::class, 'RefundResource'), function (Builder $query): void {
                 $query->where('move_type', MoveType::IN_REFUND);
             });
     }

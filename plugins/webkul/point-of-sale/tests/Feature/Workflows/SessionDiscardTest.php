@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -25,7 +25,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 10);
 });
 
-it('discards a register that was opened by mistake', function () {
+it('discards a register that was opened by mistake', function (): void {
     expect(PointOfSale::isSessionDiscardable($this->session))->toBeTrue();
 
     PointOfSale::discardSession($this->session);
@@ -33,7 +33,7 @@ it('discards a register that was opened by mistake', function () {
     expect(Session::find($this->session->getKey()))->toBeNull();
 });
 
-it('refuses to discard a session that has taken an order', function () {
+it('refuses to discard a session that has taken an order', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -46,7 +46,7 @@ it('refuses to discard a session that has taken an order', function () {
     PointOfSale::discardSession($this->session);
 })->throws(SessionNotDiscardableException::class);
 
-it('refuses to discard a session that has a cash movement', function () {
+it('refuses to discard a session that has a cash movement', function (): void {
     PointOfSale::cashIn($this->session, 20.0, 'Float top up');
 
     expect(PointOfSale::isSessionDiscardable($this->session->refresh()))->toBeFalse();
@@ -54,7 +54,7 @@ it('refuses to discard a session that has a cash movement', function () {
     PointOfSale::discardSession($this->session);
 })->throws(SessionNotDiscardableException::class);
 
-it('refuses to discard a session that is already closed', function () {
+it('refuses to discard a session that is already closed', function (): void {
     $closed = PointOfSale::closeSession($this->session);
 
     expect($closed->state)->toBe(SessionState::CLOSED);
@@ -64,7 +64,7 @@ it('refuses to discard a session that is already closed', function () {
     PointOfSale::discardSession($closed);
 })->throws(SessionNotDiscardableException::class);
 
-it('leaves the order count untouched when a discard is refused', function () {
+it('leaves the order count untouched when a discard is refused', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,

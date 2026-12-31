@@ -21,7 +21,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('purchases');
 
@@ -58,7 +58,7 @@ function confirmedPurchaseOrder($warehouse, $product, float $qty, float $price =
 |--------------------------------------------------------------------------
 */
 
-it('computes a line subtotal from unit price and quantity with no tax or discount', function () {
+it('computes a line subtotal from unit price and quantity with no tax or discount', function (): void {
     $order = PurchaseHelper::order();
     $line = PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100);
 
@@ -71,7 +71,7 @@ it('computes a line subtotal from unit price and quantity with no tax or discoun
         ->and((float) $line->price_total)->toBe(200.0);
 });
 
-it('adds an exclusive percent tax on top of the subtotal', function () {
+it('adds an exclusive percent tax on top of the subtotal', function (): void {
     $order = PurchaseHelper::order();
     $tax = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $line = PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100, taxes: [$tax]);
@@ -85,7 +85,7 @@ it('adds an exclusive percent tax on top of the subtotal', function () {
         ->and((float) $line->price_total)->toBe(220.0);
 });
 
-it('strips an inclusive percent tax out of the unit price', function () {
+it('strips an inclusive percent tax out of the unit price', function (): void {
     $order = PurchaseHelper::order();
     $tax = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_INCLUDED);
     $line = PurchaseHelper::line($order, $this->product, qty: 1, priceUnit: 110, taxes: [$tax]);
@@ -99,7 +99,7 @@ it('strips an inclusive percent tax out of the unit price', function () {
         ->and((float) $line->price_total)->toBe(110.0);
 });
 
-it('applies a percent discount to the subtotal before tax', function () {
+it('applies a percent discount to the subtotal before tax', function (): void {
     $order = PurchaseHelper::order();
     $line = PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 10);
 
@@ -111,7 +111,7 @@ it('applies a percent discount to the subtotal before tax', function () {
         ->and((float) $line->price_total)->toBe(180.0);
 });
 
-it('applies the discount before an exclusive tax', function () {
+it('applies the discount before an exclusive tax', function (): void {
     $order = PurchaseHelper::order();
     $tax = PurchaseHelper::tax(15, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $line = PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 10, taxes: [$tax]);
@@ -125,7 +125,7 @@ it('applies the discount before an exclusive tax', function () {
         ->and((float) $line->price_total)->toBe(207.0);
 });
 
-it('sums two independent exclusive percent taxes on the same base', function () {
+it('sums two independent exclusive percent taxes on the same base', function (): void {
     $order = PurchaseHelper::order();
     $ten = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $five = PurchaseHelper::tax(5, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
@@ -140,7 +140,7 @@ it('sums two independent exclusive percent taxes on the same base', function () 
         ->and((float) $line->price_total)->toBe(230.0);
 });
 
-it('multiplies a fixed tax by the quantity', function () {
+it('multiplies a fixed tax by the quantity', function (): void {
     $order = PurchaseHelper::order();
     $tax = PurchaseHelper::tax(5, AmountType::FIXED, TaxIncludeOverride::TAX_EXCLUDED);
     $line = PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100, taxes: [$tax]);
@@ -154,7 +154,7 @@ it('multiplies a fixed tax by the quantity', function () {
         ->and((float) $line->price_total)->toBe(210.0);
 });
 
-it('aggregates line totals into the order header amounts', function () {
+it('aggregates line totals into the order header amounts', function (): void {
     $order = PurchaseHelper::order();
     $tax = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
 
@@ -170,7 +170,7 @@ it('aggregates line totals into the order header amounts', function () {
         ->and((float) $order->total_amount)->toBe(255.0);
 });
 
-it('keeps the line subtotal rounded to the stored precision', function () {
+it('keeps the line subtotal rounded to the stored precision', function (): void {
     $order = PurchaseHelper::order();
     $line = PurchaseHelper::line($order, $this->product, qty: 3, priceUnit: 33.33);
 
@@ -181,7 +181,7 @@ it('keeps the line subtotal rounded to the stored precision', function () {
     expect((float) $line->price_subtotal)->toBe(99.99);
 });
 
-it('cascades a base-affected tax on top of a base-including tax', function () {
+it('cascades a base-affected tax on top of a base-including tax', function (): void {
     $order = PurchaseHelper::order();
 
     $base = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, includeBaseAmount: true, sort: 1);
@@ -198,7 +198,7 @@ it('cascades a base-affected tax on top of a base-including tax', function () {
         ->and((float) $line->price_total)->toBe(231.0);
 });
 
-it('treats a default-include tax as exclusive because the tax setting defaults to excluded', function () {
+it('treats a default-include tax as exclusive because the tax setting defaults to excluded', function (): void {
     $order = PurchaseHelper::order();
 
     $tax = PurchaseHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::DEFAULT);
@@ -220,7 +220,7 @@ it('treats a default-include tax as exclusive because the tax setting defaults t
 |--------------------------------------------------------------------------
 */
 
-it('creates a receipt linked to the order line when the purchase order is confirmed', function () {
+it('creates a receipt linked to the order line when the purchase order is confirmed', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     expect($order->state)->toBe(OrderState::PURCHASE)
@@ -234,7 +234,7 @@ it('creates a receipt linked to the order line when the purchase order is confir
         ->and($move->destination_location_id)->toBe($this->warehouse->lot_stock_location_id);
 });
 
-it('lands the ordered quantity in stock when the receipt is validated', function () {
+it('lands the ordered quantity in stock when the receipt is validated', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     $receipt = $order->operations->first();
@@ -245,7 +245,7 @@ it('lands the ordered quantity in stock when the receipt is validated', function
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(10.0);
 });
 
-it('writes the received quantity back to the order line when the receipt is validated', function () {
+it('writes the received quantity back to the order line when the receipt is validated', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -255,7 +255,7 @@ it('writes the received quantity back to the order line when the receipt is vali
     expect((float) $line->qty_received)->toBe(10.0);
 });
 
-it('pushes only the extra quantity onto the receipt when the ordered quantity is increased', function () {
+it('pushes only the extra quantity onto the receipt when the ordered quantity is increased', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     $order->lines->first()->update(['product_qty' => 15]);
@@ -270,7 +270,7 @@ it('pushes only the extra quantity onto the receipt when the ordered quantity is
     expect((float) $totalMoveQty)->toBe(15.0);
 });
 
-it('creates a fresh receipt for the extra quantity after the first receipt is validated', function () {
+it('creates a fresh receipt for the extra quantity after the first receipt is validated', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -285,7 +285,7 @@ it('creates a fresh receipt for the extra quantity after the first receipt is va
         ->and((float) $openReceipts->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
-it('refuses to decrease the ordered quantity below the received quantity', function () {
+it('refuses to decrease the ordered quantity below the received quantity', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -296,7 +296,7 @@ it('refuses to decrease the ordered quantity below the received quantity', funct
         ->toThrow(Exception::class, 'cannot decrease the ordered quantity below the received');
 });
 
-it('cancels the receipt when the purchase order is cancelled', function () {
+it('cancels the receipt when the purchase order is cancelled', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     PurchaseOrderFacade::cancelPurchaseOrder($order->refresh());
@@ -304,7 +304,7 @@ it('cancels the receipt when the purchase order is cancelled', function () {
     expect($order->refresh()->operations->first()->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('decreases the received quantity when a purchase return refunds by default', function () {
+it('decreases the received quantity when a purchase return refunds by default', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -322,7 +322,7 @@ it('decreases the received quantity when a purchase return refunds by default', 
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(6.0);
 });
 
-it('keeps the received quantity when a purchase return is physical only', function () {
+it('keeps the received quantity when a purchase return is physical only', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -342,7 +342,7 @@ it('keeps the received quantity when a purchase return is physical only', functi
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(6.0);
 });
 
-it('links the purchase return move back to the original receipt move and order line', function () {
+it('links the purchase return move back to the original receipt move and order line', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -365,7 +365,7 @@ it('links the purchase return move back to the original receipt move and order l
 |--------------------------------------------------------------------------
 */
 
-it('uses the manually entered received quantity when the line method is manual', function () {
+it('uses the manually entered received quantity when the line method is manual', function (): void {
     $order = PurchaseHelper::order();
     $line = PurchaseHelper::line($order, $this->product, qty: 10, priceUnit: 100);
 
@@ -379,7 +379,7 @@ it('uses the manually entered received quantity when the line method is manual',
     expect((float) $line->refresh()->qty_received)->toBe(6.0);
 });
 
-it('computes the quantity to invoice as received minus invoiced', function () {
+it('computes the quantity to invoice as received minus invoiced', function (): void {
     $order = PurchaseHelper::order();
     $line = PurchaseHelper::line($order, $this->product, qty: 10, priceUnit: 100);
 
@@ -393,7 +393,7 @@ it('computes the quantity to invoice as received minus invoiced', function () {
     expect((float) $line->refresh()->qty_to_invoice)->toBe(6.0);
 });
 
-it('marks the receipt status pending after confirmation and full after validation', function () {
+it('marks the receipt status pending after confirmation and full after validation', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     expect($order->refresh()->receipt_status)->toBe(OrderReceiptStatus::PENDING);
@@ -403,7 +403,7 @@ it('marks the receipt status pending after confirmation and full after validatio
     expect($order->refresh()->receipt_status)->toBe(OrderReceiptStatus::FULL);
 });
 
-it('marks the receipt status partial when only some receipts are done', function () {
+it('marks the receipt status partial when only some receipts are done', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -421,7 +421,7 @@ it('marks the receipt status partial when only some receipts are done', function
 |--------------------------------------------------------------------------
 */
 
-it('reports no invoice status while the order is still a draft', function () {
+it('reports no invoice status while the order is still a draft', function (): void {
     $order = PurchaseHelper::order();
     PurchaseHelper::line($order, $this->product, qty: 10, priceUnit: 100);
 
@@ -430,7 +430,7 @@ it('reports no invoice status while the order is still a draft', function () {
     expect($order->refresh()->invoice_status)->toBe(OrderInvoiceStatus::NO);
 });
 
-it('marks the order to-invoice after receipt and invoiced after billing', function () {
+it('marks the order to-invoice after receipt and invoiced after billing', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -447,7 +447,7 @@ it('marks the order to-invoice after receipt and invoiced after billing', functi
         ->and((float) $line->qty_to_invoice)->toBe(0.0);
 });
 
-it('links the created bill to the order and its lines to the order lines', function () {
+it('links the created bill to the order and its lines to the order lines', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -462,7 +462,7 @@ it('links the created bill to the order and its lines to the order lines', funct
         ->and((float) $line->accountMoveLines->first()->quantity)->toBe(10.0);
 });
 
-it('converts the company-currency total using the order currency rate', function () {
+it('converts the company-currency total using the order currency rate', function (): void {
     $order = PurchaseHelper::order(['currency_rate' => 2.0]);
     PurchaseHelper::line($order, $this->product, qty: 2, priceUnit: 100);
 
@@ -474,7 +474,7 @@ it('converts the company-currency total using the order currency rate', function
         ->and((float) $order->total_cc_amount)->toBe(100.0);
 });
 
-it('backorders the unreceived remainder and marks the receipt partial', function () {
+it('backorders the unreceived remainder and marks the receipt partial', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     PurchaseHelper::partialReceive($order, 6);
@@ -490,7 +490,7 @@ it('backorders the unreceived remainder and marks the receipt partial', function
         ->and((float) $backorder->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(4.0);
 });
 
-it('merges the change into a single open move when the quantity is decreased before receipt', function () {
+it('merges the change into a single open move when the quantity is decreased before receipt', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     $order->lines->first()->update(['product_qty' => 7]);
@@ -505,7 +505,7 @@ it('merges the change into a single open move when the quantity is decreased bef
         ->and((float) $openMoves->first()->product_uom_qty)->toBe(7.0);
 });
 
-it('adds a move for a new order line appended to a confirmed purchase order', function () {
+it('adds a move for a new order line appended to a confirmed purchase order', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     $product2 = PurchaseHelper::product();
@@ -519,7 +519,7 @@ it('adds a move for a new order line appended to a confirmed purchase order', fu
         ->and($order->refresh()->operations->pluck('id'))->toContain($move->operation_id);
 });
 
-it('handles a quantity change after a receipt has been returned', function () {
+it('handles a quantity change after a receipt has been returned', function (): void {
     $order = confirmedPurchaseOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -534,7 +534,7 @@ it('handles a quantity change after a receipt has been returned', function () {
     expect((float) $order->refresh()->lines->first()->qty_received)->toBe(6.0);
 });
 
-it('creates the lot named on the receipt move when a lot-tracked purchase is validated', function () {
+it('creates the lot named on the receipt move when a lot-tracked purchase is validated', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = PurchaseHelper::product(['tracking' => ProductTracking::LOT]);
@@ -552,7 +552,7 @@ it('creates the lot named on the receipt move when a lot-tracked purchase is val
         ->and(InventoryHelper::onHand($product, $this->stock))->toBe(10.0);
 });
 
-it('assigns one serial number per unit on a serial-tracked receipt', function () {
+it('assigns one serial number per unit on a serial-tracked receipt', function (): void {
     InventoryHelper::trackLots($this->warehouse->inType);
 
     $product = PurchaseHelper::product(['tracking' => ProductTracking::SERIAL]);

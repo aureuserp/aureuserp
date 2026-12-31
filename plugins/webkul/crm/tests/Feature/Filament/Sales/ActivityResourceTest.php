@@ -64,7 +64,7 @@ function leadHasAnyActivity(Lead $lead): bool
         ->exists();
 }
 
-it('opens the activities as a table and keeps the old kanban and graph urls on the same page', function () {
+it('opens the activities as a table and keeps the old kanban and graph urls on the same page', function (): void {
     $pages = ActivityResource::getPages();
 
     expect($pages['index']->getPage())->toBe(ListActivities::class)
@@ -75,7 +75,7 @@ it('opens the activities as a table and keeps the old kanban and graph urls on t
     expect(ActivityResource::getUrl('index'))->toEndWith('/crm/sales/activities');
 });
 
-it('switches activities between list, kanban and graph without leaving the page', function (string $layout) {
+it('switches activities between list, kanban and graph without leaving the page', function (string $layout): void {
     actingAsActivityPlanner();
 
     $component = Livewire::test(ListActivities::class)
@@ -91,7 +91,7 @@ it('switches activities between list, kanban and graph without leaving the page'
         ->assertActionDoesNotExist('listView');
 })->with(['list', 'kanban', 'graph']);
 
-it('snoozes an activity by seven days from its due date or from today when overdue', function () {
+it('snoozes an activity by seven days from its due date or from today when overdue', function (): void {
     actingAsActivityPlanner();
 
     $upcoming = scheduledCRMActivity(CRMHelper::opportunity(), ['date_deadline' => today()->addDays(3)]);
@@ -105,7 +105,7 @@ it('snoozes an activity by seven days from its due date or from today when overd
         ->and($overdue->refresh()->date_deadline->toDateString())->toBe(today()->addDays(7)->toDateString());
 });
 
-it('offers email, SMS and snooze on each activity row', function () {
+it('offers email, SMS and snooze on each activity row', function (): void {
     actingAsActivityPlanner();
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity(['email' => 'row@acme.test']));
@@ -116,13 +116,13 @@ it('offers email, SMS and snooze on each activity row', function () {
         ->assertTableActionVisible('snoozeActivity', $activity);
 });
 
-it('forbids every view without the view any activity permission', function (string $layout) {
+it('forbids every view without the view any activity permission', function (string $layout): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     Livewire::withQueryParams(['layout' => $layout])->test(ListActivities::class)->assertForbidden();
 })->with(['kanban', 'list', 'graph']);
 
-it('lists activities on leads and opportunities but not on other records', function () {
+it('lists activities on leads and opportunities but not on other records', function (): void {
     actingAsActivityPlanner();
 
     $onOpportunity = scheduledCRMActivity(CRMHelper::opportunity());
@@ -147,7 +147,7 @@ it('lists activities on leads and opportunities but not on other records', funct
         ->assertCanNotSeeTableRecords([$onTeam]);
 });
 
-it('hides the activities of lost leads and opportunities', function () {
+it('hides the activities of lost leads and opportunities', function (): void {
     actingAsActivityPlanner();
 
     $lostOpportunity = CRMHelper::opportunity();
@@ -164,7 +164,7 @@ it('hides the activities of lost leads and opportunities', function () {
         ->assertCanNotSeeTableRecords([$onLostOpportunity, $onLostLead]);
 });
 
-it('shows the current user\'s activities by default and everyone\'s in the all view', function () {
+it('shows the current user\'s activities by default and everyone\'s in the all view', function (): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity();
@@ -182,7 +182,7 @@ it('shows the current user\'s activities by default and everyone\'s in the all v
         ->assertCanSeeTableRecords([$mine, $someoneElses]);
 });
 
-it('splits the user\'s activities by due status', function (string $view, string $visible) {
+it('splits the user\'s activities by due status', function (string $view, string $visible): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity();
@@ -203,7 +203,7 @@ it('splits the user\'s activities by due status', function (string $view, string
     'planned' => ['planned', 'planned'],
 ]);
 
-it('schedules an activity on a chosen opportunity', function () {
+it('schedules an activity on a chosen opportunity', function (): void {
     $user = actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity(['name' => 'Opportunity to follow up']);
@@ -229,7 +229,7 @@ it('schedules an activity on a chosen opportunity', function () {
         ->and($activity->date_deadline->toDateString())->toBe(now()->addDays(4)->toDateString());
 });
 
-it('does not schedule on an opportunity outside the picker', function (string $case) {
+it('does not schedule on an opportunity outside the picker', function (string $case): void {
     $user = actingAsActivityPlanner();
 
     $target = match ($case) {
@@ -248,7 +248,7 @@ it('does not schedule on an opportunity outside the picker', function (string $c
     expect(leadHasAnyActivity($target))->toBeFalse();
 })->with(['another company', 'lost']);
 
-it('does not schedule on an opportunity the user cannot edit', function () {
+it('does not schedule on an opportunity the user cannot edit', function (): void {
     $user = CRMHelper::actingAs(['view_any_crm_activity', 'view_crm_activity', 'view_any_crm_opportunity', 'view_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -265,13 +265,13 @@ it('does not schedule on an opportunity the user cannot edit', function () {
     expect(leadHasAnyActivity($opportunity))->toBeFalse();
 });
 
-it('hides scheduling without access to the pipeline', function () {
+it('hides scheduling without access to the pipeline', function (): void {
     CRMHelper::actingAsCRMUser(['activity']);
 
     Livewire::test(ListActivities::class)->assertActionHidden('scheduleActivity');
 });
 
-it('pre-fills the due date, summary and assignee from the activity type', function () {
+it('pre-fills the due date, summary and assignee from the activity type', function (): void {
     $user = actingAsActivityPlanner();
 
     $call = crmActivityType('Call');
@@ -290,7 +290,7 @@ it('pre-fills the due date, summary and assignee from the activity type', functi
     ]);
 });
 
-it('pre-fills the form for the column\'s type from a kanban column', function () {
+it('pre-fills the form for the column\'s type from a kanban column', function (): void {
     actingAsActivityPlanner();
 
     $call = crmActivityType('Call');
@@ -304,7 +304,7 @@ it('pre-fills the form for the column\'s type from a kanban column', function ()
         ]);
 });
 
-it('schedules on the record itself from its page without a picker', function () {
+it('schedules on the record itself from its page without a picker', function (): void {
     $user = actingAsActivityPlanner();
 
     $lead = CRMHelper::lead();
@@ -322,7 +322,7 @@ it('schedules on the record itself from its page without a picker', function () 
     expect($lead->crmActivities()->where('summary', 'Meet on the lead page')->exists())->toBeTrue();
 });
 
-it('hides scheduling on a lost record\'s page', function () {
+it('hides scheduling on a lost record\'s page', function (): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity();
@@ -332,7 +332,7 @@ it('hides scheduling on a lost record\'s page', function () {
         ->assertActionHidden('scheduleActivity');
 });
 
-it('reschedules an activity', function () {
+it('reschedules an activity', function (): void {
     $user = actingAsActivityPlanner();
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity());
@@ -351,7 +351,7 @@ it('reschedules an activity', function () {
         ->and($activity->summary)->toBe('Moved to March');
 });
 
-it('requires a due date to reschedule', function () {
+it('requires a due date to reschedule', function (): void {
     actingAsActivityPlanner();
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity());
@@ -361,7 +361,7 @@ it('requires a due date to reschedule', function () {
         ->assertHasTableActionErrors(['date_deadline' => 'required']);
 });
 
-it('marks an activity as done and logs it', function () {
+it('marks an activity as done and logs it', function (): void {
     $user = actingAsActivityPlanner();
 
     $lead = CRMHelper::opportunity();
@@ -390,7 +390,7 @@ it('marks an activity as done and logs it', function () {
         ->and($log->done_at)->not->toBeNull();
 });
 
-it('cancels an activity without logging it as done', function () {
+it('cancels an activity without logging it as done', function (): void {
     actingAsActivityPlanner();
 
     $lead = CRMHelper::opportunity();
@@ -404,7 +404,7 @@ it('cancels an activity without logging it as done', function () {
         ->and(ActivityLog::query()->where('lead_id', $lead->id)->exists())->toBeFalse();
 });
 
-it('hides done, reschedule and cancel without the activity permissions', function () {
+it('hides done, reschedule and cancel without the activity permissions', function (): void {
     CRMHelper::actingAs(['view_any_crm_activity', 'view_crm_activity', 'view_any_crm_opportunity']);
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity());
@@ -415,7 +415,7 @@ it('hides done, reschedule and cancel without the activity permissions', functio
         ->assertTableActionHidden('delete', $activity);
 });
 
-it('uses the crm activity types as kanban columns', function () {
+it('uses the crm activity types as kanban columns', function (): void {
     actingAsActivityPlanner();
 
     $otherPluginType = ActivityType::query()->create([
@@ -436,7 +436,7 @@ it('uses the crm activity types as kanban columns', function () {
         ->not->toContain((string) $otherPluginType->id);
 });
 
-it('opens the board on My Activities and shows everyone\'s activities on the Default tab', function () {
+it('opens the board on My Activities and shows everyone\'s activities on the Default tab', function (): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity();
@@ -456,7 +456,7 @@ it('opens the board on My Activities and shows everyone\'s activities on the Def
         ->and($boardIds(['activeTableView' => 'default']))->toContain($mine->id, $someoneElses->id);
 });
 
-it('changes the activity type when a card is moved to another column', function () {
+it('changes the activity type when a card is moved to another column', function (): void {
     actingAsActivityPlanner();
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity());
@@ -469,7 +469,7 @@ it('changes the activity type when a card is moved to another column', function 
     expect($activity->refresh()->activity_type_id)->toBe($meeting->id);
 });
 
-it('counts activities per type in the graph and follows the chosen group', function () {
+it('counts activities per type in the graph and follows the chosen group', function (): void {
     $user = actingAsActivityPlanner();
 
     $activity = scheduledCRMActivity(CRMHelper::opportunity(), ['activity_type_id' => crmActivityType('Call')->id]);
@@ -488,7 +488,7 @@ it('counts activities per type in the graph and follows the chosen group', funct
     expect($chart['labels'])->toContain($activity->assignedTo?->name ?? $user->name);
 });
 
-it('filters the board by due status and activity type like the list', function () {
+it('filters the board by due status and activity type like the list', function (): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity();
@@ -509,7 +509,7 @@ it('filters the board by due status and activity type like the list', function (
         ->and($ids(['queryBuilder' => ['rules' => ['call' => $callRule]]]))->toContain($planned->id)->not->toContain($overdue->id);
 });
 
-it('renders activity cards like the pipeline cards and marks an activity done from the card', function () {
+it('renders activity cards like the pipeline cards and marks an activity done from the card', function (): void {
     actingAsActivityPlanner();
 
     $opportunity = CRMHelper::opportunity(['name' => 'Activity card opportunity']);
@@ -526,7 +526,7 @@ it('renders activity cards like the pipeline cards and marks an activity done fr
     expect(Activity::query()->find($activity->id))->toBeNull();
 });
 
-it('shows the due-status progress of each activity type and filters a column from it', function () {
+it('shows the due-status progress of each activity type and filters a column from it', function (): void {
     actingAsActivityPlanner();
 
     $call = crmActivityType('Call');

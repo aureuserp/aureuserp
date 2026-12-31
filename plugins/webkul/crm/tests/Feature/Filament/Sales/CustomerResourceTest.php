@@ -69,12 +69,12 @@ function crmContactAccountingFields(): array
     ]);
 }
 
-it('authorizes through the crm contact policy', function () {
+it('authorizes through the crm contact policy', function (): void {
     expect(class_uses_recursive(CustomerResource::class))->toContain(HasCRMAuthorization::class)
         ->and(CustomerResource::getCRMPolicy())->toBe(CustomerPolicy::class);
 });
 
-it('lists contacts with the crm contact permissions', function () {
+it('lists contacts with the crm contact permissions', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $contact = crmContact(['name' => 'Crm Listed Contact']);
@@ -85,7 +85,7 @@ it('lists contacts with the crm contact permissions', function () {
         ->assertCanSeeTableRecords([$contact]);
 });
 
-it('creates a contact with the crm contact permissions', function () {
+it('creates a contact with the crm contact permissions', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     Livewire::test(CreateCustomer::class)
@@ -102,7 +102,7 @@ it('creates a contact with the crm contact permissions', function () {
     expect(Partner::query()->where('name', 'Contact created in CRM')->where('email', 'crm-created-contact@example.com')->exists())->toBeTrue();
 });
 
-it('requires a name to create a contact', function () {
+it('requires a name to create a contact', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     Livewire::test(CreateCustomer::class)
@@ -111,7 +111,7 @@ it('requires a name to create a contact', function () {
         ->assertHasFormErrors(['name' => 'required']);
 });
 
-it('shows a contact with the crm contact permissions', function () {
+it('shows a contact with the crm contact permissions', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $contact = crmContact(['name' => 'Crm Viewed Contact']);
@@ -121,7 +121,7 @@ it('shows a contact with the crm contact permissions', function () {
         ->assertSee('Crm Viewed Contact');
 });
 
-it('edits a contact with the crm contact permissions', function () {
+it('edits a contact with the crm contact permissions', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     $contact = crmContact(['name' => 'Crm Contact Before']);
@@ -135,7 +135,7 @@ it('edits a contact with the crm contact permissions', function () {
     expect($contact->refresh()->name)->toBe('Crm Contact After');
 });
 
-it('forbids the crm contact pages with only the contacts app permissions', function (string $page, bool $needsRecord) {
+it('forbids the crm contact pages with only the contacts app permissions', function (string $page, bool $needsRecord): void {
     CRMHelper::actingAs(contactsAppPartnerPermissions());
 
     $parameters = $needsRecord ? ['record' => crmContact()->id] : [];
@@ -148,7 +148,7 @@ it('forbids the crm contact pages with only the contacts app permissions', funct
     'edit'   => [EditCustomer::class, true],
 ]);
 
-it('forbids each crm contact page without its own permission', function (string $page, bool $needsRecord, array $affixes) {
+it('forbids each crm contact page without its own permission', function (string $page, bool $needsRecord, array $affixes): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['customer'], $affixes));
 
     $parameters = $needsRecord ? ['record' => crmContact()->id] : [];
@@ -161,7 +161,7 @@ it('forbids each crm contact page without its own permission', function (string 
     'edit without update'   => [EditCustomer::class, true, ['view_any', 'view', 'create']],
 ]);
 
-it('does not open the contacts app with only the crm contact permissions', function () {
+it('does not open the contacts app with only the crm contact permissions', function (): void {
     CRMHelper::actingAsCRMUser(['customer']);
 
     Livewire::test(ContactsAppListPartners::class)->assertForbidden();

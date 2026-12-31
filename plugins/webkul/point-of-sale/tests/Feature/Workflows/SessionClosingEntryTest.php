@@ -21,7 +21,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -37,7 +37,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 100);
 });
 
-it('posts one balanced closing entry for the session', function () {
+it('posts one balanced closing entry for the session', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -55,7 +55,7 @@ it('posts one balanced closing entry for the session', function () {
         ->and((float) $move->lines->sum('debit'))->toBe((float) $move->lines->sum('credit'));
 });
 
-it('credits the income account and debits the cash account', function () {
+it('credits the income account and debits the cash account', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -71,7 +71,7 @@ it('credits the income account and debits the cash account', function () {
         ->and((float) $move->lines->sum('debit'))->toBe(100.0);
 });
 
-it('creates a tax line carrying its tax metadata', function () {
+it('creates a tax line carrying its tax metadata', function (): void {
     $tax = PosHelper::taxWithAccounts(10.0);
 
     PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -92,7 +92,7 @@ it('creates a tax line carrying its tax metadata', function () {
         ->and($taxLines->first()->tax_line_id)->toBe($tax->id);
 });
 
-it('merges two orders of the same product into one income line', function () {
+it('merges two orders of the same product into one income line', function (): void {
     foreach ([1, 2] as $qty) {
         PointOfSale::syncOrder(PosHelper::orderPayload(
             $this->config,
@@ -112,7 +112,7 @@ it('merges two orders of the same product into one income line', function () {
         ->and((float) $creditLines->first()->credit)->toBe(150.0);
 });
 
-it('splits the sales lines by product when the terminal asks for it', function () {
+it('splits the sales lines by product when the terminal asks for it', function (): void {
     $this->config->update(['is_closing_entry_by_product' => true]);
 
     $other = InventoryHelper::product(['name' => 'Counter Mug', 'price' => 40.0, 'cost' => 20.0]);
@@ -145,7 +145,7 @@ it('splits the sales lines by product when the terminal asks for it', function (
         ->and((float) $salesLines->firstWhere('name', $other->name)->quantity)->toBe(3.0);
 });
 
-it('keeps one sales line per income account when closing by product is off', function () {
+it('keeps one sales line per income account when closing by product is off', function (): void {
     $other = InventoryHelper::product(['name' => 'Counter Mug', 'price' => 40.0, 'cost' => 20.0]);
 
     InventoryHelper::stockUp($other, $this->warehouse->lotStockLocation, 10);
@@ -172,7 +172,7 @@ it('keeps one sales line per income account when closing by product is off', fun
         ->and($salesLines->first()->quantity)->toBeNull();
 });
 
-it('flips the sale line to the debit side for a refund only session', function () {
+it('flips the sale line to the debit side for a refund only session', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -199,7 +199,7 @@ it('flips the sale line to the debit side for a refund only session', function (
         ->and($move->lines->where('debit', '>', 0)->count())->toBeGreaterThan(0);
 });
 
-it('marks every paid order of the session as done', function () {
+it('marks every paid order of the session as done', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -212,7 +212,7 @@ it('marks every paid order of the session as done', function () {
     expect($order->refresh()->state)->toBe(OrderState::DONE);
 });
 
-it('closes the session and stamps the move id', function () {
+it('closes the session and stamps the move id', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -226,14 +226,14 @@ it('closes the session and stamps the move id', function () {
         ->and($session->move_id)->not->toBeNull();
 });
 
-it('posts no entry for a session without orders', function () {
+it('posts no entry for a session without orders', function (): void {
     $session = PointOfSale::closeSessionWithAccounting($this->session);
 
     expect($session->state)->toBe(SessionState::CLOSED)
         ->and($session->move_id)->toBeNull();
 });
 
-it('refuses to open a terminal whose tax has no distribution account', function () {
+it('refuses to open a terminal whose tax has no distribution account', function (): void {
     $tax = Tax::factory()->create([
         'name'       => 'Broken Tax',
         'amount'     => 5,
@@ -254,7 +254,7 @@ it('refuses to open a terminal whose tax has no distribution account', function 
         ->toThrow(PosConfigurationException::class);
 });
 
-it('posts a cost of goods sold entry when enabled', function () {
+it('posts a cost of goods sold entry when enabled', function (): void {
     $this->config->update([
         'enable_cogs'             => true,
         'stock_output_account_id' => PosHelper::expenseAccount()->id,
@@ -278,7 +278,7 @@ it('posts a cost of goods sold entry when enabled', function () {
         ->and($cogsMove->lines->where('display_type', DisplayType::COGS)->count())->toBe(1);
 });
 
-it('posts no cost of goods sold entry when disabled', function () {
+it('posts no cost of goods sold entry when disabled', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -291,7 +291,7 @@ it('posts no cost of goods sold entry when disabled', function () {
     expect($session->cogs_move_id)->toBeNull();
 });
 
-it('refuses to close a session that still has draft orders', function () {
+it('refuses to close a session that still has draft orders', function (): void {
     Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -303,7 +303,7 @@ it('refuses to close a session that still has draft orders', function () {
     expect($this->session->refresh()->move_id)->toBeNull();
 });
 
-it('closes once the draft order has been cancelled', function () {
+it('closes once the draft order has been cancelled', function (): void {
     $draft = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -316,7 +316,7 @@ it('closes once the draft order has been cancelled', function () {
     expect($session->state)->toBe(SessionState::CLOSED);
 });
 
-it('posts its own balanced entry for a cash movement', function () {
+it('posts its own balanced entry for a cash movement', function (): void {
     $movement = PointOfSale::cashIn($this->session, 40.0, 'Float top up');
 
     $move = Move::find($movement->move_id);
@@ -328,7 +328,7 @@ it('posts its own balanced entry for a cash movement', function () {
         ->and((float) $move->lines->sum('credit'))->toBe(40.0);
 });
 
-it('debits the drawer on a cash in and credits it on a cash out', function () {
+it('debits the drawer on a cash in and credits it on a cash out', function (): void {
     $in = PointOfSale::cashIn($this->session, 40.0);
 
     $out = PointOfSale::cashOut($this->session, 15.0);
@@ -343,7 +343,7 @@ it('debits the drawer on a cash in and credits it on a cash out', function () {
         ->and((float) $outLine->credit)->toBe(15.0);
 });
 
-it('keeps the closing entry balanced when the drawer took cash in and out', function () {
+it('keeps the closing entry balanced when the drawer took cash in and out', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -362,7 +362,7 @@ it('keeps the closing entry balanced when the drawer took cash in and out', func
     expect((float) $move->lines->sum('debit'))->toBe((float) $move->lines->sum('credit'));
 });
 
-it('leaves cash movements out of the closing entry drawer line', function () {
+it('leaves cash movements out of the closing entry drawer line', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -381,7 +381,7 @@ it('leaves cash movements out of the closing entry drawer line', function () {
     expect((float) $drawerLine->debit)->toBe(100.0);
 });
 
-it('refuses a cashier closing over the authorized difference', function () {
+it('refuses a cashier closing over the authorized difference', function (): void {
     $this->config->forceFill([
         'enable_maximum_difference' => true,
         'amount_authorized_diff'    => 5,
@@ -395,7 +395,7 @@ it('refuses a cashier closing over the authorized difference', function () {
     expect($this->session->refresh()->state)->not->toBe(SessionState::CLOSED);
 });
 
-it('closes with the cash method journal when the session opened without one', function () {
+it('closes with the cash method journal when the session opened without one', function (): void {
     $this->session->forceFill([
         'cash_journal_id' => null,
     ])->save();

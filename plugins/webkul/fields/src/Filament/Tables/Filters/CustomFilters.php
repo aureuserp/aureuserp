@@ -124,7 +124,7 @@ class CustomFilters extends Component
                             return $query;
                         }
 
-                        return $query->where(function (Builder $query) use ($state, $field) {
+                        return $query->where(function (Builder $query) use ($state, $field): void {
                             foreach ((array) $state as $value) {
                                 $query->orWhereJsonContains($field->code, $value);
                             }
@@ -149,7 +149,7 @@ class CustomFilters extends Component
                         return $query;
                     }
 
-                    return $query->where(function (Builder $query) use ($state, $field) {
+                    return $query->where(function (Builder $query) use ($state, $field): void {
                         foreach ((array) $state as $value) {
                             $query->orWhereJsonContains($field->code, $value);
                         }

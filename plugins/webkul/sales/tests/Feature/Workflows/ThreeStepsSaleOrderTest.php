@@ -16,7 +16,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-it('creates the pick leg from stock to packing linked to the order line on confirm', function () {
+it('creates the pick leg from stock to packing linked to the order line on confirm', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     expect($order->state)->toBe(OrderState::SALE);
@@ -51,7 +51,7 @@ it('creates the pick leg from stock to packing linked to the order line on confi
         ->and($move->destination_location_id)->toBe($this->warehouse->pack_stock_location_id);
 });
 
-it('does not update delivered quantity after only the pick and pack legs are validated', function () {
+it('does not update delivered quantity after only the pick and pack legs are validated', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverNextLeg($order);
@@ -61,7 +61,7 @@ it('does not update delivered quantity after only the pick and pack legs are val
         ->and($order->refresh()->delivery_status)->toBe(OrderDeliveryStatus::STARTED);
 });
 
-it('links all three legs to the sale order once the chain completes', function () {
+it('links all three legs to the sale order once the chain completes', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -72,7 +72,7 @@ it('links all three legs to the sale order once the chain completes', function (
         ->and(SaleHelper::customerDelivery($order)->moves->first()->destinationLocation->type)->toBe(LocationType::CUSTOMER);
 });
 
-it('updates delivered quantity and empties stock only after the full three-step chain', function () {
+it('updates delivered quantity and empties stock only after the full three-step chain', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     SaleHelper::deliverChain($order);
@@ -82,7 +82,7 @@ it('updates delivered quantity and empties stock only after the full three-step 
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(0.0);
 });
 
-it('propagates a decreased ordered quantity to the pick leg before validation', function () {
+it('propagates a decreased ordered quantity to the pick leg before validation', function (): void {
     $order = SaleHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     expect((float) $order->operations->first()->moves->first()->product_uom_qty)->toBe(10.0);

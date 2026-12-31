@@ -82,7 +82,7 @@ class EmployeeForm
                                         Action::make('open_mailbox')
                                             ->icon('heroicon-o-envelope')
                                             ->color('gray')
-                                            ->action(function (Set $set, ?string $state) {
+                                            ->action(function (Set $set, ?string $state): void {
                                                 if ($state && filter_var($state, FILTER_VALIDATE_EMAIL)) {
                                                     $set('work_email', $state);
                                                 }
@@ -110,7 +110,7 @@ class EmployeeForm
                                         Action::make('open_mobile_phone')
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
-                                            ->action(function (Set $set, ?string $state) {
+                                            ->action(function (Set $set, ?string $state): void {
                                                 $set('mobile_phone', $state);
                                             })
                                             ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
@@ -132,7 +132,7 @@ class EmployeeForm
                                         Action::make('open_work_phone')
                                             ->icon('heroicon-o-phone')
                                             ->color('blue')
-                                            ->action(function (Set $set, ?string $state) {
+                                            ->action(function (Set $set, ?string $state): void {
                                                 $set('work_phone', $state);
                                             })
                                             ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
@@ -322,7 +322,7 @@ class EmployeeForm
                                                                                     ->preload()
                                                                                     ->live()
                                                                                     ->default($get('country_id'))
-                                                                                    ->afterStateUpdated(function (Get $get) use ($set) {
+                                                                                    ->afterStateUpdated(function (Get $get) use ($set): void {
                                                                                         $set('private_country_id', $get('country_id'));
                                                                                     }),
                                                                             ]);
@@ -335,7 +335,7 @@ class EmployeeForm
                                                                         Action::make('open_private_phone')
                                                                             ->icon('heroicon-o-phone')
                                                                             ->color('blue')
-                                                                            ->action(function (Set $set, $state) {
+                                                                            ->action(function (Set $set, $state): void {
                                                                                 $set('private_phone', $state);
                                                                             })
                                                                             ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
@@ -396,7 +396,7 @@ class EmployeeForm
                                                                         Action::make('open_private_email')
                                                                             ->icon('heroicon-o-envelope')
                                                                             ->color('blue')
-                                                                            ->action(function (Set $set, $state) {
+                                                                            ->action(function (Set $set, $state): void {
                                                                                 if (filter_var($state, FILTER_VALIDATE_EMAIL)) {
                                                                                     $set('private_email', $state);
                                                                                 }
@@ -436,7 +436,7 @@ class EmployeeForm
                                                                                 Action::make('open_emergency_phone')
                                                                                     ->icon('heroicon-o-phone')
                                                                                     ->color('blue')
-                                                                                    ->action(function (Set $set, $state) {
+                                                                                    ->action(function (Set $set, $state): void {
                                                                                         $set('emergency_phone', $state);
                                                                                     })
                                                                                     ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
@@ -715,7 +715,7 @@ class EmployeeForm
                                                                 Action::make('generate_bar_code')
                                                                     ->icon('heroicon-o-plus-circle')
                                                                     ->color('gray')
-                                                                    ->action(function (Set $set) {
+                                                                    ->action(function (Set $set): void {
                                                                         $barcode = strtoupper(bin2hex(random_bytes(4)));
 
                                                                         $set('barcode', $barcode);

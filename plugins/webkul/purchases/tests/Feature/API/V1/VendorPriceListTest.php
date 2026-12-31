@@ -25,7 +25,7 @@ const VENDOR_PRICE_LIST_REQUIRED_FIELDS = [
     'currency_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
@@ -68,33 +68,33 @@ function vendorPriceListPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list vendor price lists', function () {
+it('requires authentication to list vendor price lists', function (): void {
     $this->getJson(vendorPriceListRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a vendor price list', function () {
+it('requires authentication to create a vendor price list', function (): void {
     $this->postJson(vendorPriceListRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing vendor price lists without permission', function () {
+it('forbids listing vendor price lists without permission', function (): void {
     actingAsVendorPriceListApiUser();
 
     $this->getJson(vendorPriceListRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a vendor price list without permission', function () {
+it('forbids creating a vendor price list without permission', function (): void {
     actingAsVendorPriceListApiUser();
 
     $this->postJson(vendorPriceListRoute('store'), vendorPriceListPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a vendor price list without permission', function () {
+it('forbids updating a vendor price list without permission', function (): void {
     actingAsVendorPriceListApiUser();
 
     $priceList = ProductSupplier::factory()->create();
@@ -103,7 +103,7 @@ it('forbids updating a vendor price list without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a vendor price list without permission', function () {
+it('forbids deleting a vendor price list without permission', function (): void {
     actingAsVendorPriceListApiUser();
 
     $priceList = ProductSupplier::factory()->create();
@@ -114,7 +114,7 @@ it('forbids deleting a vendor price list without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists vendor price lists for authorized users', function () {
+it('lists vendor price lists for authorized users', function (): void {
     actingAsVendorPriceListApiUser(['view_any_purchase_vendor::price']);
 
     ProductSupplier::factory()->count(3)->create();
@@ -126,7 +126,7 @@ it('lists vendor price lists for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a vendor price list', function () {
+it('creates a vendor price list', function (): void {
     actingAsVendorPriceListApiUser(['create_purchase_vendor::price']);
 
     $payload = vendorPriceListPayload();
@@ -146,7 +146,7 @@ it('creates a vendor price list', function () {
     ]);
 });
 
-it('validates required fields when creating a vendor price list', function (string $field) {
+it('validates required fields when creating a vendor price list', function (string $field): void {
     actingAsVendorPriceListApiUser(['create_purchase_vendor::price']);
 
     $payload = vendorPriceListPayload();
@@ -159,7 +159,7 @@ it('validates required fields when creating a vendor price list', function (stri
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a vendor price list for authorized users', function () {
+it('shows a vendor price list for authorized users', function (): void {
     actingAsVendorPriceListApiUser(['view_purchase_vendor::price']);
 
     $priceList = ProductSupplier::factory()->create();
@@ -170,7 +170,7 @@ it('shows a vendor price list for authorized users', function () {
         ->assertJsonStructure(['data' => VENDOR_PRICE_LIST_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent vendor price list', function () {
+it('returns 404 for a non-existent vendor price list', function (): void {
     actingAsVendorPriceListApiUser(['view_purchase_vendor::price']);
 
     $this->getJson(vendorPriceListRoute('show', 999999))
@@ -179,7 +179,7 @@ it('returns 404 for a non-existent vendor price list', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a vendor price list', function () {
+it('updates a vendor price list', function (): void {
     actingAsVendorPriceListApiUser(['update_purchase_vendor::price']);
 
     $priceList = ProductSupplier::factory()->create();
@@ -198,7 +198,7 @@ it('updates a vendor price list', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a vendor price list for authorized users', function () {
+it('deletes a vendor price list for authorized users', function (): void {
     actingAsVendorPriceListApiUser(['delete_purchase_vendor::price']);
 
     $priceList = ProductSupplier::factory()->create();

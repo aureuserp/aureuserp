@@ -73,7 +73,7 @@ class Printer extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Printer $printer) {
+        static::creating(function (Printer $printer): void {
             $printer->computeCreatorId();
         });
     }

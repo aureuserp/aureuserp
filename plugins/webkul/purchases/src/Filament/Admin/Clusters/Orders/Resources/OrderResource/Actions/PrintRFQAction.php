@@ -44,7 +44,7 @@ class PrintRFQAction extends Action
 
                 $livewire->updateForm();
 
-                return response()->streamDownload(function () use ($pdf) {
+                return response()->streamDownload(function () use ($pdf): void {
                     echo $pdf->output();
                 }, 'Request for Quotation-'.str_replace('/', '_', $record->name).'.pdf');
             })

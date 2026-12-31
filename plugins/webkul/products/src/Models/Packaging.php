@@ -55,7 +55,7 @@ class Packaging extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($packaging) {
+        static::creating(function ($packaging): void {
             $packaging->creator_id ??= Auth::id();
         });
     }

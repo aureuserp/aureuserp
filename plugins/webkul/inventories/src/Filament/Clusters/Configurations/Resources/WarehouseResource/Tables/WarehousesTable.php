@@ -94,7 +94,7 @@ class WarehousesTable
                     ),
                 DeleteAction::make()
                     ->databaseTransaction(true)
-                    ->action(function (Warehouse $record, DeleteAction $action) {
+                    ->action(function (Warehouse $record, DeleteAction $action): void {
                         try {
                             $record->delete();
 
@@ -124,7 +124,7 @@ class WarehousesTable
                     ),
                 ForceDeleteAction::make()
                     ->databaseTransaction(true)
-                    ->action(function (Warehouse $record, ForceDeleteAction $action) {
+                    ->action(function (Warehouse $record, ForceDeleteAction $action): void {
                         try {
                             $record->forceDelete();
 
@@ -165,7 +165,7 @@ class WarehousesTable
                         ),
                     DeleteBulkAction::make()
                         ->databaseTransaction(true)
-                        ->action(function (Collection $records, DeleteBulkAction $action) {
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
 
@@ -195,7 +195,7 @@ class WarehousesTable
                         ),
                     ForceDeleteBulkAction::make()
                         ->databaseTransaction(true)
-                        ->action(function (Collection $records, ForceDeleteBulkAction $action) {
+                        ->action(function (Collection $records, ForceDeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
 

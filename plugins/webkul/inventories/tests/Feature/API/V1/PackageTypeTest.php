@@ -21,7 +21,7 @@ const INVENTORY_PACKAGE_TYPE_REQUIRED_FIELDS = [
     'max_weight',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -60,31 +60,31 @@ function inventoryPackageTypePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list package types', function () {
+it('requires authentication to list package types', function (): void {
     $this->getJson(inventoryPackageTypeRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a package type', function () {
+it('requires authentication to create a package type', function (): void {
     $this->postJson(inventoryPackageTypeRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a package type', function () {
+it('requires authentication to show a package type', function (): void {
     $packageType = PackageType::factory()->withDimensions()->create();
 
     $this->getJson(inventoryPackageTypeRoute('show', $packageType))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a package type', function () {
+it('requires authentication to update a package type', function (): void {
     $packageType = PackageType::factory()->withDimensions()->create();
 
     $this->patchJson(inventoryPackageTypeRoute('update', $packageType), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a package type', function () {
+it('requires authentication to delete a package type', function (): void {
     $packageType = PackageType::factory()->withDimensions()->create();
 
     $this->deleteJson(inventoryPackageTypeRoute('destroy', $packageType))
@@ -93,21 +93,21 @@ it('requires authentication to delete a package type', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing package types without permission', function () {
+it('forbids listing package types without permission', function (): void {
     actingAsInventoryPackageTypeApiUser();
 
     $this->getJson(inventoryPackageTypeRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a package type without permission', function () {
+it('forbids creating a package type without permission', function (): void {
     actingAsInventoryPackageTypeApiUser();
 
     $this->postJson(inventoryPackageTypeRoute('store'), inventoryPackageTypePayload())
         ->assertForbidden();
 });
 
-it('forbids showing a package type without permission', function () {
+it('forbids showing a package type without permission', function (): void {
     actingAsInventoryPackageTypeApiUser();
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -116,7 +116,7 @@ it('forbids showing a package type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a package type without permission', function () {
+it('forbids updating a package type without permission', function (): void {
     actingAsInventoryPackageTypeApiUser();
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -125,7 +125,7 @@ it('forbids updating a package type without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a package type without permission', function () {
+it('forbids deleting a package type without permission', function (): void {
     actingAsInventoryPackageTypeApiUser();
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -136,7 +136,7 @@ it('forbids deleting a package type without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists package types for authorized users', function () {
+it('lists package types for authorized users', function (): void {
     actingAsInventoryPackageTypeApiUser(['view_any_inventory_package::type']);
 
     PackageType::factory()->withDimensions()->count(3)->create();
@@ -146,7 +146,7 @@ it('lists package types for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters package types by name', function () {
+it('filters package types by name', function (): void {
     actingAsInventoryPackageTypeApiUser(['view_any_inventory_package::type']);
 
     $packageType = PackageType::factory()->withDimensions()->create(['name' => 'UniqueBoxXYZ']);
@@ -162,7 +162,7 @@ it('filters package types by name', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a package type', function () {
+it('creates a package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['create_inventory_package::type']);
 
     $payload = inventoryPackageTypePayload();
@@ -176,7 +176,7 @@ it('creates a package type', function () {
     $this->assertDatabaseHas('inventories_package_types', ['name' => $payload['name']]);
 });
 
-it('validates required fields when creating a package type', function (string $field) {
+it('validates required fields when creating a package type', function (string $field): void {
     actingAsInventoryPackageTypeApiUser(['create_inventory_package::type']);
 
     $payload = inventoryPackageTypePayload();
@@ -187,7 +187,7 @@ it('validates required fields when creating a package type', function (string $f
         ->assertJsonValidationErrors([$field]);
 })->with(INVENTORY_PACKAGE_TYPE_REQUIRED_FIELDS);
 
-it('rejects negative dimension values', function () {
+it('rejects negative dimension values', function (): void {
     actingAsInventoryPackageTypeApiUser(['create_inventory_package::type']);
 
     $this->postJson(inventoryPackageTypeRoute('store'), inventoryPackageTypePayload(['length' => -1]))
@@ -197,7 +197,7 @@ it('rejects negative dimension values', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a package type for authorized users', function () {
+it('shows a package type for authorized users', function (): void {
     actingAsInventoryPackageTypeApiUser(['view_inventory_package::type']);
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -209,7 +209,7 @@ it('shows a package type for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_PACKAGE_TYPE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent package type', function () {
+it('returns 404 for a non-existent package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['view_inventory_package::type']);
 
     $this->getJson(inventoryPackageTypeRoute('show', 999999))
@@ -218,7 +218,7 @@ it('returns 404 for a non-existent package type', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a package type', function () {
+it('updates a package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['update_inventory_package::type']);
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -234,7 +234,7 @@ it('updates a package type', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent package type', function () {
+it('returns 404 when updating a non-existent package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['update_inventory_package::type']);
 
     $this->patchJson(inventoryPackageTypeRoute('update', 999999), ['name' => 'X'])
@@ -243,7 +243,7 @@ it('returns 404 when updating a non-existent package type', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a package type', function () {
+it('deletes a package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['delete_inventory_package::type']);
 
     $packageType = PackageType::factory()->withDimensions()->create();
@@ -255,7 +255,7 @@ it('deletes a package type', function () {
     $this->assertDatabaseMissing('inventories_package_types', ['id' => $packageType->id]);
 });
 
-it('returns 404 when deleting a non-existent package type', function () {
+it('returns 404 when deleting a non-existent package type', function (): void {
     actingAsInventoryPackageTypeApiUser(['delete_inventory_package::type']);
 
     $this->deleteJson(inventoryPackageTypeRoute('destroy', 999999))

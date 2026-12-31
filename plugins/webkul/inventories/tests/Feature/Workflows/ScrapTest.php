@@ -6,7 +6,7 @@ use Webkul\Inventory\Models\Move;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -17,7 +17,7 @@ beforeEach(function () {
     $this->scrapLocation = InventoryHelper::scrapLocation();
 });
 
-it('moves the scrapped quantity out of stock into the scrap location on validate', function () {
+it('moves the scrapped quantity out of stock into the scrap location on validate', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 3);
@@ -29,7 +29,7 @@ it('moves the scrapped quantity out of stock into the scrap location on validate
         ->and(InventoryHelper::onHand($this->product, $this->scrapLocation))->toBe(3.0);
 });
 
-it('refuses to validate a scrap when the source has insufficient quantity', function () {
+it('refuses to validate a scrap when the source has insufficient quantity', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 2);
 
     $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 5);
@@ -39,7 +39,7 @@ it('refuses to validate a scrap when the source has insufficient quantity', func
         ->and(InventoryHelper::onHand($this->product, $this->stock))->toBe(2.0);
 });
 
-it('records an inventory move for the scrap', function () {
+it('records an inventory move for the scrap', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     $scrap = InventoryHelper::scrap($this->product, $this->stock, $this->scrapLocation, 3);

@@ -68,7 +68,7 @@ class OrderRequest extends FormRequest
      */
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $lines = $this->input('lines', []);
             $productIds = collect($lines)->pluck('product_id')->filter()->unique();
 

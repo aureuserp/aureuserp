@@ -32,7 +32,7 @@ class EditPage extends EditRecord
             Action::make('publish')
                 ->label(__('website::filament/admin/resources/page/pages/edit-record.header-actions.publish.label'))
                 ->icon('heroicon-o-check-circle')
-                ->action(function (Page $record) {
+                ->action(function (Page $record): void {
                     $record->update([
                         'published_at' => now(),
                         'is_published' => true,
@@ -48,7 +48,7 @@ class EditPage extends EditRecord
             Action::make('draft')
                 ->label(__('website::filament/admin/resources/page/pages/edit-record.header-actions.draft.label'))
                 ->icon('heroicon-o-archive-box')
-                ->action(function (Page $record) {
+                ->action(function (Page $record): void {
                     $record->update([
                         'is_published' => false,
                         'published_at' => null,

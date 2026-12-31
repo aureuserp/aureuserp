@@ -24,7 +24,7 @@ class ListPackages extends ListRecords
                 ->setAsDefault()
                 ->icon('heroicon-s-map-pin')
                 ->modifyQueryUsing(function ($query) {
-                    return $query->whereHas('location', function (Builder $query) {
+                    return $query->whereHas('location', function (Builder $query): void {
                         $query->where('type', LocationType::INTERNAL);
                     });
                 }),

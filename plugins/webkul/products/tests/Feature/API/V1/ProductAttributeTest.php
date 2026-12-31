@@ -20,7 +20,7 @@ const PRODUCTS_PRODUCT_ATTRIBUTE_REQUIRED_FIELDS = [
     'attribute_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     SecurityHelper::disableUserEvents();
 });
@@ -60,35 +60,35 @@ function productsProductAttributePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list product attributes', function () {
+it('requires authentication to list product attributes', function (): void {
     $product = Product::factory()->create();
 
     $this->getJson(productsProductAttributeRoute('index', $product))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a product attribute', function () {
+it('requires authentication to create a product attribute', function (): void {
     $product = Product::factory()->create();
 
     $this->postJson(productsProductAttributeRoute('store', $product), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a product attribute', function () {
+it('requires authentication to show a product attribute', function (): void {
     $productAttribute = ProductAttribute::factory()->create();
 
     $this->getJson(productsProductAttributeRoute('show', $productAttribute->product_id, $productAttribute))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a product attribute', function () {
+it('requires authentication to update a product attribute', function (): void {
     $productAttribute = ProductAttribute::factory()->create();
 
     $this->patchJson(productsProductAttributeRoute('update', $productAttribute->product_id, $productAttribute), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a product attribute', function () {
+it('requires authentication to delete a product attribute', function (): void {
     $productAttribute = ProductAttribute::factory()->create();
 
     $this->deleteJson(productsProductAttributeRoute('destroy', $productAttribute->product_id, $productAttribute))
@@ -97,7 +97,7 @@ it('requires authentication to delete a product attribute', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing product attributes without permission', function () {
+it('forbids listing product attributes without permission', function (): void {
     actingAsProductsProductAttributeApiUser();
 
     $product = Product::factory()->create();
@@ -106,7 +106,7 @@ it('forbids listing product attributes without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids creating a product attribute without permission', function () {
+it('forbids creating a product attribute without permission', function (): void {
     actingAsProductsProductAttributeApiUser();
 
     $product = Product::factory()->create();
@@ -115,7 +115,7 @@ it('forbids creating a product attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids creating a product attribute with only view permission (needs update)', function () {
+it('forbids creating a product attribute with only view permission (needs update)', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -124,7 +124,7 @@ it('forbids creating a product attribute with only view permission (needs update
         ->assertForbidden();
 });
 
-it('forbids showing a product attribute without permission', function () {
+it('forbids showing a product attribute without permission', function (): void {
     actingAsProductsProductAttributeApiUser();
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -133,7 +133,7 @@ it('forbids showing a product attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a product attribute without permission', function () {
+it('forbids updating a product attribute without permission', function (): void {
     actingAsProductsProductAttributeApiUser();
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -142,7 +142,7 @@ it('forbids updating a product attribute without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a product attribute without permission', function () {
+it('forbids deleting a product attribute without permission', function (): void {
     actingAsProductsProductAttributeApiUser();
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -153,7 +153,7 @@ it('forbids deleting a product attribute without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists product attributes for authorized users', function () {
+it('lists product attributes for authorized users', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -164,7 +164,7 @@ it('lists product attributes for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns attributes belonging to the given product', function () {
+it('only returns attributes belonging to the given product', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -182,7 +182,7 @@ it('only returns attributes belonging to the given product', function () {
         ->and($ids)->not->toContain($otherAttribute->id);
 });
 
-it('returns 404 when listing attributes for a non-existent product', function () {
+it('returns 404 when listing attributes for a non-existent product', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $this->getJson(productsProductAttributeRoute('index', 999999))
@@ -191,7 +191,7 @@ it('returns 404 when listing attributes for a non-existent product', function ()
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a product attribute', function () {
+it('creates a product attribute', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -208,7 +208,7 @@ it('creates a product attribute', function () {
     ]);
 });
 
-it('creates a product attribute with options', function () {
+it('creates a product attribute with options', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -229,7 +229,7 @@ it('creates a product attribute with options', function () {
     ]);
 });
 
-it('validates required fields when creating a product attribute', function (string $field) {
+it('validates required fields when creating a product attribute', function (string $field): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -241,7 +241,7 @@ it('validates required fields when creating a product attribute', function (stri
         ->assertJsonValidationErrors([$field]);
 })->with(PRODUCTS_PRODUCT_ATTRIBUTE_REQUIRED_FIELDS);
 
-it('returns 404 when creating attribute for a non-existent product', function () {
+it('returns 404 when creating attribute for a non-existent product', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $this->postJson(productsProductAttributeRoute('store', 999999), productsProductAttributePayload())
@@ -250,7 +250,7 @@ it('returns 404 when creating attribute for a non-existent product', function ()
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a product attribute for authorized users', function () {
+it('shows a product attribute for authorized users', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -263,7 +263,7 @@ it('shows a product attribute for authorized users', function () {
         ->assertJsonStructure(['data' => PRODUCTS_PRODUCT_ATTRIBUTE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent product attribute', function () {
+it('returns 404 for a non-existent product attribute', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -272,7 +272,7 @@ it('returns 404 for a non-existent product attribute', function () {
         ->assertNotFound();
 });
 
-it('returns 404 when attribute does not belong to the given product', function () {
+it('returns 404 when attribute does not belong to the given product', function (): void {
     actingAsProductsProductAttributeApiUser(['view_product_product']);
 
     $product = Product::factory()->create();
@@ -285,7 +285,7 @@ it('returns 404 when attribute does not belong to the given product', function (
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a product attribute sort order', function () {
+it('updates a product attribute sort order', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -300,7 +300,7 @@ it('updates a product attribute sort order', function () {
     ]);
 });
 
-it('updates product attribute options', function () {
+it('updates product attribute options', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -313,7 +313,7 @@ it('updates product attribute options', function () {
         ->assertJsonPath('message', 'Product attribute updated successfully.');
 });
 
-it('returns 404 when updating a non-existent product attribute', function () {
+it('returns 404 when updating a non-existent product attribute', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -324,7 +324,7 @@ it('returns 404 when updating a non-existent product attribute', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a product attribute', function () {
+it('deletes a product attribute', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $productAttribute = ProductAttribute::factory()->create();
@@ -336,7 +336,7 @@ it('deletes a product attribute', function () {
     $this->assertDatabaseMissing('products_product_attributes', ['id' => $productAttribute->id]);
 });
 
-it('returns 404 when deleting a non-existent product attribute', function () {
+it('returns 404 when deleting a non-existent product attribute', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();
@@ -345,7 +345,7 @@ it('returns 404 when deleting a non-existent product attribute', function () {
         ->assertNotFound();
 });
 
-it('returns 404 when deleting an attribute that does not belong to the given product', function () {
+it('returns 404 when deleting an attribute that does not belong to the given product', function (): void {
     actingAsProductsProductAttributeApiUser(['update_product_product']);
 
     $product = Product::factory()->create();

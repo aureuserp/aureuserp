@@ -29,7 +29,7 @@ class InternalsTable
                     EditAction::make(),
                     DeleteAction::make()
                         ->hidden(fn (InternalTransfer $record): bool => $record->state == OperationState::DONE)
-                        ->action(function (InternalTransfer $record) {
+                        ->action(function (InternalTransfer $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -50,7 +50,7 @@ class InternalsTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->action(function (Collection $records) {
+                    ->action(function (Collection $records): void {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
                         } catch (QueryException $e) {
@@ -69,7 +69,7 @@ class InternalsTable
                     ),
             ])
             ->modifyQueryUsing(function (Builder $query) {
-                return $query->whereHas('operationType', function (Builder $query) {
+                return $query->whereHas('operationType', function (Builder $query): void {
                     $query->where('type', OperationType::INTERNAL);
                 });
             });

@@ -5,7 +5,7 @@ use Webkul\Manufacturing\Models\WorkCenter;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
     SecurityHelper::disableUserEvents();
@@ -13,7 +13,7 @@ beforeEach(function () {
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides work centers owned by another company', function () {
+it('hides work centers owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -28,7 +28,7 @@ it('hides work centers owned by another company', function () {
         ->not->toContain($otherWorkCenter->id);
 });
 
-it('stamps a new work center with the active company', function () {
+it('stamps a new work center with the active company', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);

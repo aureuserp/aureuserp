@@ -79,13 +79,13 @@ class RuleResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['sourceLocation' => function ($query) {
+            ->with(['sourceLocation' => function ($query): void {
                 $query->withTrashed();
             }])
-            ->with(['destinationLocation' => function ($query) {
+            ->with(['destinationLocation' => function ($query): void {
                 $query->withTrashed();
             }])
-            ->with(['route' => function ($query) {
+            ->with(['route' => function ($query): void {
                 $query->withTrashed();
             }]);
     }

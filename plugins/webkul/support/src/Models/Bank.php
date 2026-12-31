@@ -47,7 +47,7 @@ class Bank extends Model
     {
         parent::boot();
 
-        static::creating(function ($bank) {
+        static::creating(function ($bank): void {
             $bank->creator_id ??= Auth::id();
         });
     }

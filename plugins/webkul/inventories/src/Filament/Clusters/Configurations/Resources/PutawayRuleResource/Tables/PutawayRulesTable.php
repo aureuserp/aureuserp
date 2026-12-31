@@ -96,7 +96,7 @@ class PutawayRulesTable
                             ->body(__('inventories::filament/clusters/configurations/resources/putaway-rule.table.actions.delete.notification.body')),
                     ),
                 ForceDeleteAction::make()
-                    ->action(function (PutawayRule $record) {
+                    ->action(function (PutawayRule $record): void {
                         try {
                             $record->forceDelete();
                         } catch (QueryException $e) {
@@ -131,7 +131,7 @@ class PutawayRulesTable
                                 ->body(__('inventories::filament/clusters/configurations/resources/putaway-rule.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

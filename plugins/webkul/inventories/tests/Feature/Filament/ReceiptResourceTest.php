@@ -19,7 +19,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -36,25 +36,25 @@ beforeEach(function () {
 
 afterEach(fn () => InventoryHelper::returnSettings());
 
-it('forbids listing receipts without permission', function () {
+it('forbids listing receipts without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListReceipts::class)->assertForbidden();
 });
 
-it('lists receipts for authorized users', function () {
+it('lists receipts for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt']);
 
     Livewire::test(ListReceipts::class)->assertOk();
 });
 
-it('renders the receipt create page', function () {
+it('renders the receipt create page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'create_inventory_receipt']);
 
     Livewire::test(CreateReceipt::class)->assertOk();
 });
 
-it('gives each move line field its component key so its select can load options', function () {
+it('gives each move line field its component key so its select can load options', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'create_inventory_receipt']);
 
     $html = Livewire::test(CreateReceipt::class)->html();
@@ -62,7 +62,7 @@ it('gives each move line field its component key so its select can load options'
     expect($html)->toMatch('/filamentSchemaComponent\(\{\s*key: \'[^\']*form\.moves\.[^\']+\.product_id\'/');
 });
 
-it('lists a receipt with its key columns for authorized users', function () {
+it('lists a receipt with its key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -78,7 +78,7 @@ it('lists a receipt with its key columns for authorized users', function () {
         ->assertTableColumnExists('operationType.name');
 });
 
-it('finds a receipt by searching its reference', function () {
+it('finds a receipt by searching its reference', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -89,7 +89,7 @@ it('finds a receipt by searching its reference', function () {
         ->assertCanSeeTableRecords([$receipt]);
 });
 
-it('renders the receipt edit page', function () {
+it('renders the receipt edit page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -98,7 +98,7 @@ it('renders the receipt edit page', function () {
     Livewire::test(EditReceipt::class, ['record' => $receipt->id])->assertOk();
 });
 
-it('never warns about insufficient stock on a receipt because an incoming move adds stock', function () {
+it('never warns about insufficient stock on a receipt because an incoming move adds stock', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -109,7 +109,7 @@ it('never warns about insufficient stock on a receipt because an incoming move a
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('offers the todo action on a draft receipt', function () {
+it('offers the todo action on a draft receipt', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -122,7 +122,7 @@ it('offers the todo action on a draft receipt', function () {
         ->assertActionVisible(OperationActions\TodoAction::class);
 });
 
-it('hides the todo action once the receipt leaves draft', function () {
+it('hides the todo action once the receipt leaves draft', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -135,7 +135,7 @@ it('hides the todo action once the receipt leaves draft', function () {
         ->assertActionHidden(OperationActions\TodoAction::class);
 });
 
-it('offers the return action only once the receipt is done', function () {
+it('offers the return action only once the receipt is done', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -178,7 +178,7 @@ function doneDeliveryReturn(): Operation
     return $return->refresh();
 }
 
-it('shows the return action disabled on a done return while returning returns is off', function () {
+it('shows the return action disabled on a done return while returning returns is off', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $return = doneDeliveryReturn();
@@ -191,7 +191,7 @@ it('shows the return action disabled on a done return while returning returns is
         ->assertActionDisabled(OperationActions\ReturnAction::class);
 });
 
-it('enables the return action on a done return when returning returns is allowed', function () {
+it('enables the return action on a done return when returning returns is allowed', function (): void {
     InventoryHelper::returnSettings(returns: true);
 
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
@@ -201,7 +201,7 @@ it('enables the return action on a done return when returning returns is allowed
         ->assertActionEnabled(OperationActions\ReturnAction::class);
 });
 
-it('shows the return action disabled on the backorder of a partly validated return', function () {
+it('shows the return action disabled on the backorder of a partly validated return', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -230,7 +230,7 @@ it('shows the return action disabled on the backorder of a partly validated retu
         ->assertActionDisabled(OperationActions\ReturnAction::class);
 });
 
-it('hides the validate and cancel actions on a done receipt', function () {
+it('hides the validate and cancel actions on a done receipt', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -246,7 +246,7 @@ it('hides the validate and cancel actions on a done receipt', function () {
         ->assertActionHidden(OperationActions\CancelAction::class);
 });
 
-it('lists a receipt to a user of the owning company', function () {
+it('lists a receipt to a user of the owning company', function (): void {
     $warehouse = InventoryHelper::warehouse();
     $receipt = InventoryHelper::receipt($warehouse, [[InventoryHelper::product(), 5]]);
 
@@ -257,7 +257,7 @@ it('lists a receipt to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$receipt]);
 });
 
-it('hides a receipt owned by another company from the list', function () {
+it('hides a receipt owned by another company from the list', function (): void {
     $warehouse = InventoryHelper::warehouse();
     $receipt = InventoryHelper::receipt($warehouse, [[InventoryHelper::product(), 5]]);
 
@@ -268,7 +268,7 @@ it('hides a receipt owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$receipt]);
 });
 
-it('refuses to open a receipt owned by another company', function () {
+it('refuses to open a receipt owned by another company', function (): void {
     $warehouse = InventoryHelper::warehouse();
     $receipt = InventoryHelper::receipt($warehouse, [[InventoryHelper::product(), 5]]);
 

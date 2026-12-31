@@ -12,7 +12,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories', 'barcode', 'crm'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -35,19 +35,19 @@ beforeEach(function () {
 
 });
 
-it('redirects guests to the barcode login', function () {
+it('redirects guests to the barcode login', function (): void {
     $this->get(route('barcode.dashboard'))->assertRedirect(route('barcode.login'));
     $this->get(route('barcode.adjustments'))->assertRedirect(route('barcode.login'));
 });
 
-it('forbids the barcode app without the page permission', function () {
+it('forbids the barcode app without the page permission', function (): void {
     FilamentHelper::actingAs([])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->get(route('barcode.dashboard'))->assertForbidden();
     $this->get(route('barcode.adjustments'))->assertForbidden();
 });
 
-it('allows the barcode app with the page permission', function () {
+it('allows the barcode app with the page permission', function (): void {
     FilamentHelper::actingAs(['page_barcode_launch_barcode', 'view_any_inventory_quantity'])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->get(route('barcode.dashboard'))
@@ -57,7 +57,7 @@ it('allows the barcode app with the page permission', function () {
     $this->get(route('barcode.adjustments'))->assertOk();
 });
 
-it('shows back office and log out to an administrator', function () {
+it('shows back office and log out to an administrator', function (): void {
     $this->actingAs(User::query()->where('email', 'admin@example.com')->firstOrFail(), 'web');
 
     $this->get(route('barcode.dashboard'))
@@ -66,7 +66,7 @@ it('shows back office and log out to an administrator', function () {
         ->assertSeeText(__('barcode::app.navigation.logout'));
 });
 
-it('links to an authorized admin resource or page', function (string $permission, string $destination) {
+it('links to an authorized admin resource or page', function (string $permission, string $destination): void {
     FilamentHelper::actingAs(['page_barcode_launch_barcode', $permission])
         ->forceFill(['is_active' => true])->saveQuietly();
 
@@ -84,7 +84,7 @@ it('links to an authorized admin resource or page', function (string $permission
     'own authorization' => ['view_any_crm_lead', LeadResource::class],
 ]);
 
-it('logs out after the barcode permission is revoked', function () {
+it('logs out after the barcode permission is revoked', function (): void {
     $user = FilamentHelper::actingAs(['page_barcode_launch_barcode']);
     $user->forceFill(['is_active' => true])->saveQuietly();
 
@@ -98,7 +98,7 @@ it('logs out after the barcode permission is revoked', function () {
     $this->get(route('barcode.dashboard'))->assertRedirect(route('barcode.login'));
 });
 
-it('keeps the barcode sidebar scrollable', function () {
+it('keeps the barcode sidebar scrollable', function (): void {
     $this->actingAs(User::query()->where('email', 'admin@example.com')->firstOrFail(), 'web');
 
     $this->get(route('barcode.dashboard'))->assertOk()->assertSee('overflow-y-auto', false);

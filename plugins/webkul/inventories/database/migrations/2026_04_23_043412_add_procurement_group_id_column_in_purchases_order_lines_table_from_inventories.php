@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('purchases_order_lines')) {
-            Schema::table('purchases_order_lines', function (Blueprint $table) {
+            Schema::table('purchases_order_lines', function (Blueprint $table): void {
                 if (! Schema::hasColumn('purchases_order_lines', 'procurement_group_id')) {
                     $table->foreignId('procurement_group_id')
                         ->nullable()
@@ -29,7 +29,7 @@ return new class extends Migration
     public function down(): void
     {
         if (Schema::hasTable('purchases_order_lines')) {
-            Schema::table('purchases_order_lines', function (Blueprint $table) {
+            Schema::table('purchases_order_lines', function (Blueprint $table): void {
                 if (Schema::hasColumn('purchases_order_lines', 'procurement_group_id')) {
                     $table->dropForeign(['procurement_group_id']);
                     $table->dropColumn('procurement_group_id');

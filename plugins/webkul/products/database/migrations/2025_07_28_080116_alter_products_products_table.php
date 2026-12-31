@@ -16,7 +16,7 @@ return new class extends Migration
             ->whereNull('is_favorite')
             ->update(['is_favorite' => 0]);
 
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             $table->boolean('is_favorite')->default(0)->nullable(false)->change();
         });
     }
@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             $table->boolean('is_favorite')->nullable()->default(null)->change();
         });
     }

@@ -70,7 +70,7 @@ class QuantitiesTable
                     ->sortable()
                     ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules(['numeric', 'min:1', 'max:999999999'])
-                    ->beforeStateUpdated(function ($record, $state) {
+                    ->beforeStateUpdated(function ($record, $state): void {
                         $previousQuantity = $record->quantity;
 
                         if ($previousQuantity == $state) {
@@ -82,7 +82,7 @@ class QuantitiesTable
                             'inventory_diff_quantity' => $state - $previousQuantity,
                         ]);
                     })
-                    ->afterStateUpdated(function ($record, $state) {
+                    ->afterStateUpdated(function ($record, $state): void {
                         Notification::make()
                             ->success()
                             ->title(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.table.columns.on-hand-before-state-updated.notification.title'))
@@ -168,7 +168,7 @@ class QuantitiesTable
                             ->body(__('inventories::filament/clusters/products/resources/product/pages/manage-quantities.table.actions.delete.notification.body')),
                     ),
             ])
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->whereHas('product', fn (Builder $query) => $query->whereNull('deleted_at'));
             });
     }

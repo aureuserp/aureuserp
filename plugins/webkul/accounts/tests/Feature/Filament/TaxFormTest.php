@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->where('name', 'accounts')->update([
@@ -40,7 +40,7 @@ function taxForm(string $amountType)
         ->fillForm(['amount_type' => $amountType]);
 }
 
-it('asks for an amount on percentage, division and fixed taxes', function (string $amountType) {
+it('asks for an amount on percentage, division and fixed taxes', function (string $amountType): void {
     taxForm($amountType)
         ->assertFormFieldVisible('amount')
         ->assertFormFieldHidden('formula')
@@ -51,21 +51,21 @@ it('asks for an amount on percentage, division and fixed taxes', function (strin
     AmountType::FIXED->value,
 ]);
 
-it('swaps the amount for a formula on custom formula taxes', function () {
+it('swaps the amount for a formula on custom formula taxes', function (): void {
     taxForm(AmountType::CODE->value)
         ->assertFormFieldHidden('amount')
         ->assertFormFieldVisible('formula')
         ->assertFormFieldHidden('childrenTaxes');
 });
 
-it('swaps the amount for children taxes on group taxes', function () {
+it('swaps the amount for children taxes on group taxes', function (): void {
     taxForm(AmountType::GROUP->value)
         ->assertFormFieldHidden('amount')
         ->assertFormFieldHidden('formula')
         ->assertFormFieldVisible('childrenTaxes');
 });
 
-it('refuses to save a formula that is not plain arithmetic', function () {
+it('refuses to save a formula that is not plain arithmetic', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'Formula Test Group']);
 
     Livewire::test(CreateTax::class)
@@ -82,7 +82,7 @@ it('refuses to save a formula that is not plain arithmetic', function () {
     expect(Tax::query()->where('name', 'Broken formula')->exists())->toBeFalse();
 });
 
-it('saves a valid formula tax', function () {
+it('saves a valid formula tax', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'Formula Test Group']);
 
     $account = AccountHelper::account('income');
@@ -108,7 +108,7 @@ it('saves a valid formula tax', function () {
     expect(Tax::query()->where('name', 'GST 18%')->value('formula'))->toBe('price_subtotal * 0.18');
 });
 
-it('drops the children when a tax stops being a group', function () {
+it('drops the children when a tax stops being a group', function (): void {
     $group = AccountHelper::groupTax([AccountHelper::tax(10)]);
 
     expect($group->childrenTaxes()->count())->toBe(1);
@@ -118,7 +118,7 @@ it('drops the children when a tax stops being a group', function () {
     expect($group->childrenTaxes()->count())->toBe(0);
 });
 
-it('computes the tax amount from the formula', function () {
+it('computes the tax amount from the formula', function (): void {
     $tax = AccountHelper::taxWithAccounts(0, AmountType::CODE);
 
     // Updated through the query builder so the repartition validation of the
@@ -135,7 +135,7 @@ it('computes the tax amount from the formula', function () {
         ->and($computation['total_included'])->toBe(354.0);
 });
 
-it('caps the computed amount when the formula uses min', function () {
+it('caps the computed amount when the formula uses min', function (): void {
     $tax = AccountHelper::taxWithAccounts(0, AmountType::CODE);
 
     Tax::query()->whereKey($tax->id)->update(['formula' => 'min(price_subtotal * 0.18, 20)']);
@@ -150,7 +150,7 @@ it('caps the computed amount when the formula uses min', function () {
         ->and($computation['total_included'])->toBe(320.0);
 });
 
-it('saves a group tax from the edit form', function () {
+it('saves a group tax from the edit form', function (): void {
     $group = AccountHelper::groupTax([AccountHelper::tax(10)]);
 
     $component = Livewire::test(EditTax::class, ['record' => $group->id])
@@ -161,7 +161,7 @@ it('saves a group tax from the edit form', function () {
     expect(Tax::query()->whereKey($group->id)->value('name'))->toBe('Renamed group');
 });
 
-it('refuses children taxes that do not share the group tax type', function () {
+it('refuses children taxes that do not share the group tax type', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'Children Type Test Group']);
 
     $purchaseChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::PURCHASE);
@@ -180,7 +180,7 @@ it('refuses children taxes that do not share the group tax type', function () {
     expect(Tax::query()->where('name', 'Mixed group')->exists())->toBeFalse();
 });
 
-it('saves a group tax whose children share its tax type', function () {
+it('saves a group tax whose children share its tax type', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'Children Type Test Group']);
 
     $saleChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::SALE);
@@ -202,7 +202,7 @@ it('saves a group tax whose children share its tax type', function () {
         ->and($group->childrenTaxes()->pluck('id')->all())->toBe([$saleChild->id]);
 });
 
-it('only offers children taxes the group can hold', function () {
+it('only offers children taxes the group can hold', function (): void {
     $saleChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::SALE);
     $noneChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::NONE);
     $purchaseChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::PURCHASE);
@@ -221,7 +221,7 @@ it('only offers children taxes the group can hold', function () {
         ->and(array_keys($options))->not->toContain($purchaseChild->id);
 });
 
-it('accepts a none type child in a group of any tax type', function () {
+it('accepts a none type child in a group of any tax type', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'None Child Test Group']);
 
     $noneChild = AccountHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, TypeTaxUse::NONE);
@@ -243,13 +243,13 @@ it('accepts a none type child in a group of any tax type', function () {
         ->and($group->childrenTaxes()->pluck('id')->all())->toBe([$noneChild->id]);
 });
 
-it('hides the children taxes field on a none type group', function () {
+it('hides the children taxes field on a none type group', function (): void {
     taxForm(AmountType::GROUP->value)
         ->fillForm(['type_tax_use' => TypeTaxUse::NONE->value])
         ->assertFormFieldHidden('childrenTaxes');
 });
 
-it('still holds back a non group tax whose repartition lines do not add up', function () {
+it('still holds back a non group tax whose repartition lines do not add up', function (): void {
     $taxGroup = TaxGroup::query()->firstOrCreate(['name' => 'Repartition Guard Group']);
 
     $account = AccountHelper::account('income');

@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../inventories/tests/Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories', 'barcode'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -62,7 +62,7 @@ beforeEach(function () {
     $this->operationType = $this->delivery->operationType;
 });
 
-it('lists only transfers that are open', function () {
+it('lists only transfers that are open', function (): void {
     $draft = InventoryHelper::delivery($this->warehouse, [
         [$this->product, 2],
     ]);
@@ -73,7 +73,7 @@ it('lists only transfers that are open', function () {
         ->assertDontSee($draft->name);
 });
 
-it('offers no actions on a draft transfer', function () {
+it('offers no actions on a draft transfer', function (): void {
     $this->delivery->update(['state' => OperationState::DRAFT]);
 
     $view = Livewire::test(BarcodeOperation::class, [
@@ -85,7 +85,7 @@ it('offers no actions on a draft transfer', function () {
     $view->assertViewHas('blockedNotice', __('barcode::app.actions.draft-blocked'));
 });
 
-it('offers no actions on a completed transfer', function () {
+it('offers no actions on a completed transfer', function (): void {
     $this->delivery->update(['state' => OperationState::DONE]);
 
     Livewire::test(BarcodeOperation::class, [
@@ -94,11 +94,11 @@ it('offers no actions on a completed transfer', function () {
     ])->assertOk()->assertViewHas('actions', []);
 });
 
-it('keeps an open transfer out of the draft block', function () {
+it('keeps an open transfer out of the draft block', function (): void {
     expect($this->delivery->state)->not->toBe(OperationState::DRAFT);
 });
 
-it('offers validate and cancel on an open transfer', function () {
+it('offers validate and cancel on an open transfer', function (): void {
     $actions = Livewire::test(BarcodeOperation::class, [
         'operationType' => $this->operationType,
         'operation'     => $this->delivery->fresh(),
@@ -107,7 +107,7 @@ it('offers validate and cancel on an open transfer', function () {
     expect(collect($actions)->pluck('key')->all())->toBe(['validate', 'cancel']);
 });
 
-it('refuses to validate a draft transfer', function () {
+it('refuses to validate a draft transfer', function (): void {
     $this->delivery->update(['state' => OperationState::DRAFT]);
 
     Livewire::test(BarcodeOperation::class, [

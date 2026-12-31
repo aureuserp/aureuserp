@@ -49,7 +49,7 @@ return new class extends Migration
     public function up(): void
     {
         foreach (['unit_of_measure_categories', 'unit_of_measures'] as $tableName) {
-            Schema::table($tableName, function (Blueprint $table) {
+            Schema::table($tableName, function (Blueprint $table): void {
                 $table->string('key')->nullable()->unique();
             });
         }
@@ -91,7 +91,7 @@ return new class extends Migration
     {
         foreach (['unit_of_measure_categories', 'unit_of_measures'] as $tableName) {
             if (Schema::hasColumn($tableName, 'key')) {
-                Schema::table($tableName, function (Blueprint $table) {
+                Schema::table($tableName, function (Blueprint $table): void {
                     $table->dropUnique(['key']);
 
                     $table->dropColumn('key');

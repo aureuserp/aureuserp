@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -26,11 +26,11 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 100);
 });
 
-it('falls back to the catalogue price without a price list', function () {
+it('falls back to the catalogue price without a price list', function (): void {
     expect(PointOfSale::resolvePrice($this->product))->toBe(100.0);
 });
 
-it('applies a fixed price list item', function () {
+it('applies a fixed price list item', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -41,7 +41,7 @@ it('applies a fixed price list item', function () {
     expect(PointOfSale::resolvePrice($this->product, $priceList))->toBe(75.0);
 });
 
-it('applies a percentage price list item', function () {
+it('applies a percentage price list item', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -52,7 +52,7 @@ it('applies a percentage price list item', function () {
     expect(PointOfSale::resolvePrice($this->product, $priceList))->toBe(80.0);
 });
 
-it('applies a formula discount with a surcharge', function () {
+it('applies a formula discount with a surcharge', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -64,7 +64,7 @@ it('applies a formula discount with a surcharge', function () {
     expect(PointOfSale::resolvePrice($this->product, $priceList))->toBe(95.0);
 });
 
-it('bases a formula on the product cost when asked', function () {
+it('bases a formula on the product cost when asked', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -77,7 +77,7 @@ it('bases a formula on the product cost when asked', function () {
     expect(PointOfSale::resolvePrice($this->product, $priceList))->toBe(60.0);
 });
 
-it('honours the minimum quantity on a price list item', function () {
+it('honours the minimum quantity on a price list item', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -90,7 +90,7 @@ it('honours the minimum quantity on a price list item', function () {
         ->and(PointOfSale::resolvePrice($this->product, $priceList, 5.0))->toBe(70.0);
 });
 
-it('ignores a price list item outside its date window', function () {
+it('ignores a price list item outside its date window', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -103,7 +103,7 @@ it('ignores a price list item outside its date window', function () {
     expect(PointOfSale::resolvePrice($this->product, $priceList))->toBe(100.0);
 });
 
-it('prices a synced order line from the terminal price list', function () {
+it('prices a synced order line from the terminal price list', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -124,7 +124,7 @@ it('prices a synced order line from the terminal price list', function () {
         ->and((float) $order->amount_total)->toBe(80.0);
 });
 
-it('keeps a manually typed price over the price list', function () {
+it('keeps a manually typed price over the price list', function (): void {
     $priceList = PosHelper::priceList();
 
     PosHelper::priceListItem($priceList, $this->product, [
@@ -144,7 +144,7 @@ it('keeps a manually typed price over the price list', function () {
     expect((float) $order->lines()->first()->price_unit)->toBe(95.0);
 });
 
-it('applies product taxes to the synced line totals', function () {
+it('applies product taxes to the synced line totals', function (): void {
     $tax = Tax::factory()->create([
         'name'       => 'GST 10',
         'amount'     => 10,

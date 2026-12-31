@@ -4,7 +4,7 @@ use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 });
 
@@ -15,7 +15,7 @@ function makeLoginUser(string $email): User
     ]));
 }
 
-it('logs in and returns a bearer token', function () {
+it('logs in and returns a bearer token', function (): void {
     $user = makeLoginUser('login@example.com');
 
     $response = $this->postJson('/admin/api/v1/login', [
@@ -29,7 +29,7 @@ it('logs in and returns a bearer token', function () {
     expect($response->json('token'))->not->toBeEmpty();
 });
 
-it('issues a token that never expires on its own', function () {
+it('issues a token that never expires on its own', function (): void {
     $user = makeLoginUser('forever@example.com');
 
     $this->postJson('/admin/api/v1/login', [
@@ -40,7 +40,7 @@ it('issues a token that never expires on its own', function () {
     expect($user->tokens()->first()->expires_at)->toBeNull();
 });
 
-it('keeps earlier tokens valid when a new one is issued', function () {
+it('keeps earlier tokens valid when a new one is issued', function (): void {
     $user = makeLoginUser('multi@example.com');
 
     $this->postJson('/admin/api/v1/login', [

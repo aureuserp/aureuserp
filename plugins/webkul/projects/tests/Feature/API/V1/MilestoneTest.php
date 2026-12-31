@@ -7,7 +7,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('projects');
 
     SecurityHelper::disableUserEvents();
@@ -33,19 +33,19 @@ function milestoneRoute(string $action, mixed $milestone = null): string
     return $milestone ? route($name, $milestone) : route($name);
 }
 
-it('requires authentication to list milestones', function () {
+it('requires authentication to list milestones', function (): void {
     $this->getJson(milestoneRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing milestones without permission', function () {
+it('forbids listing milestones without permission', function (): void {
     actingAsMilestoneApiUser();
 
     $this->getJson(milestoneRoute('index'))
         ->assertForbidden();
 });
 
-it('lists milestones for authorized users', function () {
+it('lists milestones for authorized users', function (): void {
     actingAsMilestoneApiUser(['view_any_project_milestone']);
 
     Milestone::factory()->count(2)->create();
@@ -55,7 +55,7 @@ it('lists milestones for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a milestone with valid payload', function () {
+it('creates a milestone with valid payload', function (): void {
     actingAsMilestoneApiUser(['create_project_milestone']);
 
     $payload = Milestone::factory()->make()->toArray();
@@ -72,7 +72,7 @@ it('creates a milestone with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a milestone', function (string $field) {
+it('validates required fields when creating a milestone', function (string $field): void {
     actingAsMilestoneApiUser(['create_project_milestone']);
 
     $payload = Milestone::factory()->make()->toArray();
@@ -83,7 +83,7 @@ it('validates required fields when creating a milestone', function (string $fiel
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'project_id']);
 
-it('shows a milestone for authorized users', function () {
+it('shows a milestone for authorized users', function (): void {
     actingAsMilestoneApiUser(['view_project_milestone']);
 
     $milestone = Milestone::factory()->create();
@@ -93,14 +93,14 @@ it('shows a milestone for authorized users', function () {
         ->assertJsonPath('data.id', $milestone->id);
 });
 
-it('returns 404 for a non-existent milestone', function () {
+it('returns 404 for a non-existent milestone', function (): void {
     actingAsMilestoneApiUser(['view_project_milestone']);
 
     $this->getJson(milestoneRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a milestone for authorized users', function () {
+it('updates a milestone for authorized users', function (): void {
     actingAsMilestoneApiUser(['update_project_milestone']);
 
     $milestone = Milestone::factory()->create();
@@ -117,7 +117,7 @@ it('updates a milestone for authorized users', function () {
     ]);
 });
 
-it('deletes a milestone for authorized users', function () {
+it('deletes a milestone for authorized users', function (): void {
     actingAsMilestoneApiUser(['delete_project_milestone']);
 
     $milestone = Milestone::factory()->create();

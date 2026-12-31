@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -40,20 +40,20 @@ function postAnInvoice(): void
     AccountHelper::post(AccountHelper::compute($invoice));
 }
 
-it('allows changing the company currency while no journal items exist', function () {
+it('allows changing the company currency while no journal items exist', function (): void {
     $this->company->update(['currency_id' => $this->otherCurrency->id]);
 
     expect($this->company->refresh()->currency_id)->toBe($this->otherCurrency->id);
 });
 
-it('blocks changing the company currency once journal items exist', function () {
+it('blocks changing the company currency once journal items exist', function (): void {
     postAnInvoice();
 
     expect(fn () => $this->company->update(['currency_id' => $this->otherCurrency->id]))
         ->toThrow(ValidationException::class);
 });
 
-it('keeps the original currency when the change is blocked', function () {
+it('keeps the original currency when the change is blocked', function (): void {
     postAnInvoice();
 
     $original = $this->company->currency_id;
@@ -67,7 +67,7 @@ it('keeps the original currency when the change is blocked', function () {
     expect($this->company->refresh()->currency_id)->toBe($original);
 });
 
-it('reports the blocked change against the currency form field', function () {
+it('reports the blocked change against the currency form field', function (): void {
     postAnInvoice();
 
     try {
@@ -81,7 +81,7 @@ it('reports the blocked change against the currency form field', function () {
     $this->fail('The currency change was not blocked.');
 });
 
-it('allows editing other company fields once journal items exist', function () {
+it('allows editing other company fields once journal items exist', function (): void {
     postAnInvoice();
 
     $this->company->update(['name' => 'Renamed Company']);
@@ -89,7 +89,7 @@ it('allows editing other company fields once journal items exist', function () {
     expect($this->company->refresh()->name)->toBe('Renamed Company');
 });
 
-it('blocks changing a parent company currency when only a branch has journal items', function () {
+it('blocks changing a parent company currency when only a branch has journal items', function (): void {
     $parent = CompanyHelper::company();
 
     DB::table('companies')
@@ -102,7 +102,7 @@ it('blocks changing a parent company currency when only a branch has journal ite
         ->toThrow(ValidationException::class);
 });
 
-it('blocks changing a branch currency when only the parent has journal items', function () {
+it('blocks changing a branch currency when only the parent has journal items', function (): void {
     $branch = CompanyHelper::company();
 
     DB::table('companies')
@@ -117,7 +117,7 @@ it('blocks changing a branch currency when only the parent has journal items', f
         ->toThrow(ValidationException::class);
 });
 
-it('ignores journal items belonging to an unrelated company', function () {
+it('ignores journal items belonging to an unrelated company', function (): void {
     $unrelated = CompanyHelper::company();
 
     postAnInvoice();

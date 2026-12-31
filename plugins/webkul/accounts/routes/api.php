@@ -21,7 +21,7 @@ use Webkul\Account\Http\Controllers\API\V1\TaxGroupController;
 use Webkul\Account\Http\Controllers\API\V1\VendorController;
 
 // Protected routes (require authentication)
-Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middleware(['auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middleware(['auth:sanctum'])->group(function (): void {
     Route::softDeletableApiResource('payment-terms', PaymentTermController::class);
 
     Route::apiResource('payment-terms.due-terms', PaymentDueTermController::class);
@@ -51,7 +51,7 @@ Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middlewa
     Route::softDeletableApiResource('vendors', VendorController::class);
 
     Route::apiResource('invoices', InvoiceController::class);
-    Route::prefix('invoices/{id}')->name('invoices.')->group(function () {
+    Route::prefix('invoices/{id}')->name('invoices.')->group(function (): void {
         Route::post('confirm', [InvoiceController::class, 'confirm'])->name('confirm');
         Route::post('cancel', [InvoiceController::class, 'cancel'])->name('cancel');
         Route::post('pay', [InvoiceController::class, 'pay'])->name('pay');
@@ -61,7 +61,7 @@ Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middlewa
     });
 
     Route::apiResource('credit-notes', CreditNoteController::class);
-    Route::prefix('credit-notes/{id}')->name('credit-notes.')->group(function () {
+    Route::prefix('credit-notes/{id}')->name('credit-notes.')->group(function (): void {
         Route::post('confirm', [CreditNoteController::class, 'confirm'])->name('confirm');
         Route::post('cancel', [CreditNoteController::class, 'cancel'])->name('cancel');
         Route::post('pay', [CreditNoteController::class, 'pay'])->name('pay');
@@ -70,7 +70,7 @@ Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middlewa
     });
 
     Route::apiResource('bills', BillController::class);
-    Route::prefix('bills/{id}')->name('bills.')->group(function () {
+    Route::prefix('bills/{id}')->name('bills.')->group(function (): void {
         Route::post('confirm', [BillController::class, 'confirm'])->name('confirm');
         Route::post('cancel', [BillController::class, 'cancel'])->name('cancel');
         Route::post('pay', [BillController::class, 'pay'])->name('pay');
@@ -80,7 +80,7 @@ Route::name('admin.api.v1.accounts.')->prefix('admin/api/v1/accounts')->middlewa
     });
 
     Route::apiResource('refunds', RefundController::class);
-    Route::prefix('refunds/{id}')->name('refunds.')->group(function () {
+    Route::prefix('refunds/{id}')->name('refunds.')->group(function (): void {
         Route::post('confirm', [RefundController::class, 'confirm'])->name('confirm');
         Route::post('cancel', [RefundController::class, 'cancel'])->name('cancel');
         Route::post('pay', [RefundController::class, 'pay'])->name('pay');

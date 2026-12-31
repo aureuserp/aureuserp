@@ -7,13 +7,13 @@ use Webkul\Employee\Models\EmployeeResumeAttachment;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/EmployeeHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('employees');
 
     Storage::fake('public');
 });
 
-it('allows the document and image formats requested in the issue', function () {
+it('allows the document and image formats requested in the issue', function (): void {
     expect(EmployeeResumeAttachment::ACCEPTED_MIME_TYPES)
         ->toContain('application/pdf')
         ->toContain('application/msword')
@@ -24,17 +24,17 @@ it('allows the document and image formats requested in the issue', function () {
         ->toContain('image/webp');
 });
 
-it('does not allow arbitrary archive or executable uploads', function () {
+it('does not allow arbitrary archive or executable uploads', function (): void {
     expect(EmployeeResumeAttachment::ACCEPTED_MIME_TYPES)
         ->not->toContain('application/zip')
         ->not->toContain('application/x-msdownload');
 });
 
-it('caps uploads at ten megabytes', function () {
+it('caps uploads at ten megabytes', function (): void {
     expect(EmployeeResumeAttachment::MAX_UPLOAD_SIZE)->toBe(10240);
 });
 
-it('derives metadata for an uploaded certificate image', function () {
+it('derives metadata for an uploaded certificate image', function (): void {
     $resume = EmployeeHelper::resume();
 
     $path = UploadedFile::fake()
@@ -51,7 +51,7 @@ it('derives metadata for an uploaded certificate image', function () {
         ->and($attachment->file_path)->toStartWith(EmployeeResumeAttachment::UPLOAD_DIRECTORY);
 });
 
-it('keeps several attachments on one resume line', function () {
+it('keeps several attachments on one resume line', function (): void {
     $resume = EmployeeHelper::resume();
 
     foreach (['cv.pdf', 'degree.png', 'reference.txt'] as $name) {

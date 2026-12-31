@@ -7,14 +7,14 @@ $plugin = 'purchases';
 
 $shared = [];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
 });
 
-it('finds the models of this plugin that opt into company scoping', function () use ($plugin) {
+it('finds the models of this plugin that opt into company scoping', function () use ($plugin): void {
     expect(CompanyScopeHelper::companyModels($plugin))->not->toBeEmpty();
 });
 
-it('stamps the active company on every model that is not declared shared', function () use ($plugin, $shared) {
+it('stamps the active company on every model that is not declared shared', function () use ($plugin, $shared): void {
     expect(CompanyScopeHelper::unexpectedlyShared($plugin, $shared))->toBe([]);
 });

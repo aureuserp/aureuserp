@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -28,7 +28,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 40);
 });
 
-it('posts a balanced cost of goods sold entry', function () {
+it('posts a balanced cost of goods sold entry', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -44,7 +44,7 @@ it('posts a balanced cost of goods sold entry', function () {
         ->and((float) $move->lines->sum('credit'))->toBe(105.0);
 });
 
-it('marks the expense side with the cogs display type', function () {
+it('marks the expense side with the cogs display type', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -63,7 +63,7 @@ it('marks the expense side with the cogs display type', function () {
         ->and($cogsLines->first()->currency_id)->not->toBeNull();
 });
 
-it('uses the snapshotted cost and not the current product cost', function () {
+it('uses the snapshotted cost and not the current product cost', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -78,7 +78,7 @@ it('uses the snapshotted cost and not the current product cost', function () {
     expect((float) Move::findOrFail($session->cogs_move_id)->lines->sum('debit'))->toBe(70.0);
 });
 
-it('skips zero cost products', function () {
+it('skips zero cost products', function (): void {
     $free = InventoryHelper::product(['price' => 10.0, 'cost' => 0.0]);
 
     InventoryHelper::stockUp($free, $this->warehouse->lotStockLocation, 5);
@@ -95,7 +95,7 @@ it('skips zero cost products', function () {
     expect($session->cogs_move_id)->toBeNull();
 });
 
-it('records the margin on the order', function () {
+it('records the margin on the order', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,

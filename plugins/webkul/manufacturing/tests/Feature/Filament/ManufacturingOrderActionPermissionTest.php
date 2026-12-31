@@ -21,7 +21,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -71,7 +71,7 @@ function actingAsWorkOrderUser(array $abilities, array $orderAbilities = []): vo
     app(PermissionRegistrar::class)->forgetCachedPermissions();
 }
 
-it('hides confirm and cancel from a view-only user and refuses a crafted confirm', function () {
+it('hides confirm and cancel from a view-only user and refuses a crafted confirm', function (): void {
     $order = draftManufacturingOrder();
 
     actingAsManufacturingOrderUser(['view_any', 'view']);
@@ -85,7 +85,7 @@ it('hides confirm and cancel from a view-only user and refuses a crafted confirm
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::DRAFT);
 });
 
-it('hides plan and start from a view-only user and refuses a crafted cancel on a confirmed order', function () {
+it('hides plan and start from a view-only user and refuses a crafted cancel on a confirmed order', function (): void {
     $order = ManufacturingHelper::confirm(draftManufacturingOrder());
 
     actingAsManufacturingOrderUser(['view_any', 'view']);
@@ -100,7 +100,7 @@ it('hides plan and start from a view-only user and refuses a crafted cancel on a
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::CONFIRMED);
 });
 
-it('hides unplan from a view-only user on a planned order', function () {
+it('hides unplan from a view-only user on a planned order', function (): void {
     $order = ManufacturingHelper::confirm(draftManufacturingOrder());
     $order->update(['is_planned' => true]);
 
@@ -110,7 +110,7 @@ it('hides unplan from a view-only user on a planned order', function () {
         ->assertActionHidden('unplan');
 });
 
-it('offers the manufacturing order actions to a user who may update orders', function () {
+it('offers the manufacturing order actions to a user who may update orders', function (): void {
     $order = draftManufacturingOrder();
 
     actingAsManufacturingOrderUser(['view_any', 'view', 'update']);
@@ -128,7 +128,7 @@ it('offers the manufacturing order actions to a user who may update orders', fun
         ->assertActionVisible('start');
 });
 
-it('hides start from a view-only work order user and refuses a crafted start', function () {
+it('hides start from a view-only work order user and refuses a crafted start', function (): void {
     $workOrder = confirmedWorkOrder();
     $state = $workOrder->refresh()->state;
 
@@ -142,7 +142,7 @@ it('hides start from a view-only work order user and refuses a crafted start', f
     expect($workOrder->refresh()->state)->toBe($state);
 });
 
-it('hides pause and done from a view-only work order user', function () {
+it('hides pause and done from a view-only work order user', function (): void {
     $workOrder = confirmedWorkOrder();
 
     actingAsWorkOrderUser(['view_any', 'view']);
@@ -153,7 +153,7 @@ it('hides pause and done from a view-only work order user', function () {
         ->assertActionHidden(TestAction::make('button_done')->table($workOrder));
 });
 
-it('offers the work order actions to a user who may update work orders', function () {
+it('offers the work order actions to a user who may update work orders', function (): void {
     $workOrder = confirmedWorkOrder();
 
     actingAsWorkOrderUser(['view_any', 'view', 'update']);
@@ -166,7 +166,7 @@ it('offers the work order actions to a user who may update work orders', functio
     expect($workOrder->refresh()->state)->toBe(WorkOrderState::PROGRESS);
 });
 
-it('gates the work order buttons on the manufacturing order form by the work order update permission', function (array $abilities, bool $offered) {
+it('gates the work order buttons on the manufacturing order form by the work order update permission', function (array $abilities, bool $offered): void {
     app(OperationSettings::class)->fill(['enable_work_orders' => true])->save();
 
     $workOrder = confirmedWorkOrder();

@@ -17,7 +17,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('purchases');
 
@@ -40,7 +40,7 @@ beforeEach(function () {
     $this->input = $this->warehouse->inputStockLocation;
 });
 
-it('links only the vendor receipt to the purchase order and routes it into the input zone', function () {
+it('links only the vendor receipt to the purchase order and routes it into the input zone', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     expect($order->state)->toBe(OrderState::PURCHASE)
@@ -53,7 +53,7 @@ it('links only the vendor receipt to the purchase order and routes it into the i
         ->and($move->destination_location_id)->toBe($this->warehouse->input_stock_location_id);
 });
 
-it('marks the receipt full and writes the received quantity when the vendor receipt is validated', function () {
+it('marks the receipt full and writes the received quantity when the vendor receipt is validated', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer(PurchaseHelper::vendorReceipt($order)->refresh());
@@ -62,7 +62,7 @@ it('marks the receipt full and writes the received quantity when the vendor rece
         ->and($order->refresh()->receipt_status)->toBe(OrderReceiptStatus::FULL);
 });
 
-it('merges a decreased quantity into a single open receipt move', function () {
+it('merges a decreased quantity into a single open receipt move', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     $order->lines->first()->update(['product_qty' => 7]);
@@ -77,7 +77,7 @@ it('merges a decreased quantity into a single open receipt move', function () {
         ->and((float) $openMoves->first()->product_uom_qty)->toBe(7.0);
 });
 
-it('creates a fresh receipt for the extra quantity after the first receipt is validated', function () {
+it('creates a fresh receipt for the extra quantity after the first receipt is validated', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer(PurchaseHelper::vendorReceipt($order)->refresh());
@@ -92,7 +92,7 @@ it('creates a fresh receipt for the extra quantity after the first receipt is va
         ->and((float) $open->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
-it('backorders the unreceived remainder in the two-step receipt', function () {
+it('backorders the unreceived remainder in the two-step receipt', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     PurchaseHelper::partialReceive($order, 6);

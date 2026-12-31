@@ -62,7 +62,7 @@ class ManageWarehouses extends SettingsPage
             ->components([
                 Toggle::make('enable_locations')
                     ->label(__('inventories::filament/clusters/settings/pages/manage-warehouses.form.enable-locations'))
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if (! $get('enable_locations')) {
                             $set('enable_multi_steps_routes', false);
                         }
@@ -81,7 +81,7 @@ class ManageWarehouses extends SettingsPage
                     ->live(),
                 Toggle::make('enable_multi_steps_routes')
                     ->label(__('inventories::filament/clusters/settings/pages/manage-warehouses.form.enable-multi-steps-routes'))
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if ($get('enable_multi_steps_routes')) {
                             $set('enable_locations', true);
                         }

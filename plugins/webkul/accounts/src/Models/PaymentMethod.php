@@ -40,7 +40,7 @@ class PaymentMethod extends Model
     {
         parent::boot();
 
-        static::creating(function ($paymentMethod) {
+        static::creating(function ($paymentMethod): void {
             $paymentMethod->creator_id ??= Auth::id();
         });
     }

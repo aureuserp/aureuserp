@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -45,7 +45,7 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('explodes the bill of materials into raw and finished moves', function () {
+it('explodes the bill of materials into raw and finished moves', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 3]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -62,7 +62,7 @@ it('explodes the bill of materials into raw and finished moves', function () {
         ->and((float) $order->finishedMoves->first()->product_uom_qty)->toBe(5.0);
 });
 
-it('confirms the manufacturing order and its component and finished moves', function () {
+it('confirms the manufacturing order and its component and finished moves', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -72,7 +72,7 @@ it('confirms the manufacturing order and its component and finished moves', func
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::CONFIRMED);
 });
 
-it('sets the manufacturing order reservation status on confirmation', function (int $quantity, MoveState $componentState, ManufacturingOrderReservationState $reservationState) {
+it('sets the manufacturing order reservation status on confirmation', function (int $quantity, MoveState $componentState, ManufacturingOrderReservationState $reservationState): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 1]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 15);
@@ -92,7 +92,7 @@ it('sets the manufacturing order reservation status on confirmation', function (
     'partially reserved components stay waiting' => [10, MoveState::PARTIALLY_ASSIGNED, ManufacturingOrderReservationState::CONFIRMED],
 ]);
 
-it('consumes components and produces the finished product when the order is marked done', function () {
+it('consumes components and produces the finished product when the order is marked done', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2], [$this->componentB, 3]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 10);
@@ -111,7 +111,7 @@ it('consumes components and produces the finished product when the order is mark
         ->and(InventoryHelper::onHand($this->componentB, $this->stock))->toBe(0.0);
 });
 
-it('builds a manufacturing order with manually added components and no bill of materials', function () {
+it('builds a manufacturing order with manually added components and no bill of materials', function (): void {
     InventoryHelper::stockUp($this->componentA, $this->stock, 4);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, null, 2);
@@ -130,7 +130,7 @@ it('builds a manufacturing order with manually added components and no bill of m
         ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(0.0);
 });
 
-it('includes an extra manually added component alongside the bill of materials', function () {
+it('includes an extra manually added component alongside the bill of materials', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $extra = ManufacturingHelper::product();
@@ -152,7 +152,7 @@ it('includes an extra manually added component alongside the bill of materials',
         ->and(InventoryHelper::onHand($extra, $this->stock))->toBe(0.0);
 });
 
-it('flags a consumption issue when a strict bill of materials is under-consumed', function () {
+it('flags a consumption issue when a strict bill of materials is under-consumed', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]], ['consumption' => BillOfMaterialConsumption::STRICT]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -164,7 +164,7 @@ it('flags a consumption issue when a strict bill of materials is under-consumed'
     expect($order->refresh()->getConsumptionIssues())->not->toBeEmpty();
 });
 
-it('flags a consumption issue when a strict bill of materials is over-consumed', function () {
+it('flags a consumption issue when a strict bill of materials is over-consumed', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]], ['consumption' => BillOfMaterialConsumption::STRICT]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -176,7 +176,7 @@ it('flags a consumption issue when a strict bill of materials is over-consumed',
     expect($order->refresh()->getConsumptionIssues())->not->toBeEmpty();
 });
 
-it('raises no consumption issue for a flexible bill of materials', function () {
+it('raises no consumption issue for a flexible bill of materials', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]], ['consumption' => BillOfMaterialConsumption::FLEXIBLE]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -188,7 +188,7 @@ it('raises no consumption issue for a flexible bill of materials', function () {
     expect($order->refresh()->getConsumptionIssues())->toBeEmpty();
 });
 
-it('cancels a manufacturing order and its moves', function () {
+it('cancels a manufacturing order and its moves', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -200,7 +200,7 @@ it('cancels a manufacturing order and its moves', function () {
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::CANCEL);
 });
 
-it('refuses to unplan a manufacturing order whose work order has already started', function () {
+it('refuses to unplan a manufacturing order whose work order has already started', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
     $workCenter = ManufacturingHelper::workCenter();
     $operation = ManufacturingHelper::operation($bom, $workCenter);
@@ -217,7 +217,7 @@ it('refuses to unplan a manufacturing order whose work order has already started
         ->toThrow(Exception::class, __('manufacturing::system.manufacturing-manager.unplan-order.work-orders-already-started'));
 });
 
-it('rescales the finished move when the manufacturing quantity is changed', function () {
+it('rescales the finished move when the manufacturing quantity is changed', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -231,7 +231,7 @@ it('rescales the finished move when the manufacturing quantity is changed', func
     expect((float) $order->finishedMoves->first()->product_uom_qty)->toBe(10.0);
 });
 
-it('adds a raw material move for a component appended to a draft manufacturing order', function () {
+it('adds a raw material move for a component appended to a draft manufacturing order', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     $extra = ManufacturingHelper::product();
@@ -246,7 +246,7 @@ it('adds a raw material move for a component appended to a draft manufacturing o
         ->and($order->rawMaterialMoves->firstWhere('product_id', $extra->id))->not->toBeNull();
 });
 
-it('confirms and consumes a component added to an already confirmed manufacturing order', function () {
+it('confirms and consumes a component added to an already confirmed manufacturing order', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
 
     InventoryHelper::stockUp($this->componentA, $this->stock, 10);
@@ -271,7 +271,7 @@ it('confirms and consumes a component added to an already confirmed manufacturin
         ->and(InventoryHelper::onHand($extra, $this->stock))->toBe(0.0);
 });
 
-it('produces a declared by-product into stock alongside the finished product', function () {
+it('produces a declared by-product into stock alongside the finished product', function (): void {
     $byproductProduct = ManufacturingHelper::product();
 
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
@@ -289,7 +289,7 @@ it('produces a declared by-product into stock alongside the finished product', f
         ->and(InventoryHelper::onHand($byproductProduct, $this->stock))->toBe(5.0);
 });
 
-it('records the producing lot on a lot-tracked finished product', function () {
+it('records the producing lot on a lot-tracked finished product', function (): void {
     $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::LOT]);
 
     $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 2]]);
@@ -309,7 +309,7 @@ it('records the producing lot on a lot-tracked finished product', function () {
         ->and(InventoryHelper::quantOf($tracked, $this->stock, $lot->id))->not->toBeNull();
 });
 
-it('moves the finished move to the new finish date of a confirmed manufacturing order', function () {
+it('moves the finished move to the new finish date of a confirmed manufacturing order', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
 
@@ -322,7 +322,7 @@ it('moves the finished move to the new finish date of a confirmed manufacturing 
     expect($order->refresh()->finishedMoves->first()->scheduled_at->equalTo($finishedAt))->toBeTrue();
 });
 
-it('keeps the date of a done finished move when the finish date of its order changes', function () {
+it('keeps the date of a done finished move when the finish date of its order changes', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->componentA, 2]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
 
@@ -344,7 +344,7 @@ it('keeps the date of a done finished move when the finish date of its order cha
         ->and($finishedMove->scheduled_at?->equalTo($scheduledAt))->toBeTrue();
 });
 
-it('expands a kit component into its parts in the kit line unit with strict model writes', function () {
+it('expands a kit component into its parts in the kit line unit with strict model writes', function (): void {
     $kit = ManufacturingHelper::product();
 
     $dozens = InventoryHelper::dozensUom();
@@ -379,7 +379,7 @@ it('expands a kit component into its parts in the kit line unit with strict mode
         ->and($part->raw_material_order_id)->toBe($order->id);
 });
 
-it('checks that a component serial number is used only once in the order', function (bool $reuseSerial) {
+it('checks that a component serial number is used only once in the order', function (bool $reuseSerial): void {
     $component = InventoryHelper::product(['tracking' => ProductTracking::SERIAL]);
 
     $lots = collect(['SN-1', 'SN-2'])->map(fn ($name) => InventoryHelper::lot($component, $name.'-'.uniqid()));
@@ -415,7 +415,7 @@ it('checks that a component serial number is used only once in the order', funct
     'two different serial numbers'    => false,
 ]);
 
-it('rejects a finished serial number that was already produced', function () {
+it('rejects a finished serial number that was already produced', function (): void {
     $finished = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
 
     $bom = ManufacturingHelper::bom($finished, [[$this->componentA, 1]]);

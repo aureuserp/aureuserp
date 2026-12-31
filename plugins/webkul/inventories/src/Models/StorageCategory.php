@@ -82,7 +82,7 @@ class StorageCategory extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($storageCategory) {
+        static::creating(function ($storageCategory): void {
             $storageCategory->creator_id ??= Auth::id();
         });
     }

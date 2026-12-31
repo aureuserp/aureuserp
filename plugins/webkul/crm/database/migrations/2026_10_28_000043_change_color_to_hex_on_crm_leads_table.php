@@ -23,7 +23,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->string('color', 7)->nullable()->default(null)->comment('Kanban card colour (hex)')->change();
         });
 
@@ -42,7 +42,7 @@ return new class extends Migration
 
         DB::table('crm_leads')->whereNull('color')->orWhere('color', 'like', '#%')->update(['color' => '0']);
 
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->unsignedTinyInteger('color')->default(0)->comment('Kanban card colour: 0 = none, 1-11 = palette')->using('color::smallint')->change();
         });
     }

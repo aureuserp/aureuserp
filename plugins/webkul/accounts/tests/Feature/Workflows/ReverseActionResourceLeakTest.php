@@ -4,7 +4,7 @@ use Webkul\Account\Filament\Resources\CreditNoteResource;
 use Webkul\Account\Filament\Resources\InvoiceResource\Actions\ReverseAction;
 use Webkul\Account\Filament\Resources\RefundResource;
 
-it('resource does not leak from one ReverseAction instance to another', function () {
+it('resource does not leak from one ReverseAction instance to another', function (): void {
     $instance1 = ReverseAction::make('action-invoice');
     $instance2 = ReverseAction::make('action-bill');
 

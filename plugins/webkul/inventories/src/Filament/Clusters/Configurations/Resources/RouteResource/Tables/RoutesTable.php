@@ -84,7 +84,7 @@ class RoutesTable
                             ->body(__('inventories::filament/clusters/configurations/resources/route.table.actions.delete.notification.body')),
                     ),
                 ForceDeleteAction::make()
-                    ->action(function (Route $record) {
+                    ->action(function (Route $record): void {
                         try {
                             $record->forceDelete();
                         } catch (QueryException $e) {
@@ -119,7 +119,7 @@ class RoutesTable
                                 ->body(__('inventories::filament/clusters/configurations/resources/route.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

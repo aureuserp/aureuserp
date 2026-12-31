@@ -18,7 +18,7 @@ use Webkul\Product\Models\ProductAttributeValue;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     // The product form on this page renders inventory routes.
     TestBootstrapHelper::ensurePluginInstalled('inventories');
@@ -63,7 +63,7 @@ function productReadyForVariants(): Product
     return $product;
 }
 
-it('reports the underlying failure when variant generation breaks', function () {
+it('reports the underlying failure when variant generation breaks', function (): void {
     Exceptions::fake();
 
     $product = productReadyForVariants();
@@ -82,7 +82,7 @@ it('reports the underlying failure when variant generation breaks', function () 
     );
 });
 
-it('notifies and reports when variant generation raises an error rather than an exception', function () {
+it('notifies and reports when variant generation raises an error rather than an exception', function (): void {
     Exceptions::fake();
 
     $product = productReadyForVariants();
@@ -101,7 +101,7 @@ it('notifies and reports when variant generation raises an error rather than an 
     );
 });
 
-it('does not report anything when variant generation succeeds', function () {
+it('does not report anything when variant generation succeeds', function (): void {
     Exceptions::fake();
 
     $product = productReadyForVariants();

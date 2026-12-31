@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_stage_team_rel', function (Blueprint $table) {
+        Schema::create('crm_stage_team_rel', function (Blueprint $table): void {
             $table->foreignId('stage_id')->constrained('crm_stages')->cascadeOnDelete();
             $table->foreignId('team_id')->constrained('sales_teams')->cascadeOnDelete();
 

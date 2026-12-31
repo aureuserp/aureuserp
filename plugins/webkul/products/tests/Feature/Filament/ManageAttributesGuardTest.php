@@ -18,7 +18,7 @@ use Webkul\Product\Support\ProductUsageRegistry;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('invoices');
@@ -39,7 +39,7 @@ beforeEach(function () {
     ]);
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(...$this->registeredModels);
 });
@@ -105,7 +105,7 @@ function valueExistsFor(ProductAttribute $productAttribute, AttributeOption $opt
         ->exists();
 }
 
-it('refuses to drop an attribute value whose variant is in use', function () {
+it('refuses to drop an attribute value whose variant is in use', function (): void {
     [$product, $productAttribute, $options] = productWithGeneratedVariants();
 
     $mediumVariant = variantForOption($productAttribute, $options['Medium']);
@@ -122,7 +122,7 @@ it('refuses to drop an attribute value whose variant is in use', function () {
     expect(valueExistsFor($productAttribute, $options['Medium']))->toBeTrue();
 });
 
-it('still drops an attribute value whose variant is not in use', function () {
+it('still drops an attribute value whose variant is not in use', function (): void {
     [$product, $productAttribute, $options] = productWithGeneratedVariants();
 
     Livewire::test(ManageAttributes::class, ['record' => $product->getRouteKey()])
@@ -195,7 +195,7 @@ function jeansFixture(): array
     return [$product, $rows];
 }
 
-it('drops an unused value even while a sibling value of the same attribute is in use', function () {
+it('drops an unused value even while a sibling value of the same attribute is in use', function (): void {
     [$product, $rows] = jeansFixture();
 
     Livewire::test(ManageAttributes::class, ['record' => $product->getRouteKey()])
@@ -211,7 +211,7 @@ it('drops an unused value even while a sibling value of the same attribute is in
         ->and(valueExistsFor($rows['Waist']['row'], $rows['Waist']['options']['24']))->toBeTrue();
 });
 
-it('refuses the edit when the removal set also contains a value that is in use', function () {
+it('refuses the edit when the removal set also contains a value that is in use', function (): void {
     [$product, $rows] = jeansFixture();
 
     Livewire::test(ManageAttributes::class, ['record' => $product->getRouteKey()])
@@ -225,7 +225,7 @@ it('refuses the edit when the removal set also contains a value that is in use',
         ->and(valueExistsFor($rows['Waist']['row'], $rows['Waist']['options']['34']))->toBeTrue();
 });
 
-it('refuses to delete an attribute row backing a variant that is in use', function () {
+it('refuses to delete an attribute row backing a variant that is in use', function (): void {
     [$product, $productAttribute, $options] = productWithGeneratedVariants();
 
     $mediumVariant = variantForOption($productAttribute, $options['Medium']);

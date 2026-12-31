@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pos_orders', function (Blueprint $table) {
+        Schema::table('pos_orders', function (Blueprint $table): void {
             $table->foreignId('table_id')
                 ->nullable()
                 ->after('account_move_id')
@@ -25,7 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('pos_orders', function (Blueprint $table) {
+        Schema::table('pos_orders', function (Blueprint $table): void {
             if (Schema::hasColumn('pos_orders', 'table_id')) {
                 $table->dropForeign(['table_id']);
 

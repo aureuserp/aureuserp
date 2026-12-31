@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'sales'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -25,7 +25,7 @@ beforeEach(function () {
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('keeps the price list an order was placed against', function () {
+it('keeps the price list an order was placed against', function (): void {
     $priceList = PriceList::factory()->create();
 
     $order = SaleHelper::order(['price_list_id' => $priceList->id]);
@@ -33,14 +33,14 @@ it('keeps the price list an order was placed against', function () {
     expect($order->refresh()->priceList?->id)->toBe($priceList->id);
 });
 
-it('leaves the price list empty on orders that do not use one', function () {
+it('leaves the price list empty on orders that do not use one', function (): void {
     $order = SaleHelper::order();
 
     expect($order->refresh()->price_list_id)->toBeNull()
         ->and($order->priceList)->toBeNull();
 });
 
-it('remembers the price list a customer buys on', function () {
+it('remembers the price list a customer buys on', function (): void {
     $priceList = PriceList::factory()->create();
 
     $partner = Partner::findOrFail(SaleHelper::partner()->id);
@@ -50,12 +50,12 @@ it('remembers the price list a customer buys on', function () {
     expect($partner->refresh()->priceList?->id)->toBe($priceList->id);
 });
 
-it('keeps the price list off the base partner model', function () {
+it('keeps the price list off the base partner model', function (): void {
     expect((new BasePartner)->getFillable())->not->toContain('price_list_id')
         ->and(method_exists(BasePartner::class, 'priceList'))->toBeFalse();
 });
 
-it('prices an order line from the price list on the order', function () {
+it('prices an order line from the price list on the order', function (): void {
     $priceList = PriceList::factory()->create();
 
     $product = Product::factory()->create(['price' => 200]);
@@ -77,7 +77,7 @@ it('prices an order line from the price list on the order', function () {
     expect($price)->toBe(150.0);
 });
 
-it('hides the price list screen until the feature is switched on', function () {
+it('hides the price list screen until the feature is switched on', function (): void {
     $settings = app(ProductSettings::class);
 
     $settings->enable_price_lists = false;
@@ -86,7 +86,7 @@ it('hides the price list screen until the feature is switched on', function () {
     expect(PriceListResource::shouldRegisterNavigation())->toBeFalse();
 });
 
-it('shows the price list screen once the feature is switched on', function () {
+it('shows the price list screen once the feature is switched on', function (): void {
     $settings = app(ProductSettings::class);
 
     $settings->enable_price_lists = true;
@@ -95,7 +95,7 @@ it('shows the price list screen once the feature is switched on', function () {
     expect(PriceListResource::shouldRegisterNavigation())->toBeTrue();
 });
 
-it('takes the order currency from its price list when saved', function () {
+it('takes the order currency from its price list when saved', function (): void {
     $otherCurrency = Currency::query()->whereKeyNot(SaleHelper::currency()->id)->first();
 
     $priceList = PriceList::factory()->create(['currency_id' => $otherCurrency->id]);
@@ -105,7 +105,7 @@ it('takes the order currency from its price list when saved', function () {
     expect($order->refresh()->currency_id)->toBe($otherCurrency->id);
 });
 
-it('follows the price list currency when the price list changes', function () {
+it('follows the price list currency when the price list changes', function (): void {
     $otherCurrency = Currency::query()->whereKeyNot(SaleHelper::currency()->id)->first();
 
     $order = SaleHelper::order();
@@ -117,13 +117,13 @@ it('follows the price list currency when the price list changes', function () {
     expect($order->refresh()->currency_id)->toBe($otherCurrency->id);
 });
 
-it('keeps a currency on an order that has no price list', function () {
+it('keeps a currency on an order that has no price list', function (): void {
     $order = SaleHelper::order(['price_list_id' => null]);
 
     expect($order->refresh()->currency_id)->not->toBeNull();
 });
 
-it('prices a sale from the product sales price, not its vendor price', function () {
+it('prices a sale from the product sales price, not its vendor price', function (): void {
     $product = Product::factory()->create(['price' => 200, 'cost' => 60]);
 
     $price = app(PriceListResolver::class)->getProductPrice(null, $product);
@@ -131,7 +131,7 @@ it('prices a sale from the product sales price, not its vendor price', function 
     expect($price)->toBe(200.0);
 });
 
-it('prices a sale from the price list rather than the product sales price when one applies', function () {
+it('prices a sale from the price list rather than the product sales price when one applies', function (): void {
     $priceList = PriceList::factory()->create();
 
     $product = Product::factory()->create(['price' => 200]);

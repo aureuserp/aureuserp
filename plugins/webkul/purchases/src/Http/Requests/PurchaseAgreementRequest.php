@@ -55,7 +55,7 @@ class PurchaseAgreementRequest extends FormRequest
      */
     public function withValidator($validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             $type = $this->input('type');
 
             if ($type === RequisitionType::BLANKET_ORDER->value && ! $this->input('starts_at')) {

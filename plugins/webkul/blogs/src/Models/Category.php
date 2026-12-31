@@ -62,7 +62,7 @@ class Category extends Model
     {
         parent::boot();
 
-        static::creating(function ($category) {
+        static::creating(function ($category): void {
             $category->creator_id ??= Auth::id();
         });
     }

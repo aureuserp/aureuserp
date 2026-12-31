@@ -147,7 +147,7 @@ class Move extends BaseMove
     {
         parent::boot();
 
-        static::creating(function ($move) {
+        static::creating(function ($move): void {
             $mo = $move->rawMaterialOrder ?? $move->order ?? null;
 
             $locationDestination = Location::find($move->destination_location_id ?? null);
@@ -192,13 +192,13 @@ class Move extends BaseMove
             }
         });
 
-        static::saving(function ($move) {
+        static::saving(function ($move): void {
             $move->warehouse_id = $move->operationType?->warehouse_id;
 
             $move->mo_operation_id = $move->bomLine?->operation_id;
         });
 
-        static::created(function ($move) {
+        static::created(function ($move): void {
             $order = $move->rawMaterialOrder ?? $move->order;
 
             if (

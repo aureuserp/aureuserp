@@ -98,7 +98,7 @@ class PaymentMethodsTable
                 ForceDeleteAction::make()
                     ->before(fn (PaymentMethod $record, ForceDeleteAction $action) => PaymentMethodResource::haltWhenInOpenSession($action, [$record]))
                     ->databaseTransaction(true)
-                    ->action(function (PaymentMethod $record, ForceDeleteAction $action) {
+                    ->action(function (PaymentMethod $record, ForceDeleteAction $action): void {
                         try {
                             $record->forceDelete();
 
@@ -136,7 +136,7 @@ class PaymentMethodsTable
                     ForceDeleteBulkAction::make()
                         ->before(fn (Collection $records, ForceDeleteBulkAction $action) => PaymentMethodResource::haltWhenInOpenSession($action, $records))
                         ->databaseTransaction(true)
-                        ->action(function (Collection $records, ForceDeleteBulkAction $action) {
+                        ->action(function (Collection $records, ForceDeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (PaymentMethod $record) => $record->forceDelete());
 

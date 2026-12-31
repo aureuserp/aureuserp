@@ -12,7 +12,7 @@ use Webkul\Security\Models\User;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     app()->setLocale('en');
@@ -38,7 +38,7 @@ function scheduleLoggedCallActivity(Lead $lead, array $attributes = []): Message
     ]);
 }
 
-it('logs an activity marked as done from my activities with a snapshot of the lead', function () {
+it('logs an activity marked as done from my activities with a snapshot of the lead', function (): void {
     $user = CRMHelper::actingAs();
 
     $assignee = User::query()->whereKeyNot($user->id)->firstOrFail();
@@ -75,7 +75,7 @@ it('logs an activity marked as done from my activities with a snapshot of the le
         ->and($log->done_at)->not->toBeNull();
 });
 
-it('keeps the lead type of a lead in the log', function () {
+it('keeps the lead type of a lead in the log', function (): void {
     CRMHelper::actingAs();
 
     $lead = CRMHelper::lead();
@@ -85,7 +85,7 @@ it('keeps the lead type of a lead in the log', function () {
     expect(ActivityLog::query()->where('lead_id', $lead->id)->value('lead_type'))->toBe(LeadType::LEAD);
 });
 
-it('logs an activity marked as done from the chatter panel', function () {
+it('logs an activity marked as done from the chatter panel', function (): void {
     $user = CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -104,7 +104,7 @@ it('logs an activity marked as done from the chatter panel', function () {
         ->and($logs->first()->summary)->toBe('Discuss pricing');
 });
 
-it('does not log a cancelled activity', function (bool $asCRMActivity) {
+it('does not log a cancelled activity', function (bool $asCRMActivity): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -121,7 +121,7 @@ it('does not log a cancelled activity', function (bool $asCRMActivity) {
     'from the chatter panel' => false,
 ]);
 
-it('does not log an activity cancelled after an unrelated comment', function () {
+it('does not log an activity cancelled after an unrelated comment', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -135,7 +135,7 @@ it('does not log an activity cancelled after an unrelated comment', function () 
     expect(ActivityLog::query()->where('lead_id', $opportunity->id)->exists())->toBeFalse();
 });
 
-it('does not log a done message posted on another lead', function () {
+it('does not log a done message posted on another lead', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -150,7 +150,7 @@ it('does not log a done message posted on another lead', function () {
     expect(ActivityLog::query()->whereIn('lead_id', [$opportunity->id, $otherOpportunity->id])->exists())->toBeFalse();
 });
 
-it('ignores activities done on records that are not leads', function () {
+it('ignores activities done on records that are not leads', function (): void {
     CRMHelper::actingAs();
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -170,7 +170,7 @@ it('ignores activities done on records that are not leads', function () {
     expect(ActivityLog::query()->count())->toBe($logCount);
 });
 
-it('logs each done activity exactly once', function () {
+it('logs each done activity exactly once', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -187,7 +187,7 @@ it('logs each done activity exactly once', function () {
     expect(ActivityLog::query()->where('lead_id', $opportunity->id)->pluck('summary')->all())->toBe(['First call']);
 });
 
-it('uses one done message for one activity only', function () {
+it('uses one done message for one activity only', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -203,7 +203,7 @@ it('uses one done message for one activity only', function () {
     expect(ActivityLog::query()->where('lead_id', $opportunity->id)->count())->toBe(1);
 });
 
-it('logs every activity when several are marked as done', function () {
+it('logs every activity when several are marked as done', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -216,7 +216,7 @@ it('logs every activity when several are marked as done', function () {
         ->toBe(['First call', 'Second call', 'Third call']);
 });
 
-it('loads the related records of a log entry', function () {
+it('loads the related records of a log entry', function (): void {
     $user = CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -232,7 +232,7 @@ it('loads the related records of a log entry', function () {
         ->and($log->stage->id)->toBe($opportunity->stage_id);
 });
 
-it('does not log a cancelled activity without type or summary after an unrelated comment', function () {
+it('does not log a cancelled activity without type or summary after an unrelated comment', function (): void {
     CRMHelper::actingAs();
 
     $opportunity = CRMHelper::opportunity();
@@ -252,7 +252,7 @@ it('does not log a cancelled activity without type or summary after an unrelated
     expect(ActivityLog::query()->where('lead_id', $opportunity->id)->exists())->toBeFalse();
 });
 
-it('registers its listeners only once', function () {
+it('registers its listeners only once', function (): void {
     CRMHelper::actingAs();
 
     $recorder = app(ActivityLogRecorder::class);

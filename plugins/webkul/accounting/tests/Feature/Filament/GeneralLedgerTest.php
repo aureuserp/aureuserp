@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/ReportHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -32,11 +32,11 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('renders the general ledger page', function () {
+it('renders the general ledger page', function (): void {
     Livewire::test(GeneralLedger::class)->assertOk();
 });
 
-it('reports the period movement on the revenue account', function () {
+it('reports the period movement on the revenue account', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(GeneralLedger::class, 'generalLedgerData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -48,7 +48,7 @@ it('reports the period movement on the revenue account', function () {
         ->and((float) $row->period_debit)->toBe(0.0);
 });
 
-it('reports the period movement on the receivable account', function () {
+it('reports the period movement on the receivable account', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
     $data = ReportHelper::data(GeneralLedger::class, 'generalLedgerData', ['date_range' => '2026-03-01 - 2026-03-31']);
@@ -59,7 +59,7 @@ it('reports the period movement on the receivable account', function () {
         ->and((float) $row->period_debit)->toBe(200.0);
 });
 
-it('opens the period with the balance carried from earlier entries', function () {
+it('opens the period with the balance carried from earlier entries', function (): void {
     ReportHelper::postedSale('2026-01-15', 1, 400, $this->income, $this->partner);
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
@@ -72,7 +72,7 @@ it('opens the period with the balance carried from earlier entries', function ()
         ->and((float) $row->ending_balance)->toBe(-600.0);
 });
 
-it('excludes entries posted after the period from the movement', function () {
+it('excludes entries posted after the period from the movement', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
     ReportHelper::postedSale('2026-06-10', 9, 100, $this->income, $this->partner);
 
@@ -84,7 +84,7 @@ it('excludes entries posted after the period from the movement', function () {
         ->and((float) $row->ending_balance)->toBe(-200.0);
 });
 
-it('excludes draft entries from the ledger', function () {
+it('excludes draft entries from the ledger', function (): void {
     ReportHelper::draftSale('2026-03-10', 7, 100, $this->income, $this->partner);
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner);
 
@@ -95,7 +95,7 @@ it('excludes draft entries from the ledger', function () {
     expect((float) $row->period_credit)->toBe(200.0);
 });
 
-it('drops the account when filtering on an unrelated journal', function () {
+it('drops the account when filtering on an unrelated journal', function (): void {
     $invoice = ReportHelper::postedSale('2026-03-10', 2, 100, $this->income, $this->partner, AccountHelper::saleJournal());
 
     $data = ReportHelper::data(GeneralLedger::class, 'generalLedgerData', [

@@ -22,7 +22,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -35,13 +35,13 @@ beforeEach(function () {
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
 });
 
-it('forbids listing refunds without permission', function () {
+it('forbids listing refunds without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListRefunds::class)->assertForbidden();
 });
 
-it('lists refunds with their key columns for authorized users', function () {
+it('lists refunds with their key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund']);
 
     Livewire::test(ListRefunds::class)
@@ -50,13 +50,13 @@ it('lists refunds with their key columns for authorized users', function () {
         ->assertCanRenderTableColumn('state');
 });
 
-it('renders the refund create page', function () {
+it('renders the refund create page', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'create_account_refund']);
 
     Livewire::test(CreateRefund::class)->assertOk();
 });
 
-it('posts a draft refund through the confirm action', function () {
+it('posts a draft refund through the confirm action', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'update_account_refund']);
 
     $refund = AccountHelper::invoice(MoveType::IN_REFUND, null, null, ['invoice_date' => now()]);
@@ -71,7 +71,7 @@ it('posts a draft refund through the confirm action', function () {
     expect($refund->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('cancels a draft refund through the cancel action', function () {
+it('cancels a draft refund through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'update_account_refund']);
 
     $refund = AccountHelper::invoice(MoveType::IN_REFUND, null, null, ['invoice_date' => now()]);
@@ -92,7 +92,7 @@ function postedRefundRecord(): Move
     return AccountHelper::post($refund);
 }
 
-it('resets a posted refund to draft through the action', function () {
+it('resets a posted refund to draft through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'update_account_refund']);
 
     $refund = postedRefundRecord();
@@ -104,7 +104,7 @@ it('resets a posted refund to draft through the action', function () {
     expect($refund->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('marks a posted refund as checked through the action', function () {
+it('marks a posted refund as checked through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'update_account_refund']);
 
     $refund = postedRefundRecord();
@@ -116,7 +116,7 @@ it('marks a posted refund as checked through the action', function () {
     expect($refund->refresh()->checked)->toBeTrue();
 });
 
-it('registers a full payment and marks the refund paid through the action', function () {
+it('registers a full payment and marks the refund paid through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_refund', 'update_account_refund', 'create_account_payment']);
 
     AccountHelper::bankJournal();

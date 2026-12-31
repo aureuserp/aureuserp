@@ -240,7 +240,7 @@ class PurchaseAgreementForm
                             ->contains($value);
                     })
                     ->live()
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         if ($product = Product::find($get('product_id'))) {
                             $set('uom_id', $product->uom_id);
                         }

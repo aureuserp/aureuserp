@@ -14,7 +14,7 @@ class UsageModelWithoutTable extends Model
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('products');
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
@@ -22,14 +22,14 @@ beforeEach(function () {
     $this->registeredModels = ProductUsageRegistry::models();
 });
 
-afterEach(function () {
+afterEach(function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(...$this->registeredModels);
 
     SecurityHelper::restoreUserEvents();
 });
 
-it('registers each model only once', function () {
+it('registers each model only once', function (): void {
     ProductUsageRegistry::flush();
 
     ProductUsageRegistry::register(Lot::class, Lot::class);
@@ -38,11 +38,11 @@ it('registers each model only once', function () {
     expect(ProductUsageRegistry::models())->toBe([Lot::class]);
 });
 
-it('rejects anything that is not an eloquent model', function () {
+it('rejects anything that is not an eloquent model', function (): void {
     ProductUsageRegistry::register(stdClass::class);
 })->throws(InvalidArgumentException::class);
 
-it('reports a product as unused without querying anything when nothing is registered', function () {
+it('reports a product as unused without querying anything when nothing is registered', function (): void {
     ProductUsageRegistry::flush();
 
     $product = Product::factory()->create();
@@ -60,7 +60,7 @@ it('reports a product as unused without querying anything when nothing is regist
         ->and($queries)->toBeEmpty();
 });
 
-it('reports a product as in use when a registered model references it', function () {
+it('reports a product as in use when a registered model references it', function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(Lot::class);
 
@@ -73,7 +73,7 @@ it('reports a product as in use when a registered model references it', function
     expect($product->fresh()->isInUse())->toBeTrue();
 });
 
-it('skips a registered model whose table is missing', function () {
+it('skips a registered model whose table is missing', function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(UsageModelWithoutTable::class, Lot::class);
 
@@ -84,7 +84,7 @@ it('skips a registered model whose table is missing', function () {
     expect($product->fresh()->isInUse())->toBeTrue();
 });
 
-it('reports a product as in use even when the document belongs to another company', function () {
+it('reports a product as in use even when the document belongs to another company', function (): void {
     ProductUsageRegistry::flush();
     ProductUsageRegistry::register(Lot::class);
 

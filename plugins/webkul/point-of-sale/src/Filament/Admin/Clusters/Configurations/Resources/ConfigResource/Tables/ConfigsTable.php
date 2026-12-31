@@ -96,7 +96,7 @@ class ConfigsTable
                     ),
                 ForceDeleteAction::make()
                     ->databaseTransaction(true)
-                    ->action(function (Config $record, ForceDeleteAction $action) {
+                    ->action(function (Config $record, ForceDeleteAction $action): void {
                         try {
                             $record->forceDelete();
 
@@ -132,7 +132,7 @@ class ConfigsTable
                     ForceDeleteBulkAction::make()
                         ->hidden(false)
                         ->databaseTransaction(true)
-                        ->action(function (Collection $records, ForceDeleteBulkAction $action) {
+                        ->action(function (Collection $records, ForceDeleteBulkAction $action): void {
                             try {
                                 $records->each(fn (Config $record) => $record->forceDelete());
 

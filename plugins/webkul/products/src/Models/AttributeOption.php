@@ -52,11 +52,11 @@ class AttributeOption extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($attributeOption) {
+        static::creating(function ($attributeOption): void {
             $attributeOption->creator_id ??= Auth::id();
         });
 
-        static::deleting(function (self $attributeOption) {
+        static::deleting(function (self $attributeOption): void {
             if (VariantUsage::optionsHaveVariantsInUse([$attributeOption->getKey()])) {
                 throw VariantInUseException::make('values');
             }

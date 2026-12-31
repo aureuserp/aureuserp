@@ -12,7 +12,7 @@ use Webkul\Support\Models\Currency;
 require_once __DIR__.'/../../Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensureERPInstalled();
 
     SecurityHelper::disableUserEvents();
@@ -41,7 +41,7 @@ function companyCurrencyOptionAction(): TestAction
     return TestAction::make('createOption')->schemaComponent('currency_id');
 }
 
-it('creates a currency from the company form', function () {
+it('creates a currency from the company form', function (): void {
     FilamentHelper::actingAs(['view_any_support_company', 'create_support_company', 'create_support_currency']);
 
     $data = companyCurrencyOptionData(['rounding' => 0.05]);
@@ -53,7 +53,7 @@ it('creates a currency from the company form', function () {
     expect((float) Currency::where('name', $data['name'])->value('rounding'))->toBe(0.05);
 });
 
-it('rejects an invalid currency from the company form', function (array $overrides, string $field, string $rule) {
+it('rejects an invalid currency from the company form', function (array $overrides, string $field, string $rule): void {
     FilamentHelper::actingAs(['view_any_support_company', 'create_support_company', 'create_support_currency']);
 
     $data = companyCurrencyOptionData($overrides);
@@ -71,7 +71,7 @@ it('rejects an invalid currency from the company form', function (array $overrid
     'fractional places'       => [['decimal_places' => 1.5], 'decimal_places', 'integer'],
 ]);
 
-it('rejects a zero rounding from the branch form', function () {
+it('rejects a zero rounding from the branch form', function (): void {
     FilamentHelper::actingAs([
         'view_any_support_company',
         'view_support_company',

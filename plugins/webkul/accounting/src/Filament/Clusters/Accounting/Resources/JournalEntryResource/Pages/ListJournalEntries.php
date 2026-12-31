@@ -35,14 +35,14 @@ class ListJournalEntries extends ListRecords
             'sales' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.sales'))
                 ->favorite()
                 ->icon('heroicon-s-receipt-percent')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::SALE);
                 })),
 
             'purchases' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.purchases'))
                 ->favorite()
                 ->icon('heroicon-s-receipt-refund')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::PURCHASE);
                 })),
 
@@ -53,28 +53,28 @@ class ListJournalEntries extends ListRecords
             'bank' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.bank'))
                 ->favorite()
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::BANK);
                 })),
 
             'cash' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.cash'))
                 ->favorite()
                 ->icon('heroicon-s-banknotes')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::CASH);
                 })),
 
             'credit' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.credit'))
                 ->favorite()
                 ->icon('heroicon-s-credit-card')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::CREDIT_CARD);
                 })),
 
             'misc' => PresetView::make(__('accounting::filament/clusters/accounting/resources/journal-entry/pages/list-journal-entries.tabs.misc'))
                 ->favorite()
                 ->icon('heroicon-s-ellipsis-horizontal')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query) {
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereHas('journal', function (Builder $query): void {
                     $query->where('type', JournalType::GENERAL);
                 })),
         ];

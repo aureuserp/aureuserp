@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('inventories_warehouses', function (Blueprint $table) {
+        Schema::table('inventories_warehouses', function (Blueprint $table): void {
             $table->foreignId('pos_type_id')
                 ->nullable()
                 ->constrained('inventories_operation_types')
@@ -29,7 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('inventories_warehouses', function (Blueprint $table) {
+        Schema::table('inventories_warehouses', function (Blueprint $table): void {
             foreach (['pos_type_id', 'pos_return_type_id'] as $column) {
                 if (Schema::hasColumn('inventories_warehouses', $column)) {
                     $table->dropForeign([$column]);

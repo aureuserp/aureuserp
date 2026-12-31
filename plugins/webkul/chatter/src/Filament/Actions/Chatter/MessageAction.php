@@ -75,7 +75,7 @@ class MessageAction extends Action
                             ->label(function ($get) {
                                 return $get('showSubject') ? __('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.hide-subject') : __('chatter::filament/resources/actions/chatter/message-action.setup.form.fields.add-subject');
                             })
-                            ->action(function ($set, $get) {
+                            ->action(function ($set, $get): void {
                                 if ($get('showSubject')) {
                                     $set('showSubject', false);
 
@@ -135,7 +135,7 @@ class MessageAction extends Action
                 Hidden::make('type')
                     ->default('comment'),
             ])
-            ->action(function (array $data, ?Model $record = null) {
+            ->action(function (array $data, ?Model $record = null): void {
                 try {
                     $data['name'] = $record->name;
 
@@ -163,7 +163,7 @@ class MessageAction extends Action
                         ->send();
                 }
             })
-            ->after(function ($livewire) {
+            ->after(function ($livewire): void {
                 if (method_exists($livewire, 'dispatch')) {
                     $livewire->dispatch('chatter.refresh');
                 }
@@ -172,7 +172,7 @@ class MessageAction extends Action
             ->icon('heroicon-o-chat-bubble-left-right')
             ->modalIcon('heroicon-o-chat-bubble-left-right')
             ->extraModalWindowAttributes(['class' => 'fi-chatter-modal'])
-            ->modalSubmitAction(function ($action) {
+            ->modalSubmitAction(function ($action): void {
                 $action->label(__('chatter::filament/resources/actions/chatter/message-action.setup.submit-title'));
                 $action->icon('heroicon-m-paper-airplane');
             })

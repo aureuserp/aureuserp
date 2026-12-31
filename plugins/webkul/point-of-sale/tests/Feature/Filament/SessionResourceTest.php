@@ -14,7 +14,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -39,18 +39,18 @@ beforeEach(function () {
     $this->warehouse = InventoryHelper::warehouse();
 });
 
-it('renders the session list page', function () {
+it('renders the session list page', function (): void {
     Livewire::test(ListSessions::class)->assertOk();
 });
 
-it('lists an open session', function () {
+it('lists an open session', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(ListSessions::class)
         ->assertCanSeeTableRecords([$session]);
 });
 
-it('filters sessions by state', function () {
+it('filters sessions by state', function (): void {
     $session = PosHelper::openSession($this->warehouse);
 
     Livewire::test(ListSessions::class)
@@ -58,6 +58,6 @@ it('filters sessions by state', function () {
         ->assertCanSeeTableRecords([$session]);
 });
 
-it('renders the order list page', function () {
+it('renders the order list page', function (): void {
     Livewire::test(ListOrders::class)->assertOk();
 });

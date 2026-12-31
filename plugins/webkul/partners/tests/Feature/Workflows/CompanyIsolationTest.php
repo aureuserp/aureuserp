@@ -5,13 +5,13 @@ use Webkul\Partner\Models\Partner;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides partners owned by another company', function () {
+it('hides partners owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -26,7 +26,7 @@ it('hides partners owned by another company', function () {
         ->not->toContain($otherPartner->id);
 });
 
-it('leaves a new partner shared instead of stamping the active company', function () {
+it('leaves a new partner shared instead of stamping the active company', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);
@@ -36,7 +36,7 @@ it('leaves a new partner shared instead of stamping the active company', functio
     expect($partner->company_id)->toBeNull();
 });
 
-it('shows a shared partner from every company', function () {
+it('shows a shared partner from every company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_lead_scoring_frequencies', function (Blueprint $table) {
+        Schema::create('crm_lead_scoring_frequencies', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('team_id')->nullable()->comment('Empty for records without a sales team')->constrained('sales_teams')->cascadeOnDelete();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->index(['team_id', 'variable']);
         });
 
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->decimal('automated_probability', 5, 2)->nullable()->after('probability')->comment('Predictive lead scoring; empty without won/lost history');
             $table->boolean('is_automated_probability')->default(true)->after('automated_probability')->comment('Probability follows the automated one');
         });
@@ -28,7 +28,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->dropColumn(['automated_probability', 'is_automated_probability']);
         });
 

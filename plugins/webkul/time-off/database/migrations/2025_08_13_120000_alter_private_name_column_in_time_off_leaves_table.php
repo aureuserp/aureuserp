@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('time_off_leaves', function (Blueprint $table) {
+        Schema::table('time_off_leaves', function (Blueprint $table): void {
             $table->text('private_name')->nullable()->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('time_off_leaves', function (Blueprint $table) {
+        Schema::table('time_off_leaves', function (Blueprint $table): void {
             $table->string('private_name')->nullable()->change();
         });
     }

@@ -21,7 +21,7 @@ require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('creates the crm tables', function (string $table) {
+it('creates the crm tables', function (string $table): void {
     expect(Schema::hasTable($table))->toBeTrue();
 })->with([
     'crm_leads',
@@ -32,7 +32,7 @@ it('creates the crm tables', function (string $table) {
     'crm_activity_logs',
 ]);
 
-it('seeds the default pipeline stages with a won stage last', function () {
+it('seeds the default pipeline stages with a won stage last', function (): void {
     $stages = Stage::query()->orderBy('sort')->get();
 
     expect($stages->pluck('name')->all())->toContain('New', 'Qualified', 'Proposition', 'Won')
@@ -42,12 +42,12 @@ it('seeds the default pipeline stages with a won stage last', function () {
         ->and($stages->first()->is_won)->toBeFalse();
 });
 
-it('seeds the default lost reasons', function () {
+it('seeds the default lost reasons', function (): void {
     expect(LostReason::query()->pluck('name')->all())
         ->toContain('Too expensive', 'Not enough stock', 'No resources or skills available');
 });
 
-it('adds only Email and reuses the shared Call, Meeting and To-Do activity types', function () {
+it('adds only Email and reuses the shared Call, Meeting and To-Do activity types', function (): void {
     $crmNames = ActivityType::query()->where('plugin', 'crm')->pluck('name');
     $names = ActivityType::query()->whereIn('plugin', ['support', 'crm'])->pluck('name');
 
@@ -57,7 +57,7 @@ it('adds only Email and reuses the shared Call, Meeting and To-Do activity types
         ->and($names->duplicates())->toBeEmpty();
 });
 
-it('merges an old crm copy of a shared activity type into the shared one when seeding again', function () {
+it('merges an old crm copy of a shared activity type into the shared one when seeding again', function (): void {
     $shared = ActivityType::query()->where('plugin', 'support')->where('name', 'Call')->firstOrFail();
     $copy = ActivityType::query()->create([...$shared->only(['name', 'delay_count', 'delay_unit', 'delay_from', 'category', 'decoration_type', 'chaining_type']), 'plugin' => 'crm', 'is_active' => true]);
     $lead = CRMHelper::lead();
@@ -71,7 +71,7 @@ it('merges an old crm copy of a shared activity type into the shared one when se
         ->and(ActivityType::query()->where('plugin', 'crm')->where('name', 'Email')->count())->toBe(1);
 });
 
-it('seeds the default tags, recurring plans and partner levels', function () {
+it('seeds the default tags, recurring plans and partner levels', function (): void {
     expect(Tag::query()->pluck('name')->all())->toContain('Product', 'Software', 'Services', 'Training', 'Consulting', 'Upsell')
         ->and(RecurringPlan::query()->orderBy('sort')->pluck('number_of_months', 'name')->only(['Monthly', 'Yearly', 'Over 3 years', 'Over 5 years'])->all())
         ->toBe(['Monthly' => 1, 'Yearly' => 12, 'Over 3 years' => 36, 'Over 5 years' => 60])
@@ -79,7 +79,7 @@ it('seeds the default tags, recurring plans and partner levels', function () {
         ->toBe(['Gold' => 3, 'Silver' => 2, 'Bronze' => 1]);
 });
 
-it('does not duplicate or overwrite the defaults when seeding again', function () {
+it('does not duplicate or overwrite the defaults when seeding again', function (): void {
     Tag::query()->where('name', 'Product')->update(['color' => '#000000']);
     $tagCount = Tag::query()->count();
 
@@ -91,7 +91,7 @@ it('does not duplicate or overwrite the defaults when seeding again', function (
         ->and(PartnerLevel::query()->where('name', 'Gold')->count())->toBe(1);
 });
 
-it('depends on the contacts and sales plugins', function () {
+it('depends on the contacts and sales plugins', function (): void {
     $provider = app()->getProvider(CRMServiceProvider::class);
 
     expect($provider)->toBeInstanceOf(CRMServiceProvider::class);
@@ -104,7 +104,7 @@ it('depends on the contacts and sales plugins', function () {
         ->and($package->dependencies)->toBe(['contacts', 'sales']);
 });
 
-it('registers the opportunities relation on sales teams', function () {
+it('registers the opportunities relation on sales teams', function (): void {
     CRMHelper::actingAs();
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -120,7 +120,7 @@ it('registers the opportunities relation on sales teams', function () {
         ->and($relation->pluck('id')->all())->not->toContain($otherOpportunity->id);
 });
 
-it('registers the report chart livewire component', function () {
+it('registers the report chart livewire component', function (): void {
     expect(Livewire::exists('crm-report-chart'))->toBeTrue()
         ->and(app('livewire.finder')->resolveClassComponentClassName('crm-report-chart'))->toBe(ReportChart::class);
 });

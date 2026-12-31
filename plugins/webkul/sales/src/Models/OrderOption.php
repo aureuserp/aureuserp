@@ -91,21 +91,21 @@ class OrderOption extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($orderOption) {
+        static::creating(function ($orderOption): void {
             $orderOption->creator_id ??= Auth::id();
         });
 
-        static::saving(function ($orderOption) {
+        static::saving(function ($orderOption): void {
             if (blank($orderOption->name)) {
                 $orderOption->name = $orderOption->product?->name;
             }
         });
 
-        static::created(function ($orderOption) {
+        static::created(function ($orderOption): void {
             $orderOption->linkMatchingLine();
         });
 
-        static::updated(function ($orderOption) {
+        static::updated(function ($orderOption): void {
             if ($orderOption->wasChanged('product_id')) {
                 $orderOption->linkMatchingLine();
             }

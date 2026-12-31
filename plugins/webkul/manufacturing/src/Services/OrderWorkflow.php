@@ -25,7 +25,7 @@ class OrderWorkflow
     {
         $this->applyConfirmationDefaults($order);
 
-        $order->rawMaterialMoves->sortBy('id')->each(function (Move $move) {
+        $order->rawMaterialMoves->sortBy('id')->each(function (Move $move): void {
             $move->resolveProcureMethod();
 
             $move->save();
@@ -117,7 +117,7 @@ class OrderWorkflow
     {
         $this->assertUnplannable($order);
 
-        $order->workOrders->each(function (WorkOrder $workOrder) {
+        $order->workOrders->each(function (WorkOrder $workOrder): void {
             $workOrder->calendarLeave?->delete();
 
             $workOrder->update(['started_at' => null, 'finished_at' => null]);
@@ -164,7 +164,7 @@ class OrderWorkflow
     {
         $order->workOrders
             ->filter(fn (WorkOrder $workOrder) => ! in_array($workOrder->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
-            ->each(function (WorkOrder $workOrder) {
+            ->each(function (WorkOrder $workOrder): void {
                 $workOrder->calendarLeave?->delete();
 
                 $workOrder->endAll(collect([$workOrder]));

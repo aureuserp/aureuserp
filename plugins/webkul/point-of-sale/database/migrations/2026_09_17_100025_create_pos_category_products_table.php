@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_category_products', function (Blueprint $table) {
+        Schema::create('pos_category_products', function (Blueprint $table): void {
             $table->foreignId('category_id')
                 ->constrained('pos_categories')
                 ->cascadeOnDelete();

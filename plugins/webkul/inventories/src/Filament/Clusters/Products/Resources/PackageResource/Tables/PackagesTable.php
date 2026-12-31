@@ -79,7 +79,7 @@ class PackagesTable
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()
-                        ->action(function (Package $record) {
+                        ->action(function (Package $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -110,7 +110,7 @@ class PackagesTable
 
                             $pdf->setPaper('a4', 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Package-Barcode.pdf');
                         }),
@@ -124,12 +124,12 @@ class PackagesTable
 
                             $pdf->setPaper('a4', 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Package-Barcode.pdf');
                         }),
                     DeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (QueryException $e) {

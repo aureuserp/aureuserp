@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->actingAs($this->user, 'sanctum');
 });
 
-it('syncs a batch of orders over the api', function () {
+it('syncs a batch of orders over the api', function (): void {
     $response = $this->postJson(route('admin.api.v1.point-of-sale.orders.sync'), [
         'orders' => [
             PosHelper::orderPayload(
@@ -43,7 +43,7 @@ it('syncs a batch of orders over the api', function () {
         ->assertJsonPath('data.0.state', OrderState::PAID->value);
 });
 
-it('is idempotent on the client uuid over the api', function () {
+it('is idempotent on the client uuid over the api', function (): void {
     $payload = PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -57,7 +57,7 @@ it('is idempotent on the client uuid over the api', function () {
     expect(Order::query()->where('uuid', $payload['uuid'])->count())->toBe(1);
 });
 
-it('reports a failing order in the errors bag and commits the rest', function () {
+it('reports a failing order in the errors bag and commits the rest', function (): void {
     $good = PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -78,7 +78,7 @@ it('reports a failing order in the errors bag and commits the rest', function ()
         ->assertJsonCount(1, 'errors');
 });
 
-it('rejects a payload without lines', function () {
+it('rejects a payload without lines', function (): void {
     $this->postJson(route('admin.api.v1.point-of-sale.orders.sync'), [
         'orders' => [[
             'uuid'      => (string) Str::uuid(),
@@ -89,7 +89,7 @@ it('rejects a payload without lines', function () {
     ])->assertStatus(422);
 });
 
-it('explains a missing product in words the cashier understands', function () {
+it('explains a missing product in words the cashier understands', function (): void {
     $payload = PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -102,20 +102,20 @@ it('explains a missing product in words the cashier understands', function () {
         ->assertJsonPath('errors', fn (array $errors): bool => collect($errors)->flatten()->contains(__('point-of-sale::system.order-sync.product-missing')));
 });
 
-it('returns the current session for a terminal', function () {
+it('returns the current session for a terminal', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.configs.session', ['config' => $this->config->id]))
         ->assertOk()
         ->assertJsonPath('data.id', $this->session->id);
 });
 
-it('loads the terminal catalogue', function () {
+it('loads the terminal catalogue', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.configs.catalog', ['config' => $this->config->id]))
         ->assertOk()
         ->assertJsonPath('data.config.id', $this->config->id)
         ->assertJsonStructure(['data' => ['config', 'categories', 'products', 'payment_methods', 'bills']]);
 });
 
-it('records a cash movement over the api', function () {
+it('records a cash movement over the api', function (): void {
     $this->postJson(route('admin.api.v1.point-of-sale.sessions.cash-movements', ['session' => $this->session->id]), [
         'type'   => 'in',
         'amount' => 75.0,

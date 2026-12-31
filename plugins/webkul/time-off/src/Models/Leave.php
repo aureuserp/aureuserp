@@ -161,7 +161,7 @@ class Leave extends Model
     {
         parent::boot();
 
-        static::creating(function ($leave) {
+        static::creating(function ($leave): void {
             $authUser = Auth::user();
 
             $leave->creator_id = $authUser->id;

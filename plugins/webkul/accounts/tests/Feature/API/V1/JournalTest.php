@@ -21,7 +21,7 @@ const JOURNAL_REQUIRED_FIELDS = [
     'type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -57,33 +57,33 @@ function journalPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list journals', function () {
+it('requires authentication to list journals', function (): void {
     $this->getJson(journalRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a journal', function () {
+it('requires authentication to create a journal', function (): void {
     $this->postJson(journalRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing journals without permission', function () {
+it('forbids listing journals without permission', function (): void {
     actingAsJournalApiUser();
 
     $this->getJson(journalRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a journal without permission', function () {
+it('forbids creating a journal without permission', function (): void {
     actingAsJournalApiUser();
 
     $this->postJson(journalRoute('store'), journalPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a journal without permission', function () {
+it('forbids updating a journal without permission', function (): void {
     actingAsJournalApiUser();
 
     $journal = Journal::factory()->create();
@@ -92,7 +92,7 @@ it('forbids updating a journal without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a journal without permission', function () {
+it('forbids deleting a journal without permission', function (): void {
     actingAsJournalApiUser();
 
     $journal = Journal::factory()->create();
@@ -103,7 +103,7 @@ it('forbids deleting a journal without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists journals for authorized users', function () {
+it('lists journals for authorized users', function (): void {
     actingAsJournalApiUser(['view_any_account_journal']);
 
     Journal::factory()->count(3)->create();
@@ -115,7 +115,7 @@ it('lists journals for authorized users', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a journal', function () {
+it('creates a journal', function (): void {
     actingAsJournalApiUser(['create_account_journal']);
 
     $payload = journalPayload(['name' => 'Customer Sales', 'code' => 'CSJ']);
@@ -134,7 +134,7 @@ it('creates a journal', function () {
     ]);
 });
 
-it('validates required fields when creating a journal', function (string $field) {
+it('validates required fields when creating a journal', function (string $field): void {
     actingAsJournalApiUser(['create_account_journal']);
 
     $payload = journalPayload();
@@ -145,7 +145,7 @@ it('validates required fields when creating a journal', function (string $field)
         ->assertJsonValidationErrors([$field]);
 })->with(JOURNAL_REQUIRED_FIELDS);
 
-it('validates journal type must be a valid enum value', function () {
+it('validates journal type must be a valid enum value', function (): void {
     actingAsJournalApiUser(['create_account_journal']);
 
     $payload = journalPayload(['type' => 'invalid_type']);
@@ -155,7 +155,7 @@ it('validates journal type must be a valid enum value', function () {
         ->assertJsonValidationErrors(['type']);
 });
 
-it('validates journal code must be at most 5 characters', function () {
+it('validates journal code must be at most 5 characters', function (): void {
     actingAsJournalApiUser(['create_account_journal']);
 
     $payload = journalPayload(['code' => 'TOOLONGCODE']);
@@ -184,7 +184,7 @@ it('accepts a hex journal color or no color', function (?string $color) {
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a journal for authorized users', function () {
+it('shows a journal for authorized users', function (): void {
     actingAsJournalApiUser(['view_account_journal']);
 
     $journal = Journal::factory()->create();
@@ -195,7 +195,7 @@ it('shows a journal for authorized users', function () {
         ->assertJsonStructure(['data' => JOURNAL_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent journal', function () {
+it('returns 404 for a non-existent journal', function (): void {
     actingAsJournalApiUser(['view_account_journal']);
 
     $this->getJson(journalRoute('show', 999999))
@@ -204,7 +204,7 @@ it('returns 404 for a non-existent journal', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a journal', function () {
+it('updates a journal', function (): void {
     actingAsJournalApiUser(['update_account_journal']);
 
     $journal = Journal::factory()->create();
@@ -222,7 +222,7 @@ it('updates a journal', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a journal', function () {
+it('deletes a journal', function (): void {
     actingAsJournalApiUser(['delete_account_journal']);
 
     $journal = Journal::factory()->create();

@@ -44,7 +44,7 @@ class DepartureReason extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($calendar) {
+        static::creating(function ($calendar): void {
             $calendar->creator_id ??= Auth::id();
 
             $calendar->reason_code = crc32($calendar->name) % 100000;

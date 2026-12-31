@@ -6,7 +6,7 @@ use Webkul\Inventory\Models\Move;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
 
     InventoryHelper::actingAsAdmin();
@@ -25,7 +25,7 @@ function adjustmentMovesFor($product)
         ->get();
 }
 
-it('records an inventory move from the adjustment location into stock on a positive adjustment', function () {
+it('records an inventory move from the adjustment location into stock on a positive adjustment', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 0);
 
     InventoryHelper::applyInventoryAdjustment($quant, 10);
@@ -45,7 +45,7 @@ it('records an inventory move from the adjustment location into stock on a posit
         ->and($move->lines)->toHaveCount(1);
 });
 
-it('records an inventory move from stock into the adjustment location on a negative adjustment', function () {
+it('records an inventory move from stock into the adjustment location on a negative adjustment', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     InventoryHelper::applyInventoryAdjustment($quant, 4);
@@ -58,7 +58,7 @@ it('records an inventory move from stock into the adjustment location on a negat
         ->and($move->is_inventory)->toBeTrue();
 });
 
-it('resets the inventory difference quantity to zero after applying', function () {
+it('resets the inventory difference quantity to zero after applying', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 4);
 
     InventoryHelper::applyInventoryAdjustment($quant, 10);
@@ -67,7 +67,7 @@ it('resets the inventory difference quantity to zero after applying', function (
         ->and($quant->inventory_quantity_set)->toBeFalse();
 });
 
-it('creates no inventory move when the applied quantity matches the current quantity', function () {
+it('creates no inventory move when the applied quantity matches the current quantity', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     InventoryHelper::applyInventoryAdjustment($quant, 10);
@@ -75,13 +75,13 @@ it('creates no inventory move when the applied quantity matches the current quan
     expect(adjustmentMovesFor($this->product))->toHaveCount(0);
 });
 
-it('does not create an inventory move when a quant is simply stocked up', function () {
+it('does not create an inventory move when a quant is simply stocked up', function (): void {
     InventoryHelper::stockUp($this->product, $this->stock, 10);
 
     expect(adjustmentMovesFor($this->product))->toHaveCount(0);
 });
 
-it('leaves the counterpart quantity at the adjustment location', function () {
+it('leaves the counterpart quantity at the adjustment location', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 4);
 
     InventoryHelper::applyInventoryAdjustment($quant, 10);
@@ -90,7 +90,7 @@ it('leaves the counterpart quantity at the adjustment location', function () {
         ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBeLessThan(0.0);
 });
 
-it('adjusts the adjustment location balance by each counted difference', function () {
+it('adjusts the adjustment location balance by each counted difference', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 4);
 
     InventoryHelper::applyInventoryAdjustment($quant, 10);
@@ -101,7 +101,7 @@ it('adjusts the adjustment location balance by each counted difference', functio
         ->and(InventoryHelper::onHand($this->product, $this->adjustment))->toBe(-3.0);
 });
 
-it('records a history move when inventory is added from the product', function () {
+it('records a history move when inventory is added from the product', function (): void {
     $quant = InventoryHelper::addProductQuantity($this->product, $this->stock, 10);
 
     $moves = adjustmentMovesFor($this->product);
@@ -120,7 +120,7 @@ it('records a history move when inventory is added from the product', function (
         ->and((float) $quant->refresh()->inventory_diff_quantity)->toBe(0.0);
 });
 
-it('records an adjustment move when the on hand quantity is edited from the product', function () {
+it('records an adjustment move when the on hand quantity is edited from the product', function (): void {
     $quant = InventoryHelper::addProductQuantity($this->product, $this->stock, 10);
 
     InventoryHelper::editProductQuantity($quant->refresh(), 15);
@@ -135,7 +135,7 @@ it('records an adjustment move when the on hand quantity is edited from the prod
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(15.0);
 });
 
-it('records a reverse adjustment move when the on hand quantity is reduced from the product', function () {
+it('records a reverse adjustment move when the on hand quantity is reduced from the product', function (): void {
     $quant = InventoryHelper::addProductQuantity($this->product, $this->stock, 10);
 
     InventoryHelper::editProductQuantity($quant->refresh(), 4);
@@ -149,7 +149,7 @@ it('records a reverse adjustment move when the on hand quantity is reduced from 
     expect(InventoryHelper::onHand($this->product, $this->stock))->toBe(4.0);
 });
 
-it('refreshes the pending difference when on hand changes after the count', function () {
+it('refreshes the pending difference when on hand changes after the count', function (): void {
     $quant = InventoryHelper::stockUp($this->product, $this->stock, 20);
 
     $quant->update([

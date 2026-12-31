@@ -13,7 +13,7 @@ const SALES_ORDER_INVOICE_JSON_STRUCTURE = [
     'company_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
     SecurityHelper::disableUserEvents();
 });
@@ -47,14 +47,14 @@ function createOrderWithInvoices(): array
     return [$order, $customerInvoice, $vendorBill];
 }
 
-it('requires authentication to list order invoices', function () {
+it('requires authentication to list order invoices', function (): void {
     [$order] = createOrderWithInvoices();
 
     $this->getJson(salesOrderInvoiceRoute('index', $order->id))
         ->assertUnauthorized();
 });
 
-it('forbids listing order invoices without permission', function () {
+it('forbids listing order invoices without permission', function (): void {
     [$order] = createOrderWithInvoices();
 
     actingAsSalesOrderInvoiceApiUser();
@@ -63,7 +63,7 @@ it('forbids listing order invoices without permission', function () {
         ->assertForbidden();
 });
 
-it('lists only customer invoices for the order when authorized', function () {
+it('lists only customer invoices for the order when authorized', function (): void {
     [$order, $customerInvoice] = createOrderWithInvoices();
 
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
@@ -78,14 +78,14 @@ it('lists only customer invoices for the order when authorized', function () {
         ->assertJsonStructure(['data' => ['*' => SALES_ORDER_INVOICE_JSON_STRUCTURE]]);
 });
 
-it('returns 404 for a non-existent order when listing invoices', function () {
+it('returns 404 for a non-existent order when listing invoices', function (): void {
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
 
     $this->getJson(salesOrderInvoiceRoute('index', 999999))
         ->assertNotFound();
 });
 
-it('does not return invoices linked to other orders', function () {
+it('does not return invoices linked to other orders', function (): void {
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
 
     [$order] = createOrderWithInvoices();
@@ -101,7 +101,7 @@ it('does not return invoices linked to other orders', function () {
         ->and($otherOrder->id)->not->toBe($order->id);
 });
 
-it('filters order invoices by state', function () {
+it('filters order invoices by state', function (): void {
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
 
     $order = Order::factory()->create();
@@ -126,7 +126,7 @@ it('filters order invoices by state', function () {
     expect($states)->toBe(['draft']);
 });
 
-it('sorts order invoices by id descending', function () {
+it('sorts order invoices by id descending', function (): void {
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
 
     [$order] = createOrderWithInvoices();
@@ -140,7 +140,7 @@ it('sorts order invoices by id descending', function () {
     expect($ids)->toBe($sortedIds);
 });
 
-it('includes company relationship for order invoices', function () {
+it('includes company relationship for order invoices', function (): void {
     actingAsSalesOrderInvoiceApiUser(['view_sale_order']);
 
     [$order] = createOrderWithInvoices();

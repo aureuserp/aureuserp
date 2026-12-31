@@ -47,7 +47,7 @@ class FileAction extends Action
                     ->previewable(true)
                     ->deletable()
                     ->imagePreviewHeight('100')
-                    ->deleteUploadedFileUsing(function ($file, ?Model $record) {
+                    ->deleteUploadedFileUsing(function ($file, ?Model $record): void {
                         if (! $record) {
                             return;
                         }
@@ -148,7 +148,7 @@ class FileAction extends Action
             ->icon('heroicon-o-paper-clip')
             ->modalIcon('heroicon-o-paper-clip')
             ->iconPosition(IconPosition::Before)
-            ->after(function ($livewire) {
+            ->after(function ($livewire): void {
                 if (method_exists($livewire, 'dispatch')) {
                     $livewire->dispatch('chatter.refresh');
                 }

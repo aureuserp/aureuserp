@@ -133,7 +133,7 @@ class Payment extends Model
     {
         parent::boot();
 
-        static::creating(function (Payment $payment) {
+        static::creating(function (Payment $payment): void {
             $payment->computeCreatorId();
 
             $payment->computeUuid();

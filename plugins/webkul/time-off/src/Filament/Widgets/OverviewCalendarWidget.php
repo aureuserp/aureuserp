@@ -54,7 +54,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
         return [
             EditAction::make()
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.modal-actions.edit.title'))
-                ->action(function ($data, $record, EditAction $action) {
+                ->action(function ($data, $record, EditAction $action): void {
                     $data = $this->mutateTimeOffData($data, $this->record?->id, $action);
 
                     $record->update($data);
@@ -67,7 +67,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                     $action->cancel();
                 })
                 ->mountUsing(
-                    function (Schema $schema, array $arguments, $livewire) {
+                    function (Schema $schema, array $arguments, $livewire): void {
                         $leave = $livewire->record;
 
                         $newData = [
@@ -107,7 +107,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                 ->modalIcon('heroicon-o-lifebuoy')
                 ->label(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.title'))
                 ->modalDescription(__('time-off::filament/widgets/overview-calendar-widget.header-actions.create.description'))
-                ->action(function ($data, CreateAction $action) {
+                ->action(function ($data, CreateAction $action): void {
                     $data = $this->mutateTimeOffData($data, $this->record?->id, $action);
                     Leave::create($data);
 
@@ -120,7 +120,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
                     $action->cancel();
                 })
                 ->mountUsing(
-                    function (Schema $schema, array $arguments) {
+                    function (Schema $schema, array $arguments): void {
                         $schema->fill($arguments);
                     }
                 ),
@@ -163,7 +163,7 @@ class OverviewCalendarWidget extends FullCalendarWidget
 
         return Leave::query()
             ->where('request_date_from', '>=', $fetchInfo['start'])
-            ->where(function ($query) use ($fetchInfo) {
+            ->where(function ($query) use ($fetchInfo): void {
                 $query->where('request_date_to', '<=', $fetchInfo['end'])
                     ->orWhereNull('request_date_to');
             })

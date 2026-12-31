@@ -20,7 +20,7 @@ class PartnerPlugin implements Plugin
     public function register(Panel $panel): void
     {
         $panel
-            ->when($panel->getId() == 'admin', function (Panel $panel) {
+            ->when($panel->getId() == 'admin', function (Panel $panel): void {
                 $panel
                     ->discoverResources(
                         in: __DIR__.'/Filament/Resources',

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_categories', function (Blueprint $table) {
+        Schema::create('pos_categories', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->integer('sort')->nullable();

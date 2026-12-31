@@ -140,7 +140,7 @@ class Candidate extends Model
     {
         parent::boot();
 
-        static::creating(function ($candidate) {
+        static::creating(function ($candidate): void {
             $authUser = Auth::user();
 
             $candidate->creator_id ??= $authUser->id;
@@ -148,7 +148,7 @@ class Candidate extends Model
             $candidate->company_id ??= current_company_id();
         });
 
-        static::saved(function (self $candidate) {
+        static::saved(function (self $candidate): void {
             if (! $candidate->partner_id) {
                 $candidate->handlePartnerCreation($candidate);
             } else {

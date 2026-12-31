@@ -157,7 +157,7 @@ class JournalController extends Controller
         $outboundLines = $data['outbound_payment_method_lines'] ?? null;
         unset($data['inbound_payment_method_lines'], $data['outbound_payment_method_lines']);
 
-        DB::transaction(function () use ($journal, $data, $inboundLines, $outboundLines) {
+        DB::transaction(function () use ($journal, $data, $inboundLines, $outboundLines): void {
             $journal->update($data);
 
             if ($inboundLines !== null) {

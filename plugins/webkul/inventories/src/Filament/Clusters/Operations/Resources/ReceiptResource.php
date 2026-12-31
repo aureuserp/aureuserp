@@ -63,7 +63,7 @@ class ReceiptResource extends Resource
 
     public static function getGlobalSearchEloquentQuery(): Builder
     {
-        return parent::getGlobalSearchEloquentQuery()->whereHas('operationType', function (Builder $query) {
+        return parent::getGlobalSearchEloquentQuery()->whereHas('operationType', function (Builder $query): void {
             $query->where('type', OperationType::INCOMING);
         });
     }

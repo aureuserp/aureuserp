@@ -53,7 +53,7 @@ class UtmCampaign extends Model
     {
         parent::boot();
 
-        static::creating(function ($utmCampaign) {
+        static::creating(function ($utmCampaign): void {
             $utmCampaign->creator_id ??= Auth::id();
         });
     }

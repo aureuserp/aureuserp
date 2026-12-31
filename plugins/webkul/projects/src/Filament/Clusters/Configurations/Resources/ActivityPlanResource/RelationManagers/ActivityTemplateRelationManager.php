@@ -58,7 +58,7 @@ class ActivityTemplateRelationManager extends RelationManager
                                                     ->createOptionForm(fn (Schema $schema) => ActivityTypeResource::form($schema))
                                                     ->preload()
                                                     ->live()
-                                                    ->afterStateUpdated(function ($state, callable $set) {
+                                                    ->afterStateUpdated(function ($state, callable $set): void {
                                                         $activityType = ActivityType::find($state);
 
                                                         if ($activityType && $activityType->default_user_id) {

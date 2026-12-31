@@ -7,7 +7,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -23,7 +23,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('leaves the total untouched when cash rounding is disabled', function () {
+it('leaves the total untouched when cash rounding is disabled', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -35,7 +35,7 @@ it('leaves the total untouched when cash rounding is disabled', function () {
         ->and((float) $order->amount_rounding)->toBe(0.0);
 });
 
-it('rounds the total to the nearest denomination', function () {
+it('rounds the total to the nearest denomination', function (): void {
     $this->config->forceFill([
         'enable_cash_rounding' => true,
         'cash_rounding_id'     => PosHelper::cashRounding()->id,
@@ -52,7 +52,7 @@ it('rounds the total to the nearest denomination', function () {
         ->and((float) $order->amount_total)->toBe(10.0);
 });
 
-it('rounds a total up when the rounding method says so', function () {
+it('rounds a total up when the rounding method says so', function (): void {
     $this->config->forceFill([
         'enable_cash_rounding' => true,
         'cash_rounding_id'     => PosHelper::cashRounding(['rounding_method' => RoundingMethod::UP])->id,
@@ -69,7 +69,7 @@ it('rounds a total up when the rounding method says so', function () {
         ->and((float) $order->amount_total)->toBe(10.05);
 });
 
-it('skips rounding on a card only order when only cash methods round', function () {
+it('skips rounding on a card only order when only cash methods round', function (): void {
     $bank = PosHelper::bankMethod();
 
     $this->config->paymentMethods()->attach($bank);
@@ -91,7 +91,7 @@ it('skips rounding on a card only order when only cash methods round', function 
         ->and((float) $order->amount_total)->toBe(10.02);
 });
 
-it('still rounds a cash order when only cash methods round', function () {
+it('still rounds a cash order when only cash methods round', function (): void {
     $this->config->forceFill([
         'enable_cash_rounding'          => true,
         'enable_only_round_cash_method' => true,
@@ -109,7 +109,7 @@ it('still rounds a cash order when only cash methods round', function () {
         ->and((float) $order->amount_total)->toBe(10.0);
 });
 
-it('registers the change against the rounded total', function () {
+it('registers the change against the rounded total', function (): void {
     $this->config->forceFill([
         'enable_cash_rounding' => true,
         'cash_rounding_id'     => PosHelper::cashRounding()->id,

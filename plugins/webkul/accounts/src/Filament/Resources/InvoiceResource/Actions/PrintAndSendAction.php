@@ -32,7 +32,7 @@ class PrintAndSendAction extends Action
             ->color('gray')
             ->visible(fn (Move $record) => $record->state == MoveState::POSTED);
 
-        $this->beforeFormFilled(function (Move $record, Action $action) {
+        $this->beforeFormFilled(function (Move $record, Action $action): void {
             $money = function ($amount, $currency) {
                 return money($amount, $currency);
             };
@@ -91,7 +91,7 @@ class PrintAndSendAction extends Action
         $this->modalIcon('heroicon-m-paper-airplane');
         $this->icon('heroicon-o-envelope');
         $this->action(fn (Move $record, array $data) => AccountFacade::printAndSendMove($record, $data));
-        $this->modalSubmitAction(function ($action) {
+        $this->modalSubmitAction(function ($action): void {
             $action->label(__('accounts::filament/resources/invoice/actions/print-and-send.modal.action.submit.title'));
             $action->icon('heroicon-m-paper-airplane');
         });

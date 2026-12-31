@@ -19,7 +19,7 @@ class FieldsColumnManager
             return;
         }
 
-        Schema::table($table, function (Blueprint $table) use ($field) {
+        Schema::table($table, function (Blueprint $table) use ($field): void {
             if (Schema::hasColumn($table->getTable(), $field->code)) {
                 return;
             }
@@ -39,7 +39,7 @@ class FieldsColumnManager
             return;
         }
 
-        Schema::table($table, function (Blueprint $table) use ($field) {
+        Schema::table($table, function (Blueprint $table) use ($field): void {
             if (! Schema::hasColumn($table->getTable(), $field->code)) {
                 static::createColumn($field);
 
@@ -59,7 +59,7 @@ class FieldsColumnManager
             return;
         }
 
-        Schema::table($table, function (Blueprint $table) use ($field) {
+        Schema::table($table, function (Blueprint $table) use ($field): void {
             if (! Schema::hasColumn($table->getTable(), $field->code)) {
                 return;
             }

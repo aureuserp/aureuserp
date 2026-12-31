@@ -47,7 +47,7 @@ class ManageQuantities extends ManageRecords
 
                     return $data;
                 })
-                ->before(function (CreateAction $action, array $data) {
+                ->before(function (CreateAction $action, array $data): void {
                     $existingQuantity = ProductQuantity::where('location_id', $data['location_id'] ?? Warehouse::query()->when(Product::find($data['product_id'])?->company_id, fn ($query, $scopedCompanyId) => $query->where(owned_by_company($scopedCompanyId)))->value('lot_stock_location_id'))
                         ->where('product_id', $data['product_id'])
                         ->where('package_id', $data['package_id'] ?? null)
@@ -79,16 +79,16 @@ class ManageQuantities extends ManageRecords
             'internal_locations' => PresetView::make(__('inventories::filament/clusters/operations/resources/quantity/pages/manage-quantities.tabs.internal-locations'))
                 ->favorite()
                 ->icon('heroicon-s-building-office')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('location', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('location', function (Builder $query): void {
                         $query->where('type', LocationType::INTERNAL);
                     });
                 }),
             'transit_locations' => PresetView::make(__('inventories::filament/clusters/operations/resources/quantity/pages/manage-quantities.tabs.transit-locations'))
                 ->favorite()
                 ->icon('heroicon-s-truck')
-                ->modifyQueryUsing(function (Builder $query) {
-                    $query->whereHas('location', function (Builder $query) {
+                ->modifyQueryUsing(function (Builder $query): void {
+                    $query->whereHas('location', function (Builder $query): void {
                         $query->where('type', LocationType::TRANSIT);
                     });
                 }),

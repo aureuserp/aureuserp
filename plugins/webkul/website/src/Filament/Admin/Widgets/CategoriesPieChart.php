@@ -30,7 +30,7 @@ class CategoriesPieChart extends DashboardChartWidget
 
         $categories = Category::query()
             ->withCount([
-                'posts as filtered_posts_count' => function ($query) use ($filters) {
+                'posts as filtered_posts_count' => function ($query) use ($filters): void {
                     if (! empty($filters['from_date'])) {
                         $query->whereDate('created_at', '>=', $filters['from_date']);
                     }

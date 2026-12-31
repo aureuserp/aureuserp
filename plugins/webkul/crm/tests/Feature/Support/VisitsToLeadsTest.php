@@ -26,7 +26,7 @@ use Webkul\Website\Models\Visitor;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
     TestBootstrapHelper::ensurePluginInstalled('website');
 
@@ -75,14 +75,14 @@ function leadOfVisitor(Visitor $visitor): ?Lead
     return Lead::query()->withoutGlobalScopes()->whereHas('visitors', fn ($query) => $query->whereKey($visitor->id))->first();
 }
 
-it('creates no lead when no rule exists', function () {
+it('creates no lead when no rule exists', function (): void {
     $visitor = websiteVisitor();
 
     expect(app(VisitsToLeads::class)->queue($visitor, '203.0.113.7', siteUrl('/pages/pricing')))->toBeEmpty()
         ->and(app(VisitsToLeads::class)->processVisitor($visitor->id))->toBeNull();
 });
 
-it('does nothing when the setting is off', function () {
+it('does nothing when the setting is off', function (): void {
     visitsToLeadsSetting(false);
     revealRule();
 
@@ -94,7 +94,7 @@ it('does nothing when the setting is off', function () {
         ->and(app(VisitsToLeads::class)->generateForExistingVisitors())->toBe(0);
 });
 
-it('queues only the visits that match a rule URL expression', function () {
+it('queues only the visits that match a rule URL expression', function (): void {
     $rule = revealRule(['regex_url' => '/pricing|/shop']);
     $visitor = websiteVisitor();
     $listener = app(CreateLeadFromVisitor::class);
@@ -111,7 +111,7 @@ it('queues only the visits that match a rule URL expression', function () {
         ->reveal_state->toBe(RevealViewState::TO_PROCESS);
 });
 
-it('matches rules on the country of the visitor', function () {
+it('matches rules on the country of the visitor', function (): void {
     revealRule([], ['IN']);
     $service = app(VisitsToLeads::class);
 
@@ -122,7 +122,7 @@ it('matches rules on the country of the visitor', function () {
         ->and($service->queue($french, null, siteUrl('/')))->toBeEmpty();
 });
 
-it('creates the lead from the first matching rule and clears the queue', function () {
+it('creates the lead from the first matching rule and clears the queue', function (): void {
     $tag = Tag::query()->create(['name' => 'Visit tag '.uniqid()]);
     $first = revealRule(['sort' => 1, 'suffix' => 'Pricing', 'priority' => OpportunityPriority::HIGH->value]);
     $first->tags()->attach($tag->id);
@@ -147,7 +147,7 @@ it('creates the lead from the first matching rule and clears the queue', functio
         ->and(RevealView::query()->where('visitor_id', $visitor->id)->exists())->toBeFalse();
 });
 
-it('creates an opportunity when leads are turned off', function () {
+it('creates an opportunity when leads are turned off', function (): void {
     visitsToLeadsSetting(true, useLeads: false);
 
     $lead = app(VisitsToLeads::class)->leadForVisitor(websiteVisitor(), revealRule(['lead_type' => LeadType::LEAD]), null, null);
@@ -155,7 +155,7 @@ it('creates an opportunity when leads are turned off', function () {
     expect($lead->type)->toBe(LeadType::OPPORTUNITY);
 });
 
-it('creates only one lead per visitor', function () {
+it('creates only one lead per visitor', function (): void {
     $rule = revealRule();
     $visitor = websiteVisitor();
     $service = app(VisitsToLeads::class);
@@ -166,7 +166,7 @@ it('creates only one lead per visitor', function () {
         ->and($service->queue($visitor, '203.0.113.7', siteUrl('/')))->toBeEmpty();
 });
 
-it('fills the contact details of a logged-in visitor', function () {
+it('fills the contact details of a logged-in visitor', function (): void {
     $partner = Partner::factory()->create(['name' => 'Visiting Customer', 'email' => 'visiting@example.com']);
 
     $lead = app(VisitsToLeads::class)->leadForVisitor(websiteVisitor(['partner_id' => $partner->id]), revealRule(), null, null);
@@ -176,7 +176,7 @@ it('fills the contact details of a logged-in visitor', function () {
         ->and($lead->email)->toBe('visiting@example.com');
 });
 
-it('applies the rules to the pages already visited by existing visitors', function () {
+it('applies the rules to the pages already visited by existing visitors', function (): void {
     revealRule(['regex_url' => '/pricing']);
 
     $matching = websiteVisitor();
@@ -190,14 +190,14 @@ it('applies the rules to the pages already visited by existing visitors', functi
         ->and(leadOfVisitor($other))->toBeNull();
 });
 
-it('matches URL expressions on the path relative to the website', function () {
+it('matches URL expressions on the path relative to the website', function (): void {
     expect(revealRule(['regex_url' => '/'])->matchesUrl(siteUrl('/')))->toBeTrue()
         ->and(revealRule(['regex_url' => '/'])->matchesUrl(siteUrl('/pages/about-us')))->toBeFalse()
         ->and(revealRule()->matchesUrl(siteUrl('/anything')))->toBeTrue()
         ->and(RevealRule::isValidPattern('(['))->toBeFalse();
 });
 
-it('creates a rule with company and contact details from the form', function () {
+it('creates a rule with company and contact details from the form', function (): void {
     CRMHelper::actingAsCRMUser(['reveal::rule']);
 
     Livewire::test(CreateRevealRule::class)
@@ -220,7 +220,7 @@ it('creates a rule with company and contact details from the form', function () 
         ->extra_contacts->toBe(RevealRuleContactCount::THREE);
 });
 
-it('rejects an invalid URL expression and a company size range that ends before it starts', function () {
+it('rejects an invalid URL expression and a company size range that ends before it starts', function (): void {
     CRMHelper::actingAsCRMUser(['reveal::rule']);
 
     Livewire::test(CreateRevealRule::class)
@@ -229,7 +229,7 @@ it('rejects an invalid URL expression and a company size range that ends before 
         ->assertHasFormErrors(['regex_url', 'company_size_max']);
 });
 
-it('hides the rules screen while Visitors to Leads is off', function () {
+it('hides the rules screen while Visitors to Leads is off', function (): void {
     CRMHelper::actingAsCRMUser(['reveal::rule']);
 
     expect(RevealRuleResource::canViewAny())->toBeTrue();
@@ -239,7 +239,7 @@ it('hides the rules screen while Visitors to Leads is off', function () {
     expect(RevealRuleResource::canViewAny())->toBeFalse();
 });
 
-it('shows a rule on its view page with view, edit and generated leads tabs', function () {
+it('shows a rule on its view page with view, edit and generated leads tabs', function (): void {
     CRMHelper::actingAsCRMUser(['reveal::rule', 'lead', 'opportunity']);
 
     $rule = revealRule(['name' => 'Tabbed rule'], ['IN']);
@@ -257,7 +257,7 @@ it('shows a rule on its view page with view, edit and generated leads tabs', fun
         ->and($tabs->get(ManageRevealRuleLeads::getNavigationLabel()))->toBe('1');
 });
 
-it('lists only the leads a rule generated on its generated leads tab', function () {
+it('lists only the leads a rule generated on its generated leads tab', function (): void {
     CRMHelper::actingAsCRMUser(['reveal::rule', 'lead', 'opportunity']);
 
     $rule = revealRule(['name' => 'Listing rule']);

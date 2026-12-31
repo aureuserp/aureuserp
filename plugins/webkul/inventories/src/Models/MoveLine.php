@@ -131,7 +131,7 @@ class MoveLine extends Model
     {
         parent::boot();
 
-        static::creating(function (MoveLine $line) {
+        static::creating(function (MoveLine $line): void {
             $line->creator_id ??= Auth::id();
 
             $line->company_id ??= $line->move?->company_id;
@@ -139,11 +139,11 @@ class MoveLine extends Model
             $line->state ??= $line->move?->state;
         });
 
-        static::saving(function (MoveLine $line) {
+        static::saving(function (MoveLine $line): void {
             $line->applyDefaults();
         });
 
-        static::created(function (MoveLine $line) {
+        static::created(function (MoveLine $line): void {
             if (
                 $line->state !== MoveState::DONE
                 && $line->qty
@@ -161,7 +161,7 @@ class MoveLine extends Model
             $line->refreshMove();
         });
 
-        static::updating(function (MoveLine $line) {
+        static::updating(function (MoveLine $line): void {
             $changes = $line->getDirty();
 
             $relocations = array_intersect_key($changes, array_flip([
@@ -185,7 +185,7 @@ class MoveLine extends Model
             }
         });
 
-        static::updated(function (MoveLine $line) {
+        static::updated(function (MoveLine $line): void {
             if ($line->wasChanged('qty') || $line->wasChanged('uom_id')) {
                 $line->refreshMove();
             }
@@ -197,7 +197,7 @@ class MoveLine extends Model
             }
         });
 
-        static::deleted(function (MoveLine $line) {
+        static::deleted(function (MoveLine $line): void {
             if (
                 ! float_is_zero($line->uom_qty, precisionRounding: $line->product->uom->rounding)
                 && $line->move_id
@@ -493,7 +493,7 @@ class MoveLine extends Model
         $exhausted->pluck('move')
             ->merge($movesToReserve)
             ->unique('id')
-            ->each(function (Move $move) {
+            ->each(function (Move $move): void {
                 $move->update(['procure_method' => ProcureMethod::MAKE_TO_STOCK]);
 
                 $move->moveOrigins()->detach();

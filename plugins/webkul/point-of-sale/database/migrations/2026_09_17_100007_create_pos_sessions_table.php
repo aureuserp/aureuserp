@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_sessions', function (Blueprint $table) {
+        Schema::create('pos_sessions', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable()->index();
             $table->string('state')->default(SessionState::OPENING_CONTROL)->index();

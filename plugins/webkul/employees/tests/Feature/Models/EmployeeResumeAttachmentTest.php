@@ -7,13 +7,13 @@ use Webkul\Employee\Models\EmployeeResumeAttachment;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/EmployeeHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('employees');
 
     Storage::fake('public');
 });
 
-it('stores an attachment against a resume with its file metadata', function () {
+it('stores an attachment against a resume with its file metadata', function (): void {
     $resume = EmployeeHelper::resume();
 
     // createWithContent is deliberate. UploadedFile::fake()->create() only fakes the
@@ -35,7 +35,7 @@ it('stores an attachment against a resume with its file metadata', function () {
         ->and($resume->fresh()->attachments)->toHaveCount(1);
 });
 
-it('exposes a public url for the stored file', function () {
+it('exposes a public url for the stored file', function (): void {
     $resume = EmployeeHelper::resume();
 
     $attachment = $resume->attachments()->create([
@@ -46,7 +46,7 @@ it('exposes a public url for the stored file', function () {
     expect($attachment->url)->toContain('employees/resumes/cv.pdf');
 });
 
-it('removes the file from disk when the attachment is deleted', function () {
+it('removes the file from disk when the attachment is deleted', function (): void {
     $resume = EmployeeHelper::resume();
 
     $path = UploadedFile::fake()
@@ -65,7 +65,7 @@ it('removes the file from disk when the attachment is deleted', function () {
     Storage::disk('public')->assertMissing($path);
 });
 
-it('removes attachments and their files when the resume is deleted', function () {
+it('removes attachments and their files when the resume is deleted', function (): void {
     $resume = EmployeeHelper::resume();
 
     $path = UploadedFile::fake()

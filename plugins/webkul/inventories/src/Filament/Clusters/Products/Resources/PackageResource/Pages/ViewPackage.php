@@ -33,7 +33,7 @@ class ViewPackage extends ViewRecord
 
                         $pdf->setPaper('a4', 'portrait');
 
-                        return response()->streamDownload(function () use ($pdf) {
+                        return response()->streamDownload(function () use ($pdf): void {
                             echo $pdf->output();
                         }, 'Package-'.$record->name.'.pdf');
                     }),
@@ -47,7 +47,7 @@ class ViewPackage extends ViewRecord
 
                         $pdf->setPaper('a4', 'portrait');
 
-                        return response()->streamDownload(function () use ($pdf) {
+                        return response()->streamDownload(function () use ($pdf): void {
                             echo $pdf->output();
                         }, 'Package-'.$record->name.'.pdf');
                     }),
@@ -57,7 +57,7 @@ class ViewPackage extends ViewRecord
                 ->color('gray')
                 ->button(),
             DeleteAction::make()
-                ->action(function (DeleteAction $action, Package $record) {
+                ->action(function (DeleteAction $action, Package $record): void {
                     try {
                         $record->delete();
 

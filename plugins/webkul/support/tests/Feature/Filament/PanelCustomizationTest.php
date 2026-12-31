@@ -94,7 +94,7 @@ function panelWithPluginsAfterId(array ...$pluginResources): Panel
     return registeredPanel($panel);
 }
 
-it('applies host schema defaults after package defaults whatever the registration order', function () {
+it('applies host schema defaults after package defaults whatever the registration order', function (): void {
     PanelCustomizer::schema(fn (Schema $schema) => $schema->defaultCurrency('EUR'));
 
     Schema::configureUsing(fn (Schema $schema) => $schema->defaultCurrency('USD'));
@@ -102,7 +102,7 @@ it('applies host schema defaults after package defaults whatever the registratio
     expect(Schema::make()->getDefaultCurrency())->toBe('EUR');
 });
 
-it('applies host table defaults after package defaults whatever the registration order', function () {
+it('applies host table defaults after package defaults whatever the registration order', function (): void {
     PanelCustomizer::table(fn (Table $table) => $table->defaultCurrency('EUR'));
 
     Table::configureUsing(fn (Table $table) => $table->defaultCurrency('USD'));
@@ -110,7 +110,7 @@ it('applies host table defaults after package defaults whatever the registration
     expect(Table::make(Mockery::mock(HasTable::class))->getDefaultCurrency())->toBe('EUR');
 });
 
-it('excludes and replaces resources before the panel registers them', function () {
+it('excludes and replaces resources before the panel registers them', function (): void {
     PanelCustomizer::excludeResources('customization', [SupportCompanyResource::class, PluginResource::class]);
     PanelCustomizer::replaceResource('customization', SecurityCompanyResource::class, RoleResource::class);
 
@@ -127,25 +127,25 @@ it('excludes and replaces resources before the panel registers them', function (
         ->not->toContain(SecurityCompanyResource::class);
 });
 
-it('leaves resources of other panels untouched', function () {
+it('leaves resources of other panels untouched', function (): void {
     PanelCustomizer::excludeResources('another-panel', [UserResource::class]);
 
     expect(customizedPanel([UserResource::class])->getResources())->toContain(UserResource::class);
 });
 
-it('keeps one cluster entry per component when a plugin registers twice', function () {
+it('keeps one cluster entry per component when a plugin registers twice', function (): void {
     $panel = customizedPanel([ReplenishmentResource::class], registrations: 2);
 
     expect($panel->getClusteredComponents(Operations::class))->toBe([ReplenishmentResource::class]);
 });
 
-it('keeps one cluster entry per component when plugins added after the panel id repeat it', function () {
+it('keeps one cluster entry per component when plugins added after the panel id repeat it', function (): void {
     $panel = panelWithPluginsAfterId([ReplenishmentResource::class], [ReplenishmentResource::class, UserResource::class]);
 
     expect($panel->getClusteredComponents(Operations::class))->toBe([ReplenishmentResource::class]);
 });
 
-it('excludes and replaces resources contributed by plugins added after the panel id', function () {
+it('excludes and replaces resources contributed by plugins added after the panel id', function (): void {
     PanelCustomizer::excludeResources('customization', [PluginResource::class]);
     PanelCustomizer::replaceResource('customization', SecurityCompanyResource::class, RoleResource::class);
 
@@ -159,7 +159,7 @@ it('excludes and replaces resources contributed by plugins added after the panel
         ->not->toContain(SecurityCompanyResource::class);
 });
 
-it('runs host panel callbacks after plugins added after the panel id', function () {
+it('runs host panel callbacks after plugins added after the panel id', function (): void {
     $seen = [];
 
     PanelCustomizer::panel('customization', function (Panel $panel) use (&$seen): void {
@@ -171,11 +171,11 @@ it('runs host panel callbacks after plugins added after the panel id', function 
     expect($seen)->toContain(UserResource::class);
 });
 
-it('customizes every panel through the Filament panel registry', function () {
+it('customizes every panel through the Filament panel registry', function (): void {
     expect(app(PanelRegistry::class))->toBeInstanceOf(CustomizablePanelRegistry::class);
 });
 
-it('refuses to take over a panel registry that already holds panels', function () {
+it('refuses to take over a panel registry that already holds panels', function (): void {
     $registry = new PanelRegistry;
 
     $registry->panels['early'] = Panel::make()->id('early');
@@ -183,13 +183,13 @@ it('refuses to take over a panel registry that already holds panels', function (
     CustomizablePanelRegistry::from($registry);
 })->throws(LogicException::class);
 
-it('runs host panel callbacks after the plugins registered', function () {
+it('runs host panel callbacks after the plugins registered', function (): void {
     PanelCustomizer::panel('customization', fn (Panel $panel) => $panel->resources([RoleResource::class]));
 
     expect(customizedPanel([UserResource::class])->getResources())->toContain(UserResource::class, RoleResource::class);
 });
 
-it('hides a navigation entry and moves another to a host group', function () {
+it('hides a navigation entry and moves another to a host group', function (): void {
     PanelCustomizer::hideNavigationItems(null, [UserResource::class]);
     PanelCustomizer::navigationGroup(null, RoleResource::class, 'Access');
 
@@ -204,14 +204,14 @@ it('hides a navigation entry and moves another to a host group', function () {
         ->and($untouched->isVisible())->toBeTrue();
 });
 
-it('resolves a replaced resource so links keep pointing to the host resource', function () {
+it('resolves a replaced resource so links keep pointing to the host resource', function (): void {
     PanelCustomizer::replaceResource(null, UserResource::class, RoleResource::class);
 
     expect(PanelCustomizer::resource(UserResource::class))->toBe(RoleResource::class)
         ->and(PanelCustomizer::resource(PluginResource::class))->toBe(PluginResource::class);
 });
 
-it('hides the navigation entries of resources that repeat another plugin entry', function () {
+it('hides the navigation entries of resources that repeat another plugin entry', function (): void {
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
 
     $duplicates = [
@@ -251,7 +251,7 @@ it('hides the navigation entries of resources that repeat another plugin entry',
     }
 });
 
-it('keeps the swapped controller in the compiled route cache', function () {
+it('keeps the swapped controller in the compiled route cache', function (): void {
     $route = new Route('GET', 'page-swap-cache/{record}', ['uses' => ViewBill::class.'@__invoke', 'controller' => ViewBill::class]);
 
     $route->name('page-swap-cache');
@@ -285,7 +285,7 @@ it('keeps the swapped controller in the compiled route cache', function () {
         ->and($cached->getByName('page-swap-cache')->getAction('controller'))->toBe(EditBill::class);
 });
 
-it('writes the replacement page into the filament component cache', function () {
+it('writes the replacement page into the filament component cache', function (): void {
     $cachePath = sys_get_temp_dir().'/filament-cache-'.uniqid();
 
     config(['filament.cache_path' => $cachePath]);
@@ -305,7 +305,7 @@ it('writes the replacement page into the filament component cache', function () 
     expect($cache['livewireComponents'])->toContain(EditBill::class);
 });
 
-it('remounts the header actions once the page record changes', function () {
+it('remounts the header actions once the page record changes', function (): void {
     $record = (new Company)->forceFill(['id' => 7, 'updated_at' => '2026-11-17 10:00:00']);
 
     $key = fn (): string => (fn () => static::headerActionsKey(EditBill::class, $record))->bindTo(null, PanelCustomizer::class)();
@@ -319,7 +319,7 @@ it('remounts the header actions once the page record changes', function () {
     expect($key())->not->toBe($before);
 });
 
-it('renders only the visible header actions', function () {
+it('renders only the visible header actions', function (): void {
     PanelCustomizer::headerActions(EditBill::class, fn (): array => [
         Action::make('shownHostAction')->label('Shown host action'),
         Action::make('hiddenHostAction')->label('Hidden host action')->visible(false),

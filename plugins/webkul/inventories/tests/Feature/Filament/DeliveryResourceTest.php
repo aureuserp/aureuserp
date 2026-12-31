@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -37,19 +37,19 @@ beforeEach(function () {
     $this->stock = $this->warehouse->lotStockLocation;
 });
 
-it('forbids listing deliveries without permission', function () {
+it('forbids listing deliveries without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListDeliveries::class)->assertForbidden();
 });
 
-it('lists deliveries for authorized users', function () {
+it('lists deliveries for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery']);
 
     Livewire::test(ListDeliveries::class)->assertOk();
 });
 
-it('lists a delivery with its key columns for authorized users', function () {
+it('lists a delivery with its key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -65,7 +65,7 @@ it('lists a delivery with its key columns for authorized users', function () {
         ->assertTableColumnExists('destinationLocation.full_name');
 });
 
-it('finds a delivery by searching its reference', function () {
+it('finds a delivery by searching its reference', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -75,13 +75,13 @@ it('finds a delivery by searching its reference', function () {
         ->assertCanSeeTableRecords([$delivery]);
 });
 
-it('renders the delivery create page', function () {
+it('renders the delivery create page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'create_inventory_delivery']);
 
     Livewire::test(CreateDelivery::class)->assertOk();
 });
 
-it('renders the delivery edit page', function () {
+it('renders the delivery edit page', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -89,7 +89,7 @@ it('renders the delivery edit page', function () {
     Livewire::test(EditDelivery::class, ['record' => $delivery->id])->assertOk();
 });
 
-it('warns about insufficient stock on a draft delivery that exceeds the free quantity', function () {
+it('warns about insufficient stock on a draft delivery that exceeds the free quantity', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -103,7 +103,7 @@ it('warns about insufficient stock on a draft delivery that exceeds the free qua
         ->assertSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('does not warn about insufficient stock on a draft delivery that is covered', function () {
+it('does not warn about insufficient stock on a draft delivery that is covered', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -117,7 +117,7 @@ it('does not warn about insufficient stock on a draft delivery that is covered',
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('does not warn about insufficient stock on a delivery that is exactly covered', function () {
+it('does not warn about insufficient stock on a delivery that is exactly covered', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -129,7 +129,7 @@ it('does not warn about insufficient stock on a delivery that is exactly covered
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('warns about insufficient stock on a draft delivery when there is no stock at all', function () {
+it('warns about insufficient stock on a draft delivery when there is no stock at all', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -141,7 +141,7 @@ it('warns about insufficient stock on a draft delivery when there is no stock at
         ->assertSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('stops warning about insufficient stock once a quantity has been picked', function () {
+it('stops warning about insufficient stock once a quantity has been picked', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -159,7 +159,7 @@ it('stops warning about insufficient stock once a quantity has been picked', fun
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('does not warn about insufficient stock on an outgoing delivery that has left draft', function () {
+it('does not warn about insufficient stock on an outgoing delivery that has left draft', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -171,7 +171,7 @@ it('does not warn about insufficient stock on an outgoing delivery that has left
         ->assertDontSee(InventoryHelper::insufficientStockTooltip());
 });
 
-it('offers the todo action on a draft delivery', function () {
+it('offers the todo action on a draft delivery', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -182,7 +182,7 @@ it('offers the todo action on a draft delivery', function () {
         ->assertActionHidden(OperationActions\CheckAvailabilityAction::class);
 });
 
-it('hides the todo action from a user who can only view the delivery', function () {
+it('hides the todo action from a user who can only view the delivery', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -192,7 +192,7 @@ it('hides the todo action from a user who can only view the delivery', function 
         ->assertActionHidden(OperationActions\TodoAction::class);
 });
 
-it('refuses the todo action when a view only user forces the call', function () {
+it('refuses the todo action when a view only user forces the call', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -204,7 +204,7 @@ it('refuses the todo action when a view only user forces the call', function () 
     expect($delivery->refresh()->state)->toBe(OperationState::DRAFT);
 });
 
-it('offers the check availability action once the delivery is confirmed', function () {
+it('offers the check availability action once the delivery is confirmed', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -219,7 +219,7 @@ it('offers the check availability action once the delivery is confirmed', functi
         ->assertActionHidden(OperationActions\TodoAction::class);
 });
 
-it('offers the return action only once the delivery is done', function () {
+it('offers the return action only once the delivery is done', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     InventoryHelper::stockUp($this->product, $this->stock, 10);
@@ -242,7 +242,7 @@ it('offers the return action only once the delivery is done', function () {
         ->assertActionHidden(OperationActions\CancelAction::class);
 });
 
-it('cancels a delivery through the cancel action', function () {
+it('cancels a delivery through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_inventory_delivery', 'view_inventory_delivery', 'update_inventory_delivery']);
 
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
@@ -254,7 +254,7 @@ it('cancels a delivery through the cancel action', function () {
     expect($delivery->refresh()->state)->toBe(OperationState::CANCELED);
 });
 
-it('lists a delivery to a user of the owning company', function () {
+it('lists a delivery to a user of the owning company', function (): void {
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
     FilamentHelper::actingAsCompanyUser(InventoryHelper::company(), ['view_any_inventory_delivery']);
@@ -264,7 +264,7 @@ it('lists a delivery to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$delivery]);
 });
 
-it('hides a delivery owned by another company from the list', function () {
+it('hides a delivery owned by another company from the list', function (): void {
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), ['view_any_inventory_delivery']);
@@ -274,7 +274,7 @@ it('hides a delivery owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$delivery]);
 });
 
-it('does not find a delivery of another company by searching its reference', function () {
+it('does not find a delivery of another company by searching its reference', function (): void {
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), ['view_any_inventory_delivery']);
@@ -284,7 +284,7 @@ it('does not find a delivery of another company by searching its reference', fun
         ->assertCanNotSeeTableRecords([$delivery]);
 });
 
-it('refuses to open a delivery owned by another company', function () {
+it('refuses to open a delivery owned by another company', function (): void {
     $delivery = InventoryHelper::delivery($this->warehouse, [[$this->product, 5]]);
 
     FilamentHelper::actingAsCompanyUser(CompanyHelper::company(), [

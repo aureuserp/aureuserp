@@ -10,7 +10,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -27,7 +27,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 10, $this->lot->id);
 });
 
-it('stores the captured lots on the order line', function () {
+it('stores the captured lots on the order line', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -44,7 +44,7 @@ it('stores the captured lots on the order line', function () {
         ->and((float) $line->lots->first()->qty)->toBe(2.0);
 });
 
-it('resolves the captured lot to an existing lot record', function () {
+it('resolves the captured lot to an existing lot record', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -57,7 +57,7 @@ it('resolves the captured lot to an existing lot record', function () {
     expect($order->lines()->first()->lots->first()->lot_id)->toBe($this->lot->id);
 });
 
-it('moves the tracked stock out with its lot', function () {
+it('moves the tracked stock out with its lot', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -73,7 +73,7 @@ it('moves the tracked stock out with its lot', function () {
         ->and($operation->moves->first()->lines->first()->lot_id)->toBe($this->lot->id);
 });
 
-it('creates a missing lot when the operation type allows it', function () {
+it('creates a missing lot when the operation type allows it', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -87,7 +87,7 @@ it('creates a missing lot when the operation type allows it', function () {
         ->and($order->lines()->first()->lots->first()->lot_id)->not->toBeNull();
 });
 
-it('still settles a tracked sale when no lot was captured', function () {
+it('still settles a tracked sale when no lot was captured', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -98,7 +98,7 @@ it('still settles a tracked sale when no lot was captured', function () {
     expect($order->state)->toBe(OrderState::PAID);
 });
 
-it('ignores lots for an untracked product', function () {
+it('ignores lots for an untracked product', function (): void {
     $product = InventoryHelper::product();
 
     InventoryHelper::stockUp($product, $this->warehouse->lotStockLocation, 5);

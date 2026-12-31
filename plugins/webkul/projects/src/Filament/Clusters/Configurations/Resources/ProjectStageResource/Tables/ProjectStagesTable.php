@@ -61,7 +61,7 @@ class ProjectStagesTable
                             ->body(__('projects::filament/clusters/configurations/resources/project-stage.table.actions.delete.notification.body')),
                     ),
                 ForceDeleteAction::make()
-                    ->action(function (ProjectStage $record) {
+                    ->action(function (ProjectStage $record): void {
                         try {
                             $record->forceDelete();
 
@@ -96,7 +96,7 @@ class ProjectStagesTable
                                 ->body(__('projects::filament/clusters/configurations/resources/project-stage.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (Collection $records) {
+                        ->action(function (Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
 

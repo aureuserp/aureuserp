@@ -51,13 +51,13 @@ class BankAccount extends Model
     {
         parent::boot();
 
-        static::creating(function ($bankAccount) {
+        static::creating(function ($bankAccount): void {
             $bankAccount->creator_id ??= Auth::id();
 
             $bankAccount->account_holder_name = $bankAccount->partner->name;
         });
 
-        static::updating(function ($bankAccount) {
+        static::updating(function ($bankAccount): void {
             $bankAccount->account_holder_name = $bankAccount->partner->name;
         });
     }

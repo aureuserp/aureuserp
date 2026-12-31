@@ -30,7 +30,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -45,13 +45,13 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('forbids listing invoices without permission', function () {
+it('forbids listing invoices without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListInvoices::class)->assertForbidden();
 });
 
-it('lists invoices with their key columns for authorized users', function () {
+it('lists invoices with their key columns for authorized users', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice']);
 
     Livewire::test(ListInvoices::class)
@@ -60,13 +60,13 @@ it('lists invoices with their key columns for authorized users', function () {
         ->assertCanRenderTableColumn('state');
 });
 
-it('renders the invoice create page', function () {
+it('renders the invoice create page', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'create_account_invoice']);
 
     Livewire::test(CreateInvoice::class)->assertOk();
 });
 
-it('posts a draft invoice through the confirm action', function () {
+it('posts a draft invoice through the confirm action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE);
@@ -81,7 +81,7 @@ it('posts a draft invoice through the confirm action', function () {
     expect($invoice->refresh()->state)->toBe(MoveState::POSTED);
 });
 
-it('cancels a draft invoice through the cancel action', function () {
+it('cancels a draft invoice through the cancel action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE);
@@ -102,7 +102,7 @@ function postedInvoiceRecord(): Move
     return AccountHelper::post($invoice);
 }
 
-it('reverses a posted invoice into a credit note through the action', function () {
+it('reverses a posted invoice into a credit note through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_credit::note']);
 
     $invoice = postedInvoiceRecord();
@@ -123,7 +123,7 @@ it('reverses a posted invoice into a credit note through the action', function (
     )->toBeTrue();
 });
 
-it('offers print and send on a posted invoice but not on a cancelled one', function () {
+it('offers print and send on a posted invoice but not on a cancelled one', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
     $invoice = postedInvoiceRecord();
@@ -137,7 +137,7 @@ it('offers print and send on a posted invoice but not on a cancelled one', funct
         ->assertActionHidden(PrintAndSendAction::class);
 });
 
-it('resets a posted invoice to draft through the action', function () {
+it('resets a posted invoice to draft through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
     $invoice = postedInvoiceRecord();
@@ -149,7 +149,7 @@ it('resets a posted invoice to draft through the action', function () {
     expect($invoice->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('marks a posted invoice as checked through the action', function () {
+it('marks a posted invoice as checked through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice']);
 
     $invoice = postedInvoiceRecord();
@@ -161,7 +161,7 @@ it('marks a posted invoice as checked through the action', function () {
     expect($invoice->refresh()->checked)->toBeTrue();
 });
 
-it('registers a full payment and marks the invoice paid through the action', function () {
+it('registers a full payment and marks the invoice paid through the action', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
@@ -181,7 +181,7 @@ it('registers a full payment and marks the invoice paid through the action', fun
     expect($invoice->matchedPayments->first()->state)->toBe(PaymentStatus::PAID);
 });
 
-it('shows the day of the month in the paid on date of the summary', function () {
+it('shows the day of the month in the paid on date of the summary', function (): void {
     FilamentHelper::actingAs(['view_account_invoice', 'view_any_account_invoice']);
 
     $document = AccountHelper::invoice(MoveType::OUT_INVOICE);
@@ -197,7 +197,7 @@ it('shows the day of the month in the paid on date of the summary', function () 
         ->assertDontSee($date->format('M D, Y'));
 });
 
-it('translates the month in the paid on date of the summary', function () {
+it('translates the month in the paid on date of the summary', function (): void {
     FilamentHelper::actingAs(['view_account_invoice', 'view_any_account_invoice']);
 
     $document = AccountHelper::invoice(MoveType::OUT_INVOICE);
@@ -215,7 +215,7 @@ it('translates the month in the paid on date of the summary', function () {
         ->assertDontSee($date->format('M j, Y'));
 });
 
-it('restricts payment actions in the summary to users who can update the document', function (MoveType $type, string $model, string $component, string $permission, string $account) {
+it('restricts payment actions in the summary to users who can update the document', function (MoveType $type, string $model, string $component, string $permission, string $account): void {
     $editor = FilamentHelper::actingAs(["update_{$permission}"]);
 
     $document = AccountHelper::invoice($type);
@@ -282,7 +282,7 @@ it('restricts payment actions in the summary to users who can update the documen
     'purchase bill'      => [MoveType::IN_INVOICE, Webkul\Purchase\Models\Bill::class, Webkul\Invoice\Livewire\InvoiceSummary::class, 'purchase_vendor::bill', 'expense'],
 ]);
 
-it('marks all payments paid once the invoice is fully paid in installments', function () {
+it('marks all payments paid once the invoice is fully paid in installments', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'update_account_invoice', 'create_account_payment']);
 
     AccountHelper::bankJournal();
@@ -314,7 +314,7 @@ it('marks all payments paid once the invoice is fully paid in installments', fun
     );
 });
 
-it('creates an invoice with a taxed product line through the create form with strict model writes', function () {
+it('creates an invoice with a taxed product line through the create form with strict model writes', function (): void {
     FilamentHelper::actingAs(['view_any_account_invoice', 'create_account_invoice']);
 
     $partner = AccountHelper::partner();

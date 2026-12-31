@@ -113,7 +113,7 @@ class MyTimeOffWidget extends DashboardStatsWidget
         $totalAllocated = LeaveAllocation::where('employee_id', $employeeId)
             ->where('holiday_status_id', $leaveTypeId)
             ->where('state', State::VALIDATE_TWO->value)
-            ->where(function ($query) use ($endDate) {
+            ->where(function ($query) use ($endDate): void {
                 $query->where('date_to', '<=', $endDate)
                     ->orWhereNull('date_to');
             })
@@ -121,7 +121,7 @@ class MyTimeOffWidget extends DashboardStatsWidget
 
         $totalTaken = Leave::where('employee_id', $employeeId)
             ->where('holiday_status_id', $leaveTypeId)
-            ->where(function ($query) use ($endDate) {
+            ->where(function ($query) use ($endDate): void {
                 $query->where('request_date_to', '<=', $endDate)
                     ->orWhereNull('request_date_to');
             })

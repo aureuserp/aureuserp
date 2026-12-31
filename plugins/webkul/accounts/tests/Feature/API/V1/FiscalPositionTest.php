@@ -20,7 +20,7 @@ const FISCAL_POSITION_REQUIRED_FIELDS = [
     'company_id',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -58,33 +58,33 @@ function fiscalPositionPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list fiscal positions', function () {
+it('requires authentication to list fiscal positions', function (): void {
     $this->getJson(fiscalPositionRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a fiscal position', function () {
+it('requires authentication to create a fiscal position', function (): void {
     $this->postJson(fiscalPositionRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing fiscal positions without permission', function () {
+it('forbids listing fiscal positions without permission', function (): void {
     actingAsFiscalPositionApiUser();
 
     $this->getJson(fiscalPositionRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a fiscal position without permission', function () {
+it('forbids creating a fiscal position without permission', function (): void {
     actingAsFiscalPositionApiUser();
 
     $this->postJson(fiscalPositionRoute('store'), fiscalPositionPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a fiscal position without permission', function () {
+it('forbids updating a fiscal position without permission', function (): void {
     actingAsFiscalPositionApiUser();
 
     $fiscalPosition = FiscalPosition::factory()->create();
@@ -93,7 +93,7 @@ it('forbids updating a fiscal position without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a fiscal position without permission', function () {
+it('forbids deleting a fiscal position without permission', function (): void {
     actingAsFiscalPositionApiUser();
 
     $fiscalPosition = FiscalPosition::factory()->create();
@@ -104,7 +104,7 @@ it('forbids deleting a fiscal position without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists fiscal positions for authorized users', function () {
+it('lists fiscal positions for authorized users', function (): void {
     actingAsFiscalPositionApiUser(['view_any_account_fiscal::position']);
 
     FiscalPosition::factory()->count(3)->create();
@@ -114,7 +114,7 @@ it('lists fiscal positions for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters fiscal positions by name', function () {
+it('filters fiscal positions by name', function (): void {
     actingAsFiscalPositionApiUser(['view_any_account_fiscal::position']);
 
     $fiscalPosition = FiscalPosition::factory()->create(['name' => 'EuImportPosition']);
@@ -123,7 +123,7 @@ it('filters fiscal positions by name', function () {
     $response = $this->getJson(fiscalPositionRoute('index').'?filter[name]=EuImportPosition')
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['name'])->toContain('EuImportPosition');
     });
 
@@ -132,7 +132,7 @@ it('filters fiscal positions by name', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a fiscal position', function () {
+it('creates a fiscal position', function (): void {
     actingAsFiscalPositionApiUser(['create_account_fiscal::position']);
 
     $payload = fiscalPositionPayload();
@@ -149,7 +149,7 @@ it('creates a fiscal position', function () {
     ]);
 });
 
-it('creates a fiscal position with tax mappings', function () {
+it('creates a fiscal position with tax mappings', function (): void {
     actingAsFiscalPositionApiUser(['create_account_fiscal::position']);
 
     $taxSource = Tax::factory()->create();
@@ -174,7 +174,7 @@ it('creates a fiscal position with tax mappings', function () {
     ]);
 });
 
-it('validates required fields when creating a fiscal position', function (string $field) {
+it('validates required fields when creating a fiscal position', function (string $field): void {
     actingAsFiscalPositionApiUser(['create_account_fiscal::position']);
 
     $payload = fiscalPositionPayload();
@@ -187,7 +187,7 @@ it('validates required fields when creating a fiscal position', function (string
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a fiscal position for authorized users', function () {
+it('shows a fiscal position for authorized users', function (): void {
     actingAsFiscalPositionApiUser(['view_account_fiscal::position']);
 
     $fiscalPosition = FiscalPosition::factory()->create();
@@ -198,7 +198,7 @@ it('shows a fiscal position for authorized users', function () {
         ->assertJsonStructure(['data' => FISCAL_POSITION_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent fiscal position', function () {
+it('returns 404 for a non-existent fiscal position', function (): void {
     actingAsFiscalPositionApiUser(['view_account_fiscal::position']);
 
     $this->getJson(fiscalPositionRoute('show', 999999))
@@ -207,7 +207,7 @@ it('returns 404 for a non-existent fiscal position', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a fiscal position', function () {
+it('updates a fiscal position', function (): void {
     actingAsFiscalPositionApiUser(['update_account_fiscal::position']);
 
     $fiscalPosition = FiscalPosition::factory()->create();
@@ -225,7 +225,7 @@ it('updates a fiscal position', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a fiscal position', function () {
+it('deletes a fiscal position', function (): void {
     actingAsFiscalPositionApiUser(['delete_account_fiscal::position']);
 
     $fiscalPosition = FiscalPosition::factory()->create();

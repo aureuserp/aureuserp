@@ -24,7 +24,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -44,21 +44,21 @@ beforeEach(function () {
     ]);
 });
 
-it('denies the nested resources to a user with only the partner permission', function () {
+it('denies the nested resources to a user with only the partner permission', function (): void {
     FilamentHelper::actingAs(['view_any_contact_partner']);
 
     expect(ContactInvoiceResource::canAccess())->toBeFalse()
         ->and(ContactBillResource::canAccess())->toBeFalse();
 });
 
-it('allows the nested resources with both the partner and the invoice permissions', function () {
+it('allows the nested resources with both the partner and the invoice permissions', function (): void {
     FilamentHelper::actingAs(['view_any_contact_partner', 'view_contact_partner', 'view_any_account_invoice', 'view_any_account_bill']);
 
     expect(ContactInvoiceResource::canAccess())->toBeTrue()
         ->and(ContactBillResource::canAccess())->toBeTrue();
 });
 
-it('keeps the move type filter on the nested resources and includes credit notes and refunds', function () {
+it('keeps the move type filter on the nested resources and includes credit notes and refunds', function (): void {
     $invoice = ($this->move)(MoveType::OUT_INVOICE);
     $creditNote = ($this->move)(MoveType::OUT_REFUND);
     $bill = ($this->move)(MoveType::IN_INVOICE);
@@ -73,7 +73,7 @@ it('keeps the move type filter on the nested resources and includes credit notes
         ->not->toContain($invoice->id, $creditNote->id, $entry->id);
 });
 
-it('does not list credit notes on the standalone invoice resource', function () {
+it('does not list credit notes on the standalone invoice resource', function (): void {
     $invoice = ($this->move)(MoveType::OUT_INVOICE);
     $creditNote = ($this->move)(MoveType::OUT_REFUND);
 
@@ -82,7 +82,7 @@ it('does not list credit notes on the standalone invoice resource', function () 
         ->not->toContain($creditNote->id);
 });
 
-it('shows the reverse action on an invoice but not on a credit note opened from the partner tab', function () {
+it('shows the reverse action on an invoice but not on a credit note opened from the partner tab', function (): void {
     FilamentHelper::actingAs(['view_any_contact_partner', 'view_contact_partner', 'view_any_account_invoice', 'view_account_invoice', 'create_account_credit::note']);
 
     $reverseVisible = function (Move $move): bool {
@@ -102,7 +102,7 @@ it('shows the reverse action on an invoice but not on a credit note opened from 
         ->and($reverseVisible($posted(MoveType::OUT_REFUND)))->toBeFalse();
 });
 
-it('links credit note and refund rows on the partner tabs to their own resources', function () {
+it('links credit note and refund rows on the partner tabs to their own resources', function (): void {
     FilamentHelper::actingAs(['view_any_contact_partner', 'view_contact_partner', 'view_any_account_invoice', 'view_any_account_bill', 'view_any_account_credit_note', 'view_any_account_refund']);
 
     $invoice = ($this->move)(MoveType::OUT_INVOICE);
@@ -118,8 +118,8 @@ it('links credit note and refund rows on the partner tabs to their own resources
         ->and($viewUrl(ManageBills::class, $refund))->toBe(RefundResource::getUrl('view', ['record' => $refund]));
 });
 
-it('shows the invoices and bills pages only when the invoices or accounting plugin is installed', function () {
-    $setPlugins = function (array $installed) {
+it('shows the invoices and bills pages only when the invoices or accounting plugin is installed', function (): void {
+    $setPlugins = function (array $installed): void {
         foreach (['invoices', 'accounting'] as $name) {
             DB::table('plugins')->updateOrInsert(
                 ['name' => $name],

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_order_line_attribute_values', function (Blueprint $table) {
+        Schema::create('pos_order_line_attribute_values', function (Blueprint $table): void {
             $table->foreignId('order_line_id')
                 ->constrained('pos_order_lines')
                 ->cascadeOnDelete();

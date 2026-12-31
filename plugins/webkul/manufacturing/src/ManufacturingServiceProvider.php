@@ -108,12 +108,12 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
                 $operationTypeIds = [];
                 $locationIds = [];
                 $routeIds = [];
 
-                $command->startWith(function (UninstallCommand $command) use (&$operationTypeIds, &$locationIds, &$routeIds) {
+                $command->startWith(function (UninstallCommand $command) use (&$operationTypeIds, &$locationIds, &$routeIds): void {
                     if (! Schema::hasColumn('inventories_warehouses', 'pbm_route_id')) {
                         return;
                     }
@@ -149,7 +149,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                     }
                 });
 
-                $command->endWith(function (UninstallCommand $command) use (&$operationTypeIds, &$locationIds, &$routeIds) {
+                $command->endWith(function (UninstallCommand $command) use (&$operationTypeIds, &$locationIds, &$routeIds): void {
                     $operationTypeIds = array_values(array_unique($operationTypeIds));
                     $locationIds = array_values(array_unique($locationIds));
                     $routeIds = array_values(array_unique($routeIds));
@@ -159,7 +159,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                     SequenceService::purgeScoped(OperationType::class, $operationTypeIds);
 
                     if (! empty($operationTypeIds) || ! empty($locationIds) || ! empty($routeIds)) {
-                        DB::transaction(function () use ($operationTypeIds, $locationIds, $routeIds) {
+                        DB::transaction(function () use ($operationTypeIds, $locationIds, $routeIds): void {
                             if (! empty($routeIds)) {
                                 Rule::withTrashed()
                                     ->whereIn('route_id', $routeIds)
@@ -172,14 +172,14 @@ class ManufacturingServiceProvider extends PackageServiceProvider
 
                             if (! empty($locationIds)) {
                                 $moveIds = Move::query()
-                                    ->where(function ($query) use ($locationIds) {
+                                    ->where(function ($query) use ($locationIds): void {
                                         $query->whereIn('source_location_id', $locationIds)
                                             ->orWhereIn('destination_location_id', $locationIds);
                                     })
                                     ->pluck('id');
 
                                 MoveLine::query()
-                                    ->where(function ($query) use ($locationIds, $moveIds) {
+                                    ->where(function ($query) use ($locationIds, $moveIds): void {
                                         $query->whereIn('source_location_id', $locationIds)
                                             ->orWhereIn('destination_location_id', $locationIds)
                                             ->orWhereIn('move_id', $moveIds);
@@ -191,7 +191,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                                     ->delete();
 
                                 Scrap::query()
-                                    ->where(function ($query) use ($locationIds) {
+                                    ->where(function ($query) use ($locationIds): void {
                                         $query->whereIn('source_location_id', $locationIds)
                                             ->orWhereIn('destination_location_id', $locationIds);
                                     })
@@ -203,7 +203,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                             }
 
                             Operation::query()
-                                ->where(function ($query) use ($operationTypeIds, $locationIds) {
+                                ->where(function ($query) use ($operationTypeIds, $locationIds): void {
                                     if (! empty($operationTypeIds)) {
                                         $query->whereIn('operation_type_id', $operationTypeIds);
                                     }

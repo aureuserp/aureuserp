@@ -139,7 +139,7 @@ class Location extends Model
     {
         parent::boot();
 
-        static::creating(function (Location $location) {
+        static::creating(function (Location $location): void {
             $location->creator_id ??= Auth::id();
 
             $location->warehouse_id = $location->parent_id
@@ -149,7 +149,7 @@ class Location extends Model
             $location->refreshNextInventoryDate();
         });
 
-        static::created(function (Location $location) {
+        static::created(function (Location $location): void {
             $location->updateParentPath();
 
             $location->updateFullName();
@@ -157,7 +157,7 @@ class Location extends Model
             $location->saveQuietly();
         });
 
-        static::saving(function (Location $location) {
+        static::saving(function (Location $location): void {
             $location->refreshNextInventoryDate();
 
             $location->updateParentPath();
@@ -165,7 +165,7 @@ class Location extends Model
             $location->updateFullName();
         });
 
-        static::updating(function (Location $location) {
+        static::updating(function (Location $location): void {
             if ($location->isDirty('is_replenish') && $location->is_replenish) {
                 $exists = static::query()
                     ->where('id', '!=', $location->id)
@@ -211,7 +211,7 @@ class Location extends Model
             }
         });
 
-        static::updated(function (Location $location) {
+        static::updated(function (Location $location): void {
             $location->updateChildrenParentPaths();
 
             if ($location->wasChanged('full_name')) {
@@ -219,8 +219,8 @@ class Location extends Model
             }
         });
 
-        static::deleting(function (Location $location) {
-            $warehouse = Warehouse::where(function ($q) use ($location) {
+        static::deleting(function (Location $location): void {
+            $warehouse = Warehouse::where(function ($q) use ($location): void {
                 $q->where('lot_stock_location_id', $location->id)
                     ->orWhere('view_location_id', $location->id);
             })
@@ -255,11 +255,11 @@ class Location extends Model
             $descendants->each(fn (Location $descendant) => $descendant->delete());
         });
 
-        static::forceDeleting(function (Location $location) {
+        static::forceDeleting(function (Location $location): void {
             $location->trashedAwareDescendants()->each(fn (Location $descendant) => $descendant->forceDelete());
         });
 
-        static::restored(function (Location $location) {
+        static::restored(function (Location $location): void {
             $location->trashedAwareDescendants()->each(fn (Location $descendant) => $descendant->restore());
         });
     }
@@ -681,7 +681,7 @@ class Location extends Model
             ->where('parent_id', $this->id)
             ->get();
 
-        $children->each(function ($child) {
+        $children->each(function ($child): void {
             $child->updateFullName();
             $child->saveQuietly();
 
@@ -696,7 +696,7 @@ class Location extends Model
             ->where('parent_id', $this->id)
             ->get();
 
-        $children->each(function ($child) {
+        $children->each(function ($child): void {
             $child->updateParentPath();
             $child->saveQuietly();
 

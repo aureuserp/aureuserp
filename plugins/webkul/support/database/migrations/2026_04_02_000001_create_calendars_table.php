@@ -17,7 +17,7 @@ return new class extends Migration
         ) {
             Schema::rename('employees_calendars', 'calendars');
         } elseif (! Schema::hasTable('calendars')) {
-            Schema::create('calendars', function (Blueprint $table) {
+            Schema::create('calendars', function (Blueprint $table): void {
                 $table->id();
 
                 $table->string('name')->comment('Name');
@@ -45,7 +45,7 @@ return new class extends Migration
         ) {
             Schema::rename('employees_calendar_attendances', 'calendar_attendances');
         } elseif (! Schema::hasTable('calendar_attendances')) {
-            Schema::create('calendar_attendances', function (Blueprint $table) {
+            Schema::create('calendar_attendances', function (Blueprint $table): void {
                 $table->id();
 
                 $table->integer('sort')->nullable()->comment('Sort Order');
@@ -76,7 +76,7 @@ return new class extends Migration
         ) {
             Schema::rename('employees_calendar_leaves', 'calendar_leaves');
         } elseif (! Schema::hasTable('calendar_leaves')) {
-            Schema::create('calendar_leaves', function (Blueprint $table) {
+            Schema::create('calendar_leaves', function (Blueprint $table): void {
                 $table->id();
 
                 $table->string('name');

@@ -69,7 +69,7 @@ class LeaveAccrualPlan extends Model
     {
         parent::boot();
 
-        static::creating(function ($leaveAccrualPlan) {
+        static::creating(function ($leaveAccrualPlan): void {
             $authUser = Auth::user();
 
             $leaveAccrualPlan->creator_id = $authUser->id;

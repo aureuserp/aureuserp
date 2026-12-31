@@ -264,7 +264,7 @@ class BillOfMaterial extends Model
         $productTmplIds = $products->pluck('product_tmpl_id')->unique()->all();
 
         $query = static::query()
-            ->where(function ($q) use ($productIds) {
+            ->where(function ($q) use ($productIds): void {
                 $q->whereIn('product_id', $productIds);
                 // ->orWhere(function ($q2) use ($productTmplIds) {
                 //     $q2->whereNull('product_id')
@@ -275,14 +275,14 @@ class BillOfMaterial extends Model
         $resolvedCompanyId = $companyId;
 
         if ($resolvedCompanyId) {
-            $query->where(function ($q) use ($resolvedCompanyId) {
+            $query->where(function ($q) use ($resolvedCompanyId): void {
                 $q->whereNull('company_id')
                     ->orWhere('company_id', $resolvedCompanyId);
             });
         }
 
         if ($operationType) {
-            $query->where(function ($q) use ($operationType) {
+            $query->where(function ($q) use ($operationType): void {
                 $q->where('operation_type_id', $operationType->id)
                     ->orWhereNull('operation_type_id');
             });
@@ -350,7 +350,7 @@ class BillOfMaterial extends Model
 
         $productBillOfMaterials = [];
 
-        $updateProductBillOfMaterials = function () use (&$productIds, &$productBillOfMaterials, $operationType) {
+        $updateProductBillOfMaterials = function () use (&$productIds, &$productBillOfMaterials, $operationType): void {
             $products = Product::whereIn('id', $productIds)->get();
 
             $productBillOfMaterials = array_replace(

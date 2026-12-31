@@ -83,7 +83,7 @@ class FieldsTable
                                 ->body(__('fields::filament/resources/field.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->before(function ($record) {
+                        ->before(function ($record): void {
                             FieldsColumnManager::deleteColumn($record);
                         })
                         ->successNotification(
@@ -111,7 +111,7 @@ class FieldsTable
                                 ->body(__('fields::filament/resources/field.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->before(function ($records) {
+                        ->before(function ($records): void {
                             foreach ($records as $record) {
                                 FieldsColumnManager::deleteColumn($record);
                             }

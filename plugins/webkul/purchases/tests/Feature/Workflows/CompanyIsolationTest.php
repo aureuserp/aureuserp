@@ -5,14 +5,14 @@ use Webkul\Purchase\Models\Requisition;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('purchases');
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides requisitions owned by another company', function () {
+it('hides requisitions owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -27,7 +27,7 @@ it('hides requisitions owned by another company', function () {
         ->not->toContain($otherRequisition->id);
 });
 
-it('stamps a new requisition with the active company', function () {
+it('stamps a new requisition with the active company', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);

@@ -25,7 +25,7 @@ class PickingOperationAction extends Action
 
                 $pdf->setPaper('a4', 'portrait');
 
-                return response()->streamDownload(function () use ($pdf) {
+                return response()->streamDownload(function () use ($pdf): void {
                     echo $pdf->output();
                 }, 'Picking Operations-'.str_replace('/', '_', $record->name).'.pdf');
             });

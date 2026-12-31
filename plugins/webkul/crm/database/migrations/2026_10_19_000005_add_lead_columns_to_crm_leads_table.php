@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->string('company_name')->nullable()->after('partner_id')->comment('Company Name');
             $table->string('contact_name')->nullable()->after('company_name')->comment('Contact Name');
             $table->string('job_title')->nullable()->after('contact_name')->comment('Job Position');
@@ -30,7 +30,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('crm_leads', function (Blueprint $table) {
+        Schema::table('crm_leads', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('state_id');
             $table->dropConstrainedForeignId('country_id');
             $table->dropConstrainedForeignId('utm_campaign_id');

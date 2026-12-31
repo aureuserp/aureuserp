@@ -10,7 +10,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->partner = AccountHelper::partner();
 });
 
-it('cancels a draft invoice', function () {
+it('cancels a draft invoice', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -38,7 +38,7 @@ it('cancels a draft invoice', function () {
     expect($invoice->refresh()->state)->toBe(MoveState::CANCEL);
 });
 
-it('resets a posted invoice back to draft', function () {
+it('resets a posted invoice back to draft', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -48,7 +48,7 @@ it('resets a posted invoice back to draft', function () {
     expect($invoice->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
-it('refuses to post a customer invoice without a partner', function () {
+it('refuses to post a customer invoice without a partner', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner, null, ['partner_id' => null]);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -56,7 +56,7 @@ it('refuses to post a customer invoice without a partner', function () {
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.customer-required'));
 });
 
-it('refuses to post a vendor bill without an invoice date', function () {
+it('refuses to post a vendor bill without an invoice date', function (): void {
     $bill = AccountHelper::invoice(MoveType::IN_INVOICE, $this->partner, null, ['invoice_date' => null]);
     AccountHelper::productLine($bill, $this->expense, qty: 2, priceUnit: 100);
 
@@ -64,14 +64,14 @@ it('refuses to post a vendor bill without an invoice date', function () {
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.date-required'));
 });
 
-it('refuses to post an invoice with no lines', function () {
+it('refuses to post an invoice with no lines', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
 
     expect(fn () => AccountHelper::post($invoice))
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.lines-required'));
 });
 
-it('refuses to post an already posted invoice', function () {
+it('refuses to post an already posted invoice', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
 
@@ -81,7 +81,7 @@ it('refuses to post an already posted invoice', function () {
         ->toThrow(Exception::class, __('accounts::account-manager.post-action-validate.draft-state-required'));
 });
 
-it('marks a posted invoice as checked', function () {
+it('marks a posted invoice as checked', function (): void {
     $invoice = AccountHelper::invoice(MoveType::OUT_INVOICE, $this->partner);
     AccountHelper::productLine($invoice, $this->income, qty: 2, priceUnit: 100);
     AccountHelper::post($invoice);

@@ -55,11 +55,11 @@ function forecastUser(): User
     ]));
 }
 
-it('is the index page of the forecast', function () {
+it('is the index page of the forecast', function (): void {
     expect(ForecastResource::getPages()['index']->getPage())->toBe(ListForecast::class);
 });
 
-it('renders with the forecast permission and is forbidden without', function () {
+it('renders with the forecast permission and is forbidden without', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     Livewire::test(ListForecast::class)->assertOk();
@@ -69,13 +69,13 @@ it('renders with the forecast permission and is forbidden without', function () 
     Livewire::test(ListForecast::class)->assertForbidden();
 });
 
-it('opens on the My Pipeline tab', function () {
+it('opens on the My Pipeline tab', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     Livewire::test(ListForecast::class)->assertSet('activeTableView', 'my_pipeline');
 });
 
-it('shows the months with opportunities plus the current and next three months', function () {
+it('shows the months with opportunities plus the current and next three months', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     CRMHelper::opportunity(['expected_closing_date' => today()->startOfMonth()->addMonths(6)->addDays(9)]);
@@ -86,7 +86,7 @@ it('shows the months with opportunities plus the current and next three months',
     expect($values)->toBe(['none', ...forecastMonths(0, 3), forecastMonth(6)]);
 });
 
-it('labels the columns by month and highlights the current month', function () {
+it('labels the columns by month and highlights the current month', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $columns = forecastColumns(Livewire::test(ListForecast::class));
@@ -97,7 +97,7 @@ it('labels the columns by month and highlights the current month', function () {
         ->and($columns[2]->color)->toBe('gray');
 });
 
-it('shows the pipeline tabs and filters the months by the chosen tab', function () {
+it('shows the pipeline tabs and filters the months by the chosen tab', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $date = today()->startOfMonth()->addMonth();
@@ -116,7 +116,7 @@ it('shows the pipeline tabs and filters the months by the chosen tab', function 
         ->not->toContain($open->id);
 });
 
-it('shows "None" first, then the current month, and leaves out past months', function () {
+it('shows "None" first, then the current month, and leaves out past months', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $undated = CRMHelper::opportunity(['expected_closing_date' => null]);
@@ -133,7 +133,7 @@ it('shows "None" first, then the current month, and leaves out past months', fun
         ->and($keys)->not->toContain($past->id);
 });
 
-it('shows an empty "None" column when every date is shown', function () {
+it('shows an empty "None" column when every date is shown', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $component = Livewire::test(ListForecast::class);
@@ -142,7 +142,7 @@ it('shows an empty "None" column when every date is shown', function () {
         ->and(forecastColumn($component, 'none')->count)->toBe(0);
 });
 
-it('puts each opportunity in the column of its expected closing month', function () {
+it('puts each opportunity in the column of its expected closing month', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $thisMonth = CRMHelper::opportunity(['expected_closing_date' => today()->startOfMonth()]);
@@ -155,7 +155,7 @@ it('puts each opportunity in the column of its expected closing month', function
         ->and(forecastColumn($component, forecastMonth(1))->count)->toBe(1);
 });
 
-it('leaves out leads, lost opportunities and other salespeople', function () {
+it('leaves out leads, lost opportunities and other salespeople', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $date = today()->startOfMonth()->addMonth();
@@ -182,7 +182,7 @@ it('leaves out leads, lost opportunities and other salespeople', function () {
         ->not->toContain($lost->id);
 });
 
-it('filters the months with the core salesperson rule', function () {
+it('filters the months with the core salesperson rule', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $date = today()->startOfMonth()->addMonth();
@@ -201,7 +201,7 @@ it('filters the months with the core salesperson rule', function () {
         ->not->toContain($mine->id);
 });
 
-it('searches opportunities by name', function () {
+it('searches opportunities by name', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $date = today()->startOfMonth()->addMonth();
@@ -215,7 +215,7 @@ it('searches opportunities by name', function () {
         ->not->toContain($other->id);
 });
 
-it('sums the prorated revenue of each column', function () {
+it('sums the prorated revenue of each column', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $date = today()->startOfMonth()->addMonth();
@@ -232,7 +232,7 @@ it('sums the prorated revenue of each column', function () {
         ->toBeNull();
 });
 
-it('moves the expected closing date to the end of the target month', function (string $month, string $expectedDate) {
+it('moves the expected closing date to the end of the target month', function (string $month, string $expectedDate): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity(['expected_closing_date' => today()->startOfMonth()]);
@@ -247,7 +247,7 @@ it('moves the expected closing date to the end of the target month', function (s
     'thirty days'   => ['2027-04', '2027-04-30'],
 ]);
 
-it('clears the expected closing date when moved to "None"', function () {
+it('clears the expected closing date when moved to "None"', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_opportunity']);
 
     $opportunity = CRMHelper::opportunity(['expected_closing_date' => today()->startOfMonth()]);
@@ -257,7 +257,7 @@ it('clears the expected closing date when moved to "None"', function () {
     expect($opportunity->fresh()->expected_closing_date)->toBeNull();
 });
 
-it('ignores invalid target columns', function (string $value) {
+it('ignores invalid target columns', function (string $value): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_opportunity']);
 
     $date = today()->startOfMonth()->addDays(4)->toDateString();
@@ -275,7 +275,7 @@ it('ignores invalid target columns', function (string $value) {
     'sql injection'  => ["2027-02' or 1=1 --"],
 ]);
 
-it('refuses to move an opportunity without the opportunity update permission', function () {
+it('refuses to move an opportunity without the opportunity update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_lead']);
 
     $date = today()->startOfMonth()->toDateString();
@@ -286,7 +286,7 @@ it('refuses to move an opportunity without the opportunity update permission', f
     expect($opportunity->fresh()->expected_closing_date->toDateString())->toBe($date);
 });
 
-it('refuses to move a lost opportunity', function () {
+it('refuses to move a lost opportunity', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_opportunity']);
 
     $date = today()->startOfMonth()->toDateString();
@@ -298,7 +298,7 @@ it('refuses to move a lost opportunity', function () {
     expect(Lead::withTrashed()->findOrFail($opportunity->id)->expected_closing_date->toDateString())->toBe($date);
 });
 
-it('refuses to move a lead', function () {
+it('refuses to move a lead', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'update_crm_opportunity', 'update_crm_lead']);
 
     $date = today()->startOfMonth()->toDateString();
@@ -309,7 +309,7 @@ it('refuses to move a lead', function () {
     expect($lead->fresh()->expected_closing_date->toDateString())->toBe($date);
 });
 
-it('has no "Add" column', function () {
+it('has no "Add" column', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', ...CRMHelper::permissionsFor(['stage'])]);
 
     $component = Livewire::test(ListForecast::class)->assertDontSee('Add Stage');
@@ -317,7 +317,7 @@ it('has no "Add" column', function () {
     expect(method_exists($component->instance(), 'canAddKanbanColumn'))->toBeFalse();
 });
 
-it('switches the forecast between kanban, graph and list without leaving the page', function () {
+it('switches the forecast between kanban, graph and list without leaving the page', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $component = Livewire::test(ListForecast::class)
@@ -335,7 +335,7 @@ it('switches the forecast between kanban, graph and list without leaving the pag
     $component->call('switchViewLayout', 'graph')->assertSet('viewLayout', 'graph');
 });
 
-it('shows the won and lost opportunities on their tabs of the board', function () {
+it('shows the won and lost opportunities on their tabs of the board', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $won = CRMHelper::opportunity(['stage_id' => CRMHelper::wonStage()->id, 'expected_closing_date' => now()->addMonth()->toDateString()]);
@@ -351,7 +351,7 @@ it('shows the won and lost opportunities on their tabs of the board', function (
         ->and($ids('won'))->toContain($won->id)->not->toContain($lost->id);
 });
 
-it('shows the activity progress of each month and filters a month from it', function () {
+it('shows the activity progress of each month and filters a month from it', function (): void {
     $user = CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $month = forecastMonth(1);
@@ -379,7 +379,7 @@ it('shows the activity progress of each month and filters a month from it', func
         ->not->toContain($quiet->id);
 });
 
-it('marks won opportunities with a green status badge', function () {
+it('marks won opportunities with a green status badge', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast']);
 
     $won = CRMHelper::opportunity([

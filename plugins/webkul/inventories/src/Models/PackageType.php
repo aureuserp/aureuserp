@@ -60,7 +60,7 @@ class PackageType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($packageType) {
+        static::creating(function ($packageType): void {
             $authUser = Auth::user();
 
             $packageType->creator_id ??= $authUser->id;

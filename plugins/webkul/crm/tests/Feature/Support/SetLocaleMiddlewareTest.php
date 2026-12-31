@@ -13,7 +13,7 @@ require_once __DIR__.'/../../Helpers/CRMHelper.php';
  * Note: App::setLocale() also writes config('app.locale'), which is the middleware's fallback,
  * so tests that change the current locale set the configured locale back explicitly.
  */
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     config(['app.locale' => 'en']);
@@ -41,7 +41,7 @@ function runCRMSetLocale(?User $user, array $query = []): string
     return App::getLocale();
 }
 
-it('uses the session language over the signed-in user\'s saved language, and the saved one without a session language', function () {
+it('uses the session language over the signed-in user\'s saved language, and the saved one without a session language', function (): void {
     $user = CRMHelper::actingAs();
     $user->forceFill(['language' => 'ar'])->saveQuietly();
 
@@ -54,7 +54,7 @@ it('uses the session language over the signed-in user\'s saved language, and the
     expect(runCRMSetLocale($user))->toBe('ar');
 });
 
-it('switches the language with the lang query parameter and remembers it in the session', function () {
+it('switches the language with the lang query parameter and remembers it in the session', function (): void {
     $user = CRMHelper::actingAs();
     $user->forceFill(['language' => 'ar'])->saveQuietly();
 
@@ -65,7 +65,7 @@ it('switches the language with the lang query parameter and remembers it in the 
         ->and($user->fresh()->language)->toBe('ar');
 });
 
-it('keeps the switched language on the next request', function () {
+it('keeps the switched language on the next request', function (): void {
     $user = CRMHelper::actingAs();
     $user->forceFill(['language' => 'en'])->saveQuietly();
 
@@ -76,7 +76,7 @@ it('keeps the switched language on the next request', function () {
     expect(runCRMSetLocale($user->fresh()))->toBe('pt_BR');
 });
 
-it('ignores an unsupported lang query parameter', function (string $unsupported) {
+it('ignores an unsupported lang query parameter', function (string $unsupported): void {
     $user = CRMHelper::actingAs();
     $user->forceFill(['language' => 'es'])->saveQuietly();
 
@@ -91,7 +91,7 @@ it('ignores an unsupported lang query parameter', function (string $unsupported)
     'hyphenated code' => 'pt-BR',
 ]);
 
-it('falls back to the session language when the user\'s saved language is unsupported', function () {
+it('falls back to the session language when the user\'s saved language is unsupported', function (): void {
     $user = CRMHelper::actingAs();
     $user->forceFill(['language' => 'xx'])->saveQuietly();
 
@@ -100,13 +100,13 @@ it('falls back to the session language when the user\'s saved language is unsupp
     expect(runCRMSetLocale($user))->toBe('fr');
 });
 
-it('uses the session language for guests', function () {
+it('uses the session language for guests', function (): void {
     Session::put('locale', 'pt_BR');
 
     expect(runCRMSetLocale(null))->toBe('pt_BR');
 });
 
-it('falls back to the application locale for guests without a session language', function () {
+it('falls back to the application locale for guests without a session language', function (): void {
     App::setLocale('ar');
 
     config(['app.locale' => 'en']);
@@ -114,7 +114,7 @@ it('falls back to the application locale for guests without a session language',
     expect(runCRMSetLocale(null))->toBe('en');
 });
 
-it('falls back to the application locale for guests with an unsupported session language', function () {
+it('falls back to the application locale for guests with an unsupported session language', function (): void {
     Session::put('locale', 'zz');
 
     App::setLocale('ar');
@@ -124,7 +124,7 @@ it('falls back to the application locale for guests with an unsupported session 
     expect(runCRMSetLocale(null))->toBe('en');
 });
 
-it('switches a guest\'s language with the lang query parameter and stores it in the session', function () {
+it('switches a guest\'s language with the lang query parameter and stores it in the session', function (): void {
     expect(runCRMSetLocale(null, ['lang' => 'es']))->toBe('es')
         ->and(Session::get('locale'))->toBe('es');
 });

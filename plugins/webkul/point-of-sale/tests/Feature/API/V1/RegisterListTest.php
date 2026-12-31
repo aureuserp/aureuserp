@@ -6,7 +6,7 @@ require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->actingAs($this->user, 'sanctum');
 });
 
-it('lists active registers with live session and discardable flags', function () {
+it('lists active registers with live session and discardable flags', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.registers'))
         ->assertOk()
         ->assertJsonPath('data.0.id', $this->config->id)
@@ -27,7 +27,7 @@ it('lists active registers with live session and discardable flags', function ()
         ->assertJsonStructure(['data' => [['id', 'name', 'is_active', 'live_session', 'is_discardable']], 'own_session_id']);
 });
 
-it('omits inactive registers', function () {
+it('omits inactive registers', function (): void {
     $this->config->update(['is_active' => false]);
 
     $this->getJson(route('admin.api.v1.point-of-sale.registers'))
@@ -35,13 +35,13 @@ it('omits inactive registers', function () {
         ->assertJsonCount(0, 'data');
 });
 
-it('reports the own single open session for auto-resume', function () {
+it('reports the own single open session for auto-resume', function (): void {
     $this->getJson(route('admin.api.v1.point-of-sale.registers'))
         ->assertOk()
         ->assertJsonPath('own_session_id', $this->session->id);
 });
 
-it('discards a discardable session', function () {
+it('discards a discardable session', function (): void {
     $this->postJson(route('admin.api.v1.point-of-sale.registers.discard', ['config' => $this->config->id]))
         ->assertOk();
 

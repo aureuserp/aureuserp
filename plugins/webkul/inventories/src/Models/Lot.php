@@ -91,7 +91,7 @@ class Lot extends Model
     public function internalQuantities(): HasMany
     {
         return $this->hasMany(ProductQuantity::class)
-            ->whereHas('location', function ($query) {
+            ->whereHas('location', function ($query): void {
                 $query->where('type', LocationType::INTERNAL)
                     ->where('is_scrap', false);
             });
@@ -135,7 +135,7 @@ class Lot extends Model
 
     public static function getNextSerial(Company $company, Product $product): string
     {
-        $lastSerial = static::where(function ($q) use ($company) {
+        $lastSerial = static::where(function ($q) use ($company): void {
             $q->where('company_id', $company->id)
                 ->orWhereNull('company_id');
         })
@@ -159,7 +159,7 @@ class Lot extends Model
     {
         parent::boot();
 
-        static::creating(function ($lot) {
+        static::creating(function ($lot): void {
             $lot->creator_id ??= Auth::id();
         });
     }

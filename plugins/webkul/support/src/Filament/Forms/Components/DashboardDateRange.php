@@ -36,7 +36,7 @@ class DashboardDateRange
                 ->ranges(static::ranges())
                 ->alwaysShowCalendar()
                 ->live()
-                ->afterStateHydrated(function ($state, Get $get, Set $set) use ($name, $startKey, $endKey) {
+                ->afterStateHydrated(function ($state, Get $get, Set $set) use ($name, $startKey, $endKey): void {
                     if (filled($state)) {
                         return;
                     }
@@ -50,7 +50,7 @@ class DashboardDateRange
 
                     $set($name, Carbon::parse($start)->format('d/m/Y').' - '.Carbon::parse($end)->format('d/m/Y'));
                 })
-                ->afterStateUpdated(function ($state, Set $set) use ($startKey, $endKey) {
+                ->afterStateUpdated(function ($state, Set $set) use ($startKey, $endKey): void {
                     [$start, $end] = static::split($state);
 
                     $set($startKey, $start);

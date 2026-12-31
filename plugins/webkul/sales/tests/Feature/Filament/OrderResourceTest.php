@@ -23,7 +23,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['inventories', 'sales', 'accounts'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -53,13 +53,13 @@ function saleOrderRecord(?int $userId = null): Order
     return $order->refresh();
 }
 
-it('forbids listing sale orders without permission', function () {
+it('forbids listing sale orders without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListOrders::class)->assertForbidden();
 });
 
-it('lists sale orders with their key columns for authorized users', function () {
+it('lists sale orders with their key columns for authorized users', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_order']);
 
     $order = saleOrderRecord($user->id);
@@ -73,7 +73,7 @@ it('lists sale orders with their key columns for authorized users', function () 
         ->assertCanRenderTableColumn('amount_total');
 });
 
-it('finds a sale order by searching its number', function () {
+it('finds a sale order by searching its number', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_order']);
 
     $order = saleOrderRecord($user->id);
@@ -83,13 +83,13 @@ it('finds a sale order by searching its number', function () {
         ->assertCanSeeTableRecords([$order]);
 });
 
-it('renders the sale order create page', function () {
+it('renders the sale order create page', function (): void {
     FilamentHelper::actingAs(['view_any_sale_order', 'create_sale_order']);
 
     Livewire::test(CreateOrder::class)->assertOk();
 });
 
-it('creates a quotation through the create form', function () {
+it('creates a quotation through the create form', function (): void {
     FilamentHelper::actingAs(['view_any_sale_order', 'create_sale_order']);
 
     $partner = SaleHelper::partner();
@@ -107,7 +107,7 @@ it('creates a quotation through the create form', function () {
     expect(Order::query()->where('partner_id', $partner->id)->exists())->toBeTrue();
 });
 
-it('confirms a draft quotation into a sale order through the action', function () {
+it('confirms a draft quotation into a sale order through the action', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
     $product = SaleHelper::product();
@@ -121,7 +121,7 @@ it('confirms a draft quotation into a sale order through the action', function (
     expect($order->refresh()->state)->toBe(OrderState::SALE);
 });
 
-it('creates an invoice from a confirmed sale order through the action', function () {
+it('creates an invoice from a confirmed sale order through the action', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order']);
 
     $order = saleOrderRecord($user->id);
@@ -136,7 +136,7 @@ it('creates an invoice from a confirmed sale order through the action', function
     expect($order->refresh()->accountMoves()->count())->toBeGreaterThan(0);
 });
 
-it('requires a customer to create a sale order', function () {
+it('requires a customer to create a sale order', function (): void {
     FilamentHelper::actingAs(['view_any_sale_order', 'create_sale_order']);
 
     Livewire::test(CreateOrder::class)
@@ -148,7 +148,7 @@ it('requires a customer to create a sale order', function () {
         ->assertHasFormErrors(['partner_id']);
 });
 
-it('lists the invoice status column of a sale order', function () {
+it('lists the invoice status column of a sale order', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_order']);
 
     $order = saleOrderRecord($user->id);
@@ -160,7 +160,7 @@ it('lists the invoice status column of a sale order', function () {
         ->assertTableColumnExists('invoice_status');
 });
 
-it('offers the lock action on a confirmed sale order', function () {
+it('offers the lock action on a confirmed sale order', function (): void {
     $user = FilamentHelper::actingAs(['view_any_sale_order', 'view_sale_order']);
 
     $order = saleOrderRecord($user->id);
@@ -171,7 +171,7 @@ it('offers the lock action on a confirmed sale order', function () {
         ->assertActionHidden(ConfirmAction::class);
 });
 
-it('lists a sale order to a user of the owning company', function () {
+it('lists a sale order to a user of the owning company', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_order']);
 
     $order = saleOrderRecord();
@@ -181,7 +181,7 @@ it('lists a sale order to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$order]);
 });
 
-it('hides a sale order owned by another company from the list', function () {
+it('hides a sale order owned by another company from the list', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_order']);
 
     $order = saleOrderRecord();
@@ -193,7 +193,7 @@ it('hides a sale order owned by another company from the list', function () {
         ->assertCanNotSeeTableRecords([$order]);
 });
 
-it('refuses to open a sale order owned by another company', function () {
+it('refuses to open a sale order owned by another company', function (): void {
     FilamentHelper::actingAsCompanyUser(SaleHelper::company(), ['view_any_sale_order']);
 
     $order = saleOrderRecord();

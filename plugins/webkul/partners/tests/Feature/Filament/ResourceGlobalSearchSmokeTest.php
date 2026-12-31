@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 
 $namespace = 'Webkul\\Partner\\';
 
-beforeEach(function () {
+beforeEach(function (): void {
     SecurityHelper::disableUserEvents();
 
     URL::resolveMissingNamedRoutesUsing(fn () => '#');
@@ -18,11 +18,11 @@ beforeEach(function () {
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('registers resources that build their own global search details', function () use ($namespace) {
+it('registers resources that build their own global search details', function () use ($namespace): void {
     expect(FilamentHelper::resourcesWithOwnGlobalSearchDetails($namespace))->not->toBeEmpty();
 });
 
-it('builds global search details for a record whose optional relations are empty', function () use ($namespace) {
+it('builds global search details for a record whose optional relations are empty', function () use ($namespace): void {
     $failures = [];
 
     foreach (FilamentHelper::resourcesWithOwnGlobalSearchDetails($namespace) as $resource) {
@@ -42,7 +42,7 @@ it('builds global search details for a record whose optional relations are empty
     expect($failures)->toBe([]);
 });
 
-it('builds a global search title for a record whose optional relations are empty', function () use ($namespace) {
+it('builds a global search title for a record whose optional relations are empty', function () use ($namespace): void {
     $failures = [];
 
     foreach (FilamentHelper::resourcesWithOwnGlobalSearchDetails($namespace) as $resource) {

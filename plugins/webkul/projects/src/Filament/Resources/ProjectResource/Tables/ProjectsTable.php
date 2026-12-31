@@ -232,7 +232,7 @@ class ProjectsTable
                     ->action(function (Project $record): void {
                         $record->favoriteUsers()->toggle([Auth::id()]);
 
-                        $record->load(['favoriteUsers' => function ($query) {
+                        $record->load(['favoriteUsers' => function ($query): void {
                             $query->where('user_id', Auth::id());
                         }]);
                     }),
@@ -273,7 +273,7 @@ class ProjectsTable
                                 ->body(__('projects::filament/resources/project.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->action(function (Model $record) {
+                        ->action(function (Model $record): void {
                             try {
                                 $record->forceDelete();
                                 Notification::make()
@@ -300,10 +300,10 @@ class ProjectsTable
                 'xl'  => 3,
                 '2xl' => 4,
             ])
-            ->modifyQueryUsing(function (Builder $query) {
+            ->modifyQueryUsing(function (Builder $query): void {
                 $query->with([
                     'milestones',
-                    'favoriteUsers' => function ($query) {
+                    'favoriteUsers' => function ($query): void {
                         $query->where('user_id', Auth::id());
                     },
                 ]);

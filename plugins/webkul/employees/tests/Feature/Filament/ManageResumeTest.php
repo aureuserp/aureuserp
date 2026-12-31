@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../Helpers/EmployeeHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('employees');
 
     // The page renders links to sibling resources, and those named routes are not
@@ -24,14 +24,14 @@ beforeEach(function () {
     ]);
 });
 
-it('renders the manage resume page for an employee', function () {
+it('renders the manage resume page for an employee', function (): void {
     $employee = EmployeeHelper::employee();
 
     Livewire::test(ManageResume::class, ['record' => $employee->id])
         ->assertOk();
 });
 
-it('lists a resume line and its attachment count on the page', function () {
+it('lists a resume line and its attachment count on the page', function (): void {
     $employee = EmployeeHelper::employee();
 
     $resume = EmployeeHelper::resume(['name' => 'Senior Engineer'], $employee);
@@ -46,7 +46,7 @@ it('lists a resume line and its attachment count on the page', function () {
         ->assertCanSeeTableRecords([$resume]);
 });
 
-it('renders the create form including the attachments repeater', function () {
+it('renders the create form including the attachments repeater', function (): void {
     $employee = EmployeeHelper::employee();
 
     Livewire::test(ManageResume::class, ['record' => $employee->id])
@@ -54,7 +54,7 @@ it('renders the create form including the attachments repeater', function () {
         ->assertOk();
 });
 
-it('renders the view modal for a resume carrying an attachment', function () {
+it('renders the view modal for a resume carrying an attachment', function (): void {
     $employee = EmployeeHelper::employee();
 
     $resume = EmployeeHelper::resume([], $employee);

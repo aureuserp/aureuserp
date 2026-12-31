@@ -135,7 +135,7 @@ trait HasTableViews
     public function getSavedTableViews(): array
     {
         return TableViewModel::where('filterable_type', static::class)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->where('user_id', Auth::id())
                     ->orWhere('is_public', true);
             })
@@ -327,7 +327,7 @@ trait HasTableViews
             ->label(__('table-views::filament/concerns/has-table-views.reset'))
             ->color('danger')
             ->link()
-            ->action(function () {
+            ->action(function (): void {
                 $this->resetTableViews();
             });
     }
@@ -337,7 +337,7 @@ trait HasTableViews
         return Action::make('applyTableView')
             ->label(__('table-views::filament/concerns/has-table-views.apply-view'))
             ->icon('heroicon-s-arrow-small-right')
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 $this->resetTableViews();
 
                 $this->activeTableView = $arguments['view_key'];
@@ -351,7 +351,7 @@ trait HasTableViews
         return Action::make('addTableViewToFavorites')
             ->label(__('table-views::filament/concerns/has-table-views.add-to-favorites'))
             ->icon('heroicon-o-star')
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 TableViewFavoriteModel::updateOrCreate(
                     [
                         'view_type'       => $arguments['view_type'],
@@ -374,7 +374,7 @@ trait HasTableViews
         return Action::make('removeTableViewFromFavorites')
             ->label(__('table-views::filament/concerns/has-table-views.remove-from-favorites'))
             ->icon('heroicon-o-minus-circle')
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 TableViewFavoriteModel::updateOrCreate(
                     [
                         'view_type'       => $arguments['view_type'],
@@ -411,7 +411,7 @@ trait HasTableViews
             ->icon('heroicon-m-trash')
             ->color('danger')
             ->requiresConfirmation()
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 TableViewModel::find($arguments['view_key'])->delete();
 
                 TableViewFavoriteModel::where('view_key', $arguments['view_key'])
@@ -432,7 +432,7 @@ trait HasTableViews
             ->icon('heroicon-m-arrows-right-left')
             ->color('danger')
             ->requiresConfirmation()
-            ->action(function (array $arguments) {
+            ->action(function (array $arguments): void {
                 TableViewModel::find($arguments['view_key'])->update([
                     'filters' => [
                         'tableFilters'        => $this->tableFilters,

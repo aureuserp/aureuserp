@@ -37,18 +37,18 @@ dataset('crm clusters', [
     'configuration' => [Configurations::class, 4, 'crm::filament/clusters/configurations.navigation.title', 'الإعدادات'],
 ]);
 
-it('places each cluster in the crm navigation group in order', function (string $cluster, int $sort) {
+it('places each cluster in the crm navigation group in order', function (string $cluster, int $sort): void {
     expect($cluster::getNavigationSort())->toBe($sort)
         ->and($cluster::getNavigationGroup())->toBe(NavigationGroup::Crm);
 })->with('crm clusters');
 
-it('registers every crm cluster in the admin panel', function (string $cluster) {
+it('registers every crm cluster in the admin panel', function (string $cluster): void {
     CRMHelper::actingAs();
 
     expect(Filament::getPanel('admin')->getClusters())->toContain($cluster);
 })->with('crm clusters');
 
-it('translates the cluster label and breadcrumb', function (string $cluster, int $sort, string $key, string $arabic) {
+it('translates the cluster label and breadcrumb', function (string $cluster, int $sort, string $key, string $arabic): void {
     expect(Lang::has($key))->toBeTrue()
         ->and($cluster::getNavigationLabel())->toBe(__($key))
         ->and($cluster::getNavigationLabel())->not->toBe($key)
@@ -60,7 +60,7 @@ it('translates the cluster label and breadcrumb', function (string $cluster, int
         ->and($cluster::getClusterBreadcrumb())->toBe($arabic);
 })->with('crm clusters');
 
-it('shows the left menu in the leads section even with a single item', function () {
+it('shows the left menu in the leads section even with a single item', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     expect(Leads::getClusteredComponents())->toContain(LeadResource::class);
@@ -71,7 +71,7 @@ it('shows the left menu in the leads section even with a single item', function 
         ->and(CreateLead::getSubNavigationPosition())->toBe(SubNavigationPosition::Start);
 });
 
-it('shows the left menu in the configuration section when it has more than one item', function () {
+it('shows the left menu in the configuration section when it has more than one item', function (): void {
     CRMHelper::actingAs([
         ...CRMHelper::permissionsFor(['team']),
         'view_any_crm_stage',
@@ -84,13 +84,13 @@ it('shows the left menu in the configuration section when it has more than one i
         ->and(CreateTeam::getSubNavigationPosition())->toBe(SubNavigationPosition::Start);
 });
 
-it('keeps the left menu when the user can reach only one item of the section', function () {
+it('keeps the left menu when the user can reach only one item of the section', function (): void {
     CRMHelper::actingAs(CRMHelper::permissionsFor(['team']));
 
     expect(app(CreateTeam::class)->getSubNavigation())->toHaveCount(1);
 });
 
-it('takes resource labels from the crm translations with a real plural', function (string $resource, string $key, string $arabicPlural) {
+it('takes resource labels from the crm translations with a real plural', function (string $resource, string $key, string $arabicPlural): void {
     $declaringClass = (new ReflectionMethod($resource, 'getPluralModelLabel'))->getDeclaringClass()->getName();
 
     expect($declaringClass)->toBe($resource)
@@ -119,7 +119,7 @@ it('takes resource labels from the crm translations with a real plural', functio
     'sales overview'  => [SalesTeamResource::class, 'crm::filament/clusters/sales/resources/team', 'فرق المبيعات'],
 ]);
 
-it('uses the report title as both labels of a report resource', function (string $resource, string $key) {
+it('uses the report title as both labels of a report resource', function (string $resource, string $key): void {
     expect(Lang::has("{$key}.title"))->toBeTrue()
         ->and($resource::getModelLabel())->toBe(__("{$key}.title"))
         ->and($resource::getPluralModelLabel())->toBe(__("{$key}.title"))

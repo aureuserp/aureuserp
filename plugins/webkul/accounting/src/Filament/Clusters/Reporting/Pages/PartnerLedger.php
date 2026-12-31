@@ -111,7 +111,7 @@ class PartnerLedger extends Page implements HasForms
                         'currency'         => $this->reportCurrency(),
                     ])->setPaper('a4', 'landscape');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'partner-ledger-'.$data['date_from'].'-to-'.$data['date_to'].'.pdf');
                 }),
@@ -200,7 +200,7 @@ class PartnerLedger extends Page implements HasForms
                 AccountType::ASSET_RECEIVABLE,
                 AccountType::LIABILITY_PAYABLE,
             ])
-            ->join('accounts_account_moves', function ($join) use ($rateMap) {
+            ->join('accounts_account_moves', function ($join) use ($rateMap): void {
                 $join->on('accounts_account_move_lines.move_id', '=', 'accounts_account_moves.id')
                     ->where('accounts_account_moves.state', MoveState::POSTED)
                     ->whereIn('accounts_account_moves.company_id', $rateMap->companyIds());

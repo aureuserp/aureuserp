@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -30,7 +30,7 @@ beforeEach(function () {
     ])->save();
 });
 
-it('adds the tip as a line on the tip product', function () {
+it('adds the tip as a line on the tip product', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -46,7 +46,7 @@ it('adds the tip as a line on the tip product', function () {
         ->and($line->taxes)->toHaveCount(0);
 });
 
-it('stamps the tip amount and flags the order as tipped', function () {
+it('stamps the tip amount and flags the order as tipped', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -58,7 +58,7 @@ it('stamps the tip amount and flags the order as tipped', function () {
         ->and((float) $order->tip_amount)->toBe(5.0);
 });
 
-it('adds the tip to the order total', function () {
+it('adds the tip to the order total', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -72,7 +72,7 @@ it('adds the tip to the order total', function () {
         ->and((float) $tipped->tip_amount)->toBe(3.0);
 });
 
-it('replaces an earlier tip on the same order', function () {
+it('replaces an earlier tip on the same order', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -89,7 +89,7 @@ it('replaces an earlier tip on the same order', function () {
         ->and((float) $lines->first()->price_unit)->toBe(3.0);
 });
 
-it('refuses a tip when the terminal has no tip product', function () {
+it('refuses a tip when the terminal has no tip product', function (): void {
     $this->config->forceFill([
         'enable_tip'     => false,
         'tip_product_id' => null,
@@ -104,7 +104,7 @@ it('refuses a tip when the terminal has no tip product', function () {
         ->toThrow(InsufficientPaymentException::class);
 });
 
-it('records the tip from a synced tip line', function () {
+it('records the tip from a synced tip line', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,
@@ -119,7 +119,7 @@ it('records the tip from a synced tip line', function () {
         ->and((float) $order->tip_amount)->toBe(3.0);
 });
 
-it('leaves an order without a tip line untipped', function () {
+it('leaves an order without a tip line untipped', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config->refresh(),
         $this->session,

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('pos_orders', function (Blueprint $table) {
+        Schema::table('pos_orders', function (Blueprint $table): void {
             $table->string('floating_name', 64)
                 ->nullable()
                 ->after('reference');
@@ -21,7 +21,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('pos_orders', function (Blueprint $table) {
+        Schema::table('pos_orders', function (Blueprint $table): void {
             foreach (['floating_name', 'is_booked'] as $column) {
                 if (Schema::hasColumn('pos_orders', $column)) {
                     $table->dropColumn($column);

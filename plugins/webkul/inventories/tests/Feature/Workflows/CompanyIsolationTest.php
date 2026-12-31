@@ -5,14 +5,14 @@ use Webkul\Inventory\Models\StorageCategory;
 require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('hides storage categories owned by another company', function () {
+it('hides storage categories owned by another company', function (): void {
     $companyA = CompanyHelper::company();
     $companyB = CompanyHelper::company();
 
@@ -27,7 +27,7 @@ it('hides storage categories owned by another company', function () {
         ->not->toContain($otherCategory->id);
 });
 
-it('stamps a new storage category with the active company', function () {
+it('stamps a new storage category with the active company', function (): void {
     $companyB = CompanyHelper::company();
 
     CompanyHelper::actingAsCompanyUser($companyB);

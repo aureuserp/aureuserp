@@ -36,7 +36,7 @@ class QuantityForm
                     ->preload()
                     ->required()
                     ->live()
-                    ->afterStateUpdated(function (Set $set) {
+                    ->afterStateUpdated(function (Set $set): void {
                         $set('lot_id', null);
                         $set('package_id', null);
                     }),
@@ -52,7 +52,7 @@ class QuantityForm
                     ->required()
                     ->default(fn (): ?int => Warehouse::where('company_id', current_company_id())->first()?->lot_stock_location_id)
                     ->live()
-                    ->afterStateUpdated(function (Set $set) {
+                    ->afterStateUpdated(function (Set $set): void {
                         $set('package_id', null);
                     })
                     ->visible(QuantityResource::getWarehouseSettings()->enable_locations),
@@ -67,7 +67,7 @@ class QuantityForm
                     ->searchable()
                     ->preload()
                     ->createOptionForm(fn (Schema $schema): Schema => LotResource::form($schema))
-                    ->createOptionAction(function (Action $action, Get $get) {
+                    ->createOptionAction(function (Action $action, Get $get): void {
                         $action->mutateDataUsing(function (array $data) use ($get) {
                             $data['product_id'] = $get('product_id');
 

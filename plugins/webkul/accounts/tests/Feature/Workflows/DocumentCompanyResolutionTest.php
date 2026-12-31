@@ -18,7 +18,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -57,7 +57,7 @@ beforeEach(function () {
         'category_id' => $this->emptyCategory->id,
     ]);
 
-    $this->setPerCompany = function ($record, string $field, array $valuePerCompany) {
+    $this->setPerCompany = function ($record, string $field, array $valuePerCompany): void {
         foreach ($valuePerCompany as $companyId => $value) {
             CompanyHelper::setActive([$companyId]);
 
@@ -72,11 +72,11 @@ beforeEach(function () {
 
 afterEach(fn () => SecurityHelper::restoreUserEvents());
 
-it('resolves the current company from the user default when several are active', function () {
+it('resolves the current company from the user default when several are active', function (): void {
     expect(current_company_id())->toBe($this->companyA->id);
 });
 
-it('takes the receivable account from the company of the invoice, not the active company', function () {
+it('takes the receivable account from the company of the invoice, not the active company', function (): void {
     ($this->setPerCompany)($this->partner, 'property_account_receivable_id', [
         $this->companyA->id => $this->receivableA->id,
         $this->companyB->id => $this->receivableB->id,
@@ -95,7 +95,7 @@ it('takes the receivable account from the company of the invoice, not the active
     expect($termLine->account_id)->toBe($this->receivableB->id);
 });
 
-it('takes the product income account from the company of the invoice', function () {
+it('takes the product income account from the company of the invoice', function (): void {
     ($this->setPerCompany)($this->product, 'property_account_income_id', [
         $this->companyA->id => $this->incomeA->id,
         $this->companyB->id => $this->incomeB->id,
@@ -124,7 +124,7 @@ it('takes the product income account from the company of the invoice', function 
     expect($productLine->account_id)->toBe($this->incomeB->id);
 });
 
-it('reads a product account for an explicit company regardless of the active one', function () {
+it('reads a product account for an explicit company regardless of the active one', function (): void {
     ($this->setPerCompany)($this->product, 'property_account_income_id', [
         $this->companyA->id => $this->incomeA->id,
         $this->companyB->id => $this->incomeB->id,
@@ -137,7 +137,7 @@ it('reads a product account for an explicit company regardless of the active one
         ->and($product->getAccounts($this->companyA->id)['income']?->id)->toBe($this->incomeA->id);
 });
 
-it('reads a partner account for an explicit company regardless of the active one', function () {
+it('reads a partner account for an explicit company regardless of the active one', function (): void {
     ($this->setPerCompany)($this->partner, 'property_account_receivable_id', [
         $this->companyA->id => $this->receivableA->id,
         $this->companyB->id => $this->receivableB->id,
@@ -151,7 +151,7 @@ it('reads a partner account for an explicit company regardless of the active one
         ->toBe($this->receivableA->id);
 });
 
-it('resolves the configured default account to the equivalent one of the given company', function () {
+it('resolves the configured default account to the equivalent one of the given company', function (): void {
     $settings = app(DefaultAccountSettings::class);
 
     $configured = Account::withoutGlobalScopes()->findOrFail($settings->income_account_id);
@@ -164,7 +164,7 @@ it('resolves the configured default account to the equivalent one of the given c
         ->toBe($equivalent->id);
 });
 
-it('falls back to the default account of the invoice company when nothing else is set', function () {
+it('falls back to the default account of the invoice company when nothing else is set', function (): void {
     $settings = app(DefaultAccountSettings::class);
 
     $configured = Account::withoutGlobalScopes()->findOrFail($settings->income_account_id);

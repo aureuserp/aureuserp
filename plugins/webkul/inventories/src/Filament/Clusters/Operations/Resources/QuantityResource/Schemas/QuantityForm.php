@@ -47,7 +47,7 @@ class QuantityForm
                     ->preload()
                     ->required()
                     ->live()
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         $set('lot_id', null);
                     }),
                 Select::make('lot_id')
@@ -61,7 +61,7 @@ class QuantityForm
                     ->preload()
                     ->required()
                     ->createOptionForm(fn (Schema $schema): Schema => LotResource::form($schema))
-                    ->createOptionAction(function (Action $action, Get $get) {
+                    ->createOptionAction(function (Action $action, Get $get): void {
                         $action
                             ->mutateDataUsing(function (array $data) use ($get): array {
                                 $data['product_id'] = $get('product_id');

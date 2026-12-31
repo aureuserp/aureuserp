@@ -50,7 +50,7 @@ function computeFor(array $taxes, float $priceUnit, float $quantity = 1.0): arra
     ];
 }
 
-it('batches price-included percent taxes so the base excludes both of them at once', function () {
+it('batches price-included percent taxes so the base excludes both of them at once', function (): void {
     // 10% + 5% price included on 115 -> base is exactly 100, not 115 minus two
     // separately computed amounts.
     $ten = batchedTax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_INCLUDED, sort: 1);
@@ -64,7 +64,7 @@ it('batches price-included percent taxes so the base excludes both of them at on
     ]);
 });
 
-it('splits CGST and SGST equally on a price-included line', function () {
+it('splits CGST and SGST equally on a price-included line', function (): void {
     // The case that matters in India: 9 + 9 on an MRP of 118 must be 9 and 9,
     // never 8.94 and 9.74.
     $cgst = batchedTax(9, AmountType::PERCENT, TaxIncludeOverride::TAX_INCLUDED, sort: 1);
@@ -78,7 +78,7 @@ it('splits CGST and SGST equally on a price-included line', function () {
     ]);
 });
 
-it('batches division taxes so each one is a share of the same total', function () {
+it('batches division taxes so each one is a share of the same total', function (): void {
     // Division means "percentage of the tax-included price", so 10% + 5% must
     // together be 15% of the total: 17.64 / 117.64.
     $ten = batchedTax(10, AmountType::DIVISION, TaxIncludeOverride::TAX_EXCLUDED, sort: 1);
@@ -92,7 +92,7 @@ it('batches division taxes so each one is a share of the same total', function (
     ]);
 });
 
-it('keeps a single price-included tax unchanged', function () {
+it('keeps a single price-included tax unchanged', function (): void {
     $tax = batchedTax(21, AmountType::PERCENT, TaxIncludeOverride::TAX_INCLUDED, sort: 1);
 
     expect(computeFor([$tax], 121.0))->toBe([
@@ -103,7 +103,7 @@ it('keeps a single price-included tax unchanged', function () {
     ]);
 });
 
-it('keeps price-excluded percent taxes unchanged', function () {
+it('keeps price-excluded percent taxes unchanged', function (): void {
     $ten = batchedTax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, sort: 1);
     $five = batchedTax(5, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, sort: 2);
 
@@ -115,7 +115,7 @@ it('keeps price-excluded percent taxes unchanged', function () {
     ]);
 });
 
-it('does not batch taxes of different computation types', function () {
+it('does not batch taxes of different computation types', function (): void {
     $fixed = batchedTax(5, AmountType::FIXED, TaxIncludeOverride::TAX_EXCLUDED, sort: 1);
     $percent = batchedTax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, sort: 2);
 
@@ -127,7 +127,7 @@ it('does not batch taxes of different computation types', function () {
     ]);
 });
 
-it('does not batch across include_base_amount and keeps the chain working', function () {
+it('does not batch across include_base_amount and keeps the chain working', function (): void {
     // The first tax feeds its amount into the base of the second one, so they
     // cannot share a batch: 10 on 100, then 5% on 110.
     $first = batchedTax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, sort: 1, flags: [

@@ -50,14 +50,14 @@ function leadResourceUnassignedLead(): Lead
     return $lead->fresh();
 }
 
-describe('list', function () {
-    it('renders the list with the lead permission', function () {
+describe('list', function (): void {
+    it('renders the list with the lead permission', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         Livewire::test(ListLeads::class)->assertOk();
     });
 
-    it('opens on the "My Leads" view with only the current user leads', function () {
+    it('opens on the "My Leads" view with only the current user leads', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $mine = CRMHelper::lead();
@@ -71,7 +71,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$theirs, $unassigned, $opportunity]);
     });
 
-    it('shows only leads without a salesperson on the "Unassigned" view', function () {
+    it('shows only leads without a salesperson on the "Unassigned" view', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $mine = CRMHelper::lead();
@@ -83,7 +83,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$mine]);
     });
 
-    it('shows every active lead, but no opportunity or lost lead, on the "All" view', function () {
+    it('shows every active lead, but no opportunity or lost lead, on the "All" view', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $mine = CRMHelper::lead();
@@ -99,7 +99,7 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$lost, $opportunity]);
     });
 
-    it('shows only lost leads on the "Lost" view', function () {
+    it('shows only lost leads on the "Lost" view', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $active = CRMHelper::lead();
@@ -114,14 +114,14 @@ describe('list', function () {
             ->assertCanNotSeeTableRecords([$active, $lostOpportunity]);
     });
 
-    it('offers the four preset views', function () {
+    it('offers the four preset views', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         expect(array_keys(Livewire::test(ListLeads::class)->instance()->getPresetTableViews()))
             ->toBe(['my_leads', 'unassigned', 'all', 'lost']);
     });
 
-    it('searches leads by contact name', function () {
+    it('searches leads by contact name', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $match = CRMHelper::lead(['contact_name' => 'Quentin Searchable']);
@@ -134,8 +134,8 @@ describe('list', function () {
     });
 });
 
-describe('create', function () {
-    it('creates a lead with the form fields', function () {
+describe('create', function (): void {
+    it('creates a lead with the form fields', function (): void {
         $user = CRMHelper::actingAsCRMUser(['lead']);
 
         $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -179,7 +179,7 @@ describe('create', function () {
             ->and($lead->assigned_at)->not->toBeNull();
     });
 
-    it('defaults the salesperson to the current user and the company to the current company', function () {
+    it('defaults the salesperson to the current user and the company to the current company', function (): void {
         $user = CRMHelper::actingAsCRMUser(['lead']);
 
         Livewire::test(CreateLead::class)
@@ -190,7 +190,7 @@ describe('create', function () {
             ]);
     });
 
-    it('validates the lead form', function (array $data, array $errors) {
+    it('validates the lead form', function (array $data, array $errors): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         Livewire::test(CreateLead::class)
@@ -205,7 +205,7 @@ describe('create', function () {
         'website must be a url'     => [['website' => 'not a url'], ['website' => 'url']],
     ]);
 
-    it('rejects a sales team of another company', function () {
+    it('rejects a sales team of another company', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $foreignTeam = Team::factory()->create(['company_id' => Company::factory()->create()->id]);
@@ -218,7 +218,7 @@ describe('create', function () {
         expect(Lead::query()->where('name', 'Lead with foreign team')->exists())->toBeFalse();
     });
 
-    it('rejects a salesperson who is not allowed in the lead company', function () {
+    it('rejects a salesperson who is not allowed in the lead company', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $foreignUser = leadResourceUser(Company::factory()->create()->id);
@@ -231,7 +231,7 @@ describe('create', function () {
         expect(Lead::query()->where('name', 'Lead with foreign salesperson')->exists())->toBeFalse();
     });
 
-    it('rejects an inactive salesperson', function () {
+    it('rejects an inactive salesperson', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $inactiveUser = leadResourceUser();
@@ -243,15 +243,15 @@ describe('create', function () {
             ->assertHasFormErrors(['user_id']);
     });
 
-    it('forbids creating a lead without the lead create permission', function () {
+    it('forbids creating a lead without the lead create permission', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_lead', 'create_crm_opportunity']);
 
         Livewire::test(CreateLead::class)->assertForbidden();
     });
 });
 
-describe('view', function () {
-    it('shows a lead', function () {
+describe('view', function (): void {
+    it('shows a lead', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = CRMHelper::lead(['name' => 'Viewable lead name', 'contact_name' => 'Viewable Contact']);
@@ -264,7 +264,7 @@ describe('view', function () {
             ->assertActionVisible('markAsLost');
     });
 
-    it('does not open an opportunity on the lead screen', function () {
+    it('does not open an opportunity on the lead screen', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $opportunity = CRMHelper::opportunity();
@@ -272,7 +272,7 @@ describe('view', function () {
         Livewire::test(ViewLead::class, ['record' => $opportunity->id])->assertNotFound();
     });
 
-    it('forbids viewing a lead without the lead view permission', function () {
+    it('forbids viewing a lead without the lead view permission', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_opportunity']);
 
         $lead = CRMHelper::lead();
@@ -280,7 +280,7 @@ describe('view', function () {
         Livewire::test(ViewLead::class, ['record' => $lead->id])->assertForbidden();
     });
 
-    it('shows the leads menu on the left of record pages', function () {
+    it('shows the leads menu on the left of record pages', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = CRMHelper::lead();
@@ -289,8 +289,8 @@ describe('view', function () {
     });
 });
 
-describe('edit', function () {
-    it('updates a lead', function () {
+describe('edit', function (): void {
+    it('updates a lead', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = CRMHelper::lead(['name' => 'Lead before edit']);
@@ -313,7 +313,7 @@ describe('edit', function () {
             ->and($lead->type)->toBe(LeadType::LEAD);
     });
 
-    it('sets the assignment date when the salesperson changes', function () {
+    it('sets the assignment date when the salesperson changes', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = leadResourceUnassignedLead();
@@ -332,7 +332,7 @@ describe('edit', function () {
             ->and($lead->assigned_at)->not->toBeNull();
     });
 
-    it('forbids editing a lead without the lead update permission', function () {
+    it('forbids editing a lead without the lead update permission', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_lead', 'update_crm_opportunity']);
 
         $lead = CRMHelper::lead();
@@ -341,8 +341,8 @@ describe('edit', function () {
     });
 });
 
-describe('lost', function () {
-    it('marks a lead as lost with a reason', function () {
+describe('lost', function (): void {
+    it('marks a lead as lost with a reason', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = CRMHelper::lead();
@@ -361,7 +361,7 @@ describe('lost', function () {
             ->and($lead->type)->toBe(LeadType::LEAD);
     });
 
-    it('hides "Lost" and "Convert" on a lost lead and restores it', function () {
+    it('hides "Lost" and "Convert" on a lost lead and restores it', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         $lead = CRMHelper::lead();
@@ -378,7 +378,7 @@ describe('lost', function () {
             ->and($lead->lost_reason_id)->toBeNull();
     });
 
-    it('hides "Lost" without the lead delete permission', function () {
+    it('hides "Lost" without the lead delete permission', function (): void {
         CRMHelper::actingAs(['view_any_crm_lead', 'view_crm_lead', 'delete_crm_opportunity']);
 
         $lead = CRMHelper::lead();
@@ -387,8 +387,8 @@ describe('lost', function () {
     });
 });
 
-describe('authorization', function () {
-    it('forbids every lead page with only the opportunity permissions', function () {
+describe('authorization', function (): void {
+    it('forbids every lead page with only the opportunity permissions', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $lead = CRMHelper::lead();
@@ -399,7 +399,7 @@ describe('authorization', function () {
         Livewire::test(EditLead::class, ['record' => $lead->id])->assertForbidden();
     });
 
-    it('authorizes the leads screen with the lead policy, not the opportunity policy', function () {
+    it('authorizes the leads screen with the lead policy, not the opportunity policy', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $lead = CRMHelper::lead();
@@ -417,15 +417,15 @@ describe('authorization', function () {
             ->and(OpportunityResource::canViewAny())->toBeFalse();
     });
 
-    it('does not open My Pipeline with only the lead permissions', function () {
+    it('does not open My Pipeline with only the lead permissions', function (): void {
         CRMHelper::actingAsCRMUser(['lead']);
 
         Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class)->assertForbidden();
     });
 });
 
-describe('resource resolver', function () {
-    it('picks the resource that owns the record', function () {
+describe('resource resolver', function (): void {
+    it('picks the resource that owns the record', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $lead = CRMHelper::lead();
@@ -435,7 +435,7 @@ describe('resource resolver', function () {
             ->and(LeadResourceResolver::resourceFor($opportunity))->toBe(OpportunityResource::class);
     });
 
-    it('builds the view url of the owning resource', function () {
+    it('builds the view url of the owning resource', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $lead = CRMHelper::lead();
@@ -446,7 +446,7 @@ describe('resource resolver', function () {
             ->and(LeadResourceResolver::viewUrl(null))->toBeNull();
     });
 
-    it('follows a lead once it is converted', function () {
+    it('follows a lead once it is converted', function (): void {
         CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
 
         $lead = CRMHelper::lead();
@@ -456,7 +456,7 @@ describe('resource resolver', function () {
     });
 });
 
-it('lists only the current company\'s teams in the leads team filter', function () {
+it('lists only the current company\'s teams in the leads team filter', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $ownTeam = Team::factory()->create(['name' => 'Own company team (filter test)', 'company_id' => CRMHelper::companyId()]);
@@ -477,7 +477,7 @@ it('lists only the current company\'s teams in the leads team filter', function 
         ->and($teamIds)->not->toContain($foreignTeam->id);
 });
 
-it('shows the number of records on each view tab of the opportunity list', function () {
+it('shows the number of records on each view tab of the opportunity list', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
     $views = Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class)->instance()->getCachedFavoriteTableViews();
@@ -496,7 +496,7 @@ it('shows the number of records on each view tab of the opportunity list', funct
     expect($views['my_pipeline']->getBadge())->toBe((string) Lead::query()->withoutTrashed()->where('type', LeadType::OPPORTUNITY)->where('user_id', $user->id)->count());
 });
 
-it('counts a saved view with its own filters and keeps the current filters', function () {
+it('counts a saved view with its own filters and keeps the current filters', function (): void {
     $user = CRMHelper::actingAsCRMUser(['lead']);
 
     CRMHelper::lead(['priority' => OpportunityPriority::HIGH]);
@@ -519,7 +519,7 @@ it('counts a saved view with its own filters and keeps the current filters', fun
         ->and($component->get('tableFilters.queryBuilder.rules') ?? [])->toBeEmpty();
 });
 
-it('opens the save view form with add to favorites switched on', function () {
+it('opens the save view form with add to favorites switched on', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     Livewire::test(ListLeads::class)
@@ -527,7 +527,7 @@ it('opens the save view form with add to favorites switched on', function () {
         ->assertSchemaStateSet(['is_favorite' => true]);
 });
 
-it('limits leads and opportunities to their owners for users without global access', function () {
+it('limits leads and opportunities to their owners for users without global access', function (): void {
     $sources = collect((new Lead)->ownershipSources());
 
     expect(class_uses_recursive(Lead::class))->toContain(HasOwnershipScope::class)
@@ -535,7 +535,7 @@ it('limits leads and opportunities to their owners for users without global acce
         ->and($sources->pluck('kind')->all())->toContain(OwnerSource::KIND_FOLLOWERS);
 });
 
-it('lets users without global access edit and delete only the records assigned to them', function (string $resource, string $permissions, LeadType $type) {
+it('lets users without global access edit and delete only the records assigned to them', function (string $resource, string $permissions, LeadType $type): void {
     $user = CRMHelper::actingAsCRMUser([$permissions]);
 
     $user->forceFill(['resource_permission' => PermissionType::INDIVIDUAL])->saveQuietly();
@@ -552,7 +552,7 @@ it('lets users without global access edit and delete only the records assigned t
     'opportunity' => [OpportunityResource::class, 'opportunity', LeadType::OPPORTUNITY],
 ]);
 
-it('filters the leads list by the sales team with a removable table filter', function () {
+it('filters the leads list by the sales team with a removable table filter', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $team = Team::factory()->create(['company_id' => CRMHelper::companyId()]);
@@ -567,7 +567,7 @@ it('filters the leads list by the sales team with a removable table filter', fun
         ->assertCanSeeTableRecords([$inTeam, $outside]);
 });
 
-it('deletes a lead from its page as a soft delete and returns to the leads list', function () {
+it('deletes a lead from its page as a soft delete and returns to the leads list', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead();
@@ -579,7 +579,7 @@ it('deletes a lead from its page as a soft delete and returns to the leads list'
     expect(Lead::withTrashed()->find($lead->id)?->trashed())->toBeTrue();
 });
 
-it('picks the priority with stars on the lead create form and shows the lost section in red', function () {
+it('picks the priority with stars on the lead create form and shows the lost section in red', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     Livewire::test(CreateLead::class)

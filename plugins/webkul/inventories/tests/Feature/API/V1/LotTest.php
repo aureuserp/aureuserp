@@ -13,7 +13,7 @@ const INVENTORY_LOT_JSON_STRUCTURE = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -50,31 +50,31 @@ function inventoryLotPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list lots', function () {
+it('requires authentication to list lots', function (): void {
     $this->getJson(inventoryLotRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a lot', function () {
+it('requires authentication to create a lot', function (): void {
     $this->postJson(inventoryLotRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a lot', function () {
+it('requires authentication to show a lot', function (): void {
     $lot = Lot::factory()->create();
 
     $this->getJson(inventoryLotRoute('show', $lot))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a lot', function () {
+it('requires authentication to update a lot', function (): void {
     $lot = Lot::factory()->create();
 
     $this->patchJson(inventoryLotRoute('update', $lot), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a lot', function () {
+it('requires authentication to delete a lot', function (): void {
     $lot = Lot::factory()->create();
 
     $this->deleteJson(inventoryLotRoute('destroy', $lot))
@@ -83,21 +83,21 @@ it('requires authentication to delete a lot', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing lots without permission', function () {
+it('forbids listing lots without permission', function (): void {
     actingAsInventoryLotApiUser();
 
     $this->getJson(inventoryLotRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a lot without permission', function () {
+it('forbids creating a lot without permission', function (): void {
     actingAsInventoryLotApiUser();
 
     $this->postJson(inventoryLotRoute('store'), inventoryLotPayload())
         ->assertForbidden();
 });
 
-it('forbids showing a lot without permission', function () {
+it('forbids showing a lot without permission', function (): void {
     actingAsInventoryLotApiUser();
 
     $lot = Lot::factory()->create();
@@ -106,7 +106,7 @@ it('forbids showing a lot without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a lot without permission', function () {
+it('forbids updating a lot without permission', function (): void {
     actingAsInventoryLotApiUser();
 
     $lot = Lot::factory()->create();
@@ -115,7 +115,7 @@ it('forbids updating a lot without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a lot without permission', function () {
+it('forbids deleting a lot without permission', function (): void {
     actingAsInventoryLotApiUser();
 
     $lot = Lot::factory()->create();
@@ -126,7 +126,7 @@ it('forbids deleting a lot without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists lots for authorized users', function () {
+it('lists lots for authorized users', function (): void {
     actingAsInventoryLotApiUser(['view_any_inventory_lot']);
 
     Lot::factory()->count(3)->create();
@@ -136,7 +136,7 @@ it('lists lots for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters lots by name', function () {
+it('filters lots by name', function (): void {
     actingAsInventoryLotApiUser(['view_any_inventory_lot']);
 
     $lot = Lot::factory()->create(['name' => 'UNIQUE-LOT-XYZ']);
@@ -152,7 +152,7 @@ it('filters lots by name', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a lot', function () {
+it('creates a lot', function (): void {
     actingAsInventoryLotApiUser(['create_inventory_lot']);
 
     $payload = inventoryLotPayload();
@@ -166,7 +166,7 @@ it('creates a lot', function () {
     $this->assertDatabaseHas('inventories_lots', ['name' => $payload['name']]);
 });
 
-it('validates required fields when creating a lot', function (string $field) {
+it('validates required fields when creating a lot', function (string $field): void {
     actingAsInventoryLotApiUser(['create_inventory_lot']);
 
     $payload = inventoryLotPayload();
@@ -177,7 +177,7 @@ it('validates required fields when creating a lot', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'product_id']);
 
-it('rejects a non-existent product_id', function () {
+it('rejects a non-existent product_id', function (): void {
     actingAsInventoryLotApiUser(['create_inventory_lot']);
 
     $this->postJson(inventoryLotRoute('store'), [
@@ -187,7 +187,7 @@ it('rejects a non-existent product_id', function () {
         ->assertJsonValidationErrors(['product_id']);
 });
 
-it('creates a lot with optional reference and description', function () {
+it('creates a lot with optional reference and description', function (): void {
     actingAsInventoryLotApiUser(['create_inventory_lot']);
 
     $payload = inventoryLotPayload([
@@ -206,7 +206,7 @@ it('creates a lot with optional reference and description', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a lot for authorized users', function () {
+it('shows a lot for authorized users', function (): void {
     actingAsInventoryLotApiUser(['view_inventory_lot']);
 
     $lot = Lot::factory()->create();
@@ -218,7 +218,7 @@ it('shows a lot for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_LOT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent lot', function () {
+it('returns 404 for a non-existent lot', function (): void {
     actingAsInventoryLotApiUser(['view_inventory_lot']);
 
     $this->getJson(inventoryLotRoute('show', 999999))
@@ -227,7 +227,7 @@ it('returns 404 for a non-existent lot', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a lot', function () {
+it('updates a lot', function (): void {
     actingAsInventoryLotApiUser(['update_inventory_lot']);
 
     $lot = Lot::factory()->create();
@@ -243,7 +243,7 @@ it('updates a lot', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent lot', function () {
+it('returns 404 when updating a non-existent lot', function (): void {
     actingAsInventoryLotApiUser(['update_inventory_lot']);
 
     $this->patchJson(inventoryLotRoute('update', 999999), ['name' => 'X'])
@@ -252,7 +252,7 @@ it('returns 404 when updating a non-existent lot', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('deletes a lot', function () {
+it('deletes a lot', function (): void {
     actingAsInventoryLotApiUser(['delete_inventory_lot']);
 
     $lot = Lot::factory()->create();
@@ -264,7 +264,7 @@ it('deletes a lot', function () {
     $this->assertDatabaseMissing('inventories_lots', ['id' => $lot->id]);
 });
 
-it('returns 404 when deleting a non-existent lot', function () {
+it('returns 404 when deleting a non-existent lot', function (): void {
     actingAsInventoryLotApiUser(['delete_inventory_lot']);
 
     $this->deleteJson(inventoryLotRoute('destroy', 999999))

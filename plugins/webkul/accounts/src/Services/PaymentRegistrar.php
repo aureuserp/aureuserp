@@ -367,7 +367,7 @@ class PaymentRegistrar
 
             AccountMove::whereIn('id', $job['to_reconcile']->pluck('move_id')->unique())
                 ->get()
-                ->each(function (AccountMove $move) {
+                ->each(function (AccountMove $move): void {
                     $move->refresh();
 
                     $move->computePaymentState();

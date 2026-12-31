@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -29,7 +29,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('cancels a draft order', function () {
+it('cancels a draft order', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -38,7 +38,7 @@ it('cancels a draft order', function () {
     expect(PointOfSale::cancelOrder($order)->state)->toBe(OrderState::CANCELED);
 });
 
-it('refuses to cancel a settled order', function () {
+it('refuses to cancel a settled order', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -50,7 +50,7 @@ it('refuses to cancel a settled order', function () {
         ->toThrow(OrderAlreadyPaidException::class);
 });
 
-it('dispatches the cancelled event', function () {
+it('dispatches the cancelled event', function (): void {
     Event::fake([OrderCanceled::class]);
 
     $order = Order::create([
@@ -63,7 +63,7 @@ it('dispatches the cancelled event', function () {
     Event::assertDispatched(OrderCanceled::class);
 });
 
-it('releases the refunded quantity when the refund is cancelled', function () {
+it('releases the refunded quantity when the refund is cancelled', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -83,7 +83,7 @@ it('releases the refunded quantity when the refund is cancelled', function () {
         ->and($line->refundableQty())->toBe(3.0);
 });
 
-it('keeps the refunded quantity while the refund is still live', function () {
+it('keeps the refunded quantity while the refund is still live', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -99,7 +99,7 @@ it('keeps the refunded quantity while the refund is still live', function () {
         ->and($line->refundableQty())->toBe(2.0);
 });
 
-it('allows refunding the released quantity again after a cancellation', function () {
+it('allows refunding the released quantity again after a cancellation', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -120,7 +120,7 @@ it('allows refunding the released quantity again after a cancellation', function
         ->and((float) $line->refresh()->refunded_qty)->toBe(2.0);
 });
 
-it('counts only live refund lines on the original line', function () {
+it('counts only live refund lines on the original line', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -140,7 +140,7 @@ it('counts only live refund lines on the original line', function () {
         ->and(OrderLine::withoutGlobalScopes()->where('refunded_order_line_id', $line->id)->count())->toBe(2);
 });
 
-it('cancels a server draft order from the till', function () {
+it('cancels a server draft order from the till', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -153,7 +153,7 @@ it('cancels a server draft order from the till', function () {
     expect($order->refresh()->state)->toBe(OrderState::CANCELED);
 });
 
-it('treats cancelling an already cancelled order from the till as done', function () {
+it('treats cancelling an already cancelled order from the till as done', function (): void {
     $order = Order::create([
         'config_id'  => $this->config->id,
         'session_id' => $this->session->id,
@@ -166,7 +166,7 @@ it('treats cancelling an already cancelled order from the till as done', functio
         ->assertJsonPath('data.state', OrderState::CANCELED->value);
 });
 
-it('refuses to cancel a settled order from the till', function () {
+it('refuses to cancel a settled order from the till', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -181,7 +181,7 @@ it('refuses to cancel a settled order from the till', function () {
     expect($order->refresh()->state)->not->toBe(OrderState::CANCELED);
 });
 
-it('ships the cancel endpoint to the till', function () {
+it('ships the cancel endpoint to the till', function (): void {
     $payload = app(BootLoader::class)->load($this->config, $this->session);
 
     expect($payload['config']['order_cancel_endpoint'])->toBe(route('point-of-sale.till.orders.cancel'));

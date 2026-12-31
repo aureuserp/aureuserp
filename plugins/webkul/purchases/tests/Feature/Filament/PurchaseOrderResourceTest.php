@@ -29,7 +29,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/CompanyHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['inventories', 'purchases', 'accounts'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -57,13 +57,13 @@ function purchaseOrderRecord(?int $userId = null): Order
     return $order->refresh();
 }
 
-it('forbids listing purchase orders without permission', function () {
+it('forbids listing purchase orders without permission', function (): void {
     FilamentHelper::actingAs([]);
 
     Livewire::test(ListPurchaseOrders::class)->assertForbidden();
 });
 
-it('lists purchase orders with their key columns for authorized users', function () {
+it('lists purchase orders with their key columns for authorized users', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -76,7 +76,7 @@ it('lists purchase orders with their key columns for authorized users', function
         ->assertCanRenderTableColumn('state');
 });
 
-it('finds a purchase order by searching its number', function () {
+it('finds a purchase order by searching its number', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -86,7 +86,7 @@ it('finds a purchase order by searching its number', function () {
         ->assertCanSeeTableRecords([$order]);
 });
 
-it('confirms a draft RFQ into a purchase order through the action', function () {
+it('confirms a draft RFQ into a purchase order through the action', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'update_purchase_quotation']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -106,13 +106,13 @@ it('confirms a draft RFQ into a purchase order through the action', function () 
     expect($order->refresh()->state)->toBe(OrderState::PURCHASE);
 });
 
-it('renders the purchase order create page', function () {
+it('renders the purchase order create page', function (): void {
     FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'create_purchase_purchase::order']);
 
     Livewire::test(CreatePurchaseOrder::class)->assertOk();
 });
 
-it('creates a purchase order through the create form', function () {
+it('creates a purchase order through the create form', function (): void {
     FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'create_purchase_purchase::order']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -130,7 +130,7 @@ it('creates a purchase order through the create form', function () {
     expect(Order::query()->where('partner_id', $partner->id)->exists())->toBeTrue();
 });
 
-it('exposes the create-bill action on a confirmed purchase order', function () {
+it('exposes the create-bill action on a confirmed purchase order', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -140,7 +140,7 @@ it('exposes the create-bill action on a confirmed purchase order', function () {
         ->assertActionExists(CreateBillAction::class);
 });
 
-it('hides the create-bill action on a draft rfq', function () {
+it('hides the create-bill action on a draft rfq', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = PurchaseHelper::order([
@@ -153,7 +153,7 @@ it('hides the create-bill action on a draft rfq', function () {
         ->assertActionHidden(CreateBillAction::class);
 });
 
-it('shows the create-bill action once the purchase order is done', function () {
+it('shows the create-bill action once the purchase order is done', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = PurchaseHelper::order([
@@ -166,7 +166,7 @@ it('shows the create-bill action once the purchase order is done', function () {
         ->assertActionVisible(CreateBillAction::class);
 });
 
-it('requires a vendor to create a purchase order', function () {
+it('requires a vendor to create a purchase order', function (): void {
     FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'create_purchase_purchase::order']);
 
     $warehouse = InventoryHelper::warehouse();
@@ -181,7 +181,7 @@ it('requires a vendor to create a purchase order', function () {
         ->assertHasFormErrors(['partner_id']);
 });
 
-it('lists the invoice status column of a purchase order', function () {
+it('lists the invoice status column of a purchase order', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -193,7 +193,7 @@ it('lists the invoice status column of a purchase order', function () {
         ->assertTableColumnExists('invoice_status');
 });
 
-it('lists a purchase order to a user of the owning company', function () {
+it('lists a purchase order to a user of the owning company', function (): void {
     FilamentHelper::actingAsCompanyUser(PurchaseHelper::company(), ['view_any_purchase_purchase::order']);
 
     $order = purchaseOrderRecord();
@@ -203,7 +203,7 @@ it('lists a purchase order to a user of the owning company', function () {
         ->assertCanSeeTableRecords([$order]);
 });
 
-it('hides a purchase order owned by another company from the list', function () {
+it('hides a purchase order owned by another company from the list', function (): void {
     FilamentHelper::actingAsCompanyUser(PurchaseHelper::company(), ['view_any_purchase_purchase::order']);
 
     $order = purchaseOrderRecord();
@@ -215,7 +215,7 @@ it('hides a purchase order owned by another company from the list', function () 
         ->assertCanNotSeeTableRecords([$order]);
 });
 
-it('refuses to open a purchase order owned by another company', function () {
+it('refuses to open a purchase order owned by another company', function (): void {
     FilamentHelper::actingAsCompanyUser(PurchaseHelper::company(), [
         'view_any_purchase_purchase::order',
     ]);
@@ -258,7 +258,7 @@ function strictActivityPlan(Order $order, array $summaries): ActivityPlan
     return $plan;
 }
 
-it('schedules an activity plan on a purchase order from the chatter with strict model writes', function () {
+it('schedules an activity plan on a purchase order from the chatter with strict model writes', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -281,7 +281,7 @@ it('schedules an activity plan on a purchase order from the chatter with strict 
         ->toBe(['First strict step', 'Second strict step']);
 });
 
-it('edits a scheduled activity from the chatter with strict model writes', function () {
+it('edits a scheduled activity from the chatter with strict model writes', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -314,7 +314,7 @@ it('edits a scheduled activity from the chatter with strict model writes', funct
     expect($activity->refresh()->summary)->toBe('After edit');
 });
 
-it('schedules every activity of a plan from the chosen plan date and the template delay', function () {
+it('schedules every activity of a plan from the chosen plan date and the template delay', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -349,7 +349,7 @@ it('schedules every activity of a plan from the chosen plan date and the templat
         ->toContain(e(__('chatter::traits/has-chatter.activity-plan.started', ['plan' => $plan->name])));
 });
 
-it('offers only activity plans that have activities and schedules nothing for an empty plan', function () {
+it('offers only activity plans that have activities and schedules nothing for an empty plan', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);
@@ -368,7 +368,7 @@ it('offers only activity plans that have activities and schedules nothing for an
         ->and($order->messages()->count())->toBe($messageCount);
 });
 
-it('edits the deadline, assignee and note of a meeting activity', function () {
+it('edits the deadline, assignee and note of a meeting activity', function (): void {
     $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
 
     $order = purchaseOrderRecord($user->id);

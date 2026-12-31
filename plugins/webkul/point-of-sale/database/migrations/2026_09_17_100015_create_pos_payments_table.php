@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_payments', function (Blueprint $table) {
+        Schema::create('pos_payments', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->decimal('amount', 15, 4)->default(0);

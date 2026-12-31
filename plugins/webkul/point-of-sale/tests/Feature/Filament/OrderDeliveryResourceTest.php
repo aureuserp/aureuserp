@@ -9,7 +9,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['inventories', 'accounts', 'point-of-sale'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
     }
@@ -23,7 +23,7 @@ beforeEach(function () {
     Package::$plugins = Plugin::all()->keyBy('name');
 });
 
-it('applies the point of sale delivery permission to a point of sale delivery', function () {
+it('applies the point of sale delivery permission to a point of sale delivery', function (): void {
     $warehouse = InventoryHelper::warehouse();
     $operation = InventoryHelper::delivery($warehouse, [[InventoryHelper::product(), 1]]);
     $delivery = Delivery::findOrFail($operation->id);

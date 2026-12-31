@@ -20,7 +20,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/PosHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
@@ -36,7 +36,7 @@ beforeEach(function () {
     InventoryHelper::stockUp($this->product, $this->warehouse->lotStockLocation, 50);
 });
 
-it('pays an order and settles it', function () {
+it('pays an order and settles it', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -51,7 +51,7 @@ it('pays an order and settles it', function () {
         ->and($order->confirmed_at)->not->toBeNull();
 });
 
-it('draws the order name from the terminal sequence exactly once', function () {
+it('draws the order name from the terminal sequence exactly once', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -70,7 +70,7 @@ it('draws the order name from the terminal sequence exactly once', function () {
     expect($order->refresh()->name)->toBe($name);
 });
 
-it('applies a line discount before tax', function () {
+it('applies a line discount before tax', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -82,7 +82,7 @@ it('applies a line discount before tax', function () {
         ->and((float) $order->amount_total)->toBe(180.0);
 });
 
-it('records change as a negative cash payment', function () {
+it('records change as a negative cash payment', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -99,7 +99,7 @@ it('records change as a negative cash payment', function () {
         ->and((float) $order->payments->where('is_change', false)->sum('amount'))->toBe(100.0);
 });
 
-it('refuses to settle an order that is not fully paid', function () {
+it('refuses to settle an order that is not fully paid', function (): void {
     expect(fn () => PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -108,7 +108,7 @@ it('refuses to settle an order that is not fully paid', function () {
     )))->toThrow(InsufficientPaymentException::class);
 });
 
-it('moves stock out of the warehouse when the order is paid', function () {
+it('moves stock out of the warehouse when the order is paid', function (): void {
     $before = PosHelper::quantityOnHand($this->product->id, $this->warehouse->lotStockLocation);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -125,7 +125,7 @@ it('moves stock out of the warehouse when the order is paid', function () {
         ->and($order->has_failed_operation)->toBeFalse();
 });
 
-it('snapshots the product cost on the line', function () {
+it('snapshots the product cost on the line', function (): void {
     $this->product->update(['cost' => 40.0]);
 
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -145,7 +145,7 @@ it('snapshots the product cost on the line', function () {
         ->and((float) $order->margin)->toBe(120.0);
 });
 
-it('is idempotent on the client uuid', function () {
+it('is idempotent on the client uuid', function (): void {
     $payload = PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -161,7 +161,7 @@ it('is idempotent on the client uuid', function () {
         ->and($first->lines()->count())->toBe(1);
 });
 
-it('counts the session payments net of the change given', function () {
+it('counts the session payments net of the change given', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -172,7 +172,7 @@ it('counts the session payments net of the change given', function () {
     expect((float) $this->session->refresh()->total_payments_amount)->toBe(40.25);
 });
 
-it('stamps a receipt reference and tracking number', function () {
+it('stamps a receipt reference and tracking number', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -186,7 +186,7 @@ it('stamps a receipt reference and tracking number', function () {
         ->and($order->sequence_number)->toBeGreaterThan(0);
 });
 
-it('refreshes the session totals when an order is paid', function () {
+it('refreshes the session totals when an order is paid', function (): void {
     PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -201,7 +201,7 @@ it('refreshes the session totals when an order is paid', function () {
         ->and((float) $session->cash_transaction_total)->toBe(120.0);
 });
 
-it('marks a paid order as done', function () {
+it('marks a paid order as done', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -212,7 +212,7 @@ it('marks a paid order as done', function () {
     expect(PointOfSale::completeOrder($order)->state)->toBe(OrderState::DONE);
 });
 
-it('dispatches the order paid event', function () {
+it('dispatches the order paid event', function (): void {
     Event::fake([OrderPaid::class]);
 
     PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -225,7 +225,7 @@ it('dispatches the order paid event', function () {
     Event::assertDispatched(OrderPaid::class);
 });
 
-it('returns the change in cash even when the overpayment came from a card', function () {
+it('returns the change in cash even when the overpayment came from a card', function (): void {
     $bank = PosHelper::bankMethod();
 
     $this->config->paymentMethods()->attach($bank);
@@ -244,7 +244,7 @@ it('returns the change in cash even when the overpayment came from a card', func
         ->and($change->payment_method_id)->toBe($this->cash->id);
 });
 
-it('splits the tender across two payment methods', function () {
+it('splits the tender across two payment methods', function (): void {
     $bank = PosHelper::bankMethod();
 
     $this->config->paymentMethods()->attach($bank);
@@ -262,7 +262,7 @@ it('splits the tender across two payment methods', function () {
         ->and((float) $order->payments->where('is_change', false)->sum('amount'))->toBe(500.0);
 });
 
-it('keeps the time the till took the payment as the order date', function () {
+it('keeps the time the till took the payment as the order date', function (): void {
     $order = PointOfSale::syncOrder(PosHelper::orderPayload(
         $this->config,
         $this->session,
@@ -274,7 +274,7 @@ it('keeps the time the till took the payment as the order date', function () {
     expect($order->refresh()->ordered_at->equalTo(Date::parse('2026-09-20T04:30:00Z')))->toBeTrue();
 });
 
-it('rejects a line discount when line discounts are off', function () {
+it('rejects a line discount when line discounts are off', function (): void {
     $this->config->forceFill(['enable_line_discount' => false])->save();
 
     expect(fn () => PointOfSale::syncOrder(PosHelper::orderPayload(
@@ -285,7 +285,7 @@ it('rejects a line discount when line discounts are off', function () {
     )))->toThrow(PosConfigurationException::class, __('point-of-sale::system.order-processor.line-discount-disabled'));
 });
 
-it('rejects a changed price from a cashier on a price controlled register', function () {
+it('rejects a changed price from a cashier on a price controlled register', function (): void {
     $this->product->update(['price' => 100.0]);
 
     $this->config->forceFill(['enable_price_control' => true])->save();
@@ -300,7 +300,7 @@ it('rejects a changed price from a cashier on a price controlled register', func
     )))->toThrow(PosConfigurationException::class);
 });
 
-it('lets a cashier pay a price a manager already set on a shared draft', function () {
+it('lets a cashier pay a price a manager already set on a shared draft', function (): void {
     $this->product->update(['price' => 100.0]);
 
     $this->config->forceFill(['enable_price_control' => true])->save();
@@ -334,7 +334,7 @@ it('lets a cashier pay a price a manager already set on a shared draft', functio
     )))->toThrow(PosConfigurationException::class);
 });
 
-it('puts a line back on the list price once the till stops sending a manual price', function () {
+it('puts a line back on the list price once the till stops sending a manual price', function (): void {
     $line = PosHelper::line($this->product->id, 1, 80.0);
 
     $draft = PosHelper::orderPayload($this->config->refresh(), $this->session, [$line]);
@@ -350,7 +350,7 @@ it('puts a line back on the list price once the till stops sending a manual pric
     expect(Order::where('uuid', $draft['uuid'])->firstOrFail()->lines->first()->price_type)->toBe(PriceType::ORIGINAL);
 });
 
-it('drops a fiscal position the register does not allow', function () {
+it('drops a fiscal position the register does not allow', function (): void {
     $position = FiscalPosition::create([
         'name'       => 'Export',
         'company_id' => PosHelper::company()->id,
@@ -369,7 +369,7 @@ it('drops a fiscal position the register does not allow', function () {
     expect($order->refresh()->fiscal_position_id)->toBeNull();
 });
 
-it('records the order under the cashier who takes it, not the session opener', function () {
+it('records the order under the cashier who takes it, not the session opener', function (): void {
     $cashier = User::factory()->create();
 
     Auth::login($cashier);

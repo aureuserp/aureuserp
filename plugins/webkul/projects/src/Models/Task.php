@@ -207,7 +207,7 @@ class Task extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($task) {
+        static::creating(function ($task): void {
             $authUser = Auth::user();
 
             $task->creator_id ??= $authUser->id;
@@ -215,7 +215,7 @@ class Task extends Model implements Sortable
             $task->company_id = Project::withoutGlobalScope(CompanyScope::class)->find($task->project_id)?->company_id ?? current_company_id();
         });
 
-        static::updated(function ($task) {
+        static::updated(function ($task): void {
             $task->timesheets()->update([
                 'project_id' => $task->project_id,
                 'partner_id' => $task->partner_id ?? $task->project?->partner_id,

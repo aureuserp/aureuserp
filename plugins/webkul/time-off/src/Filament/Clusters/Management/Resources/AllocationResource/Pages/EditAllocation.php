@@ -41,7 +41,7 @@ class EditAllocation extends EditRecord
                 ->label(__('time-off::filament/clusters/management/resources/allocation/pages/edit-allocation.header-actions.approved.title'))
                 ->color('gray')
                 ->hidden(fn ($record) => $record->state !== State::CONFIRM->value)
-                ->action(function ($record) {
+                ->action(function ($record): void {
                     $record->update(['state' => State::VALIDATE_TWO->value]);
 
                     $this->refreshFormData(['state']);
@@ -56,7 +56,7 @@ class EditAllocation extends EditRecord
                 ->label(__('time-off::filament/clusters/management/resources/allocation/pages/edit-allocation.header-actions.refuse.title'))
                 ->color('gray')
                 ->hidden(fn ($record) => $record->state === State::REFUSE->value)
-                ->action(function ($record) {
+                ->action(function ($record): void {
                     $record->update(['state' => State::REFUSE->value]);
 
                     $this->refreshFormData(['state']);
@@ -71,7 +71,7 @@ class EditAllocation extends EditRecord
                 ->label(__('time-off::filament/clusters/management/resources/allocation/pages/edit-allocation.header-actions.mark-as-ready-to-confirm.title'))
                 ->color('gray')
                 ->visible(fn ($record) => $record->state === State::REFUSE->value)
-                ->action(function ($record) {
+                ->action(function ($record): void {
                     $record->update(['state' => State::CONFIRM->value]);
 
                     $this->refreshFormData(['state']);

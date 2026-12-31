@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_order_split_lines', function (Blueprint $table) {
+        Schema::create('manufacturing_order_split_lines', function (Blueprint $table): void {
             $table->id();
             $table->decimal('quantity', 15, 4);
             $table->timestamp('scheduled_at')->nullable();

@@ -78,7 +78,7 @@ class ManageQuantities extends ManageRelatedRecords
                         'min:1',
                         'max:'.($this->getOwnerRecord()->product->tracking == ProductTracking::SERIAL ? '1' : '999999999'),
                     ])
-                    ->beforeStateUpdated(function ($record, $state) {
+                    ->beforeStateUpdated(function ($record, $state): void {
                         $previousQuantity = $record->quantity;
 
                         if ($previousQuantity == $state) {
@@ -89,7 +89,7 @@ class ManageQuantities extends ManageRelatedRecords
                             'inventory_diff_quantity' => $state - $previousQuantity,
                         ]);
                     })
-                    ->afterStateUpdated(function ($record, $state) {
+                    ->afterStateUpdated(function ($record, $state): void {
                         Notification::make()
                             ->success()
                             ->title(__('projects::filament/resources/task.table.actions.delete.notification.title'))

@@ -18,7 +18,7 @@ const INCOTERM_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -53,33 +53,33 @@ function incotermPayload(array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list incoterms', function () {
+it('requires authentication to list incoterms', function (): void {
     $this->getJson(incotermRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an incoterm', function () {
+it('requires authentication to create an incoterm', function (): void {
     $this->postJson(incotermRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing incoterms without permission', function () {
+it('forbids listing incoterms without permission', function (): void {
     actingAsIncotermApiUser();
 
     $this->getJson(incotermRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an incoterm without permission', function () {
+it('forbids creating an incoterm without permission', function (): void {
     actingAsIncotermApiUser();
 
     $this->postJson(incotermRoute('store'), incotermPayload())
         ->assertForbidden();
 });
 
-it('forbids updating an incoterm without permission', function () {
+it('forbids updating an incoterm without permission', function (): void {
     actingAsIncotermApiUser();
 
     $incoterm = Incoterm::factory()->create();
@@ -88,7 +88,7 @@ it('forbids updating an incoterm without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an incoterm without permission', function () {
+it('forbids deleting an incoterm without permission', function (): void {
     actingAsIncotermApiUser();
 
     $incoterm = Incoterm::factory()->create();
@@ -99,7 +99,7 @@ it('forbids deleting an incoterm without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists incoterms for authorized users', function () {
+it('lists incoterms for authorized users', function (): void {
     actingAsIncotermApiUser(['view_any_account_incoterm']);
 
     Incoterm::factory()->count(3)->create();
@@ -109,7 +109,7 @@ it('lists incoterms for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters incoterms by code', function () {
+it('filters incoterms by code', function (): void {
     actingAsIncotermApiUser(['view_any_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create(['code' => 'FOB']);
@@ -118,7 +118,7 @@ it('filters incoterms by code', function () {
     $response = $this->getJson(incotermRoute('index').'?filter[code]=FOB')
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['code'])->toContain('FOB');
     });
 
@@ -127,7 +127,7 @@ it('filters incoterms by code', function () {
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates an incoterm', function () {
+it('creates an incoterm', function (): void {
     actingAsIncotermApiUser(['create_account_incoterm']);
 
     $payload = incotermPayload();
@@ -145,7 +145,7 @@ it('creates an incoterm', function () {
     ]);
 });
 
-it('validates required fields when creating an incoterm', function (string $field) {
+it('validates required fields when creating an incoterm', function (string $field): void {
     actingAsIncotermApiUser(['create_account_incoterm']);
 
     $payload = incotermPayload();
@@ -158,7 +158,7 @@ it('validates required fields when creating an incoterm', function (string $fiel
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows an incoterm for authorized users', function () {
+it('shows an incoterm for authorized users', function (): void {
     actingAsIncotermApiUser(['view_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create();
@@ -169,7 +169,7 @@ it('shows an incoterm for authorized users', function () {
         ->assertJsonStructure(['data' => INCOTERM_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent incoterm', function () {
+it('returns 404 for a non-existent incoterm', function (): void {
     actingAsIncotermApiUser(['view_account_incoterm']);
 
     $this->getJson(incotermRoute('show', 999999))
@@ -178,7 +178,7 @@ it('returns 404 for a non-existent incoterm', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates an incoterm', function () {
+it('updates an incoterm', function (): void {
     actingAsIncotermApiUser(['update_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create();
@@ -196,7 +196,7 @@ it('updates an incoterm', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('soft deletes an incoterm', function () {
+it('soft deletes an incoterm', function (): void {
     actingAsIncotermApiUser(['delete_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create();
@@ -210,7 +210,7 @@ it('soft deletes an incoterm', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted incoterm', function () {
+it('restores a soft-deleted incoterm', function (): void {
     actingAsIncotermApiUser(['restore_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create();
@@ -228,7 +228,7 @@ it('restores a soft-deleted incoterm', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('permanently deletes an incoterm', function () {
+it('permanently deletes an incoterm', function (): void {
     actingAsIncotermApiUser(['force_delete_account_incoterm']);
 
     $incoterm = Incoterm::factory()->create();

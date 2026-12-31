@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_activity_logs', function (Blueprint $table) {
+        Schema::create('crm_activity_logs', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('lead_id')->constrained('crm_leads')->cascadeOnDelete();

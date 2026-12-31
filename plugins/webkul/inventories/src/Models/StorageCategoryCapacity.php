@@ -52,7 +52,7 @@ class StorageCategoryCapacity extends Model
     {
         parent::boot();
 
-        static::creating(function ($storageCategoryCapacity) {
+        static::creating(function ($storageCategoryCapacity): void {
             $storageCategoryCapacity->creator_id ??= Auth::id();
         });
     }

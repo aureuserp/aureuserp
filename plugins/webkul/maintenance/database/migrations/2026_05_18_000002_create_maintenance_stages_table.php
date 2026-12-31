@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('maintenance_stages', function (Blueprint $table) {
+        Schema::create('maintenance_stages', function (Blueprint $table): void {
             $table->id();
             $table->integer('sort')->nullable();
             $table->string('name');

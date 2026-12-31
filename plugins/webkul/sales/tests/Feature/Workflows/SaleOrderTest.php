@@ -10,7 +10,7 @@ use Webkul\Sale\Enums\InvoiceStatus;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../Helpers/SaleHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
     DB::table('plugins')->updateOrInsert(
@@ -25,7 +25,7 @@ beforeEach(function () {
     $this->product = SaleHelper::product();
 });
 
-it('computes a line subtotal from unit price and quantity with no tax or discount', function () {
+it('computes a line subtotal from unit price and quantity with no tax or discount', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100);
 
@@ -38,7 +38,7 @@ it('computes a line subtotal from unit price and quantity with no tax or discoun
         ->and((float) $line->price_total)->toBe(200.0);
 });
 
-it('adds an exclusive percent tax on top of the subtotal', function () {
+it('adds an exclusive percent tax on top of the subtotal', function (): void {
     $order = SaleHelper::order();
     $tax = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $line = SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, taxes: [$tax]);
@@ -52,7 +52,7 @@ it('adds an exclusive percent tax on top of the subtotal', function () {
         ->and((float) $line->price_total)->toBe(220.0);
 });
 
-it('strips an inclusive percent tax out of the unit price', function () {
+it('strips an inclusive percent tax out of the unit price', function (): void {
     $order = SaleHelper::order();
     $tax = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_INCLUDED);
     $line = SaleHelper::line($order, $this->product, qty: 1, priceUnit: 110, taxes: [$tax]);
@@ -66,7 +66,7 @@ it('strips an inclusive percent tax out of the unit price', function () {
         ->and((float) $line->price_total)->toBe(110.0);
 });
 
-it('applies a percent discount to the subtotal before tax', function () {
+it('applies a percent discount to the subtotal before tax', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 10);
 
@@ -78,7 +78,7 @@ it('applies a percent discount to the subtotal before tax', function () {
         ->and((float) $line->price_total)->toBe(180.0);
 });
 
-it('applies the discount before an exclusive tax', function () {
+it('applies the discount before an exclusive tax', function (): void {
     $order = SaleHelper::order();
     $tax = SaleHelper::tax(15, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $line = SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, discount: 10, taxes: [$tax]);
@@ -92,7 +92,7 @@ it('applies the discount before an exclusive tax', function () {
         ->and((float) $line->price_total)->toBe(207.0);
 });
 
-it('sums two independent exclusive percent taxes on the same base', function () {
+it('sums two independent exclusive percent taxes on the same base', function (): void {
     $order = SaleHelper::order();
     $ten = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
     $five = SaleHelper::tax(5, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
@@ -107,7 +107,7 @@ it('sums two independent exclusive percent taxes on the same base', function () 
         ->and((float) $line->price_total)->toBe(230.0);
 });
 
-it('multiplies a fixed tax by the quantity', function () {
+it('multiplies a fixed tax by the quantity', function (): void {
     $order = SaleHelper::order();
     $tax = SaleHelper::tax(5, AmountType::FIXED, TaxIncludeOverride::TAX_EXCLUDED);
     $line = SaleHelper::line($order, $this->product, qty: 2, priceUnit: 100, taxes: [$tax]);
@@ -121,7 +121,7 @@ it('multiplies a fixed tax by the quantity', function () {
         ->and((float) $line->price_total)->toBe(210.0);
 });
 
-it('aggregates line totals into the order header amounts', function () {
+it('aggregates line totals into the order header amounts', function (): void {
     $order = SaleHelper::order();
     $tax = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED);
 
@@ -137,7 +137,7 @@ it('aggregates line totals into the order header amounts', function () {
         ->and((float) $order->amount_total)->toBe(255.0);
 });
 
-it('keeps the line subtotal rounded to the stored precision', function () {
+it('keeps the line subtotal rounded to the stored precision', function (): void {
     $order = SaleHelper::order();
     $line = SaleHelper::line($order, $this->product, qty: 3, priceUnit: 33.33);
 
@@ -148,7 +148,7 @@ it('keeps the line subtotal rounded to the stored precision', function () {
     expect((float) $line->price_subtotal)->toBe(99.99);
 });
 
-it('cascades a base-affected tax on top of a base-including tax', function () {
+it('cascades a base-affected tax on top of a base-including tax', function (): void {
     $order = SaleHelper::order();
 
     $base = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::TAX_EXCLUDED, includeBaseAmount: true, sort: 1);
@@ -165,7 +165,7 @@ it('cascades a base-affected tax on top of a base-including tax', function () {
         ->and((float) $line->price_total)->toBe(231.0);
 });
 
-it('treats a default-include tax as exclusive because the tax setting defaults to excluded', function () {
+it('treats a default-include tax as exclusive because the tax setting defaults to excluded', function (): void {
     $order = SaleHelper::order();
 
     $tax = SaleHelper::tax(10, AmountType::PERCENT, TaxIncludeOverride::DEFAULT);
@@ -181,7 +181,7 @@ it('treats a default-include tax as exclusive because the tax setting defaults t
         ->and((float) $line->price_total)->toBe(220.0);
 });
 
-it('reports no invoice status while the order is still a draft', function () {
+it('reports no invoice status while the order is still a draft', function (): void {
     $order = SaleHelper::order();
     SaleHelper::line($order, $this->product, qty: 10, priceUnit: 100);
 

@@ -227,11 +227,11 @@ class PriceRuleItem extends Model
     {
         parent::boot();
 
-        static::creating(function ($priceRuleItem) {
+        static::creating(function ($priceRuleItem): void {
             $priceRuleItem->creator_id ??= Auth::id();
         });
 
-        static::saving(function (PriceRuleItem $priceRuleItem) {
+        static::saving(function (PriceRuleItem $priceRuleItem): void {
             if (blank($priceRuleItem->type)) {
                 $priceRuleItem->type = PriceRuleType::FIXED;
             }

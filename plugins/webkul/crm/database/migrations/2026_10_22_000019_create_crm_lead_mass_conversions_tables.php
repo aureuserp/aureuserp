@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_lead_mass_conversions', function (Blueprint $table) {
+        Schema::create('crm_lead_mass_conversions', function (Blueprint $table): void {
             $table->id();
 
             $table->string('action')->comment('convert or merge');
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('crm_lead_mass_conversion_leads', function (Blueprint $table) {
+        Schema::create('crm_lead_mass_conversion_leads', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('mass_conversion_id')->constrained('crm_lead_mass_conversions')->cascadeOnDelete();
@@ -40,7 +40,7 @@ return new class extends Migration
             $table->unique(['mass_conversion_id', 'original_lead_id'], 'crm_lead_mass_conv_leads_unique');
         });
 
-        Schema::create('crm_lead_mass_conversion_salespeople', function (Blueprint $table) {
+        Schema::create('crm_lead_mass_conversion_salespeople', function (Blueprint $table): void {
             $table->foreignId('mass_conversion_id')->constrained('crm_lead_mass_conversions')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
 

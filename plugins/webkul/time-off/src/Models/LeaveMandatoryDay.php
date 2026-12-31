@@ -45,7 +45,7 @@ class LeaveMandatoryDay extends Model
     {
         parent::boot();
 
-        static::creating(function ($leaveMandatoryDay) {
+        static::creating(function ($leaveMandatoryDay): void {
             $authUser = Auth::user();
 
             $leaveMandatoryDay->creator_id ??= $authUser->id;

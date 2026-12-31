@@ -122,12 +122,12 @@ class FollowerAction extends Action
                     'record' => $record,
                 ]);
             })
-            ->action(function (Model $record, array $data) {
+            ->action(function (Model $record, array $data): void {
                 $partner = null;
                 $missingEmailPartners = [];
 
                 try {
-                    collect($data['partners'] ?? [])->each(function ($partnerId) use ($record, $data, &$missingEmailPartners, &$partner) {
+                    collect($data['partners'] ?? [])->each(function ($partnerId) use ($record, $data, &$missingEmailPartners, &$partner): void {
                         $partner = Partner::findOrFail($partnerId);
 
                         $record->addFollower($partner);
@@ -187,7 +187,7 @@ class FollowerAction extends Action
             })
             ->hiddenLabel()
             ->modalHeading(__('chatter::filament/resources/actions/chatter/follower-action.setup.title'))
-            ->after(function ($livewire) {
+            ->after(function ($livewire): void {
                 if (method_exists($livewire, 'dispatch')) {
                     $livewire->dispatch('chatter.refresh');
                 }

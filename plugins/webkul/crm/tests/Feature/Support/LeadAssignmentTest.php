@@ -26,7 +26,7 @@ use Webkul\Support\Models\Country;
 
 require_once __DIR__.'/../../Helpers/CRMHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     CRMHelper::bootstrap();
 
     $settings = app(CRMSettings::class);
@@ -66,8 +66,8 @@ function assignmentLead(array $attributes = []): Lead
     return $lead->fresh();
 }
 
-describe('settings page', function () {
-    it('shows multi teams and rule-based assignment with its running options', function () {
+describe('settings page', function (): void {
+    it('shows multi teams and rule-based assignment with its running options', function (): void {
         CRMHelper::actingAs(['page_crm_manage_c_r_m']);
 
         Livewire::test(ManageCRM::class)
@@ -84,7 +84,7 @@ describe('settings page', function () {
             ->and($settings->auto_assignment_run_at)->not->toBeNull();
     });
 
-    it('clears the next run when assignment is manual', function () {
+    it('clears the next run when assignment is manual', function (): void {
         CRMHelper::actingAs(['page_crm_manage_c_r_m']);
 
         Livewire::test(ManageCRM::class)
@@ -94,15 +94,15 @@ describe('settings page', function () {
         expect(app(CRMSettings::class)->refresh()->auto_assignment_run_at)->toBeNull();
     });
 
-    it('is forbidden without its page permission', function () {
+    it('is forbidden without its page permission', function (): void {
         CRMHelper::actingAs([]);
 
         Livewire::test(ManageCRM::class)->assertForbidden();
     });
 });
 
-describe('team members', function () {
-    it('syncs crm members with the sales team members', function () {
+describe('team members', function (): void {
+    it('syncs crm members with the sales team members', function (): void {
         CRMHelper::actingAs();
 
         $team = assignmentTeam();
@@ -119,7 +119,7 @@ describe('team members', function () {
         expect(TeamMember::query()->where('team_id', $team->id)->where('user_id', $user->id)->exists())->toBeFalse();
     });
 
-    it('removes a salesperson from other teams when multi teams is off', function () {
+    it('removes a salesperson from other teams when multi teams is off', function (): void {
         CRMHelper::actingAs();
 
         $first = assignmentTeam();
@@ -133,7 +133,7 @@ describe('team members', function () {
             ->and(DB::table('sales_team_members')->where('user_id', $user->id)->pluck('team_id')->all())->toBe([$second->id]);
     });
 
-    it('keeps a salesperson in several teams when multi teams is on', function () {
+    it('keeps a salesperson in several teams when multi teams is on', function (): void {
         CRMHelper::actingAs();
 
         $settings = app(CRMSettings::class);
@@ -151,8 +151,8 @@ describe('team members', function () {
     });
 });
 
-describe('assignment rule conditions', function () {
-    it('matches leads on field conditions, all or any', function () {
+describe('assignment rule conditions', function (): void {
+    it('matches leads on field conditions, all or any', function (): void {
         CRMHelper::actingAs();
 
         $lead = assignmentLead(['probability' => 30, 'email' => 'Buyer@Example.com', 'city' => null]);
@@ -169,7 +169,7 @@ describe('assignment rule conditions', function () {
             ->and(AssignmentRules::matches($lead, ['match' => 'any', 'conditions' => [$condition('probability', '>=', 40), $condition('city', 'not_set')]]))->toBeTrue();
     });
 
-    it('gives the same result in a lead query as for a single lead', function () {
+    it('gives the same result in a lead query as for a single lead', function (): void {
         CRMHelper::actingAs();
 
         $high = assignmentLead(['probability' => 50]);
@@ -184,7 +184,7 @@ describe('assignment rule conditions', function () {
             ->and(AssignmentRules::matches($low, $rules))->toBeFalse();
     });
 
-    it('drops incomplete conditions and unknown fields when saved', function () {
+    it('drops incomplete conditions and unknown fields when saved', function (): void {
         CRMHelper::actingAs();
 
         $team = assignmentTeam();
@@ -209,7 +209,7 @@ describe('assignment rule conditions', function () {
         expect($crmTeam->fresh()->assignment_domain)->toBeNull();
     });
 
-    it('assigns only leads matching the team conditions', function () {
+    it('assigns only leads matching the team conditions', function (): void {
         CRMHelper::actingAs();
 
         $team = assignmentTeam(['conditions' => [['field' => 'probability', 'operator' => '>=', 'value' => 20]]]);
@@ -225,8 +225,8 @@ describe('assignment rule conditions', function () {
     });
 });
 
-describe('rule-based assignment', function () {
-    it('matches leads against assignment rules', function () {
+describe('rule-based assignment', function (): void {
+    it('matches leads against assignment rules', function (): void {
         CRMHelper::actingAs();
 
         $us = Country::query()->where('code', 'US')->value('id');
@@ -239,7 +239,7 @@ describe('rule-based assignment', function () {
             ->and(AssignmentRules::matches($lead, ['lead_types' => [LeadType::OPPORTUNITY->value]]))->toBeFalse();
     });
 
-    it('assigns matching leads to the team and spreads them by member capacity', function () {
+    it('assigns matching leads to the team and spreads them by member capacity', function (): void {
         CRMHelper::actingAs();
 
         $us = Country::query()->where('code', 'US')->value('id');
@@ -265,7 +265,7 @@ describe('rule-based assignment', function () {
             ->and($frLead->fresh()->team_id)->toBeNull();
     });
 
-    it('respects the 30-day capacity, paused members and skipped teams', function () {
+    it('respects the 30-day capacity, paused members and skipped teams', function (): void {
         CRMHelper::actingAs();
 
         $team = assignmentTeam();
@@ -294,7 +294,7 @@ describe('rule-based assignment', function () {
         expect($third->fresh()->team_id)->toBeNull();
     });
 
-    it('does not assign lost leads to a team, but gives one to a lead that already has a salesperson', function () {
+    it('does not assign lost leads to a team, but gives one to a lead that already has a salesperson', function (): void {
         $owner = CRMHelper::actingAs();
 
         $team = assignmentTeam();
@@ -312,7 +312,7 @@ describe('rule-based assignment', function () {
             ->and($owned->fresh()->team_id)->toBe($team->id);
     });
 
-    it('runs from the command only when repeated assignment is due', function () {
+    it('runs from the command only when repeated assignment is due', function (): void {
         CRMHelper::actingAs();
 
         $settings = app(CRMSettings::class);
@@ -332,7 +332,7 @@ describe('rule-based assignment', function () {
         expect(Carbon::parse(app(CRMSettings::class)->refresh()->auto_assignment_run_at)->isFuture())->toBeTrue();
     });
 
-    it('plans the next run from the interval', function () {
+    it('plans the next run from the interval', function (): void {
         $settings = app(CRMSettings::class);
         $settings->auto_assignment_interval_number = 3;
         $settings->auto_assignment_interval_type = 'hours';
@@ -343,7 +343,7 @@ describe('rule-based assignment', function () {
     });
 });
 
-it('hides assignment on the sales team and does not assign when rule-based assignment is off', function () {
+it('hides assignment on the sales team and does not assign when rule-based assignment is off', function (): void {
     CRMHelper::actingAs();
 
     $settings = app(CRMSettings::class);
@@ -362,7 +362,7 @@ it('hides assignment on the sales team and does not assign when rule-based assig
         ->and($lead->fresh()->user_id)->toBeNull();
 });
 
-it('does not assign a new lead when assignment runs manually', function () {
+it('does not assign a new lead when assignment runs manually', function (): void {
     $user = CRMHelper::actingAs();
 
     $team = assignmentTeam();
@@ -379,7 +379,7 @@ it('does not assign a new lead when assignment runs manually', function () {
     expect($lead->fresh()->user_id)->toBe($user->id);
 });
 
-it('gives a new lead the team whose rules it matches, keeping its salesperson, when assignment runs repeatedly', function () {
+it('gives a new lead the team whose rules it matches, keeping its salesperson, when assignment runs repeatedly', function (): void {
     $user = CRMHelper::actingAs();
 
     $settings = app(CRMSettings::class);
@@ -403,7 +403,7 @@ it('gives a new lead the team whose rules it matches, keeping its salesperson, w
         ->and($mumbai->fresh()->team_id)->toBeNull();
 });
 
-it('assigns a team to leads that already have a salesperson when assignment runs', function () {
+it('assigns a team to leads that already have a salesperson when assignment runs', function (): void {
     $user = CRMHelper::actingAs();
 
     $team = assignmentTeam();
@@ -419,8 +419,8 @@ it('assigns a team to leads that already have a salesperson when assignment runs
         ->and($lead->fresh()->user_id)->toBe($user->id);
 });
 
-describe('assign leads modal', function () {
-    it('lists the unassigned records of the team and the team-less ones matching its rules', function () {
+describe('assign leads modal', function (): void {
+    it('lists the unassigned records of the team and the team-less ones matching its rules', function (): void {
         $country = Country::query()->firstOrFail();
         $otherCountry = Country::query()->whereKeyNot($country->id)->firstOrFail();
 
@@ -440,7 +440,7 @@ describe('assign leads modal', function () {
             ->not->toContain($alreadyAssigned->id);
     });
 
-    it('assigns only the selected records', function () {
+    it('assigns only the selected records', function (): void {
         $team = assignmentTeam();
         $seller = assignmentSeller();
         app(TeamMembership::class)->addMember($team, $seller->id, ['assignment_max' => 30]);
@@ -458,7 +458,7 @@ describe('assign leads modal', function () {
     });
 });
 
-it('shows the records matching the rules as a filament table with an empty message', function () {
+it('shows the records matching the rules as a filament table with an empty message', function (): void {
     $lead = CRMHelper::lead(['name' => 'Matching rules table lead', 'team_id' => null]);
     $rules = fn (string $name): array => ['match' => 'all', 'conditions' => [['field' => 'name', 'operator' => 'contains', 'value' => $name]]];
 
@@ -473,7 +473,7 @@ it('shows the records matching the rules as a filament table with an empty messa
         ->and(AssignmentRuleFields::matchingRecords($rules('No lead has this name'), AssignmentRuleFields::unassignedToTeam())['records'])->toBeEmpty();
 });
 
-it('counts the saved conditions on the Assignment Rules tab', function () {
+it('counts the saved conditions on the Assignment Rules tab', function (): void {
     CRMHelper::actingAsCRMUser(['team']);
 
     $team = assignmentTeam();

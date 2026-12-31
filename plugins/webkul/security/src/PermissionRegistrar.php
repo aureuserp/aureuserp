@@ -377,7 +377,7 @@ class PermissionRegistrar
     {
         $roleInstance = (new ($this->getRoleClass())())->newInstance([], true);
 
-        array_map(function ($item) use ($roleInstance) {
+        array_map(function ($item) use ($roleInstance): void {
             $role = (clone $roleInstance)
                 ->setRawAttributes($this->aliasedArray($item), true);
             $this->cachedRoles[$role->getKey()] = $role;

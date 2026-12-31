@@ -27,7 +27,7 @@ require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('purchases');
 
@@ -58,7 +58,7 @@ beforeEach(function () {
     $this->product = PurchaseHelper::product();
 });
 
-it('confirms a purchase order and plans its receipt without panel routes', function () {
+it('confirms a purchase order and plans its receipt without panel routes', function (): void {
     $events = PurchaseHelper::recordEvents([OrderConfirmed::class]);
 
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
@@ -75,7 +75,7 @@ it('confirms a purchase order and plans its receipt without panel routes', funct
         ->and(PurchaseHelper::dispatchedOf($events, OrderConfirmed::class)[0]->order->is($order))->toBeTrue();
 });
 
-it('receives part of a purchase order and creates the backorder without panel routes', function () {
+it('receives part of a purchase order and creates the backorder without panel routes', function (): void {
     $events = PurchaseHelper::recordEvents([OperationDone::class, OperationBackOrdered::class]);
 
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
@@ -96,7 +96,7 @@ it('receives part of a purchase order and creates the backorder without panel ro
         ->and(PurchaseHelper::dispatchedOf($events, OperationBackOrdered::class))->toHaveCount(1);
 });
 
-it('returns a received purchase without panel routes', function () {
+it('returns a received purchase without panel routes', function (): void {
     $events = PurchaseHelper::recordEvents([OperationReturned::class]);
 
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
@@ -117,7 +117,7 @@ it('returns a received purchase without panel routes', function () {
     expect(PurchaseHelper::dispatchedOf($events, OperationReturned::class))->toHaveCount(1);
 });
 
-it('links the purchase order, backorder and return in the chatter messages when panel routes exist', function () {
+it('links the purchase order, backorder and return in the chatter messages when panel routes exist', function (): void {
     Route::setRoutes($this->routesWithPanel);
 
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
@@ -144,7 +144,7 @@ it('links the purchase order, backorder and return in the chatter messages when 
         ->and(PurchaseHelper::messageBodies($return))->toContain('<a href="'.e($receiptUrl).'"');
 });
 
-it('bills a received purchase order without panel routes', function () {
+it('bills a received purchase order without panel routes', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -155,7 +155,7 @@ it('bills a received purchase order without panel routes', function () {
         ->and((float) $bill->invoiceLines->sum('quantity'))->toBe(10.0);
 });
 
-it('confirms, receives, bills and posts a taxed purchase order with no authenticated user', function () {
+it('confirms, receives, bills and posts a taxed purchase order with no authenticated user', function (): void {
     $tax = AccountHelper::taxWithAccounts(15, type: TypeTaxUse::PURCHASE);
 
     $order = PurchaseHelper::order(['operation_type_id' => $this->warehouse->in_type_id]);
@@ -184,14 +184,14 @@ it('confirms, receives, bills and posts a taxed purchase order with no authentic
         ->and(PurchaseHelper::dispatchedOf($events, MoveConfirmed::class))->toHaveCount(1);
 });
 
-it('leaves an order above the approval amount waiting for approval when no user is acting', function () {
+it('leaves an order above the approval amount waiting for approval when no user is acting', function (): void {
     $order = PurchaseOrderFacade::confirmPurchaseOrder(PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product));
 
     expect($order->state)->toBe(OrderState::TO_APPROVE)
         ->and($order->operations()->exists())->toBeFalse();
 });
 
-it('confirms an order above the approval amount on behalf of an approver with no authenticated user', function () {
+it('confirms an order above the approval amount on behalf of an approver with no authenticated user', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GLOBAL);
 
     $order = PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product);
@@ -212,7 +212,7 @@ it('confirms an order above the approval amount on behalf of an approver with no
         ->and(PurchaseHelper::dispatchedOf($events, OrderConfirmed::class)[0]->order->is($order))->toBeTrue();
 });
 
-it('leaves an order above the approval amount waiting for approval when confirmed on behalf of a non-approver', function () {
+it('leaves an order above the approval amount waiting for approval when confirmed on behalf of a non-approver', function (): void {
     $clerk = PurchaseHelper::userWithResourcePermission(PermissionType::INDIVIDUAL);
 
     $order = PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product);
@@ -227,7 +227,7 @@ it('leaves an order above the approval amount waiting for approval when confirme
         ->and(PurchaseHelper::dispatchedOf($events, OrderConfirmed::class))->toBeEmpty();
 });
 
-it('approves an order waiting for approval on behalf of an approver with no authenticated user', function () {
+it('approves an order waiting for approval on behalf of an approver with no authenticated user', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GROUP);
 
     $order = PurchaseOrderFacade::confirmPurchaseOrder(PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product));
@@ -250,7 +250,7 @@ it('approves an order waiting for approval on behalf of an approver with no auth
     expect(PurchaseHelper::dispatchedOf($events, OrderConfirmed::class))->toHaveCount(1);
 });
 
-it('refuses to approve an order on behalf of a user who may not approve', function () {
+it('refuses to approve an order on behalf of a user who may not approve', function (): void {
     $clerk = PurchaseHelper::userWithResourcePermission(PermissionType::INDIVIDUAL);
 
     $order = PurchaseOrderFacade::confirmPurchaseOrder(PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product));
@@ -263,7 +263,7 @@ it('refuses to approve an order on behalf of a user who may not approve', functi
         ->and($order->operations()->exists())->toBeFalse();
 });
 
-it('refuses to approve an order that is not waiting for approval', function () {
+it('refuses to approve an order that is not waiting for approval', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GLOBAL);
 
     $order = PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product);
@@ -275,7 +275,7 @@ it('refuses to approve an order that is not waiting for approval', function () {
         ->and($order->operations()->exists())->toBeFalse();
 });
 
-it('records the approver confirming with no authenticated user as author of the order log, the receipt and their messages', function () {
+it('records the approver confirming with no authenticated user as author of the order log, the receipt and their messages', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GLOBAL);
 
     $order = PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product);
@@ -294,7 +294,7 @@ it('records the approver confirming with no authenticated user as author of the 
         ->and(PurchaseHelper::messageCausersSince($receipt, $lastMessageId))->toBe([$approver->id]);
 });
 
-it('records the approver approving with no authenticated user as author of the order log, the receipt and their messages', function () {
+it('records the approver approving with no authenticated user as author of the order log, the receipt and their messages', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GROUP);
 
     $order = PurchaseOrderFacade::confirmPurchaseOrder(PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product));
@@ -313,7 +313,7 @@ it('records the approver approving with no authenticated user as author of the o
         ->and(PurchaseHelper::messageCausersSince($receipt, $lastMessageId))->toBe([$approver->id]);
 });
 
-it('records the acting user as author of the validated receipt and the bill with no authenticated user', function () {
+it('records the acting user as author of the validated receipt and the bill with no authenticated user', function (): void {
     $clerk = PurchaseHelper::userWithResourcePermission(PermissionType::INDIVIDUAL);
 
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
@@ -339,7 +339,7 @@ it('records the acting user as author of the validated receipt and the bill with
         ->and(PurchaseHelper::messageCausersSince($bill, $lastMessageId))->toBe([$clerk->id]);
 });
 
-it('keeps the authenticated user after confirming on behalf of another user', function () {
+it('keeps the authenticated user after confirming on behalf of another user', function (): void {
     $approver = PurchaseHelper::userWithResourcePermission(PermissionType::GLOBAL);
 
     $order = PurchaseHelper::orderAboveApprovalAmount($this->warehouse, $this->product);

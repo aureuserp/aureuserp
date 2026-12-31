@@ -42,11 +42,11 @@ class UOMCategory extends Model
     {
         parent::boot();
 
-        static::creating(function ($uomCategory) {
+        static::creating(function ($uomCategory): void {
             $uomCategory->creator_id ??= Auth::id();
         });
 
-        static::deleting(function (self $uomCategory) {
+        static::deleting(function (self $uomCategory): void {
             if ($uomCategory->uoms()->withTrashed()->exists()) {
                 throw new Exception(__('support::models/uom.category-has-uoms', [
                     'category' => $uomCategory->name,

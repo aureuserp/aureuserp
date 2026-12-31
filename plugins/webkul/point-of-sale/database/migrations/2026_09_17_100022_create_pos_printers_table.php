@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_printers', function (Blueprint $table) {
+        Schema::create('pos_printers', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('printer_type')->default(PrinterType::IOT);

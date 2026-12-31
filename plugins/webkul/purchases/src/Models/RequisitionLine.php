@@ -85,7 +85,7 @@ class RequisitionLine extends Model
     {
         parent::boot();
 
-        static::creating(function ($requisitionLine) {
+        static::creating(function ($requisitionLine): void {
             $requisitionLine->creator_id ??= Auth::id();
         });
     }

@@ -218,7 +218,7 @@ class OrdersTable
                     EditAction::make(),
                     DeleteAction::make()
                         ->hidden(fn (Model $record) => $record->state == OrderState::DONE)
-                        ->action(function (DeleteAction $deleteAction, Model $record) {
+                        ->action(function (DeleteAction $deleteAction, Model $record): void {
                             try {
                                 $record->delete();
                             } catch (QueryException $e) {
@@ -240,7 +240,7 @@ class OrdersTable
             ])
             ->toolbarActions([
                 DeleteBulkAction::make()
-                    ->action(function (DeleteBulkAction $action, Collection $records) {
+                    ->action(function (DeleteBulkAction $action, Collection $records): void {
                         try {
                             $records->each(fn (Model $record) => $record->delete());
                         } catch (QueryException $e) {

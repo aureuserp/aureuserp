@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pos_bills', function (Blueprint $table) {
+        Schema::table('pos_bills', function (Blueprint $table): void {
             $table->boolean('is_for_all_configs')->default(1)->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('pos_bills', function (Blueprint $table) {
+        Schema::table('pos_bills', function (Blueprint $table): void {
             $table->boolean('is_for_all_configs')->default(0)->change();
         });
     }

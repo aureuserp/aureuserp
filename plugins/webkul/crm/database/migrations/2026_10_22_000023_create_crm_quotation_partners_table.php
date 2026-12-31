@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_quotation_partners', function (Blueprint $table) {
+        Schema::create('crm_quotation_partners', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('opportunity_id')->nullable()->constrained('crm_leads')->nullOnDelete();

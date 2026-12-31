@@ -58,11 +58,11 @@ class Floor extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function (Floor $floor) {
+        static::creating(function (Floor $floor): void {
             $floor->computeCreatorId();
         });
 
-        static::forceDeleted(function (Floor $floor) {
+        static::forceDeleted(function (Floor $floor): void {
             if ($floor->background_image) {
                 Storage::disk('public')->delete($floor->background_image);
             }

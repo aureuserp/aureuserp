@@ -105,7 +105,7 @@ class BillForm
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, $state) {
+                                            ->afterStateUpdated(function (Set $set, $state): void {
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('partner_bank_id', $partner?->bankAccounts->first()?->id);
@@ -282,7 +282,7 @@ class BillForm
                                             ->searchable()
                                             ->preload()
                                             ->live()
-                                            ->afterStateUpdated(function (Set $set, Get $get) {
+                                            ->afterStateUpdated(function (Set $set, Get $get): void {
                                                 $company = $get('company_id') ? Company::find($get('company_id')) : null;
 
                                                 if ($company) {

@@ -5,7 +5,7 @@ use Webkul\Crm\Enums\ViewLayout;
 use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Pages\ListOpportunities;
 use Webkul\Crm\Models\Stage;
 
-it('switches the pipeline between kanban, list and graph without leaving the page', function () {
+it('switches the pipeline between kanban, list and graph without leaving the page', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -28,7 +28,7 @@ it('switches the pipeline between kanban, list and graph without leaving the pag
     expect($component->instance()->getTableRecords())->toBeEmpty();
 });
 
-it('counts the opportunities per stage in the graph, in stage order', function () {
+it('counts the opportunities per stage in the graph, in stage order', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = Stage::query()->orderBy('sort')->firstOrFail();
@@ -43,7 +43,7 @@ it('counts the opportunities per stage in the graph, in stage order', function (
         ->and(array_combine($chart['labels'], $chart['datasets'][0]['data'])[$stage->name])->toBeGreaterThanOrEqual(1);
 });
 
-it('follows the chosen group in the graph', function () {
+it('follows the chosen group in the graph', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
     CRMHelper::opportunity(['user_id' => $user->id]);

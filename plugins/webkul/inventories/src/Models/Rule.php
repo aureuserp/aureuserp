@@ -172,7 +172,7 @@ class Rule extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($rule) {
+        static::creating(function ($rule): void {
             $authUser = Auth::user();
 
             $rule->creator_id ??= $authUser->id;

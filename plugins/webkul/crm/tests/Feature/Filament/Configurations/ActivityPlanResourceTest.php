@@ -12,7 +12,7 @@ require_once __DIR__.'/../../../Helpers/CRMHelper.php';
 
 beforeEach(fn () => CRMHelper::bootstrap());
 
-it('lists only crm activity plans', function () {
+it('lists only crm activity plans', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     $crmPlan = ActivityPlan::query()->create([
@@ -34,13 +34,13 @@ it('lists only crm activity plans', function () {
         ->assertCanNotSeeTableRecords([$salesPlan]);
 });
 
-it('uses the crm model and has no separate create page', function () {
+it('uses the crm model and has no separate create page', function (): void {
     expect(ActivityPlanResource::getModel())->toBe(ActivityPlan::class)
         ->and(ActivityPlanResource::getPages())->toHaveKeys(['index', 'view', 'edit'])
         ->and(ActivityPlanResource::getPages())->not->toHaveKey('create');
 });
 
-it('creates an activity plan owned by crm from the list page', function () {
+it('creates an activity plan owned by crm from the list page', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     Livewire::test(ListActivityPlans::class)
@@ -58,7 +58,7 @@ it('creates an activity plan owned by crm from the list page', function () {
         ->and($plan->is_active)->toBeTrue();
 });
 
-it('requires a name to create an activity plan', function () {
+it('requires a name to create an activity plan', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     Livewire::test(ListActivityPlans::class)
@@ -66,7 +66,7 @@ it('requires a name to create an activity plan', function () {
         ->assertHasActionErrors(['name' => 'required']);
 });
 
-it('shows a crm activity plan', function () {
+it('shows a crm activity plan', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     $plan = ActivityPlan::query()->create([
@@ -80,7 +80,7 @@ it('shows a crm activity plan', function () {
         ->assertSee('Demo plan (crm test)');
 });
 
-it('edits a crm activity plan and keeps it owned by crm', function () {
+it('edits a crm activity plan and keeps it owned by crm', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     $plan = ActivityPlan::query()->create([
@@ -102,7 +102,7 @@ it('edits a crm activity plan and keeps it owned by crm', function () {
         ->and($plan->plugin)->toBe('crm');
 });
 
-it('forbids the crm activity plans with only the sales and support permissions', function () {
+it('forbids the crm activity plans with only the sales and support permissions', function (): void {
     CRMHelper::actingAs([
         'view_any_sale_activity::plan',
         'create_sale_activity::plan',
@@ -112,7 +112,7 @@ it('forbids the crm activity plans with only the sales and support permissions',
     Livewire::test(ListActivityPlans::class)->assertForbidden();
 });
 
-it('forbids editing a crm activity plan without the update permission', function () {
+it('forbids editing a crm activity plan without the update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_activity::plan', 'view_crm_activity::plan']);
 
     $plan = ActivityPlan::query()->create([
@@ -126,7 +126,7 @@ it('forbids editing a crm activity plan without the update permission', function
         ->assertForbidden();
 });
 
-it('scopes the activity plans resource query to crm records', function () {
+it('scopes the activity plans resource query to crm records', function (): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     $crmPlan = ActivityPlan::query()->create([
@@ -149,7 +149,7 @@ it('scopes the activity plans resource query to crm records', function () {
         ->and($ids)->not->toContain($salesPlan->id);
 });
 
-it('does not open another app\'s activity plan from crm by its url', function (string $page) {
+it('does not open another app\'s activity plan from crm by its url', function (string $page): void {
     CRMHelper::actingAsCRMUser(['activity::plan']);
 
     $salesPlan = SupportActivityPlan::query()->create([

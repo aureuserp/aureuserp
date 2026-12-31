@@ -8,7 +8,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('projects');
 
     SecurityHelper::disableUserEvents();
@@ -55,19 +55,19 @@ function createTaskRecord(array $overrides = [], int $count = 1): Task|EloquentC
     return $count === 1 ? $tasks->first() : $tasks;
 }
 
-it('requires authentication to list tasks', function () {
+it('requires authentication to list tasks', function (): void {
     $this->getJson(taskRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing tasks without permission', function () {
+it('forbids listing tasks without permission', function (): void {
     actingAsTaskApiUser();
 
     $this->getJson(taskRoute('index'))
         ->assertForbidden();
 });
 
-it('lists tasks for authorized users', function () {
+it('lists tasks for authorized users', function (): void {
     actingAsTaskApiUser(['view_any_project_task']);
 
     createTaskRecord(count: 2);
@@ -77,7 +77,7 @@ it('lists tasks for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a task with valid payload', function () {
+it('creates a task with valid payload', function (): void {
     actingAsTaskApiUser(['create_project_task']);
 
     $payload = taskPayload();
@@ -94,7 +94,7 @@ it('creates a task with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a task', function (string $field) {
+it('validates required fields when creating a task', function (string $field): void {
     actingAsTaskApiUser(['create_project_task']);
 
     $payload = taskPayload();
@@ -105,7 +105,7 @@ it('validates required fields when creating a task', function (string $field) {
         ->assertJsonValidationErrors([$field]);
 })->with(['title', 'state', 'stage_id']);
 
-it('shows a task for authorized users', function () {
+it('shows a task for authorized users', function (): void {
     actingAsTaskApiUser(['view_project_task']);
 
     $task = createTaskRecord();
@@ -115,14 +115,14 @@ it('shows a task for authorized users', function () {
         ->assertJsonPath('data.id', $task->id);
 });
 
-it('returns 404 for a non-existent task', function () {
+it('returns 404 for a non-existent task', function (): void {
     actingAsTaskApiUser(['view_project_task']);
 
     $this->getJson(taskRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a task for authorized users', function () {
+it('updates a task for authorized users', function (): void {
     $user = actingAsTaskApiUser(['update_project_task']);
 
     $task = createTaskRecord([
@@ -144,7 +144,7 @@ it('updates a task for authorized users', function () {
     ]);
 });
 
-it('deletes a task for authorized users', function () {
+it('deletes a task for authorized users', function (): void {
     $user = actingAsTaskApiUser(['delete_project_task']);
 
     $task = createTaskRecord([
@@ -162,7 +162,7 @@ it('deletes a task for authorized users', function () {
     ]);
 });
 
-it('restores a task for authorized users', function () {
+it('restores a task for authorized users', function (): void {
     $user = actingAsTaskApiUser(['restore_project_task']);
 
     $task = createTaskRecord([
@@ -182,7 +182,7 @@ it('restores a task for authorized users', function () {
     ]);
 });
 
-it('force deletes a task for authorized users', function () {
+it('force deletes a task for authorized users', function (): void {
     $user = actingAsTaskApiUser(['force_delete_project_task']);
 
     $task = createTaskRecord([

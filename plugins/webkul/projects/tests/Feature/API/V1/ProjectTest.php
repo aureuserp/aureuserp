@@ -7,7 +7,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('projects');
     SecurityHelper::disableUserEvents();
 });
@@ -32,19 +32,19 @@ function projectRoute(string $action, mixed $project = null): string
     return $project ? route($name, $project) : route($name);
 }
 
-it('requires authentication to list projects', function () {
+it('requires authentication to list projects', function (): void {
     $this->getJson(projectRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids listing projects without permission', function () {
+it('forbids listing projects without permission', function (): void {
     actingAsProjectApiUser();
 
     $this->getJson(projectRoute('index'))
         ->assertForbidden();
 });
 
-it('lists projects for authorized users', function () {
+it('lists projects for authorized users', function (): void {
     actingAsProjectApiUser(['view_any_project_project']);
 
     Project::factory()->count(2)->create();
@@ -54,7 +54,7 @@ it('lists projects for authorized users', function () {
         ->assertJsonCount(2, 'data');
 });
 
-it('creates a project with valid payload', function () {
+it('creates a project with valid payload', function (): void {
     actingAsProjectApiUser(['create_project_project']);
 
     $payload = Project::factory()->make()->toArray();
@@ -73,7 +73,7 @@ it('creates a project with valid payload', function () {
     ]);
 });
 
-it('validates required fields when creating a project', function (string $field) {
+it('validates required fields when creating a project', function (string $field): void {
     actingAsProjectApiUser(['create_project_project']);
 
     $payload = Project::factory()->make()->toArray();
@@ -86,7 +86,7 @@ it('validates required fields when creating a project', function (string $field)
         ->assertJsonValidationErrors([$field]);
 })->with(['name', 'visibility', 'stage_id']);
 
-it('shows a project for authorized users', function () {
+it('shows a project for authorized users', function (): void {
     actingAsProjectApiUser(['view_project_project']);
 
     $project = Project::factory()->create();
@@ -96,14 +96,14 @@ it('shows a project for authorized users', function () {
         ->assertJsonPath('data.id', $project->id);
 });
 
-it('returns 404 for a non-existent project', function () {
+it('returns 404 for a non-existent project', function (): void {
     actingAsProjectApiUser(['view_project_project']);
 
     $this->getJson(projectRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('updates a project for authorized users', function () {
+it('updates a project for authorized users', function (): void {
     $user = actingAsProjectApiUser(['update_project_project']);
 
     $project = Project::factory()->create([
@@ -124,7 +124,7 @@ it('updates a project for authorized users', function () {
     ]);
 });
 
-it('deletes a project for authorized users', function () {
+it('deletes a project for authorized users', function (): void {
     $user = actingAsProjectApiUser(['delete_project_project']);
 
     $project = Project::factory()->create([
@@ -141,7 +141,7 @@ it('deletes a project for authorized users', function () {
     ]);
 });
 
-it('restores a project for authorized users', function () {
+it('restores a project for authorized users', function (): void {
     $user = actingAsProjectApiUser(['restore_project_project']);
 
     $project = Project::factory()->create([
@@ -161,7 +161,7 @@ it('restores a project for authorized users', function () {
     ]);
 });
 
-it('force deletes a project for authorized users', function () {
+it('force deletes a project for authorized users', function (): void {
     $user = actingAsProjectApiUser(['force_delete_project_project']);
 
     $project = Project::factory()->create([

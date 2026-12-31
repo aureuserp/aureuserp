@@ -119,7 +119,7 @@ class LocationsTable
                     ),
                 DeleteAction::make()
                     ->databaseTransaction(true)
-                    ->action(function (DeleteAction $action, Location $record) {
+                    ->action(function (DeleteAction $action, Location $record): void {
                         try {
                             $record->delete();
 
@@ -141,7 +141,7 @@ class LocationsTable
                     ),
                 ForceDeleteAction::make()
                     ->databaseTransaction(true)
-                    ->action(function (ForceDeleteAction $action, Location $record) {
+                    ->action(function (ForceDeleteAction $action, Location $record): void {
                         try {
                             $record->forceDelete();
 
@@ -182,7 +182,7 @@ class LocationsTable
 
                             $pdf->setPaper('a4', 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Location-Barcode.pdf');
                         }),
@@ -196,7 +196,7 @@ class LocationsTable
                         ),
                     DeleteBulkAction::make()
                         ->databaseTransaction(true)
-                        ->action(function (DeleteBulkAction $action, Collection $records) {
+                        ->action(function (DeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
                             } catch (Exception $e) {
@@ -216,7 +216,7 @@ class LocationsTable
                         ),
                     ForceDeleteBulkAction::make()
                         ->databaseTransaction(true)
-                        ->action(function (ForceDeleteBulkAction $action, Collection $records) {
+                        ->action(function (ForceDeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException|Exception $e) {

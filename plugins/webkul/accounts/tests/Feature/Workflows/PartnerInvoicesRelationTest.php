@@ -9,7 +9,7 @@ use Webkul\PluginManager\Package;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
 
     DB::table('plugins')->updateOrInsert(
@@ -28,7 +28,7 @@ beforeEach(function () {
     ]);
 });
 
-it('lists the partner invoices and credit notes only', function () {
+it('lists the partner invoices and credit notes only', function (): void {
     $invoice = ($this->move)($this->partner, MoveType::OUT_INVOICE);
     $creditNote = ($this->move)($this->partner, MoveType::OUT_REFUND);
     ($this->move)($this->contact, MoveType::OUT_INVOICE);
@@ -39,7 +39,7 @@ it('lists the partner invoices and credit notes only', function () {
         ->toBe(collect([$invoice->id, $creditNote->id])->sort()->values()->all());
 });
 
-it('lists the partner bills and vendor refunds only', function () {
+it('lists the partner bills and vendor refunds only', function (): void {
     $bill = ($this->move)($this->partner, MoveType::IN_INVOICE);
     $refund = ($this->move)($this->partner, MoveType::IN_REFUND);
     ($this->move)($this->contact, MoveType::IN_INVOICE);
@@ -49,7 +49,7 @@ it('lists the partner bills and vendor refunds only', function () {
         ->toBe(collect([$bill->id, $refund->id])->sort()->values()->all());
 });
 
-it('supports eager loading, counting and existence queries on the relation', function () {
+it('supports eager loading, counting and existence queries on the relation', function (): void {
     ($this->move)($this->partner, MoveType::OUT_INVOICE);
 
     $partner = Partner::query()->with('invoices')->withCount('invoices')->has('invoices')->find($this->partner->id);

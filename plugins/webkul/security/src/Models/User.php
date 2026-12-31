@@ -129,11 +129,11 @@ class User extends BaseUser implements FilamentUser, HasAppAuthentication, HasAp
     {
         parent::boot();
 
-        static::creating(function ($user) {
+        static::creating(function ($user): void {
             $user->creator_id ??= Auth::id();
         });
 
-        static::saved(function ($user) {
+        static::saved(function ($user): void {
             if (! $user->partner_id) {
                 $user->handlePartnerCreation($user);
             } else {

@@ -21,12 +21,12 @@ class InvoiceServiceProvider extends PackageServiceProvider
             ->hasDependencies([
                 'accounts',
             ])
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {})
+            ->hasUninstallCommand(function (UninstallCommand $command): void {})
             ->icon('invoices');
     }
 

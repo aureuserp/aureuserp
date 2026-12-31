@@ -40,7 +40,7 @@ function reportChartFixture(): array
     ]];
 }
 
-it('renders for each report resource with the page filters', function (string $resource, string $permission) {
+it('renders for each report resource with the page filters', function (string $resource, string $permission): void {
     CRMHelper::actingAs([$permission]);
 
     /** @var class-string<Report> $report */
@@ -57,7 +57,7 @@ it('renders for each report resource with the page filters', function (string $r
     'activities' => [ActivityAnalysisResource::class, 'view_any_crm_activity::analysis'],
 ]);
 
-it('only accepts the four report resources', function () {
+it('only accepts the four report resources', function (): void {
     expect(ReportChart::RESOURCES)->toBe([
         ForecastResource::class,
         PipelineAnalysisResource::class,
@@ -66,7 +66,7 @@ it('only accepts the four report resources', function () {
     ]);
 });
 
-it('aborts when mounted with a class that is not a report resource', function (string $resource) {
+it('aborts when mounted with a class that is not a report resource', function (string $resource): void {
     CRMHelper::actingAs([
         'view_any_crm_forecast',
         'view_any_crm_pipeline::analysis',
@@ -82,7 +82,7 @@ it('aborts when mounted with a class that is not a report resource', function (s
     'arbitrary class'      => [stdClass::class],
 ]);
 
-it('aborts without the report permission', function (string $resource, string $otherPermission) {
+it('aborts without the report permission', function (string $resource, string $otherPermission): void {
     CRMHelper::actingAs([$otherPermission]);
 
     Livewire::test(ReportChart::class, ['resource' => $resource, 'pageFilters' => []])->assertForbidden();
@@ -93,7 +93,7 @@ it('aborts without the report permission', function (string $resource, string $o
     'activities' => [ActivityAnalysisResource::class, 'view_any_crm_lead::analysis'],
 ]);
 
-it('locks the resource property against changes from the browser', function () {
+it('locks the resource property against changes from the browser', function (): void {
     CRMHelper::actingAs(['view_any_crm_forecast', 'view_any_crm_pipeline::analysis']);
 
     $component = Livewire::test(ReportChart::class, ['resource' => ForecastResource::class, 'pageFilters' => []]);
@@ -104,7 +104,7 @@ it('locks the resource property against changes from the browser', function () {
     expect($component->get('resource'))->toBe(ForecastResource::class);
 });
 
-it('re-checks the permission when the data is loaded', function () {
+it('re-checks the permission when the data is loaded', function (): void {
     CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
     $component = Livewire::test(ReportChart::class, ['resource' => PipelineAnalysisResource::class, 'pageFilters' => []]);
@@ -115,7 +115,7 @@ it('re-checks the permission when the data is loaded', function () {
         ->toThrow(HttpException::class);
 });
 
-it('draws a bar chart with one dataset per split, stacked', function () {
+it('draws a bar chart with one dataset per split, stacked', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead::analysis']);
 
     [$firstStage, $secondStage, $filters] = reportChartFixture();
@@ -146,7 +146,7 @@ it('draws a bar chart with one dataset per split, stacked', function () {
         ->and($byLabel[__('crm::models/lead.title')])->toBe([0.0, 1.0]);
 });
 
-it('draws a single unstacked bar series without a split', function () {
+it('draws a single unstacked bar series without a split', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead::analysis']);
 
     [, , $filters] = reportChartFixture();
@@ -166,7 +166,7 @@ it('draws a single unstacked bar series without a split', function () {
         ->and($data['datasets'][0]['data'])->toBe([2.0, 2.0]);
 });
 
-it('uses the report defaults for filters the page does not set', function () {
+it('uses the report defaults for filters the page does not set', function (): void {
     CRMHelper::actingAs(['view_any_crm_pipeline::analysis']);
 
     $component = Livewire::test(ReportChart::class, [
@@ -177,7 +177,7 @@ it('uses the report defaults for filters the page does not set', function () {
     expect($component->instance()->getHeading())->toBe('Expected Revenue by Stage');
 });
 
-it('names the chart after the measure and group', function () {
+it('names the chart after the measure and group', function (): void {
     CRMHelper::actingAs(['view_any_crm_activity::analysis']);
 
     $component = Livewire::test(ReportChart::class, [

@@ -20,7 +20,7 @@ require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 require_once __DIR__.'/../../Helpers/PurchaseHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('purchases');
 
@@ -45,7 +45,7 @@ beforeEach(function () {
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
 
-it('confirms, receives in part, returns and backorders a purchase with strict model writes', function () {
+it('confirms, receives in part, returns and backorders a purchase with strict model writes', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     $receipt = PurchaseHelper::partialReceive($order, 6);
@@ -60,7 +60,7 @@ it('confirms, receives in part, returns and backorders a purchase with strict mo
         ->and((float) $return->moves->sum('product_uom_qty'))->toBe(2.0);
 });
 
-it('bills and pays a purchase with strict model writes and keeps the payment memo', function () {
+it('bills and pays a purchase with strict model writes and keeps the payment memo', function (): void {
     $order = PurchaseHelper::confirmedOrder($this->warehouse, $this->product, 10);
 
     Inventory::completeTransfer($order->operations->first()->refresh());
@@ -77,7 +77,7 @@ it('bills and pays a purchase with strict model writes and keeps the payment mem
         ->and($payment->move->reference)->toBe($payment->memo);
 });
 
-it('adds a chatter follower with strict model writes', function () {
+it('adds a chatter follower with strict model writes', function (): void {
     $order = PurchaseHelper::order();
 
     $partner = Partner::query()->findOrFail($order->partner_id);
@@ -89,7 +89,7 @@ it('adds a chatter follower with strict model writes', function () {
         ->and($order->isFollowedBy($partner))->toBeTrue();
 });
 
-it('posts a chatter message and a log note with an attachment with strict model writes', function () {
+it('posts a chatter message and a log note with an attachment with strict model writes', function (): void {
     $order = PurchaseHelper::order();
 
     $user = Auth::user();

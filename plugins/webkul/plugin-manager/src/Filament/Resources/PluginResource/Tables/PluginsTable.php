@@ -115,7 +115,7 @@ class PluginsTable
                         ->modalHeading(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.heading', ['name' => $record->name]))
                         ->modalDescription(fn ($record) => __('plugin-manager::filament/resources/plugin.actions.install.description', ['name' => $record->name]))
                         ->modalSubmitActionLabel(__('plugin-manager::filament/resources/plugin.actions.install.submit'))
-                        ->action(function ($record) {
+                        ->action(function ($record): void {
                             DB::beginTransaction();
 
                             try {
@@ -262,7 +262,7 @@ class PluginsTable
 
         collect($dependents)
             ->push($record->name)
-            ->each(function ($pluginName) use (&$errors) {
+            ->each(function ($pluginName) use (&$errors): void {
                 $plugin = Plugin::where('name', $pluginName)->first();
 
                 if (! $plugin?->is_installed) {
@@ -281,14 +281,14 @@ class PluginsTable
                     }
 
                     collect(array_reverse($plugin->package->migrationFileNames))
-                        ->each(function ($migration) use ($plugin) {
+                        ->each(function ($migration) use ($plugin): void {
                             $fullPath = $plugin->package->basePath("database/migrations/{$migration}.php");
 
                             static::downMigration($fullPath, $migration);
                         });
 
                     collect($plugin->package->settingFileNames)
-                        ->each(function ($setting) use ($plugin) {
+                        ->each(function ($setting) use ($plugin): void {
                             $fullPath = $plugin->package->basePath("database/settings/{$setting}.php");
 
                             static::downMigration($fullPath, $setting);

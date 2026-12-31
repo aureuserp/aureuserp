@@ -66,7 +66,7 @@ class CalendarAttendance extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($calendarAttendance) {
+        static::creating(function ($calendarAttendance): void {
             $calendarAttendance->creator_id ??= Auth::id();
         });
     }

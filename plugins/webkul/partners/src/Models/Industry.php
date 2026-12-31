@@ -31,7 +31,7 @@ class Industry extends Model
     {
         parent::boot();
 
-        static::creating(function ($industry) {
+        static::creating(function ($industry): void {
             $industry->creator_id ??= Auth::id();
         });
     }

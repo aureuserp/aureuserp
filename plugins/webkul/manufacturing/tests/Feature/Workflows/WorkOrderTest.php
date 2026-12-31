@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../Helpers/ManufacturingHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     TestBootstrapHelper::ensurePluginInstalled('manufacturing');
 
@@ -48,7 +48,7 @@ beforeEach(function () {
     ]);
 });
 
-it('computes the expected duration from setup, cleanup, cycle and efficiency', function () {
+it('computes the expected duration from setup, cleanup, cycle and efficiency', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter, [
         'time_mode'         => OperationTimeMode::MANUAL,
@@ -58,7 +58,7 @@ it('computes the expected duration from setup, cleanup, cycle and efficiency', f
     expect($operation->getExpectedDuration($this->mfgFinished, 2))->toBe(135.0);
 });
 
-it('halves the effective cycle time when efficiency is doubled', function () {
+it('halves the effective cycle time when efficiency is doubled', function (): void {
     $workCenter = ManufacturingHelper::workCenter([
         'setup_time'       => 0,
         'cleanup_time'     => 0,
@@ -75,7 +75,7 @@ it('halves the effective cycle time when efficiency is doubled', function () {
     expect($operation->getExpectedDuration($this->mfgFinished, 1))->toBe(30.0);
 });
 
-it('computes the expected cost from duration and hourly cost', function () {
+it('computes the expected cost from duration and hourly cost', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter, [
         'time_mode'         => OperationTimeMode::MANUAL,
@@ -85,7 +85,7 @@ it('computes the expected cost from duration and hourly cost', function () {
     expect($operation->getExpectedCost($this->mfgFinished, 2))->toBe(270.0);
 });
 
-it('computes the duration percentage against the expected duration', function () {
+it('computes the duration percentage against the expected duration', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
 
@@ -103,7 +103,7 @@ it('computes the duration percentage against the expected duration', function ()
         ->and((int) $workOrder->duration_percent)->toBe(25);
 });
 
-it('moves the work order and its manufacturing order into progress when started', function () {
+it('moves the work order and its manufacturing order into progress when started', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter);
 
@@ -120,7 +120,7 @@ it('moves the work order and its manufacturing order into progress when started'
         ->and($workOrder->productivityLogs()->whereNull('finished_at')->count())->toBe(1);
 });
 
-it('closes the running timer when the work order is paused', function () {
+it('closes the running timer when the work order is paused', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter);
 
@@ -136,7 +136,7 @@ it('closes the running timer when the work order is paused', function () {
     expect($workOrder->refresh()->productivityLogs()->whereNull('finished_at')->count())->toBe(0);
 });
 
-it('finishes the work order, recording produced quantity and hourly cost', function () {
+it('finishes the work order, recording produced quantity and hourly cost', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter);
 
@@ -154,7 +154,7 @@ it('finishes the work order, recording produced quantity and hourly cost', funct
         ->and((float) $workOrder->costs_per_hour)->toBe(120.0);
 });
 
-it('finishes the work order when the manufacturing order is completed without starting it', function () {
+it('finishes the work order when the manufacturing order is completed without starting it', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter);
 
@@ -171,7 +171,7 @@ it('finishes the work order when the manufacturing order is completed without st
         ->and($order->refresh()->state)->toBe(ManufacturingOrderState::DONE);
 });
 
-it('creates and links a work order per bill-of-materials operation', function () {
+it('creates and links a work order per bill-of-materials operation', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
     $firstOperation = ManufacturingHelper::operation($bom, $this->workCenter);
     $secondOperation = ManufacturingHelper::operation($bom, $this->workCenter);
@@ -189,7 +189,7 @@ it('creates and links a work order per bill-of-materials operation', function ()
         ->toBe([$firstOperation->id, $secondOperation->id]);
 });
 
-it('refuses to start a work order on a blocked work center', function () {
+it('refuses to start a work order on a blocked work center', function (): void {
     $blocked = ManufacturingHelper::workCenter(['working_state' => WorkCenterWorkingState::BLOCKED]);
 
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 2]]);
@@ -206,7 +206,7 @@ it('refuses to start a work order on a blocked work center', function () {
         ->toThrow(Exception::class, __('manufacturing::system.work-order.unblock-work-center'));
 });
 
-it('accumulates duration across multiple productivity logs', function () {
+it('accumulates duration across multiple productivity logs', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
 
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
@@ -226,7 +226,7 @@ it('accumulates duration across multiple productivity logs', function () {
         ->and((int) $workOrder->duration_percent)->toBe(50);
 });
 
-it('sets duration_percent to zero without crashing when expected_duration is 0', function () {
+it('sets duration_percent to zero without crashing when expected_duration is 0', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
 
@@ -243,7 +243,7 @@ it('sets duration_percent to zero without crashing when expected_duration is 0',
     expect((int) $workOrder->duration_percent)->toBe(0);
 });
 
-it('assigns productive loss type when expected_duration is 0', function () {
+it('assigns productive loss type when expected_duration is 0', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 5);
 
@@ -258,7 +258,7 @@ it('assigns productive loss type when expected_duration is 0', function () {
     expect($lossType)->toBe('productive');
 });
 
-it('falls back to quantity_production when quantity_producing is zero in getExpectedDuration', function () {
+it('falls back to quantity_production when quantity_producing is zero in getExpectedDuration', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter, [
         'time_mode'         => OperationTimeMode::MANUAL,
@@ -273,7 +273,7 @@ it('falls back to quantity_production when quantity_producing is zero in getExpe
     expect($workOrder->getExpectedDuration())->toBeGreaterThan(0);
 });
 
-it('falls back to the work order name when its manufacturing order is hidden from the user', function () {
+it('falls back to the work order name when its manufacturing order is hidden from the user', function (): void {
     $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
     $operation = ManufacturingHelper::operation($bom, $this->workCenter);
 

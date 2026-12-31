@@ -9,7 +9,7 @@ use Webkul\Crm\Mail\LeadMessageMail;
 use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Models\LostReason;
 
-it('soft-deletes and restores the selected leads with the core bulk actions', function () {
+it('soft-deletes and restores the selected leads with the core bulk actions', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $leads = collect([CRMHelper::lead(), CRMHelper::lead()]);
@@ -28,7 +28,7 @@ it('soft-deletes and restores the selected leads with the core bulk actions', fu
     expect(Lead::query()->whereKey($leads->pluck('id'))->count())->toBe(2);
 });
 
-it('marks the selected leads as lost with a reason', function () {
+it('marks the selected leads as lost with a reason', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $lead = CRMHelper::lead();
@@ -43,7 +43,7 @@ it('marks the selected leads as lost with a reason', function () {
         ->and($lost->lost_reason_id)->toBe($reason->id);
 });
 
-it('emails the selected leads that have an email address and logs it on each lead', function () {
+it('emails the selected leads that have an email address and logs it on each lead', function (): void {
     Mail::fake();
 
     CRMHelper::actingAsCRMUser(['lead']);
@@ -61,7 +61,7 @@ it('emails the selected leads that have an email address and logs it on each lea
     expect($withEmail->messages()->where('type', 'comment')->where('subject', 'like', 'Hello%')->exists())->toBeTrue();
 });
 
-it('texts the selected leads that have a valid number and logs it on each lead', function () {
+it('texts the selected leads that have a valid number and logs it on each lead', function (): void {
     Http::fake(['api.msg91.com/*' => Http::response('ok')]);
 
     CRMHelper::configureSMSGateway();
@@ -79,7 +79,7 @@ it('texts the selected leads that have a valid number and logs it on each lead',
     expect($withNumber->messages()->where('type', 'comment')->where('body', 'Offer ends today')->exists())->toBeTrue();
 });
 
-it('merges only the records left in the merge list', function () {
+it('merges only the records left in the merge list', function (): void {
     CRMHelper::actingAsCRMUser(['lead']);
 
     $head = CRMHelper::lead(['email' => 'merge-list@acme.test']);

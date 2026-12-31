@@ -31,7 +31,7 @@ class Tag extends Model
     {
         parent::boot();
 
-        static::creating(function ($tag) {
+        static::creating(function ($tag): void {
             $tag->creator_id ??= Auth::id();
         });
     }

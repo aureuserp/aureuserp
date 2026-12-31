@@ -12,7 +12,7 @@ use Webkul\Security\Models\User;
 require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -59,19 +59,19 @@ function createInternalTransferRecord(array $overrides = []): InternalTransfer
     return InternalTransfer::query()->findOrFail($operation->id);
 }
 
-it('requires authentication to list internal transfers', function () {
+it('requires authentication to list internal transfers', function (): void {
     $this->getJson(internalTransferRoute('index'))
         ->assertUnauthorized();
 });
 
-it('forbids creating an internal transfer without permission', function () {
+it('forbids creating an internal transfer without permission', function (): void {
     actingAsInventoryInternalTransferApiUser();
 
     $this->postJson(internalTransferRoute('store'), internalTransferPayload())
         ->assertForbidden();
 });
 
-it('forbids showing an internal transfer without permission', function () {
+it('forbids showing an internal transfer without permission', function (): void {
     actingAsInventoryInternalTransferApiUser();
 
     $internalTransfer = createInternalTransferRecord();
@@ -80,14 +80,14 @@ it('forbids showing an internal transfer without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids listing internal transfers without permission', function () {
+it('forbids listing internal transfers without permission', function (): void {
     actingAsInventoryInternalTransferApiUser();
 
     $this->getJson(internalTransferRoute('index'))
         ->assertForbidden();
 });
 
-it('lists internal transfers for authorized users', function () {
+it('lists internal transfers for authorized users', function (): void {
     actingAsInventoryInternalTransferApiUser(['view_any_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord();
@@ -98,7 +98,7 @@ it('lists internal transfers for authorized users', function () {
     expect(collect($response->json('data'))->pluck('id'))->toContain($internalTransfer->id);
 });
 
-it('creates an internal transfer with valid payload', function () {
+it('creates an internal transfer with valid payload', function (): void {
     actingAsInventoryInternalTransferApiUser(['create_inventory_internal']);
 
     $response = $this->postJson(internalTransferRoute('store'), internalTransferPayload())
@@ -108,7 +108,7 @@ it('creates an internal transfer with valid payload', function () {
     expect(InternalTransfer::query()->whereKey($response->json('data.id'))->exists())->toBeTrue();
 });
 
-it('shows an internal transfer for authorized users', function () {
+it('shows an internal transfer for authorized users', function (): void {
     actingAsInventoryInternalTransferApiUser(['view_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord();
@@ -118,14 +118,14 @@ it('shows an internal transfer for authorized users', function () {
         ->assertJsonPath('data.id', $internalTransfer->id);
 });
 
-it('returns 404 for a non-existent internal transfer', function () {
+it('returns 404 for a non-existent internal transfer', function (): void {
     actingAsInventoryInternalTransferApiUser(['view_inventory_internal']);
 
     $this->getJson(internalTransferRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('validates required move product_id when creating an internal transfer', function () {
+it('validates required move product_id when creating an internal transfer', function (): void {
     actingAsInventoryInternalTransferApiUser(['create_inventory_internal']);
 
     $payload = internalTransferPayload([
@@ -140,7 +140,7 @@ it('validates required move product_id when creating an internal transfer', func
         ->assertJsonValidationErrors(['moves.0.product_id']);
 });
 
-it('returns 404 when showing a non-internal operation id', function () {
+it('returns 404 when showing a non-internal operation id', function (): void {
     actingAsInventoryInternalTransferApiUser(['view_inventory_internal']);
 
     $dropship = Dropship::query()->findOrFail(Operation::factory()->dropship()->create()->id);
@@ -149,7 +149,7 @@ it('returns 404 when showing a non-internal operation id', function () {
         ->assertNotFound();
 });
 
-it('rejects check availability when internal transfer is not confirmed or assigned', function () {
+it('rejects check availability when internal transfer is not confirmed or assigned', function (): void {
     actingAsInventoryInternalTransferApiUser(['update_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord();
@@ -159,7 +159,7 @@ it('rejects check availability when internal transfer is not confirmed or assign
         ->assertJsonPath('message', 'Only waiting, confirmed or assigned operations can check availability.');
 });
 
-it('forbids check availability without update permission', function () {
+it('forbids check availability without update permission', function (): void {
     actingAsInventoryInternalTransferApiUser();
 
     $internalTransfer = createInternalTransferRecord();
@@ -168,7 +168,7 @@ it('forbids check availability without update permission', function () {
         ->assertForbidden();
 });
 
-it('returns todo validation error when internal transfer has no moves', function () {
+it('returns todo validation error when internal transfer has no moves', function (): void {
     actingAsInventoryInternalTransferApiUser(['update_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord();
@@ -178,7 +178,7 @@ it('returns todo validation error when internal transfer has no moves', function
         ->assertJsonPath('message', 'Cannot set operation to todo without moves.');
 });
 
-it('returns validate validation error for done internal transfer', function () {
+it('returns validate validation error for done internal transfer', function (): void {
     actingAsInventoryInternalTransferApiUser(['update_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord(['state' => OperationState::DONE]);
@@ -188,7 +188,7 @@ it('returns validate validation error for done internal transfer', function () {
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be validated.');
 });
 
-it('returns cancel validation error for canceled internal transfer', function () {
+it('returns cancel validation error for canceled internal transfer', function (): void {
     actingAsInventoryInternalTransferApiUser(['update_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord(['state' => OperationState::CANCELED]);
@@ -198,7 +198,7 @@ it('returns cancel validation error for canceled internal transfer', function ()
         ->assertJsonPath('message', 'Only non-done and non-canceled operations can be canceled.');
 });
 
-it('returns return validation error when internal transfer is not done', function () {
+it('returns return validation error when internal transfer is not done', function (): void {
     actingAsInventoryInternalTransferApiUser(['update_inventory_internal']);
 
     $internalTransfer = createInternalTransferRecord(['state' => OperationState::DRAFT]);

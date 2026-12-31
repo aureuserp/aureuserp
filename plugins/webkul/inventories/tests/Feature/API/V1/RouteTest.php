@@ -16,7 +16,7 @@ const INVENTORY_ROUTE_REQUIRED_FIELDS = [
     'name',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -51,38 +51,38 @@ function inventoryRoutePayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list routes', function () {
+it('requires authentication to list routes', function (): void {
     $this->getJson(inventoryRouteRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a route', function () {
+it('requires authentication to create a route', function (): void {
     $this->postJson(inventoryRouteRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show a route', function () {
+it('requires authentication to show a route', function (): void {
     $route = Route::factory()->create();
 
     $this->getJson(inventoryRouteRoute('show', $route))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update a route', function () {
+it('requires authentication to update a route', function (): void {
     $route = Route::factory()->create();
 
     $this->patchJson(inventoryRouteRoute('update', $route), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete a route', function () {
+it('requires authentication to delete a route', function (): void {
     $route = Route::factory()->create();
 
     $this->deleteJson(inventoryRouteRoute('destroy', $route))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore a route', function () {
+it('requires authentication to restore a route', function (): void {
     $route = Route::factory()->create();
     $route->delete();
 
@@ -90,7 +90,7 @@ it('requires authentication to restore a route', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete a route', function () {
+it('requires authentication to force-delete a route', function (): void {
     $route = Route::factory()->create();
     $route->delete();
 
@@ -100,21 +100,21 @@ it('requires authentication to force-delete a route', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing routes without permission', function () {
+it('forbids listing routes without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $this->getJson(inventoryRouteRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a route without permission', function () {
+it('forbids creating a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $this->postJson(inventoryRouteRoute('store'), inventoryRoutePayload())
         ->assertForbidden();
 });
 
-it('forbids showing a route without permission', function () {
+it('forbids showing a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $route = Route::factory()->create();
@@ -123,7 +123,7 @@ it('forbids showing a route without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating a route without permission', function () {
+it('forbids updating a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $route = Route::factory()->create();
@@ -132,7 +132,7 @@ it('forbids updating a route without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a route without permission', function () {
+it('forbids deleting a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $route = Route::factory()->create();
@@ -141,7 +141,7 @@ it('forbids deleting a route without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring a route without permission', function () {
+it('forbids restoring a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $route = Route::factory()->create();
@@ -151,7 +151,7 @@ it('forbids restoring a route without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting a route without permission', function () {
+it('forbids force-deleting a route without permission', function (): void {
     actingAsInventoryRouteApiUser();
 
     $route = Route::factory()->create();
@@ -163,7 +163,7 @@ it('forbids force-deleting a route without permission', function () {
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists routes for authorized users', function () {
+it('lists routes for authorized users', function (): void {
     actingAsInventoryRouteApiUser(['view_any_inventory_route']);
 
     Route::factory()->count(3)->create();
@@ -173,7 +173,7 @@ it('lists routes for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters routes by name', function () {
+it('filters routes by name', function (): void {
     actingAsInventoryRouteApiUser(['view_any_inventory_route']);
 
     $route = Route::factory()->create(['name' => 'UniqueRouteXYZ']);
@@ -187,7 +187,7 @@ it('filters routes by name', function () {
     expect($ids)->toContain($route->id);
 });
 
-it('filters routes by product_selectable', function () {
+it('filters routes by product_selectable', function (): void {
     actingAsInventoryRouteApiUser(['view_any_inventory_route']);
 
     $selectable = Route::factory()->create(['product_selectable' => true]);
@@ -201,7 +201,7 @@ it('filters routes by product_selectable', function () {
     expect($ids)->toContain($selectable->id);
 });
 
-it('excludes soft-deleted routes from default listing', function () {
+it('excludes soft-deleted routes from default listing', function (): void {
     actingAsInventoryRouteApiUser(['view_any_inventory_route']);
 
     $active = Route::factory()->create();
@@ -219,7 +219,7 @@ it('excludes soft-deleted routes from default listing', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates a route', function () {
+it('creates a route', function (): void {
     actingAsInventoryRouteApiUser(['create_inventory_route']);
 
     $payload = inventoryRoutePayload();
@@ -235,7 +235,7 @@ it('creates a route', function () {
     ]);
 });
 
-it('validates required fields when creating a route', function (string $field) {
+it('validates required fields when creating a route', function (string $field): void {
     actingAsInventoryRouteApiUser(['create_inventory_route']);
 
     $payload = inventoryRoutePayload();
@@ -248,7 +248,7 @@ it('validates required fields when creating a route', function (string $field) {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows a route for authorized users', function () {
+it('shows a route for authorized users', function (): void {
     actingAsInventoryRouteApiUser(['view_inventory_route']);
 
     $route = Route::factory()->create();
@@ -260,7 +260,7 @@ it('shows a route for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_ROUTE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent route', function () {
+it('returns 404 for a non-existent route', function (): void {
     actingAsInventoryRouteApiUser(['view_inventory_route']);
 
     $this->getJson(inventoryRouteRoute('show', 999999))
@@ -269,7 +269,7 @@ it('returns 404 for a non-existent route', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates a route', function () {
+it('updates a route', function (): void {
     actingAsInventoryRouteApiUser(['update_inventory_route']);
 
     $route = Route::factory()->create();
@@ -285,7 +285,7 @@ it('updates a route', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent route', function () {
+it('returns 404 when updating a non-existent route', function (): void {
     actingAsInventoryRouteApiUser(['update_inventory_route']);
 
     $this->patchJson(inventoryRouteRoute('update', 999999), ['name' => 'X'])
@@ -294,7 +294,7 @@ it('returns 404 when updating a non-existent route', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft deletes a route', function () {
+it('soft deletes a route', function (): void {
     actingAsInventoryRouteApiUser(['delete_inventory_route']);
 
     $route = Route::factory()->create();
@@ -306,7 +306,7 @@ it('soft deletes a route', function () {
     $this->assertSoftDeleted('inventories_routes', ['id' => $route->id]);
 });
 
-it('returns 404 when deleting a non-existent route', function () {
+it('returns 404 when deleting a non-existent route', function (): void {
     actingAsInventoryRouteApiUser(['delete_inventory_route']);
 
     $this->deleteJson(inventoryRouteRoute('destroy', 999999))
@@ -315,7 +315,7 @@ it('returns 404 when deleting a non-existent route', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted route', function () {
+it('restores a soft-deleted route', function (): void {
     actingAsInventoryRouteApiUser(['restore_inventory_route']);
 
     $route = Route::factory()->create();
@@ -331,7 +331,7 @@ it('restores a soft-deleted route', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent route', function () {
+it('returns 404 when restoring a non-existent route', function (): void {
     actingAsInventoryRouteApiUser(['restore_inventory_route']);
 
     $this->postJson(inventoryRouteRoute('restore', 999999))
@@ -340,7 +340,7 @@ it('returns 404 when restoring a non-existent route', function () {
 
 // ── Force Delete ──────────────────────────────────────────────────────────────
 
-it('permanently deletes a route', function () {
+it('permanently deletes a route', function (): void {
     actingAsInventoryRouteApiUser(['force_delete_inventory_route']);
 
     $route = Route::factory()->create();
@@ -353,7 +353,7 @@ it('permanently deletes a route', function () {
     $this->assertDatabaseMissing('inventories_routes', ['id' => $route->id]);
 });
 
-it('returns 404 when force-deleting a non-existent route', function () {
+it('returns 404 when force-deleting a non-existent route', function (): void {
     actingAsInventoryRouteApiUser(['force_delete_inventory_route']);
 
     $this->deleteJson(inventoryRouteRoute('force-destroy', 999999))

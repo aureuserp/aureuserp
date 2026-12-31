@@ -79,7 +79,7 @@ class ProductsTable
                                 ->body(__('products::filament/resources/product.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->action(function (ForceDeleteAction $action, Product $record) {
+                        ->action(function (ForceDeleteAction $action, Product $record): void {
                             try {
                                 $record->forceDelete();
                             } catch (QueryException $e) {
@@ -137,7 +137,7 @@ class ProductsTable
 
                             $pdf->setPaper($paperSize, 'portrait');
 
-                            return response()->streamDownload(function () use ($pdf) {
+                            return response()->streamDownload(function () use ($pdf): void {
                                 echo $pdf->output();
                             }, 'Product-Barcode.pdf');
                         }),
@@ -156,7 +156,7 @@ class ProductsTable
                                 ->body(__('products::filament/resources/product.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (ForceDeleteBulkAction $action, Collection $records) {
+                        ->action(function (ForceDeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

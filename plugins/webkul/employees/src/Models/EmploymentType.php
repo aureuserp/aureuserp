@@ -46,7 +46,7 @@ class EmploymentType extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($employmentType) {
+        static::creating(function ($employmentType): void {
             $employmentType->code ??= $employmentType->name;
 
             $employmentType->creator_id ??= Auth::id();

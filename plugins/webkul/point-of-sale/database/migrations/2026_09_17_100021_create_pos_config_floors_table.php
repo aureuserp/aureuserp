@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pos_config_floors', function (Blueprint $table) {
+        Schema::create('pos_config_floors', function (Blueprint $table): void {
             $table->foreignId('config_id')
                 ->constrained('pos_configs')
                 ->cascadeOnDelete();

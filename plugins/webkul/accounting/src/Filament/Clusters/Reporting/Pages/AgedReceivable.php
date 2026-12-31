@@ -130,7 +130,7 @@ class AgedReceivable extends Page implements HasForms
                         'currency'         => $this->reportCurrency(),
                     ])->setPaper('a4', 'landscape');
 
-                    return response()->streamDownload(function () use ($pdf) {
+                    return response()->streamDownload(function () use ($pdf): void {
                         echo $pdf->output();
                     }, 'aged-receivable-'.$asOfDate.'.pdf');
                 }),

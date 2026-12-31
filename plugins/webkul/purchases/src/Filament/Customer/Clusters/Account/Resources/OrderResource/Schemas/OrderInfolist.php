@@ -38,7 +38,7 @@ class OrderInfolist
                                         ->color('success')
                                         ->icon('heroicon-o-check-circle')
                                         ->disabled(fn (Order $record): bool => $record->mail_reception_confirmed)
-                                        ->action(function (Order $record) {
+                                        ->action(function (Order $record): void {
                                             $record->update([
                                                 'mail_reception_confirmed' => true,
                                             ]);
@@ -59,7 +59,7 @@ class OrderInfolist
                                         ->color('danger')
                                         ->icon('heroicon-o-x-circle')
                                         ->disabled(fn (Order $record): bool => $record->mail_reception_declined)
-                                        ->action(function (Order $record) {
+                                        ->action(function (Order $record): void {
                                             $record->update([
                                                 'mail_reception_declined' => true,
                                             ]);
@@ -91,7 +91,7 @@ class OrderInfolist
 
                                                 $pdf->setPaper('a4', 'portrait');
 
-                                                return response()->streamDownload(function () use ($pdf) {
+                                                return response()->streamDownload(function () use ($pdf): void {
                                                     echo $pdf->output();
                                                 }, 'Quotation-'.str_replace('/', '_', $record->name).'.pdf');
                                             }
@@ -102,7 +102,7 @@ class OrderInfolist
 
                                             $pdf->setPaper('a4', 'portrait');
 
-                                            return response()->streamDownload(function () use ($pdf) {
+                                            return response()->streamDownload(function () use ($pdf): void {
                                                 echo $pdf->output();
                                             }, 'Purchase Order-'.str_replace('/', '_', $record->name).'.pdf');
                                         }),

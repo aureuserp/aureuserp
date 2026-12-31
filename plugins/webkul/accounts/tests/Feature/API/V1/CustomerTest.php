@@ -19,7 +19,7 @@ const CUSTOMER_REQUIRED_FIELDS = [
     'account_type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -59,33 +59,33 @@ function makeCustomer(array $attributes = []): Partner
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list customers', function () {
+it('requires authentication to list customers', function (): void {
     $this->getJson(customerRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a customer', function () {
+it('requires authentication to create a customer', function (): void {
     $this->postJson(customerRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing customers without permission', function () {
+it('forbids listing customers without permission', function (): void {
     actingAsCustomerApiUser();
 
     $this->getJson(customerRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a customer without permission', function () {
+it('forbids creating a customer without permission', function (): void {
     actingAsCustomerApiUser();
 
     $this->postJson(customerRoute('store'), customerPayload())
         ->assertForbidden();
 });
 
-it('forbids updating a customer without permission', function () {
+it('forbids updating a customer without permission', function (): void {
     actingAsCustomerApiUser();
 
     $customer = makeCustomer();
@@ -94,7 +94,7 @@ it('forbids updating a customer without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a customer without permission', function () {
+it('forbids deleting a customer without permission', function (): void {
     actingAsCustomerApiUser();
 
     $customer = makeCustomer();
@@ -105,7 +105,7 @@ it('forbids deleting a customer without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists customers for authorized users', function () {
+it('lists customers for authorized users', function (): void {
     actingAsCustomerApiUser(['view_any_account_partner']);
 
     makeCustomer();
@@ -117,7 +117,7 @@ it('lists customers for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns customers with customer_rank > 0 in the customer list', function () {
+it('only returns customers with customer_rank > 0 in the customer list', function (): void {
     actingAsCustomerApiUser(['view_any_account_partner']);
 
     makeCustomer();
@@ -136,7 +136,7 @@ it('only returns customers with customer_rank > 0 in the customer list', functio
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a customer and auto-sets customer_rank to 1', function () {
+it('creates a customer and auto-sets customer_rank to 1', function (): void {
     actingAsCustomerApiUser(['create_account_partner']);
 
     $payload = customerPayload();
@@ -158,7 +158,7 @@ it('creates a customer and auto-sets customer_rank to 1', function () {
     ]);
 });
 
-it('validates required fields when creating a customer', function (string $field) {
+it('validates required fields when creating a customer', function (string $field): void {
     actingAsCustomerApiUser(['create_account_partner']);
 
     $payload = customerPayload();
@@ -171,7 +171,7 @@ it('validates required fields when creating a customer', function (string $field
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a customer for authorized users', function () {
+it('shows a customer for authorized users', function (): void {
     actingAsCustomerApiUser(['view_account_partner']);
 
     $customer = makeCustomer();
@@ -182,14 +182,14 @@ it('shows a customer for authorized users', function () {
         ->assertJsonStructure(['data' => CUSTOMER_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent customer', function () {
+it('returns 404 for a non-existent customer', function (): void {
     actingAsCustomerApiUser(['view_account_partner']);
 
     $this->getJson(customerRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show a non-customer partner via the customers endpoint', function () {
+it('cannot show a non-customer partner via the customers endpoint', function (): void {
     actingAsCustomerApiUser(['view_account_partner']);
 
     $vendor = Partner::factory()->create(['customer_rank' => 0, 'supplier_rank' => 1]);
@@ -200,7 +200,7 @@ it('cannot show a non-customer partner via the customers endpoint', function () 
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a customer', function () {
+it('updates a customer', function (): void {
     actingAsCustomerApiUser(['update_account_partner']);
 
     $customer = makeCustomer();
@@ -217,7 +217,7 @@ it('updates a customer', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('soft deletes a customer', function () {
+it('soft deletes a customer', function (): void {
     actingAsCustomerApiUser(['delete_account_partner']);
 
     $customer = makeCustomer();
@@ -231,7 +231,7 @@ it('soft deletes a customer', function () {
 
 // ── Restore ────────────────────────────────────────────────────────────────────
 
-it('requires permission to restore a customer', function () {
+it('requires permission to restore a customer', function (): void {
     actingAsCustomerApiUser();
 
     $customer = makeCustomer();
@@ -241,7 +241,7 @@ it('requires permission to restore a customer', function () {
         ->assertForbidden();
 });
 
-it('restores a soft-deleted customer', function () {
+it('restores a soft-deleted customer', function (): void {
     actingAsCustomerApiUser(['restore_account_partner']);
 
     $customer = makeCustomer();
@@ -259,7 +259,7 @@ it('restores a soft-deleted customer', function () {
 
 // ── Force Delete ───────────────────────────────────────────────────────────────
 
-it('requires permission to force delete a customer', function () {
+it('requires permission to force delete a customer', function (): void {
     actingAsCustomerApiUser();
 
     $customer = makeCustomer();
@@ -269,7 +269,7 @@ it('requires permission to force delete a customer', function () {
         ->assertForbidden();
 });
 
-it('permanently deletes a customer', function () {
+it('permanently deletes a customer', function (): void {
     actingAsCustomerApiUser(['force_delete_account_partner']);
 
     $customer = makeCustomer();

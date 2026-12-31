@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('manufacturing_work_order_dependencies', function (Blueprint $table) {
+        Schema::create('manufacturing_work_order_dependencies', function (Blueprint $table): void {
             $table->foreignId('work_order_id')
                 ->constrained(table: 'manufacturing_work_orders', indexName: 'mfg_wo_dep_wo_fk')
                 ->cascadeOnDelete();

@@ -31,7 +31,7 @@ const CREDIT_NOTE_REQUIRED_FIELDS = [
     'invoice_lines',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     SecurityHelper::disableUserEvents();
 });
@@ -96,33 +96,33 @@ function creditNotePayload(int $lineCount = 1, array $overrides = []): array
 
 // ── Authentication ─────────────────────────────────────────────────────────────
 
-it('requires authentication to list credit notes', function () {
+it('requires authentication to list credit notes', function (): void {
     $this->getJson(creditNoteRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create a credit note', function () {
+it('requires authentication to create a credit note', function (): void {
     $this->postJson(creditNoteRoute('store'), [])
         ->assertUnauthorized();
 });
 
 // ── Authorization ──────────────────────────────────────────────────────────────
 
-it('forbids listing credit notes without permission', function () {
+it('forbids listing credit notes without permission', function (): void {
     actingAsCreditNoteApiUser();
 
     $this->getJson(creditNoteRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating a credit note without permission', function () {
+it('forbids creating a credit note without permission', function (): void {
     actingAsCreditNoteApiUser();
 
     $this->postJson(creditNoteRoute('store'), creditNotePayload())
         ->assertForbidden();
 });
 
-it('forbids updating a credit note without permission', function () {
+it('forbids updating a credit note without permission', function (): void {
     actingAsCreditNoteApiUser();
 
     $creditNote = Move::factory()->refund()->create();
@@ -131,7 +131,7 @@ it('forbids updating a credit note without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting a credit note without permission', function () {
+it('forbids deleting a credit note without permission', function (): void {
     actingAsCreditNoteApiUser();
 
     $creditNote = Move::factory()->refund()->create();
@@ -142,7 +142,7 @@ it('forbids deleting a credit note without permission', function () {
 
 // ── Index ──────────────────────────────────────────────────────────────────────
 
-it('lists credit notes for authorized users', function () {
+it('lists credit notes for authorized users', function (): void {
     actingAsCreditNoteApiUser(['view_any_account_refund']);
 
     Move::factory()->refund()->count(3)->create();
@@ -152,7 +152,7 @@ it('lists credit notes for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('only returns OUT_REFUND type records in the credit note list', function () {
+it('only returns OUT_REFUND type records in the credit note list', function (): void {
     actingAsCreditNoteApiUser(['view_any_account_refund']);
 
     Move::factory()->refund()->count(2)->create();
@@ -161,14 +161,14 @@ it('only returns OUT_REFUND type records in the credit note list', function () {
     $response = $this->getJson(creditNoteRoute('index'))
         ->assertOk();
 
-    collect($response->json('data'))->each(function ($item) {
+    collect($response->json('data'))->each(function ($item): void {
         expect($item['move_type'] ?? MoveType::OUT_REFUND->value)->toBe(MoveType::OUT_REFUND->value);
     });
 });
 
 // ── Store ──────────────────────────────────────────────────────────────────────
 
-it('creates a credit note with lines', function () {
+it('creates a credit note with lines', function (): void {
     actingAsCreditNoteApiUser(['create_account_refund']);
 
     $payload = creditNotePayload(lineCount: 2);
@@ -191,7 +191,7 @@ it('creates a credit note with lines', function () {
     ]);
 });
 
-it('validates required fields when creating a credit note', function (string $field) {
+it('validates required fields when creating a credit note', function (string $field): void {
     actingAsCreditNoteApiUser(['create_account_refund']);
 
     $payload = creditNotePayload();
@@ -204,7 +204,7 @@ it('validates required fields when creating a credit note', function (string $fi
 
 // ── Show ───────────────────────────────────────────────────────────────────────
 
-it('shows a credit note for authorized users', function () {
+it('shows a credit note for authorized users', function (): void {
     actingAsCreditNoteApiUser(['view_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -215,14 +215,14 @@ it('shows a credit note for authorized users', function () {
         ->assertJsonStructure(['data' => CREDIT_NOTE_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent credit note', function () {
+it('returns 404 for a non-existent credit note', function (): void {
     actingAsCreditNoteApiUser(['view_account_refund']);
 
     $this->getJson(creditNoteRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('cannot show a vendor refund via the credit notes endpoint', function () {
+it('cannot show a vendor refund via the credit notes endpoint', function (): void {
     actingAsCreditNoteApiUser(['view_account_refund']);
 
     $refund = Move::factory()->state(['move_type' => MoveType::IN_REFUND])->create();
@@ -233,7 +233,7 @@ it('cannot show a vendor refund via the credit notes endpoint', function () {
 
 // ── Update ─────────────────────────────────────────────────────────────────────
 
-it('updates a draft credit note', function () {
+it('updates a draft credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -248,7 +248,7 @@ it('updates a draft credit note', function () {
     ]);
 });
 
-it('cannot update a posted credit note', function () {
+it('cannot update a posted credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->posted()->create();
@@ -260,7 +260,7 @@ it('cannot update a posted credit note', function () {
 
 // ── Destroy ────────────────────────────────────────────────────────────────────
 
-it('deletes a draft credit note', function () {
+it('deletes a draft credit note', function (): void {
     actingAsCreditNoteApiUser(['delete_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -272,7 +272,7 @@ it('deletes a draft credit note', function () {
     $this->assertDatabaseMissing('accounts_account_moves', ['id' => $creditNote->id]);
 });
 
-it('cannot delete a posted credit note', function () {
+it('cannot delete a posted credit note', function (): void {
     actingAsCreditNoteApiUser(['delete_account_refund']);
 
     $creditNote = Move::factory()->refund()->posted()->create();
@@ -284,7 +284,7 @@ it('cannot delete a posted credit note', function () {
 
 // ── Confirm ────────────────────────────────────────────────────────────────────
 
-it('rejects confirming a posted credit note', function () {
+it('rejects confirming a posted credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->posted()->create();
@@ -294,7 +294,7 @@ it('rejects confirming a posted credit note', function () {
         ->assertJsonPath('message', 'Only draft credit notes can be confirmed.');
 });
 
-it('rejects confirming a cancelled credit note', function () {
+it('rejects confirming a cancelled credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->cancelled()->create();
@@ -306,7 +306,7 @@ it('rejects confirming a cancelled credit note', function () {
 
 // ── Cancel ─────────────────────────────────────────────────────────────────────
 
-it('rejects cancelling a posted credit note', function () {
+it('rejects cancelling a posted credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->posted()->create();
@@ -316,7 +316,7 @@ it('rejects cancelling a posted credit note', function () {
         ->assertJsonPath('message', 'Only draft credit notes can be cancelled.');
 });
 
-it('cancels a draft credit note', function () {
+it('cancels a draft credit note', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -328,7 +328,7 @@ it('cancels a draft credit note', function () {
 
 // ── Reset to Draft ─────────────────────────────────────────────────────────────
 
-it('rejects resetting a draft credit note to draft', function () {
+it('rejects resetting a draft credit note to draft', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -338,7 +338,7 @@ it('rejects resetting a draft credit note to draft', function () {
         ->assertJsonPath('message', 'Only posted or cancelled credit notes can be reset to draft.');
 });
 
-it('resets a cancelled credit note to draft', function () {
+it('resets a cancelled credit note to draft', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->cancelled()->create();
@@ -351,7 +351,7 @@ it('resets a cancelled credit note to draft', function () {
 
 // ── Set As Checked ─────────────────────────────────────────────────────────────
 
-it('rejects setting a draft credit note as checked', function () {
+it('rejects setting a draft credit note as checked', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->create();
@@ -361,7 +361,7 @@ it('rejects setting a draft credit note as checked', function () {
         ->assertJsonPath('message', 'Only non-draft and unchecked credit notes can be marked as checked.');
 });
 
-it('rejects setting an already-checked credit note as checked', function () {
+it('rejects setting an already-checked credit note as checked', function (): void {
     actingAsCreditNoteApiUser(['update_account_refund']);
 
     $creditNote = Move::factory()->refund()->posted()->create(['checked' => true]);

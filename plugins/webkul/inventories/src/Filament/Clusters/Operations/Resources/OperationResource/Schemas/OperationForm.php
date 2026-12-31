@@ -144,7 +144,7 @@ class OperationForm
                             ->disableOptionWhen(function ($component, $value) {
                                 return is_trashed_option($component, $value);
                             })
-                            ->afterStateUpdated(function (Set $set, Get $get) {
+                            ->afterStateUpdated(function (Set $set, Get $get): void {
                                 $operationType = OperationType::withTrashed()->find($get('operation_type_id'));
 
                                 $set('source_location_id', $operationType?->source_location_id);
@@ -495,7 +495,7 @@ class OperationForm
                     ->live()
                     ->native(false)
                     ->wrapOptionLabels(false)
-                    ->afterStateUpdated(function (Set $set, Get $get) {
+                    ->afterStateUpdated(function (Set $set, Get $get): void {
                         static::afterUOMUpdated($set, $get);
                     })
                     ->visible(OperationResource::getProductSettings()->enable_uom)
@@ -572,7 +572,7 @@ class OperationForm
                                 ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.keep-current-lines'))
                                 ->default(false),
                         ])
-                        ->action(function (array $data, Get $get, Set $set) use ($move) {
+                        ->action(function (array $data, Get $get, Set $set) use ($move): void {
                             $isSerial = $move->product->tracking == ProductTracking::SERIAL;
 
                             $perLot = $isSerial ? 1.0 : max(1.0, (float) ($data['quantity_per_lot'] ?? 1));
@@ -609,7 +609,7 @@ class OperationForm
                                 ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.keep-current-lines'))
                                 ->default(false),
                         ])
-                        ->action(function (array $data, Get $get, Set $set) use ($move) {
+                        ->action(function (array $data, Get $get, Set $set) use ($move): void {
                             $names = collect(preg_split('/\r\n|\r|\n/', (string) $data['serials']))
                                 ->map(fn ($name) => trim($name))
                                 ->filter()
@@ -694,7 +694,7 @@ class OperationForm
 
                                 return ProductQuantity::with(['location', 'lot', 'package'])
                                     ->where('product_id', $move->product_id)
-                                    ->whereHas('location', function (Builder $query) use ($move) {
+                                    ->whereHas('location', function (Builder $query) use ($move): void {
                                         $query->where('id', $move->source_location_id)
                                             ->orWhere('parent_id', $move->source_location_id);
                                     })
@@ -716,7 +716,7 @@ class OperationForm
                             ->preload()
                             ->required()
                             ->live()
-                            ->afterStateHydrated(function (Select $component, $record) {
+                            ->afterStateHydrated(function (Select $component, $record): void {
                                 if (in_array($record?->state, [MoveState::DONE, MoveState::CANCELED])) {
                                     $component->state($record->id);
 
@@ -732,7 +732,7 @@ class OperationForm
 
                                 $component->state($productQuantity?->id);
                             })
-                            ->afterStateUpdated(function (Set $set, Get $get) use ($move) {
+                            ->afterStateUpdated(function (Set $set, Get $get) use ($move): void {
                                 $productQuantity = ProductQuantity::find($get('quantity_id'));
 
                                 $set('lot_id', $productQuantity?->lot_id);
@@ -769,7 +769,7 @@ class OperationForm
                             ->createOptionAction(fn (Action $action) => $action->visible($move->operationType->use_create_lots))
                             ->required()
                             ->disabled(fn (): bool => in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
-                            ->afterStateHydrated(function (Select $component, $state, $record) {
+                            ->afterStateHydrated(function (Select $component, $state, $record): void {
                                 if (blank($state) && $record?->lot_id) {
                                     $component->state($record->lot?->name);
                                 }
@@ -794,7 +794,7 @@ class OperationForm
                                 modifyQueryUsing: fn (Builder $query, $state) => $query
                                     ->withTrashed()
                                     ->where(hide_deleted_unless_selected($state))
-                                    ->where(function ($query) use ($move) {
+                                    ->where(function ($query) use ($move): void {
                                         $query->where('id', $move->destination_location_id)
                                             ->orWhere('parent_id', $move->destination_location_id);
                                     })
@@ -809,7 +809,7 @@ class OperationForm
                             ->preload()
                             ->required()
                             ->live()
-                            ->afterStateUpdated(function (Set $set) {
+                            ->afterStateUpdated(function (Set $set): void {
                                 $set('result_package_id', null);
                             })
                             ->visible(OperationResource::getWarehouseSettings()->enable_locations)
@@ -820,7 +820,7 @@ class OperationForm
                                 name: 'resultPackage',
                                 titleAttribute: 'name',
                                 modifyQueryUsing: fn (Builder $query, Get $get, $record) => $query
-                                    ->where(function ($query) use ($get, $record) {
+                                    ->where(function ($query) use ($get, $record): void {
                                         $query->where('location_id', $get('destination_location_id'))
                                             ->orWhere('id', $record?->result_package_id ?? $get('result_package_id'))
                                             ->orWhereNull('location_id');
@@ -882,7 +882,7 @@ class OperationForm
                     ->addable(fn (): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])),
             ])
             ->modalWidth('6xl')
-            ->mountUsing(function (Schema $schema) {
+            ->mountUsing(function (Schema $schema): void {
                 $schema->fill([]);
             })
             ->modalSubmitAction(

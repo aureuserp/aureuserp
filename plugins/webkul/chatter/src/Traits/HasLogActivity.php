@@ -25,7 +25,7 @@ trait HasLogActivity
         static::updated(fn (Model $model) => ! $model->wasRecentlyCreated ? $model->logModelActivity('updated') : null);
 
         if (method_exists(static::class, 'bootSoftDeletes')) {
-            static::deleted(function (Model $model) {
+            static::deleted(function (Model $model): void {
                 if (method_exists($model, 'trashed') && $model->trashed()) {
                     $model->logModelActivity('soft_deleted');
                 } else {

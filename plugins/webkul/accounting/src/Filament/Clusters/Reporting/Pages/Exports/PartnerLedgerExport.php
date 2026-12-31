@@ -99,7 +99,7 @@ class PartnerLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
                 $moves = ($this->getPartnerMovesCallback)($partner['id']);
                 $runningBalance = $partner['opening_balance'];
 
-                collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance) {
+                collect($moves)->each(function ($move) use (&$rows, &$rowIndex, &$runningBalance): void {
                     $runningBalance += $move['debit'] - $move['credit'];
                     $rows[] = [
                         '        '.$move['move_name'].($move['ref'] ? ' ('.$move['ref'].')' : ''),

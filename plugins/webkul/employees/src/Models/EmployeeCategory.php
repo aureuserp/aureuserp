@@ -27,7 +27,7 @@ class EmployeeCategory extends Model
     {
         parent::boot();
 
-        static::creating(function ($employeeCategory) {
+        static::creating(function ($employeeCategory): void {
             $employeeCategory->creator_id ??= Auth::id();
 
             $employeeCategory->color ??= random_color();

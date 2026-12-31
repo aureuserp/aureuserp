@@ -14,7 +14,7 @@ use Webkul\PluginManager\Package;
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     foreach (['products', 'inventories'] as $plugin) {
         TestBootstrapHelper::ensurePluginInstalled($plugin);
 
@@ -39,7 +39,7 @@ function ruleRouteSelect(Rule $rule): Select
         ->getFlatFields(withHidden: true)['route_id'];
 }
 
-it('labels a deleted route in the current locale and disables it by its trashed state', function () {
+it('labels a deleted route in the current locale and disables it by its trashed state', function (): void {
     $route = Route::factory()->create(['name' => 'Seasonal Route']);
 
     $rule = Rule::factory()->create(['route_id' => $route->id]);
@@ -57,7 +57,7 @@ it('labels a deleted route in the current locale and disables it by its trashed 
         ->and($select->isOptionDisabled($route->id, $label))->toBeTrue();
 });
 
-it('keeps an active route enabled even when its name ends like the deleted suffix', function () {
+it('keeps an active route enabled even when its name ends like the deleted suffix', function (): void {
     $route = Route::factory()->create(['name' => 'Legacy (Deleted)']);
 
     $rule = Rule::factory()->create(['route_id' => $route->id]);
@@ -67,7 +67,7 @@ it('keeps an active route enabled even when its name ends like the deleted suffi
     expect($select->isOptionDisabled($route->id, $select->getOptionLabelFromRecord($route)))->toBeFalse();
 });
 
-it('shows the lead time with a translated day unit', function () {
+it('shows the lead time with a translated day unit', function (): void {
     $rule = Rule::factory()->create(['delay' => 3]);
 
     app()->setLocale('fr');

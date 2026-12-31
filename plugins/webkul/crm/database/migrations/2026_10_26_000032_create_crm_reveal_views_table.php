@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('crm_reveal_views', function (Blueprint $table) {
+        Schema::create('crm_reveal_views', function (Blueprint $table): void {
             $table->id();
 
             $table->string('reveal_ip', 45)->nullable();

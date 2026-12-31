@@ -15,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('sales_orders', function (Blueprint $table) {
+        Schema::table('sales_orders', function (Blueprint $table): void {
             $table->foreignId('opportunity_id')->nullable()->after('team_id')->comment('CRM opportunity')->constrained('crm_leads')->nullOnDelete();
         });
     }
@@ -26,7 +26,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('sales_orders', function (Blueprint $table) {
+        Schema::table('sales_orders', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('opportunity_id');
         });
     }

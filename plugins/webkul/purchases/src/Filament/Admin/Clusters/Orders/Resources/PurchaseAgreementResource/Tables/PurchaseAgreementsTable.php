@@ -181,7 +181,7 @@ class PurchaseAgreementsTable
                                 ->body(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.table.actions.delete.notification.body')),
                         ),
                     ForceDeleteAction::make()
-                        ->action(function (Requisition $record, ForceDeleteAction $action) {
+                        ->action(function (Requisition $record, ForceDeleteAction $action): void {
 
                             try {
                                 $record->forceDelete();
@@ -220,7 +220,7 @@ class PurchaseAgreementsTable
                                 ->body(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.table.bulk-actions.delete.notification.body')),
                         ),
                     ForceDeleteBulkAction::make()
-                        ->action(function (ForceDeleteBulkAction $action, Collection $records) {
+                        ->action(function (ForceDeleteBulkAction $action, Collection $records): void {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
                             } catch (QueryException $e) {

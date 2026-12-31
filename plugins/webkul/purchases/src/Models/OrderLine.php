@@ -175,17 +175,17 @@ class OrderLine extends Model implements Sortable
     {
         parent::boot();
 
-        static::creating(function ($orderLine) {
+        static::creating(function ($orderLine): void {
             $orderLine->creator_id ??= Auth::id();
         });
 
-        static::created(function ($orderLine) {
+        static::created(function ($orderLine): void {
             if ($orderLine->order->state === OrderState::PURCHASE) {
                 PurchaseOrderFacade::createOrUpdateInventoryOperation(collect([$orderLine]));
             }
         });
 
-        static::updated(function ($orderLine) {
+        static::updated(function ($orderLine): void {
             if ($orderLine->order->state !== OrderState::PURCHASE) {
                 return;
             }

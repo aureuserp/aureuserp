@@ -98,12 +98,12 @@ class PointOfSaleServiceProvider extends PackageServiceProvider
                     ->runsMigrations()
                     ->runsSeeders();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {
+            ->hasUninstallCommand(function (UninstallCommand $command): void {
                 $operationTypeIds = [];
 
                 $configIds = [];
 
-                $command->startWith(function (UninstallCommand $command) use (&$operationTypeIds, &$configIds) {
+                $command->startWith(function (UninstallCommand $command) use (&$operationTypeIds, &$configIds): void {
                     if (! Schema::hasColumn('inventories_warehouses', 'pos_type_id')) {
                         return;
                     }
@@ -123,7 +123,7 @@ class PointOfSaleServiceProvider extends PackageServiceProvider
                     $configIds = Config::withTrashed()->pluck('id')->all();
                 });
 
-                $command->endWith(function (UninstallCommand $command) use (&$operationTypeIds, &$configIds) {
+                $command->endWith(function (UninstallCommand $command) use (&$operationTypeIds, &$configIds): void {
                     $operationTypeIds = array_values(array_unique($operationTypeIds));
 
                     SequenceService::purgeScoped(Config::class, $configIds);
@@ -136,7 +136,7 @@ class PointOfSaleServiceProvider extends PackageServiceProvider
                         return;
                     }
 
-                    DB::transaction(function () use ($operationTypeIds) {
+                    DB::transaction(function () use ($operationTypeIds): void {
                         $operationIds = DB::table('inventories_operations')
                             ->whereIn('operation_type_id', $operationTypeIds)
                             ->pluck('id')

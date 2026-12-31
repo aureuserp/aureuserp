@@ -69,7 +69,7 @@ class PartnerForm
                                     ->relationship(
                                         name: 'parent',
                                         titleAttribute: 'name',
-                                        modifyQueryUsing: fn ($query) => $query->where(function ($q) {
+                                        modifyQueryUsing: fn ($query) => $query->where(function ($q): void {
                                             $q->where('account_type', 'company')
                                                 ->orWhere('sub_type', 'company');
                                         })
@@ -80,7 +80,7 @@ class PartnerForm
                                     ->columnSpan(2)
                                     ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
                                     ->editOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
-                                    ->createOptionAction(function (Action $action) {
+                                    ->createOptionAction(function (Action $action): void {
                                         $action
                                             ->fillForm(function (array $arguments): array {
                                                 return [
@@ -93,7 +93,7 @@ class PartnerForm
                                                 return $data;
                                             });
                                     })
-                                    ->afterStateHydrated(function (Select $component, $state) {
+                                    ->afterStateHydrated(function (Select $component, $state): void {
                                         if (empty($state)) {
                                             $component->state(null);
 
@@ -210,7 +210,7 @@ class PartnerForm
                                     ->afterStateUpdated(fn (Set $set) => $set('state_id', null))
                                     ->searchable()
                                     ->preload()
-                                    ->afterStateUpdated(function (Set $set, Get $get) {
+                                    ->afterStateUpdated(function (Set $set, Get $get): void {
                                         $set('state_id', null);
                                     })
                                     ->live(),
@@ -240,7 +240,7 @@ class PartnerForm
                                                     ->preload()
                                                     ->live()
                                                     ->default($get('country_id'))
-                                                    ->afterStateUpdated(function (Get $get) use ($set) {
+                                                    ->afterStateUpdated(function (Get $get) use ($set): void {
                                                         $set('country_id', $get('country_id'));
                                                     }),
                                             ]);

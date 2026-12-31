@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('crm_partner_levels', function (Blueprint $table) {
+        Schema::create('crm_partner_levels', function (Blueprint $table): void {
             $table->id();
 
             $table->string('name');
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('crm_partners', function (Blueprint $table) {
+        Schema::create('crm_partners', function (Blueprint $table): void {
             $table->id();
 
             $table->foreignId('partner_id')->unique()->constrained('partners_partners')->cascadeOnDelete();

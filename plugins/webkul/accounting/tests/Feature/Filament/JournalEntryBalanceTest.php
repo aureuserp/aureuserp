@@ -15,7 +15,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php
 require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 require_once __DIR__.'/../../../../accounts/tests/Helpers/AccountHelper.php';
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('accounting');
 
     DB::table('plugins')->whereIn('name', ['accounts', 'accounting'])->update([
@@ -104,7 +104,7 @@ function createTaxFreeJournalEntry(float $amount): Move
     return Move::query()->where('move_type', MoveType::ENTRY)->latest('id')->firstOrFail();
 }
 
-it('stores a balance equal to debit minus credit on every journal item including tax lines', function () {
+it('stores a balance equal to debit minus credit on every journal item including tax lines', function (): void {
     $tax = AccountHelper::taxWithAccounts(15);
 
     $entry = createTaxedJournalEntry(200, $tax->id)->refresh();
@@ -118,7 +118,7 @@ it('stores a balance equal to debit minus credit on every journal item including
         ->and((float) $entry->lines->sum('balance'))->toBe(0.0);
 });
 
-it('stores a balance equal to debit minus credit on a tax-free manual entry', function () {
+it('stores a balance equal to debit minus credit on a tax-free manual entry', function (): void {
     $entry = createTaxFreeJournalEntry(100)->refresh();
 
     expect($entry->lines->firstWhere('display_type', DisplayType::TAX))->toBeNull();
@@ -131,7 +131,7 @@ it('stores a balance equal to debit minus credit on a tax-free manual entry', fu
         ->and((float) $entry->lines->sum('balance'))->toBe(0.0);
 });
 
-it('stores a negative balance on a credit-side taxed line and keeps the entry balanced', function () {
+it('stores a negative balance on a credit-side taxed line and keeps the entry balanced', function (): void {
     $tax = AccountHelper::taxWithAccounts(15);
 
     $entry = createTaxedJournalEntry(200, $tax->id, onCredit: true)->refresh();
@@ -150,7 +150,7 @@ it('stores a negative balance on a credit-side taxed line and keeps the entry ba
         ->and((float) $entry->lines->sum('balance'))->toBe(0.0);
 });
 
-it('persists the correct balance on every journal item after posting a taxed entry', function () {
+it('persists the correct balance on every journal item after posting a taxed entry', function (): void {
     $tax = AccountHelper::taxWithAccounts(15);
 
     $entry = AccountHelper::post(createTaxedJournalEntry(100, $tax->id))->refresh();
@@ -165,7 +165,7 @@ it('persists the correct balance on every journal item after posting a taxed ent
         ->and((float) $entry->lines->sum('balance'))->toBe(0.0);
 });
 
-it('keeps balance consistent and the totals zero after reversing a taxed entry', function () {
+it('keeps balance consistent and the totals zero after reversing a taxed entry', function (): void {
     $tax = AccountHelper::taxWithAccounts(15);
 
     $entry = AccountHelper::post(createTaxedJournalEntry(200, $tax->id));

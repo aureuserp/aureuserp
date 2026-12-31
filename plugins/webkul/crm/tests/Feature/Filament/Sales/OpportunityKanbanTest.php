@@ -69,7 +69,7 @@ function pipelineTeam(array $attributes = []): Team
     ]);
 }
 
-it('opens on the My Pipeline tab, showing the user\'s opportunities', function (?string $layout) {
+it('opens on the My Pipeline tab, showing the user\'s opportunities', function (?string $layout): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $mine = CRMHelper::opportunity();
@@ -88,7 +88,7 @@ it('opens on the My Pipeline tab, showing the user\'s opportunities', function (
     expect(pipelineBoardRecordIds($component))->toContain($mine->id, $someoneElses->id);
 })->with(['kanban' => [null], 'list' => ['list'], 'graph' => ['graph']]);
 
-it('opens My Pipeline filtered by the team when ?team= is given', function () {
+it('opens My Pipeline filtered by the team when ?team= is given', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $team = pipelineTeam();
@@ -111,7 +111,7 @@ it('opens My Pipeline filtered by the team when ?team= is given', function () {
         ->not->toContain($mineWithoutTeam->id);
 });
 
-it('resets the table filters on the board', function () {
+it('resets the table filters on the board', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $someoneElses = CRMHelper::opportunity(['user_id' => pipelineOtherUserId()]);
@@ -123,7 +123,7 @@ it('resets the table filters on the board', function () {
     expect(pipelineBoardRecordIds($component))->toContain($someoneElses->id);
 });
 
-it('filters the board by priority', function () {
+it('filters the board by priority', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $high = CRMHelper::opportunity(['priority' => OpportunityPriority::HIGH]);
@@ -137,7 +137,7 @@ it('filters the board by priority', function () {
         ->not->toContain($low->id);
 });
 
-it('searches cards by name', function () {
+it('searches cards by name', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $match = CRMHelper::opportunity(['name' => 'Zebra kanban search deal']);
@@ -151,7 +151,7 @@ it('searches cards by name', function () {
         ->not->toContain($other->id);
 });
 
-it('uses the stages, in order, as columns and colours won stages green', function () {
+it('uses the stages, in order, as columns and colours won stages green', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $wonStage = CRMHelper::wonStage();
@@ -170,13 +170,13 @@ it('uses the stages, in order, as columns and colours won stages green', functio
         ->and($board->resolveColumnColor(pipelineBoardColumn($component, $firstStage)))->toBe('gray');
 });
 
-it('casts the stage column key to text, so the progress query also works on PostgreSQL', function () {
+it('casts the stage column key to text, so the progress query also works on PostgreSQL', function (): void {
     $page = new ListOpportunities;
 
     expect((fn (): string => $this->kanbanColumnKeyExpression())->call($page))->toBe(Sql::text('crm_leads.stage_id'));
 });
 
-it('lists higher priority cards first in each column', function () {
+it('lists higher priority cards first in each column', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -192,7 +192,7 @@ it('lists higher priority cards first in each column', function () {
         ->toBe([$veryHigh->id, $high->id, $medium->id, $low->id]);
 });
 
-it('lists cards of the same priority by last update, newest first', function () {
+it('lists cards of the same priority by last update, newest first', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -207,7 +207,7 @@ it('lists cards of the same priority by last update, newest first', function () 
         ->toBe([$newest->id, $middle->id, $older->id]);
 });
 
-it('shows a moved card first among cards of its priority after a reload', function () {
+it('shows a moved card first among cards of its priority after a reload', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $from = CRMHelper::firstStage();
@@ -226,7 +226,7 @@ it('shows a moved card first among cards of its priority after a reload', functi
         ->toBe([$higher->id, $moved->id, $waiting->id]);
 });
 
-it('sums the expected revenue of each column', function () {
+it('sums the expected revenue of each column', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = Stage::factory()->create(['name' => 'Revenue summary stage']);
@@ -246,7 +246,7 @@ it('sums the expected revenue of each column', function () {
         ->and($board->resolveColumnSummary(pipelineBoardColumn($component, $emptyStage)))->toBeNull();
 });
 
-it('hides lost opportunities and leads from the board', function () {
+it('hides lost opportunities and leads from the board', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $open = CRMHelper::opportunity();
@@ -262,7 +262,7 @@ it('hides lost opportunities and leads from the board', function () {
         ->not->toContain($lead->id);
 });
 
-it('shows lost opportunities in the stage they were lost in with the lost rule', function () {
+it('shows lost opportunities in the stage they were lost in with the lost rule', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -291,7 +291,7 @@ it('shows lost opportunities in the stage they were lost in with the lost rule',
         ->assertCanNotSeeTableRecords([$open]);
 });
 
-it('filters the board by the won rule', function () {
+it('filters the board by the won rule', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $open = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -306,7 +306,7 @@ it('filters the board by the won rule', function () {
     expect(pipelineBoardRecordIds($component))->toContain($open->id)->not->toContain($won->id);
 });
 
-it('shows the pipeline list tabs on the board and filters the cards by the chosen tab', function () {
+it('shows the pipeline list tabs on the board and filters the cards by the chosen tab', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $mine = CRMHelper::opportunity();
@@ -328,7 +328,7 @@ it('shows the pipeline list tabs on the board and filters the cards by the chose
         ->and($component->instance()->getCachedFavoriteTableViews()['lost']->getBadge())->toBe('1');
 });
 
-it('shows views saved on the pipeline list as board tabs and applies their filters', function () {
+it('shows views saved on the pipeline list as board tabs and applies their filters', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
     $high = CRMHelper::opportunity(['priority' => OpportunityPriority::HIGH]);
@@ -349,7 +349,7 @@ it('shows views saved on the pipeline list as board tabs and applies their filte
     expect(pipelineBoardRecordIds($component))->toContain($high->id)->not->toContain($low->id);
 });
 
-it('saves a view from the board for the pipeline list', function () {
+it('saves a view from the board for the pipeline list', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)
@@ -366,7 +366,7 @@ it('saves a view from the board for the pipeline list', function () {
         ->and(array_keys(Livewire::withQueryParams(['layout' => 'list'])->test(ListOpportunities::class)->instance()->getCachedFavoriteTableViews()))->toContain($view->id);
 });
 
-it('shows a quick create button in each column header', function () {
+it('shows a quick create button in each column header', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -375,7 +375,7 @@ it('shows a quick create button in each column header', function () {
         ->assertSeeHtml("mountAction('kanbanColumn', { column: '{$stage->id}' })");
 });
 
-it('quick-creates an opportunity in the column\'s stage and the current company', function () {
+it('quick-creates an opportunity in the column\'s stage and the current company', function (): void {
     $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = Stage::factory()->create(['name' => 'Quick create stage']);
@@ -398,7 +398,7 @@ it('quick-creates an opportunity in the column\'s stage and the current company'
         ->and((float) $lead->expected_revenue)->toBe(2500.0);
 });
 
-it('requires a name to quick-create an opportunity', function () {
+it('requires a name to quick-create an opportunity', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -408,7 +408,7 @@ it('requires a name to quick-create an opportunity', function () {
         ->assertHasActionErrors(['name' => 'required']);
 });
 
-it('quick-creates in the filtered team when it belongs to the current company', function () {
+it('quick-creates in the filtered team when it belongs to the current company', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $team = pipelineTeam();
@@ -421,7 +421,7 @@ it('quick-creates in the filtered team when it belongs to the current company', 
     expect(Lead::query()->where('name', 'Team quick deal')->value('team_id'))->toBe($team->id);
 });
 
-it('ignores a tampered team filter from another company when quick-creating', function () {
+it('ignores a tampered team filter from another company when quick-creating', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $otherCompany = Company::factory()->create();
@@ -439,7 +439,7 @@ it('ignores a tampered team filter from another company when quick-creating', fu
         ->and($lead->company_id)->toBe(CRMHelper::companyId());
 });
 
-it('falls back to the first stage when quick-creating into an unknown stage', function () {
+it('falls back to the first stage when quick-creating into an unknown stage', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)
@@ -453,7 +453,7 @@ it('falls back to the first stage when quick-creating into an unknown stage', fu
         ->toBe(Stage::query()->orderBy('sort')->value('id'));
 });
 
-it('hides quick create without the create permission', function () {
+it('hides quick create without the create permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)
@@ -461,7 +461,7 @@ it('hides quick create without the create permission', function () {
         ->assertActionHidden('kanbanColumn', ['column' => (string) CRMHelper::firstStage()->id]);
 });
 
-it('moves a card to another stage', function () {
+it('moves a card to another stage', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -477,7 +477,7 @@ it('moves a card to another stage', function () {
         ->and($opportunity->closed_at)->toBeNull();
 });
 
-it('re-renders only the two moved columns, with the moved card where it was dropped', function () {
+it('re-renders only the two moved columns, with the moved card where it was dropped', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $source = CRMHelper::firstStage();
@@ -498,7 +498,7 @@ it('re-renders only the two moved columns, with the moved card where it was drop
         ->and(strpos($targetHtml, 'kanban-card-'.$moved->id))->toBeLessThan(strpos($targetHtml, 'kanban-card-'.$already->id));
 });
 
-it('marks the card moved to another stage with a border only in the re-render after the move', function () {
+it('marks the card moved to another stage with a border only in the re-render after the move', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $source = CRMHelper::firstStage();
@@ -519,7 +519,7 @@ it('marks the card moved to another stage with a border only in the re-render af
     $component->call('$refresh')->assertDontSeeHtml('crm-kanban-card-moved');
 });
 
-it('does not mark a card reordered within its own stage', function () {
+it('does not mark a card reordered within its own stage', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();
@@ -532,7 +532,7 @@ it('does not mark a card reordered within its own stage', function () {
     expect(implode('', $component->effects['partials'] ?? []))->not->toContain('crm-kanban-card-moved');
 });
 
-it('re-renders the board when a move is refused so the card goes back', function () {
+it('re-renders the board when a move is refused so the card goes back', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $lost = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -546,7 +546,7 @@ it('re-renders the board when a move is refused so the card goes back', function
         ->and($lost->refresh()->stage_id)->toBe(CRMHelper::firstStage()->id);
 });
 
-it('saves a batch of moves in one call and re-renders every touched column once', function () {
+it('saves a batch of moves in one call and re-renders every touched column once', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $source = CRMHelper::firstStage();
@@ -576,7 +576,7 @@ it('saves a batch of moves in one call and re-renders every touched column once'
         ->and($partials['kanban-column-'.$target->id])->toContain('kanban-card-'.$second->id);
 });
 
-it('re-renders the whole board when a move in a batch is refused', function () {
+it('re-renders the whole board when a move in a batch is refused', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $lost = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -589,7 +589,7 @@ it('re-renders the whole board when a move in a batch is refused', function () {
         ->and($lost->refresh()->stage_id)->toBe(CRMHelper::firstStage()->id);
 });
 
-it('marks a card as won when it is dropped into a won stage', function () {
+it('marks a card as won when it is dropped into a won stage', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity(['probability' => 20]);
@@ -607,7 +607,7 @@ it('marks a card as won when it is dropped into a won stage', function () {
         ->and($opportunity->closed_at)->not->toBeNull();
 });
 
-it('refuses to move a card without the update permission', function () {
+it('refuses to move a card without the update permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_opportunity', 'view_crm_opportunity']);
 
     $firstStage = CRMHelper::firstStage();
@@ -621,14 +621,14 @@ it('refuses to move a card without the update permission', function () {
     expect($opportunity->refresh()->stage_id)->toBe($firstStage->id);
 });
 
-it('forbids the board without the view any permission', function () {
+it('forbids the board without the view any permission', function (): void {
     CRMHelper::actingAs(['view_any_crm_lead']);
 
     Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)->assertForbidden();
 });
 
-describe('list view filters on the board', function () {
-    it('filters by the open, unassigned, won and lost tabs', function () {
+describe('list view filters on the board', function (): void {
+    it('filters by the open, unassigned, won and lost tabs', function (): void {
         $user = CRMHelper::actingAsCRMUser(['opportunity']);
 
         $open = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -648,7 +648,7 @@ describe('list view filters on the board', function () {
             ->and($ids('unassigned'))->toContain($unassigned->id)->not->toContain($open->id);
     });
 
-    it('hides lost opportunities unless the Lost tab is chosen', function () {
+    it('hides lost opportunities unless the Lost tab is chosen', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $lost = CRMHelper::opportunity();
@@ -657,7 +657,7 @@ describe('list view filters on the board', function () {
         expect(pipelineBoardRecordIds(Livewire::withQueryParams(['activeTableView' => 'default'])->test(ListOpportunities::class)))->not->toContain($lost->id);
     });
 
-    it('filters by stages and tags', function () {
+    it('filters by stages and tags', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $first = CRMHelper::firstStage();
@@ -674,7 +674,7 @@ describe('list view filters on the board', function () {
             ->and($byTag)->toBe([$tagged->id]);
     });
 
-    it('does not move lost opportunities on the board', function () {
+    it('does not move lost opportunities on the board', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $lost = CRMHelper::opportunity(['stage_id' => CRMHelper::firstStage()->id]);
@@ -699,8 +699,8 @@ function pipelineActivity(Lead $lead, ?string $deadline): void
     ]);
 }
 
-describe('pipeline cards', function () {
-    it('opens the record with one click and renders the card details', function () {
+describe('pipeline cards', function (): void {
+    it('opens the record with one click and renders the card details', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $tag = Tag::query()->create(['name' => 'Card tag '.uniqid(), 'color' => '#10b981']);
@@ -714,7 +714,7 @@ describe('pipeline cards', function () {
             ->assertSeeHtml('setKanbanCardPriority');
     });
 
-    it('builds the card in PHP and pins its menu to the corner so the content does not move on hover', function () {
+    it('builds the card in PHP and pins its menu to the corner so the content does not move on hover', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $opportunity = CRMHelper::opportunity(['name' => 'Card definition '.uniqid(), 'expected_revenue' => 1500, 'priority' => OpportunityPriority::HIGH]);
@@ -733,7 +733,7 @@ describe('pipeline cards', function () {
             ->assertSeeHtml('<div data-card-control class="absolute end-2 top-2');
     });
 
-    it('sets the priority from the stars and clears it when the same star is clicked again', function () {
+    it('sets the priority from the stars and clears it when the same star is clicked again', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $opportunity = CRMHelper::opportunity(['priority' => OpportunityPriority::LOW]);
@@ -748,7 +748,7 @@ describe('pipeline cards', function () {
         expect($opportunity->fresh()->priority)->toBe(OpportunityPriority::LOW);
     });
 
-    it('sets and clears a card colour with the colour picker', function () {
+    it('sets and clears a card colour with the colour picker', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $opportunity = CRMHelper::opportunity();
@@ -765,7 +765,7 @@ describe('pipeline cards', function () {
         expect($opportunity->fresh()->color)->toBeNull();
     });
 
-    it('hides the card colour picker without the edit permission', function () {
+    it('hides the card colour picker without the edit permission', function (): void {
         CRMHelper::actingAs(CRMHelper::permissionsFor(['opportunity'], ['view_any', 'view']));
 
         $opportunity = CRMHelper::opportunity();
@@ -774,7 +774,7 @@ describe('pipeline cards', function () {
             ->assertActionHidden('kanbanCardColor', ['record' => $opportunity->id]);
     });
 
-    it('counts each stage by activity state and filters a column from the progress bar', function () {
+    it('counts each stage by activity state and filters a column from the progress bar', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $stage = Stage::query()->where('is_won', false)->orderBy('sort')->firstOrFail();
@@ -804,7 +804,7 @@ describe('pipeline cards', function () {
         expect(pipelineBoardColumn($component, $stage)->records->modelKeys())->toContain($overdue->id, $planned->id, $none->id);
     });
 
-    it('deletes a card only with the delete permission', function () {
+    it('deletes a card only with the delete permission', function (): void {
         CRMHelper::actingAsCRMUser(['opportunity']);
 
         $opportunity = CRMHelper::opportunity();
@@ -823,7 +823,7 @@ describe('pipeline cards', function () {
     });
 });
 
-it('lists a card\'s activities in a modal and opens the schedule form from it', function () {
+it('lists a card\'s activities in a modal and opens the schedule form from it', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $opportunity = CRMHelper::opportunity();
@@ -842,7 +842,7 @@ it('lists a card\'s activities in a modal and opens the schedule form from it', 
         ->assertActionMounted('scheduleKanbanActivity');
 });
 
-it('fills the card stars on click, before the server answers, and re-sorts the card', function () {
+it('fills the card stars on click, before the server answers, and re-sorts the card', function (): void {
     CRMHelper::actingAsCRMUser(['opportunity']);
 
     $stage = CRMHelper::firstStage();

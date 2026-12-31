@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             $table->boolean('available_in_pos')->nullable()->default(0);
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('products_products', function (Blueprint $table) {
+        Schema::table('products_products', function (Blueprint $table): void {
             if (Schema::hasColumn('products_products', 'available_in_pos')) {
                 $table->dropColumn('available_in_pos');
             }

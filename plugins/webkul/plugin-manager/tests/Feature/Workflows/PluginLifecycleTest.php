@@ -31,13 +31,13 @@ function staticState(string|object $target, string $property): mixed
     return (new ReflectionProperty($target, $property))->getValue(is_object($target) ? $target : null);
 }
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('sales');
 
     $this->cachedPlugins = Package::$plugins;
 });
 
-afterEach(function () {
+afterEach(function (): void {
     Package::resolveInstalledUsing(null);
 
     Package::flush();
@@ -45,7 +45,7 @@ afterEach(function () {
     Package::$plugins = $this->cachedPlugins;
 });
 
-it('answers availability checks from the host resolver', function () {
+it('answers availability checks from the host resolver', function (): void {
     Package::resolveInstalledUsing(fn (string $plugin): bool => $plugin === 'only-this-plugin');
 
     expect(Package::isPluginInstalled('only-this-plugin'))->toBeTrue()
@@ -57,7 +57,7 @@ it('answers availability checks from the host resolver', function () {
         ->and(Package::isPluginInstalled('products'))->toBeTrue();
 });
 
-it('applies the resolver to the package boot gates', function () {
+it('applies the resolver to the package boot gates', function (): void {
     $provider = new class(app()) extends PackageServiceProvider
     {
         public function configureCustomPackage(Package $package): void
@@ -84,7 +84,7 @@ it('applies the resolver to the package boot gates', function () {
         ->and($registeredPaths(true))->not->toBeEmpty();
 });
 
-it('applies the resolver to plugin registration during the panel build', function () {
+it('applies the resolver to plugin registration during the panel build', function (): void {
     $salesResources = function (bool $available): int {
         Package::resolveInstalledUsing(fn (string $plugin): bool => $available || $plugin !== 'sales');
 
@@ -101,7 +101,7 @@ it('applies the resolver to plugin registration during the panel build', functio
         ->and($salesResources(true))->toBeGreaterThan(0);
 });
 
-it('reloads installed plugins after a flush', function () {
+it('reloads installed plugins after a flush', function (): void {
     expect(Package::isPluginInstalled('products'))->toBeTrue();
 
     Plugin::where('name', 'products')->update(['is_installed' => false]);
@@ -113,7 +113,7 @@ it('reloads installed plugins after a flush', function () {
     expect(Package::isPluginInstalled('products'))->toBeFalse();
 });
 
-it('runs flush callbacks and keeps the resolver registered', function () {
+it('runs flush callbacks and keeps the resolver registered', function (): void {
     $flushes = 0;
 
     Package::onFlush(function () use (&$flushes): void {
@@ -128,7 +128,7 @@ it('runs flush callbacks and keeps the resolver registered', function () {
         ->and(Package::isPluginInstalled('resolved-plugin'))->toBeTrue();
 });
 
-it('serves two plugin sets from the same process', function () {
+it('serves two plugin sets from the same process', function (): void {
     $tenantPlugins = ['products', 'sales'];
 
     Package::resolveInstalledUsing(function (string $plugin) use (&$tenantPlugins): bool {
@@ -149,7 +149,7 @@ it('serves two plugin sets from the same process', function () {
         ->and(staticState(Bouncer::class, 'authorizedUserIdsCache'))->toBeNull();
 });
 
-it('clears the request caches each plugin registers', function () {
+it('clears the request caches each plugin registers', function (): void {
     $recorder = app(ActivityLogRecorder::class);
 
     setStaticState(Bouncer::class, 'authorizedUserIdsCache', [1, 2]);
@@ -185,7 +185,7 @@ it('clears the request caches each plugin registers', function () {
         ->and(Move::flagsNextAsAdditional())->toBeFalse();
 });
 
-it('runs flush callbacks while events are faked', function () {
+it('runs flush callbacks while events are faked', function (): void {
     $flushes = 0;
 
     Package::onFlush(function () use (&$flushes): void {
@@ -202,7 +202,7 @@ it('runs flush callbacks while events are faked', function () {
         ->and(staticState(Bouncer::class, 'authorizedUserIdsCache'))->toBeNull();
 });
 
-it('keeps the product usage models registered across a flush', function () {
+it('keeps the product usage models registered across a flush', function (): void {
     $registeredModels = ProductUsageRegistry::models();
 
     ProductUsageRegistry::register(Plugin::class);
@@ -219,7 +219,7 @@ it('keeps the product usage models registered across a flush', function () {
     ProductUsageRegistry::register(...$registeredModels);
 });
 
-it('lists custom field models only from available plugins', function () {
+it('lists custom field models only from available plugins', function (): void {
     $salesAvailable = true;
 
     Package::resolveInstalledUsing(function (string $plugin) use (&$salesAvailable): bool {

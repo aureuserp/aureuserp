@@ -37,12 +37,12 @@ class BlogServiceProvider extends PackageServiceProvider
             ->hasDependencies([
                 'website',
             ])
-            ->hasInstallCommand(function (InstallCommand $command) {
+            ->hasInstallCommand(function (InstallCommand $command): void {
                 $command
                     ->installDependencies()
                     ->runsMigrations();
             })
-            ->hasUninstallCommand(function (UninstallCommand $command) {})
+            ->hasUninstallCommand(function (UninstallCommand $command): void {})
             ->icon('blog');
     }
 

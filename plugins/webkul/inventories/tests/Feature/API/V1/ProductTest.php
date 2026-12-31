@@ -16,7 +16,7 @@ const INVENTORY_PRODUCT_JSON_STRUCTURE = [
     'type',
 ];
 
-beforeEach(function () {
+beforeEach(function (): void {
     TestBootstrapHelper::ensurePluginInstalled('inventories');
     SecurityHelper::disableUserEvents();
 });
@@ -58,38 +58,38 @@ function inventoryProductPayload(array $overrides = []): array
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-it('requires authentication to list inventory products', function () {
+it('requires authentication to list inventory products', function (): void {
     $this->getJson(inventoryProductRoute('index'))
         ->assertUnauthorized();
 });
 
-it('requires authentication to create an inventory product', function () {
+it('requires authentication to create an inventory product', function (): void {
     $this->postJson(inventoryProductRoute('store'), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to show an inventory product', function () {
+it('requires authentication to show an inventory product', function (): void {
     $product = Product::factory()->create();
 
     $this->getJson(inventoryProductRoute('show', $product))
         ->assertUnauthorized();
 });
 
-it('requires authentication to update an inventory product', function () {
+it('requires authentication to update an inventory product', function (): void {
     $product = Product::factory()->create();
 
     $this->patchJson(inventoryProductRoute('update', $product), [])
         ->assertUnauthorized();
 });
 
-it('requires authentication to delete an inventory product', function () {
+it('requires authentication to delete an inventory product', function (): void {
     $product = Product::factory()->create();
 
     $this->deleteJson(inventoryProductRoute('destroy', $product))
         ->assertUnauthorized();
 });
 
-it('requires authentication to restore an inventory product', function () {
+it('requires authentication to restore an inventory product', function (): void {
     $product = Product::factory()->create();
     $product->delete();
 
@@ -97,7 +97,7 @@ it('requires authentication to restore an inventory product', function () {
         ->assertUnauthorized();
 });
 
-it('requires authentication to force-delete an inventory product', function () {
+it('requires authentication to force-delete an inventory product', function (): void {
     $product = Product::factory()->create();
     $product->delete();
 
@@ -107,21 +107,21 @@ it('requires authentication to force-delete an inventory product', function () {
 
 // ── Authorization ─────────────────────────────────────────────────────────────
 
-it('forbids listing inventory products without permission', function () {
+it('forbids listing inventory products without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $this->getJson(inventoryProductRoute('index'))
         ->assertForbidden();
 });
 
-it('forbids creating an inventory product without permission', function () {
+it('forbids creating an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $this->postJson(inventoryProductRoute('store'), inventoryProductPayload())
         ->assertForbidden();
 });
 
-it('forbids showing an inventory product without permission', function () {
+it('forbids showing an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $product = Product::factory()->create();
@@ -130,7 +130,7 @@ it('forbids showing an inventory product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids updating an inventory product without permission', function () {
+it('forbids updating an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $product = Product::factory()->create();
@@ -139,7 +139,7 @@ it('forbids updating an inventory product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids deleting an inventory product without permission', function () {
+it('forbids deleting an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $product = Product::factory()->create();
@@ -148,7 +148,7 @@ it('forbids deleting an inventory product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids restoring an inventory product without permission', function () {
+it('forbids restoring an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $product = Product::factory()->create();
@@ -158,7 +158,7 @@ it('forbids restoring an inventory product without permission', function () {
         ->assertForbidden();
 });
 
-it('forbids force-deleting an inventory product without permission', function () {
+it('forbids force-deleting an inventory product without permission', function (): void {
     actingAsInventoryProductApiUser();
 
     $product = Product::factory()->create();
@@ -170,7 +170,7 @@ it('forbids force-deleting an inventory product without permission', function ()
 
 // ── Index ─────────────────────────────────────────────────────────────────────
 
-it('lists inventory products for authorized users', function () {
+it('lists inventory products for authorized users', function (): void {
     actingAsInventoryProductApiUser(['view_any_inventory_product']);
 
     Product::factory()->count(3)->create();
@@ -180,7 +180,7 @@ it('lists inventory products for authorized users', function () {
         ->assertJsonStructure(['data', 'meta', 'links']);
 });
 
-it('filters inventory products by name', function () {
+it('filters inventory products by name', function (): void {
     actingAsInventoryProductApiUser(['view_any_inventory_product']);
 
     $product = Product::factory()->create(['name' => 'UniqueInventoryProductXYZ']);
@@ -196,7 +196,7 @@ it('filters inventory products by name', function () {
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-it('creates an inventory product', function () {
+it('creates an inventory product', function (): void {
     actingAsInventoryProductApiUser(['create_inventory_product']);
 
     $payload = inventoryProductPayload();
@@ -210,7 +210,7 @@ it('creates an inventory product', function () {
     $this->assertDatabaseHas('products_products', ['name' => $payload['name']]);
 });
 
-it('validates required fields when creating an inventory product', function (string $field) {
+it('validates required fields when creating an inventory product', function (string $field): void {
     actingAsInventoryProductApiUser(['create_inventory_product']);
 
     $payload = inventoryProductPayload();
@@ -221,7 +221,7 @@ it('validates required fields when creating an inventory product', function (str
         ->assertJsonValidationErrors([$field]);
 })->with(['type', 'name', 'price', 'category_id']);
 
-it('rejects an invalid product type when creating an inventory product', function () {
+it('rejects an invalid product type when creating an inventory product', function (): void {
     actingAsInventoryProductApiUser(['create_inventory_product']);
 
     $this->postJson(inventoryProductRoute('store'), inventoryProductPayload(['type' => 'invalid']))
@@ -229,7 +229,7 @@ it('rejects an invalid product type when creating an inventory product', functio
         ->assertJsonValidationErrors(['type']);
 });
 
-it('creates a storable inventory product with tracking', function () {
+it('creates a storable inventory product with tracking', function (): void {
     actingAsInventoryProductApiUser(['create_inventory_product']);
 
     $payload = inventoryProductPayload([
@@ -245,7 +245,7 @@ it('creates a storable inventory product with tracking', function () {
 
 // ── Show ──────────────────────────────────────────────────────────────────────
 
-it('shows an inventory product for authorized users', function () {
+it('shows an inventory product for authorized users', function (): void {
     actingAsInventoryProductApiUser(['view_inventory_product']);
 
     $product = Product::factory()->create();
@@ -257,14 +257,14 @@ it('shows an inventory product for authorized users', function () {
         ->assertJsonStructure(['data' => INVENTORY_PRODUCT_JSON_STRUCTURE]);
 });
 
-it('returns 404 for a non-existent inventory product', function () {
+it('returns 404 for a non-existent inventory product', function (): void {
     actingAsInventoryProductApiUser(['view_inventory_product']);
 
     $this->getJson(inventoryProductRoute('show', 999999))
         ->assertNotFound();
 });
 
-it('returns 404 for a soft-deleted inventory product', function () {
+it('returns 404 for a soft-deleted inventory product', function (): void {
     actingAsInventoryProductApiUser(['view_inventory_product']);
 
     $product = Product::factory()->create();
@@ -276,7 +276,7 @@ it('returns 404 for a soft-deleted inventory product', function () {
 
 // ── Update ────────────────────────────────────────────────────────────────────
 
-it('updates an inventory product', function () {
+it('updates an inventory product', function (): void {
     actingAsInventoryProductApiUser(['update_inventory_product']);
 
     $product = Product::factory()->create();
@@ -292,7 +292,7 @@ it('updates an inventory product', function () {
     ]);
 });
 
-it('returns 404 when updating a non-existent inventory product', function () {
+it('returns 404 when updating a non-existent inventory product', function (): void {
     actingAsInventoryProductApiUser(['update_inventory_product']);
 
     $this->patchJson(inventoryProductRoute('update', 999999), ['name' => 'X'])
@@ -301,7 +301,7 @@ it('returns 404 when updating a non-existent inventory product', function () {
 
 // ── Destroy ───────────────────────────────────────────────────────────────────
 
-it('soft-deletes an inventory product', function () {
+it('soft-deletes an inventory product', function (): void {
     actingAsInventoryProductApiUser(['delete_inventory_product']);
 
     $product = Product::factory()->create();
@@ -313,7 +313,7 @@ it('soft-deletes an inventory product', function () {
     $this->assertSoftDeleted('products_products', ['id' => $product->id]);
 });
 
-it('returns 404 when deleting a non-existent inventory product', function () {
+it('returns 404 when deleting a non-existent inventory product', function (): void {
     actingAsInventoryProductApiUser(['delete_inventory_product']);
 
     $this->deleteJson(inventoryProductRoute('destroy', 999999))
@@ -322,7 +322,7 @@ it('returns 404 when deleting a non-existent inventory product', function () {
 
 // ── Restore ───────────────────────────────────────────────────────────────────
 
-it('restores a soft-deleted inventory product', function () {
+it('restores a soft-deleted inventory product', function (): void {
     actingAsInventoryProductApiUser(['restore_inventory_product']);
 
     $product = Product::factory()->create();
@@ -338,7 +338,7 @@ it('restores a soft-deleted inventory product', function () {
     ]);
 });
 
-it('returns 404 when restoring a non-existent inventory product', function () {
+it('returns 404 when restoring a non-existent inventory product', function (): void {
     actingAsInventoryProductApiUser(['restore_inventory_product']);
 
     $this->postJson(inventoryProductRoute('restore', 999999))
@@ -347,7 +347,7 @@ it('returns 404 when restoring a non-existent inventory product', function () {
 
 // ── Force Destroy ─────────────────────────────────────────────────────────────
 
-it('permanently deletes a soft-deleted inventory product', function () {
+it('permanently deletes a soft-deleted inventory product', function (): void {
     actingAsInventoryProductApiUser(['force_delete_inventory_product']);
 
     $product = Product::factory()->create();
@@ -360,7 +360,7 @@ it('permanently deletes a soft-deleted inventory product', function () {
     $this->assertDatabaseMissing('products_products', ['id' => $product->id]);
 });
 
-it('returns 404 when force-deleting a non-existent inventory product', function () {
+it('returns 404 when force-deleting a non-existent inventory product', function (): void {
     actingAsInventoryProductApiUser(['force_delete_inventory_product']);
 
     $this->deleteJson(inventoryProductRoute('force-destroy', 999999))
