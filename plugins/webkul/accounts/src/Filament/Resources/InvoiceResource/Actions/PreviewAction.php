@@ -69,7 +69,7 @@ class PreviewAction extends Action
     private function prepareInvoice(Move $record): ?string
     {
         return $this->savePDF(
-            view($this->getTemplate(), ['record' => $record])->render(),
+            view($this->getTemplate(), ['record' => $record, 'isPdf' => true])->render(),
             'invoice-'.$record->created_at->format('d-m-Y')
         );
     }

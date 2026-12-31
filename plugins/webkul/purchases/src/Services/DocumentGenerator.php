@@ -4,6 +4,7 @@ namespace Webkul\Purchase\Services;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Support\SupportServiceProvider;
 
 class DocumentGenerator
 {
@@ -28,7 +29,13 @@ class DocumentGenerator
     protected function render(string $path, string $view, $record): string
     {
         if (! Storage::exists($path)) {
-            Storage::disk('public')->put($path, Pdf::loadView($view, ['records' => [$record]])->output());
+            $html = view($view, ['records' => [$record]])->render();
+
+            if (SupportServiceProvider::isRtl()) {
+                $html = prepare_rtl_html($html);
+            }
+
+            Storage::disk('public')->put($path, Pdf::loadHTML($html)->output());
         }
 
         return $path;
