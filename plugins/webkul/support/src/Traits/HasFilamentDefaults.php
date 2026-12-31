@@ -32,7 +32,7 @@ trait HasFilamentDefaults
 
     protected function registerHooks(): void
     {
-        $version = '1.8.1';
+        $version = '1.8.2';
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::USER_MENU_PROFILE_BEFORE,
