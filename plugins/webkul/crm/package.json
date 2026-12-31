@@ -5,7 +5,7 @@
     "build": "tailwindcss -i resources/css/index.css -o resources/dist/crm.css --minify"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.1.12",
-    "tailwindcss": "^4.1.12"
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }
