@@ -326,9 +326,13 @@ class Payment extends Model
             return;
         }
 
-        if ($this->state === PaymentStatus::IN_PROCESS && $this->outstanding_account_id) {
-            [$liquidity] = $this->seekForLines();
+        if ($this->state !== PaymentStatus::IN_PROCESS) {
+            return;
+        }
 
+        [$liquidity, $counterpart] = $this->seekForLines();
+
+        if ($this->outstanding_account_id) {
             if (
                 $this->move
                 && $liquidity->isNotEmpty()
@@ -340,10 +344,16 @@ class Payment extends Model
             }
         }
 
+        $reconciledMoveIds = MoveLine::whereIn('id', $counterpart
+            ->flatMap(fn ($line) => $line->matchedDebits->merge($line->matchedCredits))
+            ->flatMap(fn ($partial) => [$partial->debit_move_id, $partial->credit_move_id]))
+            ->pluck('move_id');
+
+        $invoices = $this->invoices->whereIn('id', $reconciledMoveIds);
+
         if (
-            $this->state === PaymentStatus::IN_PROCESS
-            && $this->invoices()->exists()
-            && $this->invoices->every(fn ($invoice) => $invoice->payment_state === PaymentState::PAID)
+            $invoices->isNotEmpty()
+            && $invoices->every(fn ($invoice) => $invoice->payment_state === PaymentState::PAID)
         ) {
             $this->state = PaymentStatus::PAID;
         }
