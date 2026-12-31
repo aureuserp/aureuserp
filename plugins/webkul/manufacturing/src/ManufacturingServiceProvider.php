@@ -20,6 +20,7 @@ use Webkul\Inventory\Models\Route;
 use Webkul\Inventory\Models\Rule;
 use Webkul\Inventory\Models\Scrap;
 use Webkul\Inventory\Models\Warehouse;
+use Webkul\Inventory\Services\ProcurementRunner;
 use Webkul\Manufacturing\Facades\Manufacturing as ManufacturingFacade;
 use Webkul\Manufacturing\Models\BillOfMaterial;
 use Webkul\Manufacturing\Models\BillOfMaterialByproduct;
@@ -30,6 +31,7 @@ use Webkul\Manufacturing\Models\WorkCenterCapacity;
 use Webkul\Manufacturing\Models\WorkOrder;
 use Webkul\Manufacturing\Observers\MoveObserver;
 use Webkul\Manufacturing\Observers\WarehouseObserver;
+use Webkul\Manufacturing\Services\ManufacturingProcurementRunner;
 use Webkul\PluginManager\Console\Commands\InstallCommand;
 use Webkul\PluginManager\Console\Commands\UninstallCommand;
 use Webkul\PluginManager\Package;
@@ -90,6 +92,7 @@ class ManufacturingServiceProvider extends PackageServiceProvider
                 '2026_04_02_000004_alter_inventories_move_lines_table',
                 '2026_08_03_130000_seed_manufacturing_sequences',
                 '2026_11_06_100000_backfill_manufacturing_keys',
+                '2026_12_19_000000_create_manufacture_action_rules',
             ])
             ->runsMigrations()
             ->hasSettings([
@@ -300,6 +303,8 @@ class ManufacturingServiceProvider extends PackageServiceProvider
         $loader->alias('manufacturing', ManufacturingFacade::class);
 
         $this->app->singleton('manufacturing', ManufacturingManager::class);
+
+        $this->app->bind(ProcurementRunner::class, ManufacturingProcurementRunner::class);
     }
 
     public function registerCustomCss(): void

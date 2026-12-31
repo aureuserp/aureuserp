@@ -19,6 +19,7 @@ return [
     ],
 
     'rules' => [
+        'manufacture'               => ':code: المخزون → الإنتاج',
         'stock-pre-production'      => ':code: المخزون → ما قبل الإنتاج',
         'pre-production-production' => ':code: ما قبل الإنتاج → الإنتاج',
         'post-production-stock'     => ':code: ما بعد الإنتاج → المخزون',
