@@ -18,6 +18,7 @@ use Webkul\Sale\Enums\InvoiceStatus;
 use Webkul\Sale\Enums\OrderDeliveryStatus;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder as SaleOrderFacade;
+use Webkul\Support\Models\UOM;
 
 require_once __DIR__.'/../../../../support/tests/Helpers/TestBootstrapHelper.php';
 require_once __DIR__.'/../../../../inventories/tests/Helpers/InventoryHelper.php';
@@ -343,6 +344,46 @@ it('invoices only the delivered quantity under the delivery policy', function ()
     expect((float) $line->qty_delivered)->toBe(6.0)
         ->and((float) $line->qty_to_invoice)->toBe(6.0);
 });
+
+it('invoices in the sale line unit and keeps stock in the product unit', function (string $policy, string $unit, int $stockQty) {
+    $product = SaleHelper::product(['invoice_policy' => $policy]);
+    $uom = UOM::query()->where('key', $unit)->firstOrFail();
+    InventoryHelper::stockUp($product, $this->stock, $stockQty);
+
+    $order = SaleHelper::order(['warehouse_id' => $this->warehouse->id]);
+    $line = SaleHelper::line($order, $product, qty: 2, priceUnit: 48);
+    $line->update(['product_uom_id' => $uom->id, 'product_uom_qty' => $stockQty]);
+
+    SaleHelper::confirm($order);
+
+    if ($policy === 'delivery') {
+        SaleHelper::deliverChain($order);
+
+        expect(InventoryHelper::onHand($product, $this->stock))->toBe(0.0)
+            ->and((float) $line->refresh()->qty_delivered)->toBe(2.0);
+    }
+
+    $qtyToInvoice = (float) $line->refresh()->qty_to_invoice;
+    $amountToInvoice = (float) $line->untaxed_amount_to_invoice;
+
+    $invoice = SaleHelper::createInvoice($order);
+    $invoiceLine = $line->accountMoveLines()->sole();
+
+    expect((float) $invoiceLine->quantity)->toBe(2.0)
+        ->and($invoiceLine->uom_id)->toBe($uom->id)
+        ->and((float) $invoice->amount_untaxed)->toBe(96.0)
+        ->and($qtyToInvoice)->toBe(2.0)
+        ->and($amountToInvoice)->toBe(96.0)
+        ->and((float) $line->refresh()->qty_invoiced)->toBe(2.0)
+        ->and((float) $line->qty_to_invoice)->toBe(0.0)
+        ->and($line->invoice_status)->toBe(InvoiceStatus::INVOICED->value)
+        ->and($order->refresh()->invoice_status)->toBe(InvoiceStatus::INVOICED);
+})->with([
+    'ordered dozens'   => ['order', 'uom.dozens', 24],
+    'delivered dozens' => ['delivery', 'uom.dozens', 24],
+    'ordered units'    => ['order', 'uom.units', 2],
+    'delivered units'  => ['delivery', 'uom.units', 2],
+]);
 
 it('flags up-selling when the delivered quantity exceeds the ordered quantity under the order policy', function () {
     $product = SaleHelper::product(['invoice_policy' => 'order']);
