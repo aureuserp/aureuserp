@@ -11,7 +11,7 @@ beforeEach(function () {
     TestBootstrapHelper::ensurePluginInstalled('accounts');
     TestBootstrapHelper::ensurePluginInstalled('point-of-sale');
 
-    $this->user = InventoryHelper::actingAsAdmin();
+    $this->user = PosHelper::allowTill(InventoryHelper::actingAsAdmin());
     $this->warehouse = InventoryHelper::warehouse();
     $this->session = PosHelper::openSession($this->warehouse);
     $this->config = $this->session->config;

@@ -1,11 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Webkul\Partner\Models\Partner;
+use Webkul\PointOfSale\Enums\SessionState;
 use Webkul\PointOfSale\Facades\PointOfSale;
 use Webkul\Security\Models\User;
 use Webkul\Support\Services\CompanyContext;
 
 require_once __DIR__.'/../../../../../support/tests/Helpers/TestBootstrapHelper.php';
+require_once __DIR__.'/../../../../../support/tests/Helpers/SecurityHelper.php';
 require_once __DIR__.'/../../../../../inventories/tests/Helpers/InventoryHelper.php';
 require_once __DIR__.'/../../../Helpers/PosHelper.php';
 
@@ -16,7 +19,7 @@ beforeEach(function () {
 
     PosHelper::ensureRoutesRegistered();
 
-    $this->user = InventoryHelper::actingAsAdmin();
+    $this->user = PosHelper::allowTill(InventoryHelper::actingAsAdmin());
 
     $this->warehouse = InventoryHelper::warehouse();
     $this->session = PosHelper::openSession($this->warehouse);
@@ -104,7 +107,7 @@ it('returns a receipt for an order', function () {
 });
 
 it('denies order actions to a user with no allowed companies', function () {
-    $this->actingAs(User::factory()->create(), 'sanctum');
+    $this->actingAs(PosHelper::allowTill(User::factory()->create()), 'sanctum');
 
     app()->forgetInstance(CompanyContext::class);
 
@@ -116,4 +119,49 @@ it('denies order actions to a user with no allowed companies', function () {
 
     $this->postJson(route('admin.api.v1.point-of-sale.orders.sync'), ['orders' => [['config_id' => $this->config->id]]])
         ->assertJsonValidationErrors('orders.0.config_id');
+});
+
+function actingWithApiToken(array $permissions): void
+{
+    $token = SecurityHelper::authenticateWithPermissions($permissions)->createToken('api-token')->plainTextToken;
+
+    session()->flush();
+
+    Auth::forgetGuards();
+
+    test()->withToken($token);
+}
+
+it('refuses the api to a token of a user without the point of sale registers permission', function () {
+    actingWithApiToken([]);
+
+    $this->postJson(route('admin.api.v1.point-of-sale.sessions.cash-movements', ['session' => $this->session->id]), [
+        'type'   => 'out',
+        'amount' => 10,
+    ])->assertForbidden();
+
+    $this->postJson(route('admin.api.v1.point-of-sale.sessions.close', ['session' => $this->session->id]))
+        ->assertForbidden();
+
+    $this->postJson(route('admin.api.v1.point-of-sale.orders.refund', ['order' => $this->order->id]))
+        ->assertForbidden();
+
+    $this->getJson(route('admin.api.v1.point-of-sale.orders.invoice-pdf', ['order' => $this->order->id]))
+        ->assertForbidden();
+
+    $this->getJson(route('admin.api.v1.point-of-sale.sessions.sales-details', ['session' => $this->session->id]))
+        ->assertForbidden();
+
+    $this->getJson(route('admin.api.v1.point-of-sale.orders.receipt', ['order' => $this->order->id]))
+        ->assertForbidden();
+
+    expect($this->session->cashMovements()->exists())->toBeFalse()
+        ->and($this->session->refresh()->state)->toBe(SessionState::OPENED);
+});
+
+it('lets a token of a user with the point of sale registers permission use the api', function () {
+    actingWithApiToken(['page_point_of_sale_registers']);
+
+    $this->getJson(route('admin.api.v1.point-of-sale.orders.receipt', ['order' => $this->order->id]))
+        ->assertOk();
 });

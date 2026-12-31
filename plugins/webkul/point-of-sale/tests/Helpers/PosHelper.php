@@ -3,6 +3,7 @@
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
 use Webkul\Account\Enums\AccountType;
 use Webkul\Account\Enums\DocumentType;
 use Webkul\Account\Enums\JournalType;
@@ -35,6 +36,7 @@ use Webkul\Product\Enums\PriceRuleType;
 use Webkul\Product\Models\PriceList;
 use Webkul\Product\Models\PriceRuleItem;
 use Webkul\Product\Models\Product;
+use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 
 class PosHelper
@@ -52,6 +54,15 @@ class PosHelper
         $routes->refreshNameLookups();
 
         $routes->refreshActionLookups();
+    }
+
+    public static function allowTill(User $user): User
+    {
+        foreach (['web', 'sanctum'] as $guard) {
+            $user->givePermissionTo(Permission::findOrCreate('page_point_of_sale_registers', $guard));
+        }
+
+        return $user;
     }
 
     public static function company(): Company

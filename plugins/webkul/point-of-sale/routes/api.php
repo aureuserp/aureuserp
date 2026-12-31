@@ -15,8 +15,9 @@ use Webkul\PointOfSale\Http\Controllers\API\V1\ReceiptController;
 use Webkul\PointOfSale\Http\Controllers\API\V1\RegisterListController;
 use Webkul\PointOfSale\Http\Controllers\API\V1\SalesDetailsController;
 use Webkul\PointOfSale\Http\Controllers\API\V1\SessionController;
+use Webkul\PointOfSale\Http\Middleware\AuthorizeTill;
 
-Route::name('admin.api.v1.point-of-sale.')->prefix('admin/api/v1/point-of-sale')->middleware([SubstituteBindings::class, 'auth:sanctum'])->group(function () {
+Route::name('admin.api.v1.point-of-sale.')->prefix('admin/api/v1/point-of-sale')->middleware(['auth:sanctum', AuthorizeTill::class, SubstituteBindings::class])->group(function () {
     Route::post('orders/sync', [OrderSyncController::class, 'store'])->name('orders.sync');
     Route::get('configs/{config}/catalog', [CatalogController::class, 'show'])->name('configs.catalog');
     Route::get('sessions/{session}/boot', [BootController::class, 'show'])->name('sessions.boot');
