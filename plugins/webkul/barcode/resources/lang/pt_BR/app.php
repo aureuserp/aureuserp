@@ -11,6 +11,7 @@ return [
         'open'        => 'Abrir navegação',
         'coming-soon' => 'Em breve',
         'back-office' => 'Back Office',
+        'logout'      => 'Sair',
     ],
 
     'auth' => [
@@ -166,6 +167,9 @@ return [
         'backorder-col-product'    => 'Produto',
         'backorder-col-done-todo'  => 'Concluído / A fazer',
         'backorder-col-backorder'  => 'Pedido pendente',
+        'nothing-scanned-title'    => 'Nada digitalizado',
+        'nothing-scanned-prompt'   => 'Nada foi digitalizado. Validar mesmo assim todas as :count linha(s) com as quantidades reservadas?',
+        'nothing-scanned-confirm'  => 'Validar mesmo assim',
         'completed'                => 'Ação concluída.',
         'unsupported'              => 'Ação de código de barras não suportada.',
         'no-moves'                 => 'Esta operação não possui movimentações.',

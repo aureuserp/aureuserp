@@ -11,6 +11,7 @@ return [
         'open'        => 'Ouvrir la navigation',
         'coming-soon' => 'Bientôt disponible',
         'back-office' => 'Back Office',
+        'logout'      => 'Déconnexion',
     ],
 
     'auth' => [
@@ -166,6 +167,9 @@ return [
         'backorder-col-product'    => 'Produit',
         'backorder-col-done-todo'  => 'Fait / À faire',
         'backorder-col-backorder'  => 'Reliquat',
+        'nothing-scanned-title'    => 'Rien scanné',
+        'nothing-scanned-prompt'   => 'Rien n\'a été scanné. Valider quand même les :count ligne(s) à leurs quantités réservées ?',
+        'nothing-scanned-confirm'  => 'Valider quand même',
         'completed'                => 'Action terminée.',
         'unsupported'              => 'Action de code-barres non prise en charge.',
         'no-moves'                 => "Cette opération n'a aucun mouvement.",

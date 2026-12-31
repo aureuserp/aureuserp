@@ -35,12 +35,17 @@ return [
             'form'  => [
                 'fields' => [
                     'notify'   => 'Notificar',
+                    'no-email' => 'O candidato não tem endereço de e-mail.',
                     'email-to' => 'Enviar e-mail para',
                 ],
             ],
             'notification' => [
                 'title' => 'Candidato recusado',
                 'body'  => 'O candidato foi recusado com sucesso.',
+            ],
+            'email-failed' => [
+                'title' => 'Candidato recusado, e-mail não enviado',
+                'body'  => 'O candidato foi recusado, mas não foi possível enviar o e-mail: :reason',
             ],
         ],
 

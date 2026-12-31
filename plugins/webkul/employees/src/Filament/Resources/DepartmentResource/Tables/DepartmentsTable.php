@@ -49,7 +49,7 @@ class DepartmentsTable
                                 ->sortable()
                                 ->searchable(),
                         ])
-                            ->visible(fn ($record) => filled($record?->manager?->name)),
+                            ->visible(fn ($record): bool => blank($record) || filled($record?->manager?->name)),
                         Stack::make([
                             TextColumn::make('company.name')
                                 ->searchable()
@@ -57,7 +57,7 @@ class DepartmentsTable
                                 ->icon('heroicon-m-building-office-2')
                                 ->searchable(),
                         ])
-                            ->visible(fn ($record) => filled($record?->company?->name)),
+                            ->visible(fn ($record): bool => blank($record) || filled($record?->company?->name)),
                     ])->space(1),
                 ])->space(4),
             ])

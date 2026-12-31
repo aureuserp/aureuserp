@@ -215,3 +215,17 @@ it('keeps the fill button on a partly counted line', function () {
         ->call('setMoveLineQuantity', $line->id, 2)
         ->assertSeeHtml("setMoveLineQuantity({$line->id}, 5)");
 });
+
+it('validates at reserved quantity when a counted line is set back to zero', function () {
+    $moveLine = $this->delivery->moveLines()->first();
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $this->operationType,
+        'operation'     => $this->delivery->fresh(),
+    ])->set('countedMoveLineIds', [$moveLine->id => true])
+        ->set('countedMoveLineQuantities', [$moveLine->id => 0])
+        ->call('executeAction', 'validate');
+
+    expect($this->delivery->fresh()->state)->toBe(OperationState::DONE)
+        ->and((float) $moveLine->fresh()->qty)->toBe(5.0);
+});

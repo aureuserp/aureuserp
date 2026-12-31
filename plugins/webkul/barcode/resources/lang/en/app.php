@@ -11,6 +11,7 @@ return [
         'open'        => 'Open navigation',
         'coming-soon' => 'Coming soon',
         'back-office' => 'Back Office',
+        'logout'      => 'Log out',
     ],
 
     'auth' => [
@@ -166,6 +167,9 @@ return [
         'backorder-col-product'    => 'Product',
         'backorder-col-done-todo'  => 'Done / To Do',
         'backorder-col-backorder'  => 'Backorder',
+        'nothing-scanned-title'    => 'Nothing Scanned',
+        'nothing-scanned-prompt'   => 'Nothing has been scanned. Validate all :count line(s) at their reserved quantities anyway?',
+        'nothing-scanned-confirm'  => 'Validate Anyway',
         'completed'                => 'Action completed.',
         'unsupported'              => 'Unsupported barcode action.',
         'no-moves'                 => 'This operation has no moves.',

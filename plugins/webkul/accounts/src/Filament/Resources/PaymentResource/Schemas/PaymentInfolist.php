@@ -8,7 +8,6 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Webkul\Account\Enums\PaymentStatus;
-use Webkul\Account\Enums\PaymentType;
 use Webkul\Account\Models\Payment;
 use Webkul\Field\Filament\Infolists\Components\ProgressStepper as InfolistProgressStepper;
 
@@ -66,7 +65,7 @@ class PaymentInfolist
                                     ->badge(),
                                 TextEntry::make('partner.name')
                                     ->label(
-                                        fn ($record) => $record->payment_type === PaymentType::RECEIVE
+                                        fn ($record) => $record->partner_type === 'customer'
                                             ? __('accounts::filament/resources/payment.infolist.sections.payment-information.entries.customer')
                                             : __('accounts::filament/resources/payment.infolist.sections.payment-information.entries.vendor')
                                     )
@@ -101,7 +100,7 @@ class PaymentInfolist
                                     ->placeholder('—'),
                                 TextEntry::make('partnerBank.account_number')
                                     ->label(
-                                        fn ($record) => $record->payment_type === PaymentType::RECEIVE
+                                        fn ($record) => $record->partner_type === 'customer'
                                             ? __('accounts::filament/resources/payment.infolist.sections.payment-information.entries.customer-bank-account')
                                             : __('accounts::filament/resources/payment.infolist.sections.payment-information.entries.vendor-bank-account')
                                     )
