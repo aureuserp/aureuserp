@@ -34,11 +34,11 @@ class EmailService
         }
     }
 
-    protected function logEmail(string $recipientEmail, string $recipientName, string $subject, string $status, ?string $errorMessage = null)
+    protected function logEmail(?string $recipientEmail, ?string $recipientName, string $subject, string $status, ?string $errorMessage = null)
     {
         EmailLog::create([
-            'recipient_email' => $recipientEmail,
-            'recipient_name'  => $recipientName,
+            'recipient_email' => $recipientEmail ?? '',
+            'recipient_name'  => $recipientName ?? '',
             'subject'         => $subject,
             'status'          => $status,
             'error_message'   => $errorMessage,

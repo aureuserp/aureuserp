@@ -112,6 +112,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand :company="$session->company" />
+
     <div class="header">
         <h1 class="title">{{ __($prefix.'title', ['config' => $session->config?->name]) }}</h1>
 

@@ -124,6 +124,26 @@ class Task extends Model implements Sortable
         return $this->hasMany(self::class, 'parent_id');
     }
 
+    /**
+     * The ids of the sub-tasks at every level below this task.
+     */
+    public function descendantIds(): array
+    {
+        $ids = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds) {
+            $parentIds = self::whereIn('parent_id', $parentIds)
+                ->whereNotIn('id', [$this->id, ...$ids])
+                ->pluck('id')
+                ->all();
+
+            $ids = [...$ids, ...$parentIds];
+        }
+
+        return $ids;
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

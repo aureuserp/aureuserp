@@ -113,6 +113,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand />
+
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.profit-loss.navigation.title') }}</h1>
         <p>{{ __('accounting::filament/clusters/reporting/pages/profit-loss.period', ['from' => format_date($data['date_from']), 'to' => format_date($data['date_to'])]) }}</p>

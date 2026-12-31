@@ -2,6 +2,7 @@
 
 namespace Webkul\Recruitment\Filament\Clusters\Applications\Resources\ApplicantResource\Pages;
 
+use Exception;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\TextInput;
@@ -129,10 +130,13 @@ class ViewApplicant extends ViewRecord
                         Toggle::make('notify')
                             ->inline()
                             ->live()
-                            ->default(true)
+                            ->default(filled($record->candidate->email_from))
+                            ->helperText(blank($record->candidate->email_from) ? __('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.refuse.form.fields.no-email') : null)
                             ->visible(fn (Get $get) => $get('refuse_reason_id'))
                             ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.form.fields.notify')),
                         TextInput::make('email')
+                            ->email()
+                            ->required()
                             ->visible(fn (Get $get) => $get('notify') && $get('refuse_reason_id'))
                             ->default($record->candidate->email_from)
                             ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.form.fields.email-to')),
@@ -150,11 +154,21 @@ class ViewApplicant extends ViewRecord
                     if (isset($data['notify']) && $data['notify']) {
                         $data = $this->prepareApplicantRefuseNotificationPayload($data);
 
-                        app(EmailService::class)->send(
-                            mailClass: ApplicantRefuseMail::class,
-                            view: "recruitments::mails.{$refuseReason?->template}",
-                            payload: $data
-                        );
+                        try {
+                            app(EmailService::class)->send(
+                                mailClass: ApplicantRefuseMail::class,
+                                view: "recruitments::mails.{$refuseReason?->template}",
+                                payload: $data
+                            );
+                        } catch (Exception $exception) {
+                            Notification::make()
+                                ->warning()
+                                ->title(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.refuse.email-failed.title'))
+                                ->body(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.header-actions.refuse.email-failed.body', ['reason' => $exception->getMessage()]))
+                                ->send();
+
+                            return;
+                        }
                     }
 
                     Notification::make()
