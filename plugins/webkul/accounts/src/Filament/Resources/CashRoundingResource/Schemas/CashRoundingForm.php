@@ -7,8 +7,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Account\Enums\RoundingMethod;
 use Webkul\Account\Enums\RoundingStrategy;
+use Webkul\Account\Models\Account;
 
 class CashRoundingForm
 {
@@ -45,15 +47,25 @@ class CashRoundingForm
                                     ->autofocus(),
                                 Select::make('profit_account_id')
                                     ->label(__('Profit Account'))
-                                    ->relationship('profitAccount', 'name')
-                                    ->searchable()
+                                    ->relationship(
+                                        'profitAccount',
+                                        'name',
+                                        modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                                    )
+                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                                    ->searchable(['code', 'name'])
                                     ->preload()
                                     ->required(),
 
                                 Select::make('loss_account_id')
                                     ->label(__('Loss Account'))
-                                    ->relationship('lossAccount', 'name')
-                                    ->searchable()
+                                    ->relationship(
+                                        'lossAccount',
+                                        'name',
+                                        modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
+                                    )
+                                    ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
+                                    ->searchable(['code', 'name'])
                                     ->preload()
                                     ->required(),
 
