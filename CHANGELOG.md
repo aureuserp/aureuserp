@@ -8,6 +8,7 @@
 
 * [Security] - Exported CSV and Excel files now escape cell values that start with a formula character, so a record value cannot run as a spreadsheet formula
 * [Security] - CRM Kanban card actions and the Convert to Opportunity action now resolve only the record they were opened for
+* [Security] - Upgraded vulnerable npm build dependencies in the root project and plugins, including Vite 6, Tailwind CSS and axios, and removed unused packages
 * [fixed] - Table column and infolist visibility checks no longer fail when the record is not yet loaded after the Filament upgrade
 * [fixed] - Repeater table fields keep their key and exposed methods after the Filament upgrade
 
