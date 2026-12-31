@@ -353,6 +353,9 @@ return [
         'customer-required-body-invoice'        => 'Sélectionnez un client avant de valider cette commande pour générer une facture.',
         'incomplete-title'                      => 'Mode de paiement requis',
         'incomplete-body'                       => 'Sélectionnez un mode de paiement qui couvre le total avant de valider cette commande.',
+        'overpayment-heading'                   => 'Veuillez confirmer le montant',
+        'overpayment-card-body'                 => 'Le paiement hors espèces dépasse de :excess le montant dû. La différence sera rendue au client en espèces.',
+        'overpayment-large-body'                => 'Êtes-vous sûr que le client veut payer :paid pour une commande de :total ?',
     ],
 
     'floor' => [

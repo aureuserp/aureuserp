@@ -353,6 +353,9 @@ return [
         'customer-required-body-invoice'        => 'Selecione um cliente antes de validar este pedido para gerar uma fatura.',
         'incomplete-title'                      => 'Método de pagamento necessário',
         'incomplete-body'                       => 'Selecione um método de pagamento que cubra o total antes de validar este pedido.',
+        'overpayment-heading'                   => 'Confirme o valor',
+        'overpayment-card-body'                 => 'O pagamento não em dinheiro é :excess maior que o valor devido. A diferença será devolvida ao cliente em dinheiro.',
+        'overpayment-large-body'                => 'Tem certeza de que o cliente deseja pagar :paid por um pedido de :total?',
     ],
 
     'floor' => [

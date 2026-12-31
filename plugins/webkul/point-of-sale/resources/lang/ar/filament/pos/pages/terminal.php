@@ -353,6 +353,9 @@ return [
         'customer-required-body-invoice'        => 'اختر عميلاً قبل اعتماد هذا الطلب لإنشاء فاتورة.',
         'incomplete-title'                      => 'طريقة الدفع مطلوبة',
         'incomplete-body'                       => 'اختر طريقة دفع تغطي الإجمالي قبل تأكيد هذا الطلب.',
+        'overpayment-heading'                   => 'يرجى تأكيد المبلغ',
+        'overpayment-card-body'                 => 'الدفع غير النقدي يزيد بمقدار :excess عن المبلغ المستحق. سيُعاد الفرق إلى العميل نقدًا.',
+        'overpayment-large-body'                => 'هل أنت متأكد من أن العميل يريد دفع :paid لطلب قيمته :total؟',
     ],
 
     'floor' => [

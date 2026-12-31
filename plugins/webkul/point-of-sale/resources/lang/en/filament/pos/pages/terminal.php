@@ -353,6 +353,9 @@ return [
         'customer-required-body-invoice'        => 'Select a customer before validating this order to generate an invoice.',
         'incomplete-title'                      => 'Payment method required',
         'incomplete-body'                       => 'Select a payment method that covers the total before validating this order.',
+        'overpayment-heading'                   => 'Please Confirm the Amount',
+        'overpayment-card-body'                 => 'The non-cash payment is :excess more than the amount due. The difference will be given back to the customer in cash.',
+        'overpayment-large-body'                => 'Are you sure that the customer wants to pay :paid for an order of :total?',
     ],
 
     'floor' => [
