@@ -22,6 +22,7 @@ use Webkul\Account\Exceptions\MissingJournalException;
 use Webkul\Chatter\Traits\HasChatter;
 use Webkul\Chatter\Traits\HasLogActivity;
 use Webkul\Field\Traits\HasCustomFields;
+use Webkul\Partner\Enums\AccountType as PartnerAccountType;
 use Webkul\Partner\Models\BankAccount;
 use Webkul\Security\Models\User;
 use Webkul\Security\Support\OwnerSource;
@@ -595,12 +596,20 @@ class Move extends Model implements Sortable
 
     public function computePartnerShippingId()
     {
+        if ($this->partner_shipping_id && ($this->isDirty('partner_shipping_id') || ! $this->isDirty('partner_id'))) {
+            return;
+        }
+
         $this->partner_shipping_id = $this->partner_id;
     }
 
     public function computeCommercialPartnerId()
     {
-        $this->commercial_partner_id = $this->partner_id;
+        $partner = $this->partner_id ? Partner::withoutGlobalScopes()->find($this->partner_id) : null;
+
+        $this->commercial_partner_id = $partner?->account_type === PartnerAccountType::ADDRESS && $partner->parent_id
+            ? $partner->parent_id
+            : $this->partner_id;
     }
 
     public function computeInvoiceDateDue()

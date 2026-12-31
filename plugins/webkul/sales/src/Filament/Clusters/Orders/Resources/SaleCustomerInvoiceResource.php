@@ -34,7 +34,7 @@ class SaleCustomerInvoiceResource extends BaseInvoiceResource
     {
         return CustomerResource::asParent()
             ->relationship('invoices')
-            ->inverseRelationship('partner');
+            ->inverseRelationship('commercialPartner');
     }
 
     public static function getRecordSubNavigation(Page $page): array
