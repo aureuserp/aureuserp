@@ -187,7 +187,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
         try {
             $this->record->unsetRelation('followers');
-        } catch (Throwable $e) {
+        } catch (Throwable) {
         }
 
         $this->dispatch('chatter.refresh');
@@ -335,7 +335,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
             $this->record->unsetRelation('messages');
 
             $this->record->unsetRelation('activities');
-        } catch (Throwable $e) {
+        } catch (Throwable) {
         }
 
         return $this->record->withFilters($this->filters);
@@ -431,7 +431,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
         try {
             $this->record->unsetRelation('messages');
             $this->record->unsetRelation('activities');
-        } catch (Throwable $e) {
+        } catch (Throwable) {
         }
 
         $this->refreshTick++;

@@ -577,7 +577,7 @@ class EmployeesTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('employees::filament/resources/employee.table.bulk-actions.delete.notification.error.title'))
@@ -595,7 +595,7 @@ class EmployeesTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('employees::filament/resources/employee.table.bulk-actions.force-delete.notification.error.title'))

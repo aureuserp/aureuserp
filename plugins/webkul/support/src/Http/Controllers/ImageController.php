@@ -14,13 +14,13 @@ class ImageController
     {
         try {
             $service->validate($path, $request->query());
-        } catch (SignatureException $e) {
+        } catch (SignatureException) {
             abort(403);
         }
 
         try {
             return $service->response($path, $request->query());
-        } catch (FileNotFoundException $e) {
+        } catch (FileNotFoundException) {
             abort(404);
         }
     }

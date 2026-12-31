@@ -88,7 +88,7 @@ class PackagingsTable
                     ->action(function (Packaging $record) {
                         try {
                             $record->delete();
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('products::filament/resources/packaging.table.actions.delete.notification.error.title'))
@@ -123,7 +123,7 @@ class PackagingsTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('products::filament/resources/packaging.table.bulk-actions.delete.notification.error.title'))

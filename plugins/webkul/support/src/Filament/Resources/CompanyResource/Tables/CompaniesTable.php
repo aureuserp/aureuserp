@@ -161,7 +161,7 @@ class CompaniesTable
                         ->action(function (ForceDeleteAction $action, Company $record) {
                             try {
                                 $record->forceDelete();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('support::filament/resources/company.table.actions.force-delete.notification.error.title'))
@@ -194,7 +194,7 @@ class CompaniesTable
                         ->action(function (ForceDeleteBulkAction $action, Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->forceDelete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('support::filament/resources/company.table.bulk-actions.force-delete.notification.error.title'))

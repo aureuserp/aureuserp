@@ -27,7 +27,7 @@ class ViewCategory extends ViewRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('products::filament/resources/category/pages/view-category.header-actions.delete.notification.error.title'))

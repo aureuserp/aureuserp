@@ -281,7 +281,7 @@ class ProjectsTable
                                     ->title(__('projects::filament/resources/project.table.actions.force-delete.notification.success.title'))
                                     ->body(__('projects::filament/resources/project.table.actions.force-delete.notification.success.body'))
                                     ->send();
-                            } catch (QueryException $th) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('projects::filament/resources/project.table.actions.force-delete.notification.error.title'))

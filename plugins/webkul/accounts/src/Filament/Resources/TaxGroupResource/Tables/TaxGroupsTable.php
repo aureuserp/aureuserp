@@ -75,7 +75,7 @@ class TaxGroupsTable
                     ->action(function (TaxGroup $record) {
                         try {
                             $record->delete();
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('accounts::filament/resources/tax-group.table.actions.delete.notification.error.title'))
@@ -97,7 +97,7 @@ class TaxGroupsTable
                                 $records->each(fn (Model $record) => $record->delete());
 
                                 $action->success();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 $action->failure();
 
                                 Notification::make()

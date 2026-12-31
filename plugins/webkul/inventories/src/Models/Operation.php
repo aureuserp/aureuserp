@@ -98,7 +98,7 @@ class Operation extends Model
     {
         try {
             $url = OperationResource::getUrl('view', ['record' => $this], panel: 'admin');
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return '';
         }
 

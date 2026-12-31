@@ -118,7 +118,7 @@ class TaxesTable
                         ->action(function (Tax $record) {
                             try {
                                 $record->delete();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('accounts::filament/resources/tax.table.actions.delete.notification.error.title'))
@@ -140,7 +140,7 @@ class TaxesTable
                         ->action(function (Collection $records) {
                             try {
                                 $records->each(fn (Model $record) => $record->delete());
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('accounts::filament/resources/tax.table.bulk-actions.delete.notification.error.title'))

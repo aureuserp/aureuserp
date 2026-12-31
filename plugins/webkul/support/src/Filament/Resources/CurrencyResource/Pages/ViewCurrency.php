@@ -27,7 +27,7 @@ class ViewCurrency extends ViewRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         $action->failure();
 
                         Notification::make()

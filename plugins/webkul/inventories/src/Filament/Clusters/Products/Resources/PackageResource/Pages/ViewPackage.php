@@ -62,7 +62,7 @@ class ViewPackage extends ViewRecord
                         $record->delete();
 
                         $action->success();
-                    } catch (QueryException $e) {
+                    } catch (QueryException) {
                         Notification::make()
                             ->danger()
                             ->title(__('inventories::filament/clusters/products/resources/package/pages/view-package.header-actions.delete.notification.error.title'))

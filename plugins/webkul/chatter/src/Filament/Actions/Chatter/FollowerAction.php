@@ -146,7 +146,7 @@ class FollowerAction extends Action
                         // Refresh relation
                         try {
                             $record->unsetRelation('followers');
-                        } catch (Throwable $e) {
+                        } catch (Throwable) {
                         }
                     });
 
@@ -220,7 +220,7 @@ class FollowerAction extends Action
         foreach (['view', 'edit'] as $page) {
             try {
                 return $resource::getUrl($page, ['record' => $record]);
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 continue;
             }
         }

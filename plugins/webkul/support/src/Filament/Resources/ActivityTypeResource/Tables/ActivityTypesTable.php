@@ -147,7 +147,7 @@ class ActivityTypesTable
                                     ->title(__('support::filament/resources/activity-type.table.actions.force-delete.notification.success.title'))
                                     ->body(__('support::filament/resources/activity-type.table.actions.force-delete.notification.success.body'))
                                     ->send();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 Notification::make()
                                     ->danger()
                                     ->title(__('support::filament/resources/activity-type.table.actions.force-delete.notification.error.title'))

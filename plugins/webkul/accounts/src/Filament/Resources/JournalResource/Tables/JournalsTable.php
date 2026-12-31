@@ -51,7 +51,7 @@ class JournalsTable
                             $record->delete();
 
                             $action->success();
-                        } catch (QueryException $e) {
+                        } catch (QueryException) {
                             $action->failure();
                         }
                     })
@@ -76,7 +76,7 @@ class JournalsTable
                                 $records->each(fn (Model $record) => $record->delete());
 
                                 $action->success();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 $action->failure();
                             }
                         })

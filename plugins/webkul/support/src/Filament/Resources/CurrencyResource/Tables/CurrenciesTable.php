@@ -108,7 +108,7 @@ class CurrenciesTable
                                 $record->delete();
 
                                 $action->success();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 $action->failure();
 
                                 Notification::make()
@@ -128,7 +128,7 @@ class CurrenciesTable
                                 $records->each(fn (Model $record) => $record->delete());
 
                                 $action->success();
-                            } catch (QueryException $e) {
+                            } catch (QueryException) {
                                 $action->failure();
 
                                 Notification::make()
