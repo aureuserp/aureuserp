@@ -66,6 +66,7 @@ class CreateInvoiceAction extends Action
                             ->prefix(fn ($record) => $record->currency->symbol),
                     ]),
             ])
+            ->authorize(fn ($record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->hidden(fn ($record) => $record->invoice_status != InvoiceStatus::TO_INVOICE)
             ->action(function (Order $record, $data) {
                 if ($record->qty_to_invoice == 0) {

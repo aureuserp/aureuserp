@@ -41,6 +41,7 @@ class ChangePortalPasswordAction extends Action
                     ->required()
                     ->dehydrated(false),
             ])
+            ->authorize(fn (Partner $record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->visible(fn (Partner $record): bool => PortalAccess::isAvailable() && PortalAccess::hasAccess($record))
             ->action(function (array $data, Partner $record): void {
                 PortalAccess::deleteResetTokens($record);

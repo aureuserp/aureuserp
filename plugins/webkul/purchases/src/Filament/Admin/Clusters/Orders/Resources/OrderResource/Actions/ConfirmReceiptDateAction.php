@@ -36,6 +36,7 @@ class ConfirmReceiptDateAction extends Action
                     ->success()
                     ->send();
             })
+            ->authorize('update')
             ->hidden(fn () => ! in_array($this->getRecord()->state, [
                 OrderState::PURCHASE,
                 OrderState::DONE,

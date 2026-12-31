@@ -56,6 +56,7 @@ class CancelAction extends Action
                     ->success()
                     ->send();
             })
+            ->authorize('update')
             ->visible(fn () => ! in_array($this->getRecord()->state, [
                 OrderState::DONE,
                 OrderState::CANCELED,

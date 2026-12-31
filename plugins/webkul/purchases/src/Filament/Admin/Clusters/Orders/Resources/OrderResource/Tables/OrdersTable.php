@@ -40,11 +40,15 @@ class OrdersTable
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.table.columns.favorite'))
                     ->icon(fn (Order $record): string => $record->priority ? 'heroicon-s-star' : 'heroicon-o-star')
                     ->color(fn (Order $record): string => $record->priority ? 'warning' : 'gray')
-                    ->action(function (Order $record): void {
-                        $record->update([
-                            'priority' => ! $record->priority,
-                        ]);
-                    }),
+                    ->action(
+                        Action::make('togglePriority')
+                            ->authorize('update')
+                            ->action(function (Order $record): void {
+                                $record->update([
+                                    'priority' => ! $record->priority,
+                                ]);
+                            })
+                    ),
                 TextColumn::make('partner_reference')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order.table.columns.vendor-reference'))
                     ->searchable()

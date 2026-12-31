@@ -10,6 +10,7 @@ use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\SimplePage;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Locked;
 use Webkul\Project\Filament\Pages\Dashboard;
 use Webkul\Security\Models\Invitation;
 use Webkul\Security\Models\User;
@@ -22,6 +23,7 @@ class AcceptInvitation extends SimplePage
 
     protected string $view = 'security::livewire.accept-invitation';
 
+    #[Locked]
     public int $invitation;
 
     private Invitation $invitationModel;
@@ -67,7 +69,7 @@ class AcceptInvitation extends SimplePage
 
     public function create(): void
     {
-        $this->invitationModel = Invitation::find($this->invitation);
+        $this->invitationModel = Invitation::findOrFail($this->invitation);
 
         $defaultCompanyId = settings(UserSettings::class)->default_company_id;
 

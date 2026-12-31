@@ -40,6 +40,7 @@ class EditCandidate extends EditRecord
                     return redirect(EmployeeResource::getUrl('view', ['record' => $employee]));
                 }),
             Action::make('createEmployee')
+                ->authorize(fn ($record): bool => CandidateResource::canEdit($record) && EmployeeResource::canCreate())
                 ->label(__('recruitments::filament/clusters/applications/resources/candidate/pages/edit-candidate.create-employee'))
                 ->hidden(fn ($record) => $record->employee_id)
                 ->action(function (Candidate $record) {

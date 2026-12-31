@@ -6,18 +6,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Chatter\Livewire\ChatterPanel;
+use Webkul\Chatter\Models\Message;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Purchase\Enums\OrderInvoiceStatus;
 use Webkul\Purchase\Enums\OrderState;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CancelAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\ConfirmAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\CreateBillAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\LockAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\PrintRFQAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\SendEmailAction;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\OrderResource\Actions\SendPOEmailAction;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\ListQuotations;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\ViewQuotation;
 use Webkul\Purchase\Models\Order;
+use Webkul\Security\Models\User;
 use Webkul\Support\Enums\ActivityResponsibleType;
 use Webkul\Support\Models\ActivityPlan;
 use Webkul\Support\Models\ActivityPlanTemplate;
@@ -154,7 +164,7 @@ it('hides the create-bill action on a draft rfq', function () {
 });
 
 it('shows the create-bill action once the purchase order is done', function () {
-    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order', 'update_purchase_purchase::order']);
 
     $order = PurchaseHelper::order([
         'state'   => OrderState::DONE,
@@ -164,6 +174,112 @@ it('shows the create-bill action once the purchase order is done', function () {
     Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
         ->assertOk()
         ->assertActionVisible(CreateBillAction::class);
+});
+
+it('hides the rfq actions from a view-only user and refuses a crafted confirm', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $warehouse = InventoryHelper::warehouse();
+
+    $order = PurchaseHelper::order([
+        'state'             => OrderState::DRAFT,
+        'operation_type_id' => $warehouse->in_type_id,
+        'user_id'           => $user->id,
+    ]);
+    PurchaseHelper::line($order, PurchaseHelper::product(), qty: 1, priceUnit: 100);
+
+    Livewire::test(ViewQuotation::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionVisible(PrintRFQAction::class)
+        ->assertActionHidden(SendEmailAction::class)
+        ->assertActionHidden(ConfirmAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', ConfirmAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($order->refresh()->state)->toBe(OrderState::DRAFT);
+});
+
+it('hides the purchase order actions from a view-only user and refuses a crafted cancel', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionHidden(SendPOEmailAction::class)
+        ->assertActionHidden(CreateBillAction::class)
+        ->assertActionHidden(LockAction::class)
+        ->assertActionHidden(CancelAction::class)
+        ->call('mountAction', CancelAction::getDefaultName())
+        ->call('callMountedAction');
+
+    expect($order->refresh()->state)->toBe(OrderState::PURCHASE);
+});
+
+it('offers the purchase order actions to a user who may update purchase orders', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order', 'update_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->assertOk()
+        ->assertActionVisible(CreateBillAction::class)
+        ->assertActionVisible(LockAction::class)
+        ->assertActionVisible(CancelAction::class);
+});
+
+it('refuses a star change on an rfq from a view-only user', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT, 'user_id' => $user->id, 'priority' => false]);
+
+    rescue(fn () => Livewire::test(ListQuotations::class)
+        ->call('callTableColumnAction', 'priority', $order->getKey())
+        ->call('mountTableAction', 'togglePriority', $order->getKey())
+        ->call('callMountedAction'), report: false);
+
+    expect((bool) $order->refresh()->priority)->toBeFalse();
+});
+
+it('lets a user who may update rfqs star them', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation', 'update_purchase_quotation']);
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT, 'user_id' => $user->id, 'priority' => false]);
+
+    Livewire::test(ListQuotations::class)
+        ->callTableAction('togglePriority', $order);
+
+    expect((bool) $order->refresh()->priority)->toBeTrue();
+});
+
+it('refuses a view-only user cancelling another user activity in the rfq chatter', function () {
+    $owner = User::factory()->create();
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT]);
+
+    $activity = $order->addMessage([
+        'type'             => 'activity',
+        'activity_type_id' => ActivityType::query()->value('id'),
+        'summary'          => 'Owner activity',
+        'date_deadline'    => now()->addDay()->toDateString(),
+        'assigned_to'      => $owner->id,
+        'causer_type'      => $owner->getMorphClass(),
+        'causer_id'        => $owner->id,
+    ]);
+
+    FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $component = Livewire::test(ChatterPanel::class, [
+        'record'        => Order::find($order->id),
+        'resourceClass' => QuotationResource::class,
+        'activityPlans' => collect(),
+    ]);
+
+    rescue(fn () => $component->call('mountAction', 'cancelActivity', ['id' => $activity->id])
+        ->call('callMountedAction'), report: false);
+
+    expect(Message::query()->find($activity->id))->not->toBeNull();
 });
 
 it('requires a vendor to create a purchase order', function () {
@@ -401,4 +517,25 @@ it('edits the deadline, assignee and note of a meeting activity', function () {
     expect(Carbon::parse($activity->date_deadline)->toDateString())->toBe($deadline)
         ->and((int) $activity->assigned_to)->toBe($user->id)
         ->and($activity->body)->toContain('Bring the price list');
+});
+
+it('escapes activity plan summaries in the chatter preview', function (): void {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+    $order = purchaseOrderRecord($user->id);
+    $summary = 'Collect <Badge> & Keys';
+    $plan = strictActivityPlan($order, [$summary]);
+
+    $panel = Livewire::test(ChatterPanel::class, [
+        'record'        => $order,
+        'resourceClass' => PurchaseOrderResource::class,
+        'activityPlans' => collect([$plan->id => $plan->name]),
+    ])
+        ->mountAction('activity')
+        ->fillForm(['activity_plan_id' => $plan->id])
+        ->assertSchemaComponentVisible('plan_summary')
+        ->instance();
+
+    $preview = $panel->getSchema($panel->getMountedActionSchemaName())->getFlatComponents()['plan_summary'];
+
+    expect($preview->getState()->toHtml())->toContain(e($summary))->not->toContain($summary);
 });

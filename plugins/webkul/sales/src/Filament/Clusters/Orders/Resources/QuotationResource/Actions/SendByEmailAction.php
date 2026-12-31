@@ -85,6 +85,7 @@ class SendByEmailAction extends Action
             )
             ->modalIcon('heroicon-s-envelope')
             ->modalHeading(__('sales::filament/clusters/orders/resources/quotation/actions/send-by-email.modal.heading'))
+            ->authorize(fn ($record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->hidden(fn (Order $record) => in_array($record->state, [OrderState::SALE, OrderState::CANCEL]))
             ->action(function (Order $record, array $data, Component $livewire) {
                 $result = SaleOrder::sendQuotationOrOrderByEmail($record, $data);

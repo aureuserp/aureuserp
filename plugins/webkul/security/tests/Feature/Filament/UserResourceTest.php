@@ -2,13 +2,16 @@
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Filament\Resources\UserResource\Pages\CreateUser;
 use Webkul\Security\Filament\Resources\UserResource\Pages\EditUser;
 use Webkul\Security\Filament\Resources\UserResource\Pages\ListUsers;
+use Webkul\Security\Livewire\AcceptInvitation;
 use Webkul\Security\Models\Invitation;
 use Webkul\Security\Models\Role;
 use Webkul\Security\Models\User;
@@ -268,4 +271,43 @@ it('refuses an invitation from a user who is not an admin when new users get the
         ->assertNotified(__('security::filament/resources/user/pages/list-user.header-actions.invite.notification.error.title'));
 
     expect(Invitation::query()->where('email', 'invited-admin@example.com')->exists())->toBeFalse();
+});
+
+it('hides and refuses the invite action for a user who may only view users', function () {
+    Mail::fake();
+
+    FilamentHelper::actingAs(['view_any_security_user', 'view_security_user']);
+
+    $settings = app(UserSettings::class);
+    $settings->enable_user_invitation = true;
+    $settings->default_role_id = roleWithPermissions('Invited Viewer', ['view_any_security_user'])->id;
+    $settings->default_company_id = Company::query()->orderBy('id')->value('id');
+    $settings->save();
+
+    Livewire::test(ListUsers::class)
+        ->assertActionHidden('inviteUser')
+        ->call('mountAction', 'inviteUser')
+        ->set('mountedActions.0.data.email', 'invited-by-viewer@example.com')
+        ->call('callMountedAction');
+
+    expect(Invitation::query()->where('email', 'invited-by-viewer@example.com')->exists())->toBeFalse();
+});
+
+it('locks the invitation selected by the signed link', function (): void {
+    FilamentHelper::bootAdminPanel();
+    $invitation = Invitation::query()->create(['email' => fake()->safeEmail()]);
+
+    $page = Livewire::test(AcceptInvitation::class, ['invitation' => $invitation->id]);
+
+    expect(fn () => $page->set('invitation', 0))->toThrow(CannotUpdateLockedPropertyException::class);
+});
+
+it('rejects an open form once its invitation is gone', function (): void {
+    FilamentHelper::bootAdminPanel();
+    $invitation = Invitation::query()->create(['email' => fake()->safeEmail()]);
+    $page = Livewire::test(AcceptInvitation::class, ['invitation' => $invitation->id]);
+
+    $invitation->delete();
+
+    $page->call('create')->assertNotFound();
 });

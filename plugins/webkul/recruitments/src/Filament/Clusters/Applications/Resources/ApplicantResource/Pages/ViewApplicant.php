@@ -33,6 +33,7 @@ class ViewApplicant extends ViewRecord
     {
         return [
             Action::make('state')
+                ->authorize(fn ($record): bool => ApplicantResource::canEdit($record))
                 ->hiddenLabel()
                 ->icon(function ($record) {
                     if ($record->state == RecruitmentState::DONE->value) {
@@ -99,6 +100,7 @@ class ViewApplicant extends ViewRecord
                 ->resource(static::$resource)
                 ->activityPlans($this->getRecord()->activityPlans()),
             Action::make('createEmployee')
+                ->authorize(fn ($record): bool => ApplicantResource::canEdit($record) && EmployeeResource::canCreate())
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.create-employee'))
                 ->hidden(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->action(function (Applicant $record) {
@@ -114,6 +116,7 @@ class ViewApplicant extends ViewRecord
                         ->body(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.delete.notification.body'))
                 ),
             Action::make('Refuse')
+                ->authorize(fn ($record): bool => ApplicantResource::canEdit($record))
                 ->modalIcon('heroicon-s-bug-ant')
                 ->hidden(fn ($record) => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.title'))
@@ -175,6 +178,7 @@ class ViewApplicant extends ViewRecord
                         ->send();
                 }),
             Action::make('Restore')
+                ->authorize(fn ($record): bool => ApplicantResource::canEdit($record))
                 ->hidden(fn ($record) => ! $record->refuse_reason_id)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()

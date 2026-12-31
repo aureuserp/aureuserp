@@ -21,19 +21,25 @@
                     </span>
                 </div>
 
-                <div class="ml-auto shrink-0">
-                    <x-filament-actions::group
-                        size="md"
-                        :tooltip="__('chatter::views/filament/infolists/components/activities/title-text-entry.more-action-tooltip')"
-                        dropdown-placement="bottom-end"
-                        :actions="[
-                            ($this->markAsDoneAction)(['id' => $getRecord()->id]),
-                            ($this->editActivity)(['id' => $getRecord()->id]),
-                            ($this->cancelActivity)(['id' => $getRecord()->id]),
-                        ]"
-                        class="text-gray-600 dark:text-gray-300"
-                    />
-                </div>
+                @php
+                    $activityActions = [
+                        ($this->markAsDoneAction)(['id' => $getRecord()->id]),
+                        ($this->editActivity)(['id' => $getRecord()->id]),
+                        ($this->cancelActivity)(['id' => $getRecord()->id]),
+                    ];
+                @endphp
+
+                @if (collect($activityActions)->contains(fn ($action) => $action->isVisible()))
+                    <div class="ml-auto shrink-0">
+                        <x-filament-actions::group
+                            size="md"
+                            :tooltip="__('chatter::views/filament/infolists/components/activities/title-text-entry.more-action-tooltip')"
+                            dropdown-placement="bottom-end"
+                            :actions="$activityActions"
+                            class="text-gray-600 dark:text-gray-300"
+                        />
+                    </div>
+                @endif
             </div>
         </div>
     </div>

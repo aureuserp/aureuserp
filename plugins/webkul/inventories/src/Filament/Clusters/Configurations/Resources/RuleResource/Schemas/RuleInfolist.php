@@ -37,11 +37,11 @@ class RuleInfolist
                                 ]);
 
                                 $buyMessage = __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.description.buy', [
-                                    'destinationLocation' => $operation?->destinationLocation?->full_name ?? __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.entries.destination-location'),
+                                    'destinationLocation' => e($operation?->destinationLocation?->full_name ?? __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.entries.destination-location')),
                                 ]);
 
                                 $manufactureMessage = __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.description.manufacture', [
-                                    'destinationLocation' => $operation?->destinationLocation?->full_name ?? __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.entries.destination-location'),
+                                    'destinationLocation' => e($operation?->destinationLocation?->full_name ?? __('inventories::filament/clusters/configurations/resources/rule.infolist.sections.general.entries.destination-location')),
                                 ]);
 
                                 return match ($record->action) {

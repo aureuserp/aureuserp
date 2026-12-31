@@ -25,6 +25,7 @@ class RevokePortalAccessAction extends Action
             ->requiresConfirmation()
             ->modalHeading(__('website::filament/admin/portal-access.revoke.modal.heading'))
             ->modalDescription(__('website::filament/admin/portal-access.revoke.modal.description'))
+            ->authorize(fn (Partner $record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->visible(fn (Partner $record): bool => PortalAccess::isAvailable() && PortalAccess::hasAccess($record))
             ->action(function (Partner $record): void {
                 PortalAccess::revoke($record);

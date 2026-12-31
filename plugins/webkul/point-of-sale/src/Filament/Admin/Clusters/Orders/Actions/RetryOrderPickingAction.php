@@ -45,6 +45,7 @@ class RetryOrderPickingAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->visible(fn (Order $record): bool => $record->has_failed_operation);
     }
 }

@@ -46,6 +46,7 @@ class InvoiceOrderAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->visible(fn (Order $record): bool => $record->state->isSettled()
                 && ! $record->is_invoiced
                 && $record->session?->state !== SessionState::CLOSED);

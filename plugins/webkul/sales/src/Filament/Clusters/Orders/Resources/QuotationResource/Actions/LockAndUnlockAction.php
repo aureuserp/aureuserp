@@ -25,6 +25,7 @@ class LockAndUnlockAction extends Action
             ->action(function (Order $record): void {
                 SaleOrder::lockAndUnlock($record);
             })
+            ->authorize(fn ($record, $livewire): bool => $livewire::getResource()::canEdit($record))
             ->visible(fn () => $this->getRecord()->state === OrderState::SALE);
     }
 }

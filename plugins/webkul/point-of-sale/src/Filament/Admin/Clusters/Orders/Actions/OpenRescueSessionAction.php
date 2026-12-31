@@ -7,6 +7,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Throwable;
 use Webkul\PointOfSale\Facades\PointOfSale;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Resources\SessionResource;
 use Webkul\PointOfSale\Models\Session;
 
 class OpenRescueSessionAction extends Action
@@ -45,6 +46,7 @@ class OpenRescueSessionAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize(fn (): bool => SessionResource::canCreate())
             ->visible(fn (Session $record): bool => ! $record->isLive());
     }
 }

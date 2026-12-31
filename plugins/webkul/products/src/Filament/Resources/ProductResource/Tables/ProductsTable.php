@@ -188,11 +188,15 @@ class ProductsTable
                 ->label(__('products::filament/resources/product.table.columns.favorite'))
                 ->icon(fn (Product $record): string => $record->is_favorite ? 'heroicon-s-star' : 'heroicon-o-star')
                 ->color(fn (Product $record): string => $record->is_favorite ? 'warning' : 'gray')
-                ->action(function (Product $record): void {
-                    $record->update([
-                        'is_favorite' => ! $record->is_favorite,
-                    ]);
-                }),
+                ->action(
+                    Action::make('toggleFavorite')
+                        ->authorize('update')
+                        ->action(function (Product $record): void {
+                            $record->update([
+                                'is_favorite' => ! $record->is_favorite,
+                            ]);
+                        })
+                ),
             ImageColumn::make('images')
                 ->label(__('products::filament/resources/product.table.columns.images'))
                 ->placeholder('—')
