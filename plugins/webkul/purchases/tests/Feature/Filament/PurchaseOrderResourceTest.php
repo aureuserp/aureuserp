@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Webkul\Chatter\Livewire\ChatterPanel;
+use Webkul\Chatter\Models\Message;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\Purchase\Enums\OrderInvoiceStatus;
@@ -21,9 +22,12 @@ use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResour
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\EditQuotation;
+use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\ListQuotations;
 use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\QuotationResource\Pages\ViewQuotation;
 use Webkul\Purchase\Models\Order;
+use Webkul\Security\Models\User;
 use Webkul\Support\Enums\ActivityResponsibleType;
 use Webkul\Support\Models\ActivityPlan;
 use Webkul\Support\Models\ActivityPlanTemplate;
@@ -223,6 +227,59 @@ it('offers the purchase order actions to a user who may update purchase orders',
         ->assertActionVisible(CreateBillAction::class)
         ->assertActionVisible(LockAction::class)
         ->assertActionVisible(CancelAction::class);
+});
+
+it('refuses a star change on an rfq from a view-only user', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT, 'user_id' => $user->id, 'priority' => false]);
+
+    rescue(fn () => Livewire::test(ListQuotations::class)
+        ->call('callTableColumnAction', 'priority', $order->getKey())
+        ->call('mountTableAction', 'togglePriority', $order->getKey())
+        ->call('callMountedAction'), report: false);
+
+    expect((bool) $order->refresh()->priority)->toBeFalse();
+});
+
+it('lets a user who may update rfqs star them', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation', 'update_purchase_quotation']);
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT, 'user_id' => $user->id, 'priority' => false]);
+
+    Livewire::test(ListQuotations::class)
+        ->callTableAction('togglePriority', $order);
+
+    expect((bool) $order->refresh()->priority)->toBeTrue();
+});
+
+it('refuses a view-only user cancelling another user activity in the rfq chatter', function () {
+    $owner = User::factory()->create();
+
+    $order = PurchaseHelper::order(['state' => OrderState::DRAFT]);
+
+    $activity = $order->addMessage([
+        'type'             => 'activity',
+        'activity_type_id' => ActivityType::query()->value('id'),
+        'summary'          => 'Owner activity',
+        'date_deadline'    => now()->addDay()->toDateString(),
+        'assigned_to'      => $owner->id,
+        'causer_type'      => $owner->getMorphClass(),
+        'causer_id'        => $owner->id,
+    ]);
+
+    FilamentHelper::actingAs(['view_any_purchase_quotation', 'view_purchase_quotation']);
+
+    $component = Livewire::test(ChatterPanel::class, [
+        'record'        => Order::find($order->id),
+        'resourceClass' => QuotationResource::class,
+        'activityPlans' => collect(),
+    ]);
+
+    rescue(fn () => $component->call('mountAction', 'cancelActivity', ['id' => $activity->id])
+        ->call('callMountedAction'), report: false);
+
+    expect(Message::query()->find($activity->id))->not->toBeNull();
 });
 
 it('requires a vendor to create a purchase order', function () {

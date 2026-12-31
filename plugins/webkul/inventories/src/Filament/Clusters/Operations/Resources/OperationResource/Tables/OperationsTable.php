@@ -32,11 +32,15 @@ class OperationsTable
                     ->label(__('inventories::filament/clusters/operations/resources/operation.table.columns.favorite'))
                     ->icon(fn (Operation $record): string => $record->is_favorite ? 'heroicon-s-star' : 'heroicon-o-star')
                     ->color(fn (Operation $record): string => $record->is_favorite ? 'warning' : 'gray')
-                    ->action(function (Operation $record): void {
-                        $record->update([
-                            'is_favorite' => ! $record->is_favorite,
-                        ]);
-                    }),
+                    ->action(
+                        Action::make('toggleFavorite')
+                            ->authorize('update')
+                            ->action(function (Operation $record): void {
+                                $record->update([
+                                    'is_favorite' => ! $record->is_favorite,
+                                ]);
+                            })
+                    ),
                 TextColumn::make('name')
                     ->label(__('inventories::filament/clusters/operations/resources/operation.table.columns.reference'))
                     ->searchable()

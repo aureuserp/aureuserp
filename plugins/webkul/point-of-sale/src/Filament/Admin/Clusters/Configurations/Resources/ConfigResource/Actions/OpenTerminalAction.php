@@ -3,6 +3,7 @@
 namespace Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource\Actions;
 
 use Filament\Actions\Action;
+use Webkul\PointOfSale\Filament\Admin\Pages\Registers;
 use Webkul\PointOfSale\Filament\Pos\Pages\Register;
 use Webkul\PointOfSale\Models\Config;
 
@@ -26,6 +27,7 @@ class OpenTerminalAction extends Action
                     panel: 'pos',
                 ));
             })
+            ->authorize(fn (): bool => Registers::canAccess())
             ->visible(fn (Config $record): bool => (bool) $record->is_active);
     }
 }

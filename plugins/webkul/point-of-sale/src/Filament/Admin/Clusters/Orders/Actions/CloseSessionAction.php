@@ -88,6 +88,7 @@ class CloseSessionAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
+            ->authorize('update')
             ->visible(fn (Session $record): bool => $record->isLive());
     }
 }

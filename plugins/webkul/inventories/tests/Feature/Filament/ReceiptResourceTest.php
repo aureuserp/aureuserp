@@ -280,3 +280,26 @@ it('refuses to open a receipt owned by another company', function () {
     Livewire::test(ViewReceipt::class, ['record' => $receipt->id])
         ->assertNotFound();
 });
+
+it('refuses a star change on a receipt from a view-only user', function () {
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+
+    $receipt = InventoryHelper::receipt(InventoryHelper::warehouse(), [[InventoryHelper::product(), 5]]);
+
+    rescue(fn () => Livewire::test(ListReceipts::class)
+        ->call('callTableColumnAction', 'is_favorite', $receipt->getKey())
+        ->call('mountTableAction', 'toggleFavorite', $receipt->getKey())
+        ->call('callMountedAction'), report: false);
+
+    expect((bool) $receipt->refresh()->is_favorite)->toBeFalse();
+});
+
+it('lets a user who may update receipts star them', function () {
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
+
+    $receipt = InventoryHelper::receipt(InventoryHelper::warehouse(), [[InventoryHelper::product(), 5]]);
+
+    Livewire::test(ListReceipts::class)->callTableAction('toggleFavorite', $receipt);
+
+    expect((bool) $receipt->refresh()->is_favorite)->toBeTrue();
+});

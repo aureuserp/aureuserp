@@ -187,6 +187,10 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     {
         $partner = Partner::withTrashed()->findOrFail($partnerId);
 
+        if ((int) Auth::user()?->partner_id !== $partner->getKey() && ! $this->canEditChatterRecord()) {
+            return;
+        }
+
         $this->record->removeFollower($partner);
 
         try {
@@ -637,7 +641,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
 
         return (int) $activity->assigned_to === Auth::id()
             || $this->isChatterAuthor($activity)
-            || $this->resourceClass::canEdit($this->record);
+            || $this->canEditChatterRecord();
     }
 
     protected function canDeleteMessage(array $arguments): bool
@@ -649,7 +653,16 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
         }
 
         return $this->isChatterAuthor($message)
-            || $this->resourceClass::canEdit($this->record);
+            || $this->canEditChatterRecord();
+    }
+
+    protected function canEditChatterRecord(): bool
+    {
+        $model = $this->resourceClass::getModel();
+
+        $record = $this->record instanceof $model ? $this->record : $model::find($this->record->getKey());
+
+        return $record instanceof Model && $this->resourceClass::canEdit($record);
     }
 
     protected function isChatterAuthor(Message $message): bool
@@ -683,7 +696,7 @@ class ChatterPanel extends Component implements HasActions, HasForms, HasInfolis
     {
         $message = $this->record->messages()->find($id);
 
-        if (! $message) {
+        if (! $message || ! Auth::user() instanceof User || ! ($this->isChatterAuthor($message) || $this->canEditChatterRecord())) {
             return;
         }
 

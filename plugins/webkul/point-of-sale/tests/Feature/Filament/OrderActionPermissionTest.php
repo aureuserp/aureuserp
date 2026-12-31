@@ -7,6 +7,10 @@ use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 use Webkul\PointOfSale\Enums\SessionState;
 use Webkul\PointOfSale\Facades\PointOfSale;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource\Actions\OpenTerminalAction;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource\Pages\ViewConfig;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\CashMovementAction;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\CloseSessionAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\OpenRescueSessionAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\RefundOrderAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Resources\OrderResource\Pages\ViewOrder;
@@ -91,4 +95,42 @@ it('hides open rescue session from a view-only user and refuses a crafted call',
         ->call('callMountedAction');
 
     expect(Session::query()->count())->toBe($sessions);
+});
+
+it('hides cash in out and close session from a view-only user and refuses a crafted close', function () {
+    actingAsPosUser(['view_any_point_of_sale_session', 'view_point_of_sale_session']);
+
+    $component = Livewire::test(ViewSession::class, ['record' => $this->session->getKey()])
+        ->assertOk()
+        ->assertActionHidden(CashMovementAction::class)
+        ->assertActionHidden(CloseSessionAction::class);
+
+    rescue(fn () => $component
+        ->call('mountAction', CloseSessionAction::getDefaultName())
+        ->call('callMountedAction'), report: false);
+
+    expect($this->session->refresh()->isLive())->toBeTrue();
+});
+
+it('offers cash in out and close session to a user who may update sessions', function () {
+    actingAsPosUser(['view_any_point_of_sale_session', 'view_point_of_sale_session', 'update_point_of_sale_session']);
+
+    Livewire::test(ViewSession::class, ['record' => $this->session->getKey()])
+        ->assertActionVisible(CashMovementAction::class)
+        ->assertActionVisible(CloseSessionAction::class);
+});
+
+it('hides open terminal from a user who cannot use the till', function () {
+    actingAsPosUser(['view_any_point_of_sale_config', 'view_point_of_sale_config']);
+
+    Livewire::test(ViewConfig::class, ['record' => $this->session->config->getKey()])
+        ->assertOk()
+        ->assertActionHidden(OpenTerminalAction::class);
+});
+
+it('offers open terminal to a user who can use the till', function () {
+    actingAsPosUser(['view_any_point_of_sale_config', 'view_point_of_sale_config', 'page_point_of_sale_registers']);
+
+    Livewire::test(ViewConfig::class, ['record' => $this->session->config->getKey()])
+        ->assertActionVisible(OpenTerminalAction::class);
 });

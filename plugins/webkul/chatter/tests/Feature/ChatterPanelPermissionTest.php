@@ -149,3 +149,81 @@ it('refuses changing the resource class the chatter permission check uses', func
 
     expect(Message::query()->find($note->id))->not->toBeNull();
 });
+
+it('refuses a view-only user pinning a message of another user', function () {
+    $owner = User::factory()->create();
+    $partner = chatterPermissionPartner();
+    $note = chatterPermissionMessage($partner, $owner, 'note');
+
+    FilamentHelper::actingAs(['view_any_partner_partner', 'view_partner_partner']);
+
+    Livewire::test(ChatterPanel::class, [
+        'record'        => $partner,
+        'resourceClass' => PartnerResource::class,
+        'activityPlans' => collect(),
+    ])->call('pinMessage', $note->id);
+
+    expect(Message::query()->find($note->id)->pinned_at)->toBeNull();
+});
+
+it('lets a user who can edit the record pin a message of another user', function () {
+    $owner = User::factory()->create();
+    $partner = chatterPermissionPartner();
+    $note = chatterPermissionMessage($partner, $owner, 'note');
+
+    FilamentHelper::actingAs(['view_any_partner_partner', 'view_partner_partner', 'update_partner_partner']);
+
+    Livewire::test(ChatterPanel::class, [
+        'record'        => $partner,
+        'resourceClass' => PartnerResource::class,
+        'activityPlans' => collect(),
+    ])->call('pinMessage', $note->id);
+
+    expect(Message::query()->find($note->id)->pinned_at)->not->toBeNull();
+});
+
+it('refuses a view-only user removing another follower but lets them unfollow', function () {
+    $partner = chatterPermissionPartner();
+    $other = Partner::factory()->create();
+
+    $user = FilamentHelper::actingAs(['view_any_partner_partner', 'view_partner_partner']);
+    $self = Partner::factory()->create();
+    $user->forceFill(['partner_id' => $self->id])->saveQuietly();
+
+    $partner->addFollower($other);
+    $partner->addFollower($self);
+
+    Livewire::test(ChatterPanel::class, [
+        'record'        => $partner,
+        'resourceClass' => PartnerResource::class,
+        'activityPlans' => collect(),
+    ])
+        ->call('removeFollower', $other->id)
+        ->call('removeFollower', $self->id);
+
+    $followerIds = $partner->followers()->pluck('partner_id')->all();
+
+    expect($followerIds)->toContain($other->id)
+        ->not->toContain($self->id);
+});
+
+it('refuses a view-only user marking another user activity as done through the inner done step', function (string $step) {
+    $owner = User::factory()->create();
+    $partner = chatterPermissionPartner();
+    $activity = chatterPermissionActivity($partner, $owner);
+
+    FilamentHelper::actingAs(['view_any_partner_partner', 'view_partner_partner']);
+
+    rescue(fn () => Livewire::test(ChatterPanel::class, [
+        'record'        => $partner,
+        'resourceClass' => PartnerResource::class,
+        'activityPlans' => collect(),
+    ])
+        ->set('mountedActions', [
+            ['name' => 'markAsDone', 'arguments' => ['id' => $activity->id], 'context' => [], 'data' => []],
+            ['name' => $step, 'arguments' => [], 'context' => [], 'data' => []],
+        ])
+        ->call('callMountedAction'), report: false);
+
+    expect(Message::query()->find($activity->id))->not->toBeNull();
+})->with(['done', 'doneAndScheduleNext']);
