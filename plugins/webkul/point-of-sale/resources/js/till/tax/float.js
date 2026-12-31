@@ -29,8 +29,17 @@ export function floatRound(value, { precisionDigits = null, precisionRounding = 
         return 0.0
     }
 
-    const scaled = value / roundingFactor
+    let scaled = value / roundingFactor
     const method = String(roundingMethod).toUpperCase()
+
+    // 0.15 / 0.05 gives 2.9999999999999996, which DOWN must not take to 2.
+    if (method === 'UP' || method === 'DOWN') {
+        const nearest = Math.round(scaled)
+
+        if (Math.abs(scaled - nearest) <= Math.abs(scaled) * 4 * Number.EPSILON) {
+            scaled = nearest
+        }
+    }
 
     let rounded
 

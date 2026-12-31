@@ -193,3 +193,24 @@ it('rounds floats identically in php and javascript', function () {
             ->toBe($expected, "float_round mismatch for {$case[0]} @ {$case[1]} {$case[2]}");
     }
 });
+
+it('keeps exact multiples of the step when rounding up or down', function () {
+    $cases = [
+        [10.10, 0.05, 'DOWN', 10.10],
+        [-10.10, 0.05, 'DOWN', -10.10],
+        [10.09, 0.05, 'DOWN', 10.05],
+        [0.07, 0.01, 'UP', 0.07],
+        [0.071, 0.01, 'UP', 0.08],
+    ];
+
+    $javascript = TaxParityHelper::runJavascript(array_map(fn (array $case): array => [
+        'float_round' => ['value' => $case[0], 'precision_rounding' => $case[1], 'rounding_method' => $case[2]],
+    ], $cases));
+
+    foreach ($cases as $index => [$value, $step, $method, $expected]) {
+        expect(float_round($value, precisionRounding: $step, roundingMethod: $method))
+            ->toEqualWithDelta($expected, 0.000001, "php: {$value} @ {$step} {$method}")
+            ->and((float) $javascript[$index]['value'])
+            ->toEqualWithDelta($expected, 0.000001, "javascript: {$value} @ {$step} {$method}");
+    }
+});

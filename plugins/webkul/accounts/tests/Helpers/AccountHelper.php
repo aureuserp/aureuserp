@@ -417,12 +417,12 @@ class AccountHelper
         return $term->refresh();
     }
 
-    public static function cashRounding(float $rounding = 0.05, RoundingStrategy $strategy = RoundingStrategy::ADD_INVOICE_LINE): CashRounding
+    public static function cashRounding(float $rounding = 0.05, RoundingStrategy $strategy = RoundingStrategy::ADD_INVOICE_LINE, RoundingMethod $method = RoundingMethod::HALF_UP): CashRounding
     {
         return CashRounding::factory()->create([
             'rounding'          => $rounding,
             'strategy'          => $strategy,
-            'rounding_method'   => RoundingMethod::HALF_UP,
+            'rounding_method'   => $method,
             'profit_account_id' => static::account('income')->id,
             'loss_account_id'   => static::account('expense')->id,
         ]);

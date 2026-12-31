@@ -331,6 +331,15 @@ if (! function_exists('float_round')) {
         $scaled = $value / $roundingFactor;
         $roundingMethod = strtoupper($roundingMethod);
 
+        // 0.15 / 0.05 gives 2.9999999999999996, which DOWN must not take to 2.
+        if (in_array($roundingMethod, ['UP', 'DOWN'], true)) {
+            $nearest = round($scaled);
+
+            if (abs($scaled - $nearest) <= abs($scaled) * 4 * PHP_FLOAT_EPSILON) {
+                $scaled = $nearest;
+            }
+        }
+
         switch ($roundingMethod) {
             case 'HALF-UP':
                 $rounded = ($scaled > 0)
