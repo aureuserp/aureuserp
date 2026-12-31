@@ -36,7 +36,7 @@ class TimesheetPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $timesheet, 'users');
+        return $this->hasAccess($user, $timesheet, 'user');
     }
 
     /**
@@ -48,7 +48,7 @@ class TimesheetPolicy
             return false;
         }
 
-        return $this->hasAccess($user, $timesheet, 'users');
+        return $this->hasAccess($user, $timesheet, 'user');
     }
 
     /**

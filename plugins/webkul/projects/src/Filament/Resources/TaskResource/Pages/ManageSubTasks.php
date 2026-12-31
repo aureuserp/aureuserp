@@ -38,6 +38,32 @@ class ManageSubTasks extends ManageRelatedRecords
         return TaskResource::form($schema);
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()
+                ->label(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.label'))
+                ->icon('heroicon-o-plus-circle')
+                ->fillForm(function (array $arguments): array {
+                    return [
+                        'stage_id'     => TaskStage::where('project_id', $this->getOwnerRecord()->project_id)->orderBy('sort')->first()?->id,
+                        'state'        => TaskState::IN_PROGRESS,
+                        'project_id'   => $this->getOwnerRecord()->project_id,
+                        'milestone_id' => $this->getOwnerRecord()->milestone_id,
+                        'partner_id'   => $this->getOwnerRecord()->partner_id,
+                        'users'        => $this->getOwnerRecord()->users->pluck('id')->toArray(),
+                    ];
+                })
+                ->modalWidth('6xl')
+                ->successNotification(
+                    Notification::make()
+                        ->success()
+                        ->title(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.notification.title'))
+                        ->body(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.notification.body')),
+                ),
+        ];
+    }
+
     public function table(Table $table): Table
     {
         return TaskResource::table($table)
@@ -48,28 +74,6 @@ class ManageSubTasks extends ManageRelatedRecords
             ->filtersFormColumns(1)
             ->filtersTriggerAction(null)
             ->groups([])
-            ->headerActions([
-                CreateAction::make()
-                    ->label(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.label'))
-                    ->icon('heroicon-o-plus-circle')
-                    ->fillForm(function (array $arguments): array {
-                        return [
-                            'stage_id'     => TaskStage::where('project_id', $this->getOwnerRecord()->project_id)->orderBy('sort')->first()?->id,
-                            'state'        => TaskState::IN_PROGRESS,
-                            'project_id'   => $this->getOwnerRecord()->project_id,
-                            'milestone_id' => $this->getOwnerRecord()->milestone_id,
-                            'partner_id'   => $this->getOwnerRecord()->partner_id,
-                            'users'        => $this->getOwnerRecord()->users->pluck('id')->toArray(),
-                        ];
-                    })
-                    ->modalWidth('6xl')
-                    ->successNotification(
-                        Notification::make()
-                            ->success()
-                            ->title(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.notification.title'))
-                            ->body(__('projects::filament/resources/task/pages/manage-sub-tasks.table.header-actions.create.notification.body')),
-                    ),
-            ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()

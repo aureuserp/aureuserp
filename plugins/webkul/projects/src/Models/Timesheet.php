@@ -4,9 +4,17 @@ namespace Webkul\Project\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\Analytic\Models\Record;
+use Webkul\Security\Traits\HasOwnershipScope;
 
 class Timesheet extends Record
 {
+    use HasOwnershipScope;
+
+    protected static function ownershipScopeIsGlobal(): bool
+    {
+        return false;
+    }
+
     protected static function boot()
     {
         parent::boot();

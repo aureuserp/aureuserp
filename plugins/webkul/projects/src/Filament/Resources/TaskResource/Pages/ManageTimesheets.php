@@ -15,6 +15,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Webkul\Project\Filament\Resources\TaskResource;
 use Webkul\Project\Settings\TimeSettings;
 
@@ -66,7 +67,10 @@ class ManageTimesheets extends ManageRelatedRecords
                 Select::make('user_id')
                     ->label(__('projects::filament/resources/task/pages/manage-timesheets.form.employee'))
                     ->required()
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'name', fn (Builder $query): Builder => $query->when(
+                        bouncer()->getAuthorizedUserIds(),
+                        fn (Builder $query, array $userIds): Builder => $query->whereIn('users.id', $userIds),
+                    ))
                     ->searchable()
                     ->preload(),
                 TextInput::make('name')
@@ -82,9 +86,34 @@ class ManageTimesheets extends ManageRelatedRecords
             ->columns(1);
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()
+                ->label(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.label'))
+                ->icon('heroicon-o-plus-circle')
+                ->mutateDataUsing(function (array $data): array {
+                    $ownerRecord = $this->getOwnerRecord();
+
+                    $data['project_id'] = $ownerRecord->project_id;
+
+                    $data['partner_id'] = $ownerRecord->partner_id ?? $ownerRecord->project?->partner_id;
+
+                    return $data;
+                })
+                ->successNotification(
+                    Notification::make()
+                        ->success()
+                        ->title(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.notification.title'))
+                        ->body(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.notification.body')),
+                ),
+        ];
+    }
+
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->ownership())
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('date')
@@ -98,7 +127,7 @@ class ManageTimesheets extends ManageRelatedRecords
                     ->label(__('projects::filament/resources/task/pages/manage-timesheets.table.columns.time-spent'))
                     ->formatStateUsing(function ($state) {
                         $hours = floor($state);
-                        $minutes = ($hours - $hours) * 60;
+                        $minutes = ($state - $hours) * 60;
 
                         return $hours.':'.$minutes;
                     })
@@ -141,26 +170,6 @@ class ManageTimesheets extends ManageRelatedRecords
                             })
                             ->visible((bool) $this->getOwnerRecord()->allocated_hours),
                     ]),
-            ])
-            ->headerActions([
-                CreateAction::make()
-                    ->label(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.label'))
-                    ->icon('heroicon-o-plus-circle')
-                    ->mutateDataUsing(function (array $data): array {
-                        $ownerRecord = $this->getOwnerRecord();
-
-                        $data['project_id'] = $ownerRecord->project_id;
-
-                        $data['partner_id'] = $ownerRecord->partner_id ?? $ownerRecord->project?->partner_id;
-
-                        return $data;
-                    })
-                    ->successNotification(
-                        Notification::make()
-                            ->success()
-                            ->title(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.notification.title'))
-                            ->body(__('projects::filament/resources/task/pages/manage-timesheets.table.header-actions.create.notification.body')),
-                    ),
             ])
             ->recordActions([
                 EditAction::make()
