@@ -27,12 +27,13 @@ return [
     ],
 
     'order' => [
-        'product-in-byproducts'                    => 'You cannot have :product as the finished product and in the Byproducts',
-        'missing-lot-serial-number'                => 'You need to supply Lot/Serial Number for products and "consume" them: :missing_products',
-        'serial-number-already-produced'           => 'This serial number for product :product has already been produced',
-        'byproduct-serial-number-already-produced' => 'The serial number :number used for byproduct :product has already been produced',
-        'component-serial-number-consumed'         => 'The serial number :number used for component :component has already been consumed',
-        'components-availability'                  => [
+        'product-in-byproducts'                     => 'You cannot have :product as the finished product and in the Byproducts',
+        'missing-lot-serial-number'                 => 'You need to supply Lot/Serial Number for products and "consume" them: :missing_products',
+        'serial-number-already-produced'            => 'This serial number for product :product has already been produced',
+        'byproduct-serial-number-already-produced'  => 'The serial number :number used for byproduct :product has already been produced',
+        'component-serial-number-consumed'          => 'The serial number :number used for component :component has already been consumed',
+        'nothing-to-produce'                        => 'There is nothing to produce for this manufacturing order. Set a producing quantity before marking it as done.',
+        'components-availability'                   => [
             'available'     => 'Available',
             'not-available' => 'Not Available',
             'expected'      => 'Expected :date',

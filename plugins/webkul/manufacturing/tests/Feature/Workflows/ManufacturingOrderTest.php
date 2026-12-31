@@ -3,6 +3,7 @@
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Webkul\Inventory\Enums\MoveState;
 use Webkul\Inventory\Enums\ProductTracking;
 use Webkul\Manufacturing\Enums\BillOfMaterialConsumption;
@@ -10,6 +11,7 @@ use Webkul\Manufacturing\Enums\BillOfMaterialType;
 use Webkul\Manufacturing\Enums\ManufacturingOrderReservationState;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
 use Webkul\Manufacturing\Facades\Manufacturing;
+use Webkul\Manufacturing\Filament\Clusters\Operations\Resources\ManufacturingOrderResource\Pages\EditManufacturingOrder;
 use Webkul\Manufacturing\Models\BillOfMaterialLine;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
@@ -307,6 +309,109 @@ it('records the producing lot on a lot-tracked finished product', function () {
     expect($order->refresh()->state)->toBe(ManufacturingOrderState::DONE)
         ->and((float) InventoryHelper::onHand($tracked, $this->stock))->toBe(5.0)
         ->and(InventoryHelper::quantOf($tracked, $this->stock, $lot->id))->not->toBeNull();
+});
+
+it('produces all units of a serial-tracked product through the done action', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+
+    ManufacturingHelper::confirm($order);
+
+    expect($order->refresh()->autoProductionChecks())->toBeFalse()
+        ->and($order->hasMultipleSerialsToProduce())->toBeTrue();
+
+    Livewire::test(EditManufacturingOrder::class, ['record' => $order->getRouteKey()])
+        ->assertOk()
+        ->assertActionExists('done')
+        ->callAction('done');
+
+    $order->refresh();
+
+    $finishedMove = $order->finishedMoves()->with('lines')->firstOrFail();
+    $serialIds = $finishedMove->lines->pluck('lot_id')->filter();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_producing)->toBe(3.0)
+        ->and((float) $order->quantity_produced)->toBe(3.0)
+        ->and(InventoryHelper::onHand($tracked, $this->stock))->toBe(3.0)
+        ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(0.0)
+        ->and($serialIds)->toHaveCount(3)
+        ->and($serialIds->unique())->toHaveCount(3);
+});
+
+it('produces one unit of a serial-tracked product with the generated producing serial', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 1);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 1);
+
+    ManufacturingHelper::confirm($order);
+
+    $order->refresh()->setQuantities();
+
+    Manufacturing::doneManufacturingOrder($order->refresh());
+
+    $order->refresh();
+
+    $finishedMove = $order->finishedMoves()->with('lines')->firstOrFail();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_produced)->toBe(1.0)
+        ->and($order->producing_lot_id)->not->toBeNull()
+        ->and($finishedMove->lines)->toHaveCount(1)
+        ->and($finishedMove->lines->first()->lot_id)->toBe($order->producing_lot_id);
+});
+
+it('produces a manually entered multi-unit quantity of a serial-tracked product', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+
+    ManufacturingHelper::confirm($order);
+
+    ManufacturingHelper::produce($order, 3);
+
+    $order->refresh();
+
+    $serialIds = $order->finishedMoves()->with('lines')->firstOrFail()->lines->pluck('lot_id')->filter();
+
+    expect($order->state)->toBe(ManufacturingOrderState::DONE)
+        ->and((float) $order->quantity_producing)->toBe(3.0)
+        ->and((float) $order->quantity_produced)->toBe(3.0)
+        ->and($serialIds)->toHaveCount(3)
+        ->and($serialIds->unique())->toHaveCount(3);
+});
+
+it('refuses to close a manufacturing order when nothing is being produced', function () {
+    $tracked = ManufacturingHelper::product(['tracking' => ProductTracking::SERIAL]);
+
+    $bom = ManufacturingHelper::bom($tracked, [[$this->componentA, 1]]);
+
+    InventoryHelper::stockUp($this->componentA, $this->stock, 3);
+
+    $order = ManufacturingHelper::order($this->warehouse, $tracked, $bom, 3);
+
+    ManufacturingHelper::confirm($order);
+
+    expect(fn () => Manufacturing::doneManufacturingOrder($order->refresh()))
+        ->toThrow(Exception::class);
+
+    expect($order->refresh()->state)->toBe(ManufacturingOrderState::CONFIRMED)
+        ->and((float) $order->quantity_produced)->toBe(0.0)
+        ->and(InventoryHelper::onHand($tracked, $this->stock))->toBe(0.0)
+        ->and(InventoryHelper::onHand($this->componentA, $this->stock))->toBe(3.0);
 });
 
 it('moves the finished move to the new finish date of a confirmed manufacturing order', function () {

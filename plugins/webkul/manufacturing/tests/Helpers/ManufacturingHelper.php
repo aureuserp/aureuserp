@@ -137,6 +137,7 @@ class ManufacturingHelper
             'bill_of_material_id'     => $bom?->id,
             'quantity'                => $qty,
             'quantity_producing'      => 0,
+            'producing_lot_id'        => null,
             'operation_type_id'       => $warehouse->manu_type_id,
             'source_location_id'      => $operationType->source_location_id,
             'destination_location_id' => $operationType->destination_location_id,
