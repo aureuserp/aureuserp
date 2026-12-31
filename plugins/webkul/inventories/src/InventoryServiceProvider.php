@@ -111,6 +111,7 @@ class InventoryServiceProvider extends PackageServiceProvider
                 '2026_07_21_130000_provision_company_virtual_locations',
                 '2026_08_03_130000_seed_inventories_sequences',
                 '2026_11_06_100000_backfill_inventories_keys',
+                '2026_12_01_000000_restore_enabled_dropship_route',
             ])
             ->runsMigrations()
             ->hasSettings([
