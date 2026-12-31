@@ -322,31 +322,48 @@ class Payment extends Model
             $this->state = PaymentStatus::DRAFT;
         }
 
-        if (! $this->move) {
+        if (! $this->move || ! in_array($this->state, [PaymentStatus::IN_PROCESS, PaymentStatus::PAID])) {
             return;
         }
 
-        if ($this->state === PaymentStatus::IN_PROCESS && $this->outstanding_account_id) {
-            [$liquidity] = $this->seekForLines();
+        $this->state = $this->isSettled()
+            ? PaymentStatus::PAID
+            : PaymentStatus::IN_PROCESS;
+    }
 
-            if (
-                $this->move
-                && $liquidity->isNotEmpty()
-                && $this->move->currency->isZero($liquidity->sum('amount_residual'))
-            ) {
-                $this->state = PaymentStatus::PAID;
-
-                return;
-            }
+    /**
+     * A posted payment is settled once its money is on a cash or bank account, or
+     * once it is fully matched with invoices that are all paid.
+     */
+    protected function isSettled(): bool
+    {
+        if ($this->outstandingAccount?->account_type === AccountType::ASSET_CASH) {
+            return true;
         }
+
+        [$liquidity, $counterpart] = $this->seekForLines();
 
         if (
-            $this->state === PaymentStatus::IN_PROCESS
-            && $this->invoices()->exists()
-            && $this->invoices->every(fn ($invoice) => $invoice->payment_state === PaymentState::PAID)
+            $this->outstanding_account_id
+            && $liquidity->isNotEmpty()
+            && $this->move->currency->isZero($liquidity->sum('amount_residual'))
         ) {
-            $this->state = PaymentStatus::PAID;
+            return true;
         }
+
+        if ($counterpart->contains(fn (MoveLine $line) => ! $line->reconciled)) {
+            return false;
+        }
+
+        $invoices = $counterpart
+            ->flatMap(fn (MoveLine $line) => [
+                ...$line->matchedDebits->map(fn (PartialReconcile $partial) => $partial->debitMove->move),
+                ...$line->matchedCredits->map(fn (PartialReconcile $partial) => $partial->creditMove->move),
+            ])
+            ->filter(fn (Move $move) => $move->isInvoice(true));
+
+        return $invoices->isNotEmpty()
+            && $invoices->every(fn (Move $invoice) => $invoice->payment_state === PaymentState::PAID);
     }
 
     public function computeReconciliationStatus()
