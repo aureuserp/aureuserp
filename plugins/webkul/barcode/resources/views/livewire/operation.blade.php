@@ -67,13 +67,17 @@
                             <x-filament::input
                                 type="number"
                                 min="0"
-                                max="{{ (float) $editingMoveLine->qty }}"
+                                :max="in_array($editingMoveLine->id, $overQuantityLineIds) ? null : (float) $editingMoveLine->qty"
                                 step="0.01"
                                 wire:model="countedMoveLineQuantities.{{ $editingMoveLine->id }}"
                             />
                         </x-filament::input.wrapper>
                         <div class="flex min-h-10 items-center rounded-md border border-gray-200 bg-gray-100 px-4 text-base text-gray-950">{{ $editingMoveLine->uom?->name }}</div>
                     </div>
+
+                    @if ((float) ($countedMoveLineQuantities[$editingMoveLine->id] ?? 0) > (float) $editingMoveLine->qty)
+                        <p class="mt-2 text-sm font-medium text-[var(--warning-600)]">{{ __('barcode::app.operation.over-quantity') }}</p>
+                    @endif
 
                     <div class="mt-3 grid grid-cols-4 gap-2">
                         <x-filament::button color="gray" class="w-full justify-center" type="button" wire:click="setMoveLineQuantity({{ $editingMoveLine->id }}, 0)">0</x-filament::button>
@@ -262,7 +266,9 @@
                     $productImageUrl = is_string($productImage) && $productImage !== '' ? (str_starts_with($productImage, 'http') || str_starts_with($productImage, '/') ? $productImage : asset('storage/'.$productImage)) : null;
                     $countedQuantity = (float) ($countedMoveLineQuantities[$moveLine->id] ?? 0);
                     $demandQuantity = (float) $moveLine->qty;
+                    $isOverQuantity = $countedQuantity > $demandQuantity;
                     $countState = $countedQuantity >= $demandQuantity && $demandQuantity > 0 ? 'is-complete' : ($countedQuantity > 0 ? 'is-partial' : '');
+                    $countState = $isOverQuantity ? 'is-partial' : $countState;
                 @endphp
 
                 <article
@@ -292,6 +298,9 @@
                                 ])>{{ number_format($countedQuantity, 0) }} / {{ number_format($demandQuantity, 0) }}</strong>
                                 <span class="text-sm font-bold text-gray-950">{{ $moveLine->uom?->name }}</span>
                             </div>
+                            @if ($isOverQuantity)
+                                <span class="text-sm font-medium text-[var(--warning-600)]">{{ __('barcode::app.operation.over-quantity') }}</span>
+                            @endif
                         </div>
                     </div>
 
@@ -317,11 +326,14 @@
                         <div class="flex min-h-[42px] items-end justify-end gap-1.5">
                             @if ($countedQuantity <= 0)
                                 <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="setMoveLineQuantity({{ $moveLine->id }}, {{ $demandQuantity }})">+{{ number_format($demandQuantity, 0) }}</x-filament::button>
-                            @elseif ($countedQuantity >= $demandQuantity)
-                                <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="adjustMoveLineQuantity({{ $moveLine->id }}, -1)">-1</x-filament::button>
                             @else
-                                <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="adjustMoveLineQuantity({{ $moveLine->id }}, 1)">+1</x-filament::button>
+                                @if ($countedQuantity < $demandQuantity || in_array($moveLine->id, $overQuantityLineIds))
+                                    <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="adjustMoveLineQuantity({{ $moveLine->id }}, 1)">+1</x-filament::button>
+                                @endif
                                 <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="adjustMoveLineQuantity({{ $moveLine->id }}, -1)">-1</x-filament::button>
+                                @if ($demandQuantity - $countedQuantity > 1)
+                                    <x-filament::button color="gray" outlined type="button" class="h-[42px] min-w-[42px] justify-center px-3" wire:click="setMoveLineQuantity({{ $moveLine->id }}, {{ $demandQuantity }})">+{{ number_format($demandQuantity - $countedQuantity, 0) }}</x-filament::button>
+                                @endif
                             @endif
                         </div>
                     </div>
