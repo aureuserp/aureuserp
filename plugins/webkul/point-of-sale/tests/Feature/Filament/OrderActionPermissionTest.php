@@ -11,8 +11,11 @@ use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigRe
 use Webkul\PointOfSale\Filament\Admin\Clusters\Configurations\Resources\ConfigResource\Pages\ViewConfig;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\CashMovementAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\CloseSessionAction;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\ConfirmOpeningControlAction;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\InvoiceOrderAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\OpenRescueSessionAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\RefundOrderAction;
+use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Actions\RetryOrderPickingAction;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Resources\OrderResource\Pages\ViewOrder;
 use Webkul\PointOfSale\Filament\Admin\Clusters\Orders\Resources\SessionResource\Pages\ViewSession;
 use Webkul\PointOfSale\Models\Order;
@@ -133,4 +136,44 @@ it('offers open terminal to a user who can use the till', function () {
 
     Livewire::test(ViewConfig::class, ['record' => $this->session->config->getKey()])
         ->assertActionVisible(OpenTerminalAction::class);
+});
+
+it('hides create invoice and retry picking from a view-only user', function () {
+    $this->order->forceFill(['has_failed_operation' => true])->saveQuietly();
+
+    actingAsPosUser(['view_any_point_of_sale_order', 'view_point_of_sale_order']);
+
+    Livewire::test(ViewOrder::class, ['record' => $this->order->getKey()])
+        ->assertOk()
+        ->assertActionHidden(InvoiceOrderAction::class)
+        ->assertActionHidden(RetryOrderPickingAction::class);
+});
+
+it('offers create invoice and retry picking to a user who may update pos orders', function () {
+    $this->order->forceFill(['has_failed_operation' => true])->saveQuietly();
+
+    actingAsPosUser(['view_any_point_of_sale_order', 'view_point_of_sale_order', 'update_point_of_sale_order']);
+
+    Livewire::test(ViewOrder::class, ['record' => $this->order->getKey()])
+        ->assertActionVisible(InvoiceOrderAction::class)
+        ->assertActionVisible(RetryOrderPickingAction::class);
+});
+
+it('hides confirm opening control from a view-only user', function () {
+    $this->session->forceFill(['state' => SessionState::OPENING_CONTROL])->saveQuietly();
+
+    actingAsPosUser(['view_any_point_of_sale_session', 'view_point_of_sale_session']);
+
+    Livewire::test(ViewSession::class, ['record' => $this->session->getKey()])
+        ->assertOk()
+        ->assertActionHidden(ConfirmOpeningControlAction::class);
+});
+
+it('offers confirm opening control to a user who may update sessions', function () {
+    $this->session->forceFill(['state' => SessionState::OPENING_CONTROL])->saveQuietly();
+
+    actingAsPosUser(['view_any_point_of_sale_session', 'view_point_of_sale_session', 'update_point_of_sale_session']);
+
+    Livewire::test(ViewSession::class, ['record' => $this->session->getKey()])
+        ->assertActionVisible(ConfirmOpeningControlAction::class);
 });
