@@ -1,6 +1,5 @@
 <?php
 
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Webkul\Project\Filament\Resources\TaskResource\Pages\ManageTimesheets;
@@ -76,7 +75,7 @@ it('lets a user with timesheet permissions open the task timesheets tab and log 
     expect(ManageTimesheets::canAccess(['record' => $task]))->toBeTrue();
 
     Livewire::test(ManageTimesheets::class, ['record' => $task->getKey()])
-        ->callAction(TestAction::make('create')->table(), data: [
+        ->callAction('create', data: [
             'date'        => now()->toDateString(),
             'user_id'     => $user->getKey(),
             'name'        => 'Wireframes',
@@ -138,7 +137,7 @@ it('does not let an individual user log time for another employee', function () 
     $task = timesheetPermissionTask();
 
     Livewire::test(ManageTimesheets::class, ['record' => $task->getKey()])
-        ->callAction(TestAction::make('create')->table(), data: [
+        ->callAction('create', data: [
             'date'        => now()->toDateString(),
             'user_id'     => $other->getKey(),
             'name'        => 'Not mine',
@@ -147,4 +146,18 @@ it('does not let an individual user log time for another employee', function () 
         ->assertHasFormErrors(['user_id']);
 
     expect(Timesheet::where('name', 'Not mine')->exists())->toBeFalse();
+});
+
+it('shows the minutes of a partial hour entry on the task timesheets tab', function () {
+    $user = FilamentHelper::actingAs([
+        'view_any_project_task',
+        'view_project_task',
+        'view_any_timesheet_timesheet',
+    ]);
+
+    $task = timesheetPermissionTask();
+    $entry = timesheetPermissionEntry($task, $user, 1.5);
+
+    Livewire::test(ManageTimesheets::class, ['record' => $task->getKey()])
+        ->assertTableColumnFormattedStateSet('unit_amount', '1:30', $entry);
 });
