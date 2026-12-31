@@ -178,6 +178,7 @@ class PurchaseAgreementController extends Controller
     #[UrlParam('id', 'integer', 'The purchase agreement ID', required: true, example: 1)]
     #[ResponseFromApiResource(RequisitionResource::class, Requisition::class, additional: ['message' => 'Purchase agreement closed successfully.'])]
     #[Response(status: 422, description: 'Only confirmed purchase agreements can be closed.', content: '{"message": "Only confirmed purchase agreements can be closed."}')]
+    #[Response(status: 422, description: 'All orders of the purchase agreement must be done or canceled.', content: '{"message": "Purchase agreements can only be closed when all their orders are done or canceled."}')]
     #[Response(status: 404, description: 'Purchase agreement not found', content: '{"message": "Resource not found."}')]
     #[Response(status: 401, description: 'Unauthenticated', content: '{"message": "Unauthenticated."}')]
     public function close(string $id)
@@ -189,6 +190,12 @@ class PurchaseAgreementController extends Controller
         if ($agreement->state !== RequisitionState::CONFIRMED) {
             return response()->json([
                 'message' => 'Only confirmed purchase agreements can be closed.',
+            ], 422);
+        }
+
+        if (! $agreement->canBeClosed()) {
+            return response()->json([
+                'message' => 'Purchase agreements can only be closed when all their orders are done or canceled.',
             ], 422);
         }
 
