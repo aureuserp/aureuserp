@@ -1352,10 +1352,10 @@ class QuotationForm
             ->relationship(
                 $relationship,
                 'name',
-                modifyQueryUsing: fn (Builder $query, Get $get, $state) => $query->orderBy('id')->withTrashed()
+                modifyQueryUsing: fn (Builder $query, Get $get, $state, $record) => $query->orderBy('id')->withTrashed()
                     ->where(hide_deleted_unless_selected($state))
                     ->where(fn (Builder $query) => $query->whereKey($get('partner_id'))
-                        ->orWhereKey($state)
+                        ->orWhereKey($record?->getAttribute($name))
                         ->orWhereIn('id', Partner::find($get('partner_id'))?->addresses()->pluck('id') ?? [])),
             )
             ->searchable()

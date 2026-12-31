@@ -249,6 +249,29 @@ it('does not report an invoice as sent when no recipient has an email address', 
     expect($invoice->messages()->count())->toBe($messages);
 });
 
+it('rejects an address that does not belong to the customer of the quotation', function () {
+    FilamentHelper::actingAs(['view_any_sale_quotation', 'create_sale_quotation']);
+
+    [$customer] = customerWithAddresses();
+    [, $otherInvoiceAddress, $otherDeliveryAddress] = customerWithAddresses();
+
+    Livewire::test(CreateQuotation::class)
+        ->fillForm([
+            'partner_id'      => $customer->id,
+            'date_order'      => now(),
+            'validity_date'   => now()->addDays(30),
+            'payment_term_id' => PaymentTerm::query()->value('id'),
+        ])
+        ->fillForm([
+            'partner_invoice_id'  => $otherInvoiceAddress->id,
+            'partner_shipping_id' => $otherDeliveryAddress->id,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['partner_invoice_id', 'partner_shipping_id']);
+
+    expect(Order::query()->where('partner_id', $customer->id)->exists())->toBeFalse();
+});
+
 it('saves a quotation whose selected address was archived', function () {
     FilamentHelper::actingAs(['view_any_sale_quotation', 'update_sale_quotation']);
 
