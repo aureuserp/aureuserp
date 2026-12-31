@@ -58,17 +58,7 @@ class MilestoneController extends Controller
     {
         Gate::authorize('create', Milestone::class);
 
-        $data = $request->validated();
-
-        if (($data['is_completed'] ?? false) && empty($data['completed_at'])) {
-            $data['completed_at'] = now();
-        }
-
-        if (array_key_exists('is_completed', $data) && ! $data['is_completed']) {
-            $data['completed_at'] = null;
-        }
-
-        $milestone = Milestone::create($data);
+        $milestone = Milestone::create($request->validated());
 
         return (new MilestoneResource($milestone->load(['project', 'creator'])))
             ->additional(['message' => 'Milestone created successfully.'])
@@ -105,14 +95,9 @@ class MilestoneController extends Controller
 
         $data = $request->validated();
 
-        if (array_key_exists('is_completed', $data)) {
-            if ($data['is_completed'] && ! $milestone->completed_at) {
-                $data['completed_at'] = now();
-            }
-
-            if (! $data['is_completed']) {
-                $data['completed_at'] = null;
-            }
+        // The old form saved completed milestones without a date; completing them again fills it in.
+        if (($data['is_completed'] ?? false) && ! $milestone->completed_at) {
+            $data['completed_at'] = now();
         }
 
         $milestone->update($data);

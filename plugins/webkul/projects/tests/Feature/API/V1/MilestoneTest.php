@@ -117,6 +117,70 @@ it('updates a milestone for authorized users', function () {
     ]);
 });
 
+it('sets and clears the completion date with the completion flag', function () {
+    actingAsMilestoneApiUser(['create_project_milestone', 'update_project_milestone']);
+
+    $payload = Milestone::factory()->make(['is_completed' => true])->toArray();
+
+    $milestoneId = $this->postJson(milestoneRoute('store'), $payload)
+        ->assertCreated()
+        ->json('data.id');
+
+    $milestone = Milestone::findOrFail($milestoneId);
+
+    expect($milestone->completed_at)->not->toBeNull();
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => false])
+        ->assertOk()
+        ->assertJsonPath('data.completed_at', null);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->completed_at)->not->toBeNull();
+});
+
+it('replaces a stale completion date when an old reopened milestone is completed', function () {
+    actingAsMilestoneApiUser(['update_project_milestone']);
+
+    $this->travelTo(now()->startOfSecond());
+
+    $milestone = Milestone::factory()->create([
+        'is_completed' => true,
+        'completed_at' => now()->subWeek(),
+    ]);
+
+    $milestone->updateQuietly(['is_completed' => false]);
+
+    expect($milestone->refresh()->completed_at)->toEqual(now()->subWeek());
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->is_completed)->toBeTrue()
+        ->and($milestone->completed_at)->toEqual(now());
+});
+
+it('fills the missing completion date of a completed milestone when it is completed again', function () {
+    actingAsMilestoneApiUser(['update_project_milestone']);
+
+    $this->travelTo(now()->startOfSecond());
+
+    $milestone = Milestone::factory()->create(['is_completed' => true]);
+
+    $milestone->updateQuietly(['completed_at' => null]);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['name' => 'Renamed'])
+        ->assertOk()
+        ->assertJsonPath('data.completed_at', null);
+
+    $this->patchJson(milestoneRoute('update', $milestone), ['is_completed' => true])
+        ->assertOk();
+
+    expect($milestone->refresh()->is_completed)->toBeTrue()
+        ->and($milestone->completed_at)->toEqual(now());
+});
+
 it('deletes a milestone for authorized users', function () {
     actingAsMilestoneApiUser(['delete_project_milestone']);
 

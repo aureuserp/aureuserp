@@ -33,9 +33,6 @@ class MilestonesTable
                     ->sortable(),
                 ToggleColumn::make('is_completed')
                     ->label(__('projects::filament/clusters/configurations/resources/milestone.table.columns.is-completed'))
-                    ->beforeStateUpdated(function ($record, $state) {
-                        $record->completed_at = $state ? now() : null;
-                    })
                     ->sortable(),
                 TextColumn::make('completed_at')
                     ->label(__('projects::filament/clusters/configurations/resources/milestone.table.columns.completed-at'))
