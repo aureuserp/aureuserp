@@ -470,7 +470,7 @@ class Operation extends Component
                 'moveLines.package',
             ]);
 
-            if ($this->countedMoveLineIds !== []) {
+            if ($this->countedMoveLineIds !== [] && array_sum($this->countedMoveLineQuantities) > 0) {
                 $this->syncCountedMoveLineQuantitiesForValidation($operation);
             }
 
