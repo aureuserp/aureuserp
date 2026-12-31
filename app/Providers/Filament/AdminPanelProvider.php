@@ -44,7 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('images/favicon.ico'))
             ->brandLogo(asset('images/logo.svg'))
             ->brandLogoHeight('2rem')
-            ->emailVerification()
+            ->emailVerification(isRequired: false)
             ->profile()
             ->colors([
                 'primary' => Color::Blue,
