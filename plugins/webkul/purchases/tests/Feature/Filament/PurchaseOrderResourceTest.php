@@ -166,6 +166,35 @@ it('shows the create-bill action once the purchase order is done', function () {
         ->assertActionVisible(CreateBillAction::class);
 });
 
+it('creates a bill when the quantities to bill and to credit add up to zero', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+    $order->update(['operation_type_id' => InventoryHelper::warehouse()->in_type_id]);
+
+    PurchaseHelper::line($order, PurchaseHelper::product(), 10, 25)->update(['qty_to_invoice' => 3]);
+    PurchaseHelper::line($order, PurchaseHelper::product(), 10, 2)->update(['qty_to_invoice' => -3]);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->callAction(CreateBillAction::class);
+
+    expect($order->refresh()->accountMoves()->count())->toBe(1);
+});
+
+it('creates no bill when nothing is left to bill', function () {
+    $user = FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'view_purchase_purchase::order']);
+
+    $order = purchaseOrderRecord($user->id);
+    $order->update(['operation_type_id' => InventoryHelper::warehouse()->in_type_id]);
+
+    PurchaseHelper::line($order, PurchaseHelper::product(), 10, 25)->update(['qty_to_invoice' => 0]);
+
+    Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])
+        ->callAction(CreateBillAction::class);
+
+    expect($order->refresh()->accountMoves()->count())->toBe(0);
+});
+
 it('requires a vendor to create a purchase order', function () {
     FilamentHelper::actingAs(['view_any_purchase_purchase::order', 'create_purchase_purchase::order']);
 
