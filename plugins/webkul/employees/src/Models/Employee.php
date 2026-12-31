@@ -267,6 +267,10 @@ class Employee extends Model
     {
         parent::boot();
 
+        static::creating(function (self $employee) {
+            $employee->creator_id ??= Auth::id();
+        });
+
         static::saved(function (self $employee) {
             $employee->creator_id ??= Auth::id();
 
