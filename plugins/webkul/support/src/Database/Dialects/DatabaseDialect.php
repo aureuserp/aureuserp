@@ -23,6 +23,11 @@ interface DatabaseDialect
     public function monthBucket(string $column): string;
 
     /**
+     * SQL expression that formats a timestamp column as a date such as 'Jan 5, 2026'.
+     */
+    public function shortDate(string $column): string;
+
+    /**
      * Change a column's underlying type.
      *
      * @param  string  $blueprintMethod  Fluent `Illuminate\Database\Schema\Blueprint` column method to

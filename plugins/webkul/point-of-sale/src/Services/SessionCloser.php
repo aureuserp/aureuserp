@@ -2,6 +2,7 @@
 
 namespace Webkul\PointOfSale\Services;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Webkul\Account\Enums\MoveState;
@@ -19,6 +20,7 @@ class SessionCloser
 {
     public function __construct(
         protected AccountResolver $accounts,
+        protected BankPaymentPoster $bankPayments,
         protected ClosingEntryBuilder $builder,
         protected CogsEntryBuilder $cogs,
         protected SessionPreflight $preflight,
@@ -47,6 +49,8 @@ class SessionCloser
                 $lines = $this->applyBalancingLine($session, $lines, $delta, $balancingAccountId);
             }
 
+            $bankPayments = $this->postBankPayments($session);
+
             $this->postPaymentDifferences($session, $paymentDifferences);
 
             $move = $this->postEntry($session, $lines);
@@ -61,7 +65,7 @@ class SessionCloser
             ])->save();
 
             if ($move) {
-                $this->reconciler->reconcile($session, $move);
+                $this->reconciler->reconcile($session, $move, $bankPayments->flatMap(fn ($payment) => $payment->move->refresh()->lines));
             }
 
             return $session->refresh();
@@ -113,6 +117,14 @@ class SessionCloser
         $lines[] = $this->builder->balancingLine($account, $delta, $currency, $company);
 
         return $lines;
+    }
+
+    protected function postBankPayments(Session $session): Collection
+    {
+        return $session->config->paymentMethods
+            ->reject(fn ($method): bool => $method->is_cash_count)
+            ->map(fn ($method) => $this->bankPayments->post($session, $method))
+            ->filter();
     }
 
     protected function postPaymentDifferences(Session $session, array $paymentDifferences): void

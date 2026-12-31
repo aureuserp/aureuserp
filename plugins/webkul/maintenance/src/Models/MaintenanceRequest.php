@@ -139,6 +139,16 @@ class MaintenanceRequest extends Model
             $request->creator_id ??= $authUser?->id;
 
             $request->company_id ??= current_company_id();
+
+            $request->closed_at = $request->stage()->where('done', true)->exists()
+                ? ($request->closed_at ?? now())
+                : null;
+        });
+
+        static::updating(function (self $request): void {
+            if ($request->isDirty('stage_id')) {
+                $request->closed_at = $request->stage()->where('done', true)->exists() ? now() : null;
+            }
         });
 
         static::updated(function (self $request): void {

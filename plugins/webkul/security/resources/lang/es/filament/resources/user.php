@@ -13,8 +13,11 @@ return [
 
     'form' => [
         'validation' => [
-            'cannot-remove-last-admin'   => 'No se puede quitar el rol de administrador del último usuario administrador.',
-            'first-user-must-be-admin'   => 'Al primer usuario del sistema se le debe asignar un rol de administrador.',
+            'cannot-remove-last-admin'     => 'No se puede quitar el rol de administrador del último usuario administrador.',
+            'first-user-must-be-admin'     => 'Al primer usuario del sistema se le debe asignar un rol de administrador.',
+            'cannot-change-own-roles'      => 'No puede cambiar sus propios roles.',
+            'only-admin-can-assign-admin'  => 'Solo un administrador puede asignar el rol de administrador.',
+            'role-exceeds-own-permissions' => 'No puede asignar el rol :role porque otorga permisos que usted no tiene.',
         ],
 
         'sections' => [
@@ -32,6 +35,7 @@ return [
                 'title'  => 'Permisos',
                 'fields' => [
                     'roles'                                    => 'Roles',
+                    'roles-self-change-disabled'               => 'No puede cambiar sus propios roles. Pida a otro administrador que los actualice.',
                     'permissions'                              => 'Permisos',
                     'resource-permission'                      => 'Permiso de recurso',
                     'resource-permission-self-change-disabled' => 'No puede cambiar su propio permiso de recurso. Pida a otro administrador que lo actualice.',

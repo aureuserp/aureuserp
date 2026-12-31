@@ -25,6 +25,7 @@ use Webkul\Crm\Filament\Concerns\HasCRMTableViews;
 use Webkul\Crm\Filament\Concerns\HasGroupBoardLayout;
 use Webkul\Crm\Filament\Concerns\HasViewLayouts;
 use Webkul\Crm\Filament\Concerns\KeepsKanbanMoves;
+use Webkul\Crm\Filament\Concerns\LimitsKanbanColumns;
 use Webkul\Crm\Filament\Concerns\ManagesOpportunityKanbanCards;
 use Webkul\Crm\Filament\Concerns\ShowsRecordsGraph;
 use Webkul\Crm\Filament\Exports\LeadExporter;
@@ -38,7 +39,7 @@ use Wezlo\FilamentKanban\KanbanColumn;
 
 class ListLeads extends ListRecords
 {
-    use HasCRMClusterNavigation, HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves, ManagesOpportunityKanbanCards, ShowsRecordsGraph;
+    use HasCRMClusterNavigation, HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves, LimitsKanbanColumns, ManagesOpportunityKanbanCards, ShowsRecordsGraph;
 
     public const BOARD_GROUPS = [
         'user.name'   => ['field' => 'user_id', 'relation' => 'user'],
@@ -169,16 +170,18 @@ class ListLeads extends ListRecords
             return [];
         }
 
-        $records = $this->getKanbanQuery($this->getKanbanBoard())->reorder()->orderBy('crm_leads.name')->get();
+        $query = $this->getKanbanQuery($this->getKanbanBoard())->reorder()->orderBy('crm_leads.name');
 
-        $groups = $records->groupBy(fn (Lead $record): string => $this->groupValue($record, $group['field']));
+        $counts = $this->kanbanColumnCounts($query, $group['field']);
+
+        $groups = $this->kanbanColumnRecords($query, $group['field'], $counts);
 
         return $this->groupLabels($groups, $group)
-            ->map(function (string $label, string|int $value) use ($groups): KanbanColumn {
+            ->map(function (string $label, string|int $value) use ($groups, $counts): KanbanColumn {
                 $column = new KanbanColumn(value: (string) $value, label: $label, color: 'gray');
 
                 $column->records = $groups->get((string) $value, new Collection)->values();
-                $column->count = $column->records->count();
+                $column->count = $counts->get((string) $value, 0);
 
                 return $column;
             })

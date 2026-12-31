@@ -118,7 +118,6 @@ class QuotationForm
                                     ->native(false)
                                     ->default(fn (QuotationAndOrderSettings $settings) => now()->addDays($settings->default_quotation_validity))
                                     ->required()
-                                    ->hidden(fn ($record) => $record)
                                     ->disabled(fn ($record): bool => $record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL])),
                                 DatePicker::make('date_order')
                                     ->label(function ($record) {
@@ -506,6 +505,7 @@ class QuotationForm
                     ->required()
                     ->default(1)
                     ->numeric()
+                    ->minValue(0)
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->suffix(function ($record, Get $get): mixed {

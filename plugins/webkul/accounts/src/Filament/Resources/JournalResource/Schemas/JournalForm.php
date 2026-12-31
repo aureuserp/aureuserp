@@ -90,7 +90,7 @@ class JournalForm
                                                                     ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
                                                                     ->searchable(['code', 'name'])
-                                                                    ->required(),
+                                                                    ->required(fn (Get $get): bool => $get('type') !== JournalType::GENERAL),
 
                                                                 Select::make('profit_account_id')
                                                                     ->label(__('accounts::filament/resources/journal.form.tabs.journal-entries.field-set.accounting-information.fields.profit-account'))

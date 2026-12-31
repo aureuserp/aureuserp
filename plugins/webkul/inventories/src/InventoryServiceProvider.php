@@ -302,5 +302,7 @@ class InventoryServiceProvider extends PackageServiceProvider
         $this->app->singleton('inventory', InventoryManager::class);
 
         $this->app->scoped(QuantityResolver::class);
+
+        Package::onFlush(static fn () => Move::forgetAdditionalFlag());
     }
 }

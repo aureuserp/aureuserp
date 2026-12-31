@@ -83,7 +83,7 @@ it('does not list credit notes on the standalone invoice resource', function () 
 });
 
 it('shows the reverse action on an invoice but not on a credit note opened from the partner tab', function () {
-    FilamentHelper::actingAs(['view_any_contact_partner', 'view_contact_partner', 'view_any_account_invoice', 'view_account_invoice']);
+    FilamentHelper::actingAs(['view_any_contact_partner', 'view_contact_partner', 'view_any_account_invoice', 'view_account_invoice', 'create_account_credit::note']);
 
     $reverseVisible = function (Move $move): bool {
         $page = new ViewInvoice;

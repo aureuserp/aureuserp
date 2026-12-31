@@ -35,7 +35,12 @@ beforeEach(function () {
         Route::getRoutes()->refreshActionLookups();
     }
 
-    FilamentHelper::actingAs(['page_barcode_launch_barcode'])->forceFill(['is_active' => true])->saveQuietly();
+    FilamentHelper::actingAs([
+        'page_barcode_launch_barcode',
+        'view_any_inventory_delivery',
+        'view_inventory_delivery',
+        'update_inventory_delivery',
+    ])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->warehouse = InventoryHelper::warehouse();
     $this->product = InventoryHelper::product();
@@ -108,4 +113,18 @@ it('refuses to validate a draft transfer', function () {
         ->assertSet('notice', __('barcode::app.actions.draft-blocked'));
 
     expect($this->delivery->fresh()->state)->toBe(OperationState::DRAFT);
+});
+
+it('validates at reserved quantity when a counted line is set back to zero', function () {
+    $moveLine = $this->delivery->moveLines()->first();
+
+    Livewire::test(BarcodeOperation::class, [
+        'operationType' => $this->operationType,
+        'operation'     => $this->delivery->fresh(),
+    ])->set('countedMoveLineIds', [$moveLine->id => true])
+        ->set('countedMoveLineQuantities', [$moveLine->id => 0])
+        ->call('executeAction', 'validate');
+
+    expect($this->delivery->fresh()->state)->toBe(OperationState::DONE)
+        ->and((float) $moveLine->fresh()->qty)->toBe(5.0);
 });

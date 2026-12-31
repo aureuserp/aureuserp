@@ -291,6 +291,10 @@ class PaymentRegistrar
 
     public function postPayment(Payment $payment): Payment
     {
+        if (! $payment->payment_type) {
+            throw new Exception(__('accounts::system.payment.missing-payment-type'));
+        }
+
         if ($payment->require_partner_bank_account && ! $payment->partnerBank->can_send_money) {
             throw new Exception(__(
                 'To record payments with :method_name, the recipient bank account must be manually validated. '.

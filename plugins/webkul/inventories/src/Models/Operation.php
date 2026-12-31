@@ -216,7 +216,7 @@ class Operation extends Model
 
     public function partner(): BelongsTo
     {
-        return $this->belongsTo(Partner::class);
+        return $this->belongsTo(Partner::class)->withTrashed();
     }
 
     public function company(): BelongsTo
@@ -356,6 +356,10 @@ class Operation extends Model
 
         static::saving(function ($operation) {
             $operation->updateName();
+        });
+
+        static::deleting(function ($operation) {
+            InventoryFacade::cancelMoves($operation->moves()->where('state', '!=', MoveState::DONE)->get());
         });
 
         static::saved(function ($operation) {

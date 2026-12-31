@@ -66,8 +66,8 @@ function uomName(line) {
             {{ till.config.receipt_header }}
         </p>
 
-        <p v-if="till.boot.session.user_name" class="mt-2 text-center text-xs font-semibold">
-            {{ till.t('receipt.served-by', { cashier: till.boot.session.user_name }) }}
+        <p v-if="order?.cashier || till.config.cashier_name" class="mt-2 text-center text-xs font-semibold">
+            {{ till.t('receipt.served-by', { cashier: order?.cashier || till.config.cashier_name }) }}
         </p>
 
         <p v-if="order?.tracking_number" class="text-center text-3xl font-light leading-tight">

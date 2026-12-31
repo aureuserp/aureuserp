@@ -68,7 +68,7 @@ class PartnersTable
                                     ->searchable()
                                     ->sortable(),
                             ])
-                                ->visible(fn ($record) => filled($record->job_title)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->job_title)),
 
                             Stack::make([
                                 TextColumn::make('parent.name')
@@ -78,7 +78,7 @@ class PartnersTable
                                     ->tooltip(__('partners::filament/resources/partner.table.columns.parent'))
                                     ->sortable(),
                             ])
-                                ->visible(fn (Partner $record) => filled($record->parent)),
+                                ->visible(fn (?Partner $record): bool => blank($record) || filled($record->parent)),
 
                             Stack::make([
                                 TextColumn::make('email')
@@ -91,7 +91,7 @@ class PartnersTable
                                     ->lineClamp(1)
                                     ->extraAttributes(['class' => 'break-all']),
                             ])
-                                ->visible(fn ($record) => filled($record->email)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->email)),
 
                             Stack::make([
                                 TextColumn::make('phone')
@@ -102,7 +102,7 @@ class PartnersTable
                                     ->sortable()
                                     ->limit(30),
                             ])
-                                ->visible(fn ($record) => filled($record->phone)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->phone)),
                         ])->space(1),
                     ])->from('sm'),
                 ])->space(3),

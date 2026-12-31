@@ -26,6 +26,7 @@ class TodoAction extends Action
 
         $this
             ->label(__('inventories::filament/clusters/operations/actions/todo.label'))
+            ->authorize('update')
             ->action(function (Operation $record, Component $livewire): void {
                 if (! $record->moves->count()) {
                     Notification::make()

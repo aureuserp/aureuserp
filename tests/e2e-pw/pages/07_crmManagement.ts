@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from "@playwright/test";
+import { Locator, Page, expect, type Route } from "@playwright/test";
 import { ErpLocators } from "../locator/erp_locator";
 import { PluginManagementPage } from "./01_pluginManagement";
 
@@ -217,6 +217,60 @@ export class CRMFlowPage {
 
     async columnCount(index: number): Promise<number> {
         return Number(await this.column(index).locator("[data-kanban-count]").getAttribute("data-kanban-count"));
+    }
+
+    async expectKanbanShimmerColumns(count: number) {
+        const shimmer = this.erpLocators.crmKanbanBoard.locator(".crm-kanban-shimmer");
+        await expect(shimmer.locator(".crm-board-shimmer-column")).toHaveCount(count);
+    }
+
+    async expectKanbanColumnLoadsIndependently(index: number, otherIndex: number) {
+        const column = this.column(index);
+        const cards = column.locator("[data-kanban-card]");
+        const otherCards = this.column(otherIndex).locator("[data-kanban-card]");
+        const button = column.getByRole("button", { name: /^Load more / });
+        const otherButton = this.column(otherIndex).getByRole("button", { name: /^Load more / });
+        const initialIds = await cards.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-record-id")));
+        const otherCount = await otherCards.count();
+        const total = await this.columnCount(index);
+
+        expect(initialIds).toHaveLength(40);
+        expect(total).toBeGreaterThan(40);
+
+        let releaseRequest!: () => void;
+        const requestHeld = new Promise<void>((resolve) => { releaseRequest = resolve; });
+        const update = /\/livewire[^/]*\/update$/;
+        const holdRequest = async (route: Route) => {
+            if (route.request().postData()?.includes('"method":"loadMoreKanbanRecords"')) {
+                await requestHeld;
+            }
+            await route.continue();
+        };
+
+        await this.page.route(update, holdRequest);
+
+        try {
+            await button.click();
+            await expect(button).toBeDisabled();
+            await expect(button.locator(".fi-loading-indicator")).toBeVisible();
+            await expect(otherButton).toBeEnabled();
+            await expect(otherButton.locator(".fi-loading-indicator")).toBeHidden();
+            await expect(cards.first()).toBeVisible();
+            await expect(otherCards.first()).toBeVisible();
+            await expect(otherCards).toHaveCount(otherCount);
+
+            releaseRequest();
+            await expect(cards).toHaveCount(Math.min(total, 80));
+        } finally {
+            releaseRequest();
+            await this.page.unroute(update, holdRequest);
+        }
+
+        const loadedIds = await cards.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-record-id")));
+        expect(loadedIds.slice(0, 40)).toEqual(initialIds);
+        expect(new Set(loadedIds).size).toBe(loadedIds.length);
+        expect(await this.columnCount(index)).toBe(total);
+        await expect(otherCards).toHaveCount(otherCount);
     }
 
     async quickCreateOpportunity(columnIndex: number, name: string) {

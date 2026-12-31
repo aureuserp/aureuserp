@@ -203,6 +203,33 @@ it('completes the setup from a template that has sale and purchase journals and 
         ->and((int) DB::table('accounts_taxes')->where('id', $saleTaxId)->value('company_id'))->toBe($target->id);
 });
 
+it('copies the payment method lines of the template journals onto the new company journals', function () {
+    $source = templateWithAccounting();
+
+    $bank = Journal::factory()->bank()->company($source['template'])->create(['default_account_id' => $source['account']->id]);
+
+    foreach (['inbound', 'outbound'] as $paymentType) {
+        DB::table('accounts_payment_method_lines')->insert([
+            'payment_method_id'  => DB::table('accounts_payment_methods')->insertGetId(['code' => 'manual', 'payment_type' => $paymentType, 'name' => 'Manual Payment']),
+            'payment_account_id' => $source['account']->id,
+            'journal_id'         => $bank->id,
+            'name'               => 'Manual Payment',
+        ]);
+    }
+
+    $target = Company::factory()->create();
+
+    app(AccountingSetupService::class)->setUp($target);
+
+    $targetBankId = (int) DB::table('accounts_journals')->where('company_id', $target->id)->where('type', JournalType::BANK->value)->value('id');
+
+    $lines = DB::table('accounts_payment_method_lines')->where('journal_id', $targetBankId)->get();
+
+    expect($lines)->toHaveCount(2)
+        ->and(DB::table('accounts_payment_method_lines')->where('journal_id', $bank->id)->count())->toBe(2)
+        ->and($lines->every(fn ($line) => DB::table('accounts_account_companies')->where('account_id', $line->payment_account_id)->where('company_id', $target->id)->exists()))->toBeTrue();
+});
+
 it('copies tax distribution lines and group tax children onto the new company records', function () {
     $source = templateWithAccounting();
 

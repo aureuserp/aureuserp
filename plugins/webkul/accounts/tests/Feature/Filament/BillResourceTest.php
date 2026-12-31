@@ -143,7 +143,7 @@ function postedBillRecord(): Move
 }
 
 it('reverses a posted bill into a refund through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
+    FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill', 'create_account_refund']);
 
     $bill = postedBillRecord();
 
@@ -188,7 +188,7 @@ it('marks a posted bill as checked through the action', function () {
 });
 
 it('registers a full payment and marks the bill paid through the action', function () {
-    FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
+    FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill', 'create_account_payment']);
 
     AccountHelper::bankJournal();
 
@@ -391,7 +391,7 @@ it('registers the header actions render hook once per panel however often it is 
 
     PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('lateHostAction')]);
 
-    $panelHookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER][''] ?? []))
+    $panelHookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER] ?? []))
         ->call($panel);
 
     try {

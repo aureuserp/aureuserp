@@ -7,13 +7,13 @@ use Filament\Tables\Filters\QueryBuilder;
 
 class DefaultRulesQueryBuilder extends QueryBuilder
 {
-    public function getSchemaComponents(): array
+    public function getFormSchema(): array
     {
         $rules = $this->getDefaultState();
 
         return array_map(
             fn (mixed $component): mixed => $component instanceof RuleBuilder && is_array($rules) ? $component->default($rules) : $component,
-            parent::getSchemaComponents(),
+            parent::getFormSchema(),
         );
     }
 }

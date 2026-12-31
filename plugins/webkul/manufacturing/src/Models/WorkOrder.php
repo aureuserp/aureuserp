@@ -203,7 +203,7 @@ class WorkOrder extends Model implements Sortable
 
     public function getDisplayNameAttribute()
     {
-        return "{$this->manufacturingOrder->name} - {$this->name}";
+        return $this->manufacturingOrder ? "{$this->manufacturingOrder->name} - {$this->name}" : $this->name;
     }
 
     public function getExpectedDuration(?WorkCenter $alternativeWorkCenter = null, float $ratio = 1): float

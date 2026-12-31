@@ -165,7 +165,7 @@ class Order extends Model
 
     public function partner(): BelongsTo
     {
-        return $this->belongsTo(Partner::class);
+        return $this->belongsTo(Partner::class)->withTrashed();
     }
 
     public function priceList(): BelongsTo
@@ -320,7 +320,7 @@ class Order extends Model
 
         $this->currency_id ??= $session->currency_id;
 
-        $this->user_id ??= $session->user_id;
+        $this->user_id ??= Auth::id() ?? $session->user_id;
     }
 
     public function computeSequenceNumber(): void

@@ -32,7 +32,11 @@ beforeEach(function () {
         Route::getRoutes()->refreshActionLookups();
     }
 
-    FilamentHelper::actingAs(['page_barcode_launch_barcode'])->forceFill(['is_active' => true])->saveQuietly();
+    FilamentHelper::actingAs([
+        'page_barcode_launch_barcode',
+        'view_any_inventory_quantity',
+        'create_inventory_quantity',
+    ])->forceFill(['is_active' => true])->saveQuietly();
 
     $this->warehouse = InventoryHelper::warehouse();
     $this->product = InventoryHelper::product();

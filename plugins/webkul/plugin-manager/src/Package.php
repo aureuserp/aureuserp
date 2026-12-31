@@ -2,6 +2,7 @@
 
 namespace Webkul\PluginManager;
 
+use Closure;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,10 @@ use Webkul\PluginManager\Models\Plugin;
 class Package extends BasePackage
 {
     public static $plugins = [];
+
+    protected static bool $isLoaded = false;
+
+    protected static ?Closure $installedResolver = null;
 
     public ?Plugin $plugin = null;
 
@@ -273,22 +278,50 @@ class Package extends BasePackage
         db_dialect()->syncSequences();
     }
 
+    public static function resolveInstalledUsing(?Closure $resolver): void
+    {
+        static::$installedResolver = $resolver;
+    }
+
+    public static function onFlush(Closure $callback): void
+    {
+        static::flushCallbacks()->add($callback);
+    }
+
+    public static function flush(): void
+    {
+        static::$plugins = [];
+
+        static::$isLoaded = false;
+
+        static::flushCallbacks()->run();
+    }
+
+    protected static function flushCallbacks(): FlushCallbacks
+    {
+        app()->singletonIf(FlushCallbacks::class);
+
+        return app(FlushCallbacks::class);
+    }
+
     public static function isPluginInstalled(string $name): bool
     {
-        static $isLoaded = false;
+        if (static::$installedResolver) {
+            return (bool) (static::$installedResolver)($name);
+        }
 
         try {
-            if (! $isLoaded) {
+            if (! static::$isLoaded) {
                 DB::connection()->getPdo();
 
                 if (Schema::hasTable('plugins') === false) {
-                    $isLoaded = true;
+                    static::$isLoaded = true;
 
                     return false;
                 }
 
                 static::$plugins = Plugin::all()->keyBy('name');
-                $isLoaded = true;
+                static::$isLoaded = true;
             }
 
             if (isset(static::$plugins[$name]) && static::$plugins[$name]->is_installed) {

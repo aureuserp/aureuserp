@@ -7,6 +7,7 @@ use Webkul\Manufacturing\Enums\OperationTimeMode;
 use Webkul\Manufacturing\Enums\WorkCenterWorkingState;
 use Webkul\Manufacturing\Enums\WorkOrderState;
 use Webkul\Manufacturing\Models\Product as ManufacturingProduct;
+use Webkul\Manufacturing\Models\WorkCenterProductivityLoss;
 use Webkul\PluginManager\Models\Plugin;
 use Webkul\PluginManager\Package;
 
@@ -252,7 +253,7 @@ it('assigns productive loss type when expected_duration is 0', function () {
 
     $attrs = $workOrder->buildProductivityLogAttributes(30, now());
 
-    $lossType = \Webkul\Manufacturing\Models\WorkCenterProductivityLoss::find($attrs['loss_id'])?->loss_type;
+    $lossType = WorkCenterProductivityLoss::find($attrs['loss_id'])?->loss_type;
 
     expect($lossType)->toBe('productive');
 });
@@ -270,4 +271,18 @@ it('falls back to quantity_production when quantity_producing is zero in getExpe
     $workOrder = ManufacturingHelper::workOrder($order, $this->workCenter, $operation);
 
     expect($workOrder->getExpectedDuration())->toBeGreaterThan(0);
+});
+
+it('falls back to the work order name when its manufacturing order is hidden from the user', function () {
+    $bom = ManufacturingHelper::bom($this->finished, [[$this->component, 1]]);
+    $operation = ManufacturingHelper::operation($bom, $this->workCenter);
+
+    $order = ManufacturingHelper::order($this->warehouse, $this->finished, $bom, 1);
+    $workOrder = ManufacturingHelper::workOrder($order, $this->workCenter, $operation);
+
+    expect($workOrder->display_name)->toBe("{$order->name} - {$workOrder->name}");
+
+    $workOrder->setRelation('manufacturingOrder', null);
+
+    expect($workOrder->display_name)->toBe($workOrder->name);
 });

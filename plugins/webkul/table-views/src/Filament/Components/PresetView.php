@@ -25,6 +25,11 @@ class PresetView extends Tab
 
     protected static mixed $cachedFavoriteTableViews;
 
+    public static function flushState(): void
+    {
+        static::$cachedFavoriteTableViews = null;
+    }
+
     public function getFavoriteTableViews(): mixed
     {
         return TableViewFavorite::query()

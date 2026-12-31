@@ -425,6 +425,7 @@ export class Till {
         destination.price_list_id = pending.price_list_id ?? destination.price_list_id
         destination.fiscal_position_id = pending.fiscal_position_id ?? destination.fiscal_position_id
         destination.refunded_order_id = pending.refunded_order_id
+        destination.to_invoice = Boolean(pending.to_invoice)
         destination.locked_partner_id = pending.partner_id ?? null
 
         for (const line of pending.lines) {
@@ -5321,6 +5322,12 @@ export class Till {
 
                 return null
             }
+        }
+
+        const collected = order.payments.filter((payment) => !floatIsZero(payment.amount, { precisionRounding: this.currency.rounding }))
+
+        if (collected.length) {
+            order.payments = collected
         }
 
         const totals = this.orderTotals(order)

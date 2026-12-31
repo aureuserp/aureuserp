@@ -31,6 +31,7 @@ use Webkul\Crm\Filament\Clusters\Sales\Resources\OpportunityResource\Pages\Simil
 use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource\Pages\ListQuotations;
 use Webkul\Crm\Filament\Support\Reports\Pages\ReportPage;
 use Webkul\Crm\Filament\Support\Reports\Widgets\ReportChart;
+use Webkul\Crm\Filament\Support\SimilarLeads as SimilarLeadsCounter;
 use Webkul\Crm\Filament\Support\VersionedJs;
 use Webkul\Crm\Listeners\CreateLeadFromVisitor;
 use Webkul\Crm\Livewire\QuotationInvoiceSummary;
@@ -40,6 +41,7 @@ use Webkul\Crm\Models\Lead;
 use Webkul\Crm\Models\MailAlias;
 use Webkul\Crm\Models\TeamMember;
 use Webkul\Crm\Services\ActivityLogRecorder;
+use Webkul\Crm\Services\LeadScoring;
 use Webkul\Invoice\Livewire\InvoiceSummary;
 use Webkul\Partner\Models\Partner;
 use Webkul\PluginManager\Console\Commands\InstallCommand;
@@ -262,6 +264,14 @@ class CRMServiceProvider extends PackageServiceProvider
     public function packageRegistered(): void
     {
         $this->app->singleton(ActivityLogRecorder::class);
+
+        Package::onFlush(static function (): void {
+            SimilarLeadsCounter::flushState();
+
+            LeadScoring::flushState();
+
+            app(ActivityLogRecorder::class)->flushState();
+        });
 
         Panel::configureUsing(function (Panel $panel): void {
             $panel->plugin(CRMPlugin::make());

@@ -54,6 +54,14 @@ it('renders the receipt create page', function () {
     Livewire::test(CreateReceipt::class)->assertOk();
 });
 
+it('gives each move line field its component key so its select can load options', function () {
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'create_inventory_receipt']);
+
+    $html = Livewire::test(CreateReceipt::class)->html();
+
+    expect($html)->toMatch('/filamentSchemaComponent\(\{\s*key: \'[^\']*form\.moves\.[^\']+\.product_id\'/');
+});
+
 it('lists a receipt with its key columns for authorized users', function () {
     FilamentHelper::actingAs(['view_any_inventory_receipt']);
 
@@ -102,7 +110,7 @@ it('never warns about insufficient stock on a receipt because an incoming move a
 });
 
 it('offers the todo action on a draft receipt', function () {
-    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
     $receipt = InventoryHelper::receipt($warehouse, [[InventoryHelper::product(), 5]]);
@@ -128,7 +136,7 @@ it('hides the todo action once the receipt leaves draft', function () {
 });
 
 it('offers the return action only once the receipt is done', function () {
-    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
     $product = InventoryHelper::product();
@@ -171,7 +179,7 @@ function doneDeliveryReturn(): Operation
 }
 
 it('shows the return action disabled on a done return while returning returns is off', function () {
-    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $return = doneDeliveryReturn();
 
@@ -186,7 +194,7 @@ it('shows the return action disabled on a done return while returning returns is
 it('enables the return action on a done return when returning returns is allowed', function () {
     InventoryHelper::returnSettings(returns: true);
 
-    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     Livewire::test(ViewReceipt::class, ['record' => doneDeliveryReturn()->id])
         ->assertOk()
@@ -194,7 +202,7 @@ it('enables the return action on a done return when returning returns is allowed
 });
 
 it('shows the return action disabled on the backorder of a partly validated return', function () {
-    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt']);
+    FilamentHelper::actingAs(['view_any_inventory_receipt', 'view_inventory_receipt', 'update_inventory_receipt']);
 
     $warehouse = InventoryHelper::warehouse();
     $product = InventoryHelper::product();

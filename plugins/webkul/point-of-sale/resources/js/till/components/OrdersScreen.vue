@@ -15,11 +15,11 @@ const keyBase = 'flex min-h-[clamp(2.1rem,4.6vh,3.25rem)] items-center justify-c
 
 const key = `${keyBase} border-gray-200 bg-white text-gray-950 hover:bg-gray-50 active:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800`
 
-const warningKey = `${keyBase} border-warning-200 bg-warning-100 text-warning-900 hover:bg-warning-200 dark:border-warning-500/30 dark:bg-warning-500/20 dark:text-warning-200`
+const warningKey = `${keyBase} border-warning-200 bg-warning-100 text-warning-900 hover:bg-warning-200 dark:border-warning-500/30 dark:bg-warning-500/20 dark:text-warning-200 dark:hover:bg-warning-500/30`
 
-const infoKey = `${keyBase} border-info-200 bg-info-100 text-info-900 hover:bg-info-200 dark:border-info-500/30 dark:bg-info-500/20 dark:text-info-200`
+const infoKey = `${keyBase} border-info-200 bg-info-100 text-info-900 hover:bg-info-200 dark:border-info-500/30 dark:bg-info-500/20 dark:text-info-200 dark:hover:bg-info-500/30`
 
-const dangerKey = `${keyBase} border-danger-200 bg-danger-100 text-danger-800 hover:bg-danger-200 dark:border-danger-500/30 dark:bg-danger-500/20 dark:text-danger-200`
+const dangerKey = `${keyBase} border-danger-200 bg-danger-100 text-danger-800 hover:bg-danger-200 dark:border-danger-500/30 dark:bg-danger-500/20 dark:text-danger-200 dark:hover:bg-danger-500/30`
 
 const isRestaurant = computed(() => till.isRestaurant)
 
@@ -286,7 +286,7 @@ function back() {
                     <button
                         v-if="state.historySelected.state === 'draft'"
                         type="button"
-                        class="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-danger-200 bg-danger-50 text-sm font-medium text-danger-700 hover:bg-danger-100 disabled:opacity-50 dark:border-danger-500/30 dark:bg-danger-500/10 dark:text-danger-300"
+                        class="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-danger-200 bg-danger-50 text-sm font-medium text-danger-700 hover:bg-danger-100 disabled:opacity-50 dark:border-danger-500/30 dark:bg-danger-500/10 dark:text-danger-300 dark:hover:bg-danger-500/20"
                         :disabled="state.historyBusyId === state.historySelected.id"
                         @click="till.cancelHistoryOrder(state.historySelected)"
                     >

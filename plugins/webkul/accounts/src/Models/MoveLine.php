@@ -134,7 +134,7 @@ class MoveLine extends Model implements Sortable
 
     public function partner()
     {
-        return $this->belongsTo(Partner::class);
+        return $this->belongsTo(Partner::class)->withTrashed();
     }
 
     public function groupTax()

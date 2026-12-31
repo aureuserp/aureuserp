@@ -115,3 +115,39 @@ it('hides a quant owned by another company from the list', function () {
         ->assertOk()
         ->assertCanNotSeeTableRecords([$quant]);
 });
+
+it('hides apply and clear from a user who cannot update quantities', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
+    $quant->update(['counted_quantity' => 0, 'inventory_quantity_set' => true]);
+
+    FilamentHelper::actingAs(['view_any_inventory_quantity']);
+
+    Livewire::test(ManageQuantities::class)
+        ->assertTableActionHidden('apply', $quant)
+        ->assertTableActionHidden('clear', $quant);
+});
+
+it('refuses apply when a user who cannot update quantities forces the call', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
+    $quant->update(['counted_quantity' => 4, 'inventory_quantity_set' => true]);
+
+    FilamentHelper::actingAs(['view_any_inventory_quantity']);
+
+    Livewire::test(ManageQuantities::class)
+        ->call('mountTableAction', 'apply', $quant->id)
+        ->call('callMountedTableAction');
+
+    expect((float) $quant->refresh()->quantity)->toBe(10.0);
+});
+
+it('lets a user who may update quantities apply a count', function () {
+    $quant = InventoryHelper::stockUp($this->product, $this->stock, 10);
+    $quant->update(['counted_quantity' => 4, 'inventory_quantity_set' => true]);
+
+    FilamentHelper::actingAs(['view_any_inventory_quantity', 'update_inventory_quantity']);
+
+    Livewire::test(ManageQuantities::class)
+        ->callTableAction('apply', $quant);
+
+    expect((float) $quant->refresh()->quantity)->toBe(4.0);
+});

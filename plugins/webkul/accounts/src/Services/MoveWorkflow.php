@@ -151,11 +151,15 @@ class MoveWorkflow
         }
 
         if ($cancel) {
-            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) {
-                $line->matchedDebits->each(fn ($partial) => $partial->delete());
+            $reconciler = app(Reconciler::class);
 
-                $line->matchedCredits->each(fn ($partial) => $partial->delete());
+            $moves->flatMap(fn (AccountMove $move) => $move->lines)->each(function (MoveLine $line) use ($reconciler) {
+                $line->matchedDebits->each(fn ($partial) => $reconciler->unReconcile($partial));
+
+                $line->matchedCredits->each(fn ($partial) => $reconciler->unReconcile($partial));
             });
+
+            $moves->each->refresh();
         }
 
         $reversals = collect();
@@ -224,7 +228,7 @@ class MoveWorkflow
 
     public function sendByEmail(AccountMove $move, array $data): AccountMove
     {
-        $partners = Partner::whereIn('id', $data['partners'])->get();
+        $partners = Partner::withTrashed()->whereIn('id', $data['partners'])->get();
 
         $view = 'accounts::mail/invoice/actions/invoice';
 
@@ -232,19 +236,50 @@ class MoveWorkflow
 
         $lastPartner = null;
 
+        $failed = [];
+
         foreach ($partners as $partner) {
             if (! $partner->email) {
                 continue;
             }
 
-            $lastPartner = $partner;
+            try {
+                app(EmailService::class)->send(
+                    mailClass: InvoiceEmail::class,
+                    view: $view,
+                    payload: $this->buildEmailPayload($move, $partner, $data),
+                    attachments: $attachments,
+                );
 
-            app(EmailService::class)->send(
-                mailClass: InvoiceEmail::class,
-                view: $view,
-                payload: $this->buildEmailPayload($move, $partner, $data),
-                attachments: $attachments,
-            );
+                $lastPartner = $partner;
+            } catch (Exception $exception) {
+                $failed[] = __('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.invoice-failed.item', [
+                    'partner' => $partner->name,
+                    'reason'  => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        if ($failed) {
+            Notification::make()
+                ->danger()
+                ->title(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.invoice-failed.title'))
+                ->body(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.invoice-failed.body', ['failures' => implode('; ', $failed)]))
+                ->send();
+        }
+
+        if (! $lastPartner) {
+            if ($failed) {
+                return $move;
+            }
+
+            Notification::make()
+                ->warning()
+                ->title(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.invoice-not-sent.title'))
+                ->body(__('accounts::filament/resources/invoice/actions/print-and-send.modal.notification.invoice-not-sent.body'))
+                ->send();
+
+            return $move;
         }
 
         $move->addMessage([

@@ -165,6 +165,23 @@ it('validates journal code must be at most 5 characters', function () {
         ->assertJsonValidationErrors(['code']);
 });
 
+it('rejects a journal color that is not a hex color', function (string $color) {
+    actingAsJournalApiUser(['create_account_journal']);
+
+    $this->postJson(journalRoute('store'), journalPayload(['color' => $color]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['color']);
+})->with(['11', '0', 'red', '#12345', '3B82F6']);
+
+it('accepts a hex journal color or no color', function (?string $color) {
+    actingAsJournalApiUser(['create_account_journal']);
+
+    $this->postJson(journalRoute('store'), journalPayload(['color' => $color]))
+        ->assertCreated();
+
+    $this->assertDatabaseHas('accounts_journals', ['code' => 'TSJ', 'color' => $color]);
+})->with(['#3B82F6', '#abc', null]);
+
 // ── Show ───────────────────────────────────────────────────────────────────────
 
 it('shows a journal for authorized users', function () {

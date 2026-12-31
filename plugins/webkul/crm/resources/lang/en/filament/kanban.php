@@ -43,4 +43,6 @@ return [
         'label' => 'Activities in this stage',
         'total' => 'Expected revenue',
     ],
+
+    'load-more' => 'Load more (:count remaining)',
 ];

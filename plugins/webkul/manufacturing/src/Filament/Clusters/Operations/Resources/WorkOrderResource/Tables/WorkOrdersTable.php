@@ -184,6 +184,7 @@ class WorkOrdersTable
                     ->icon('heroicon-m-play-circle')
                     ->color('success')
                     ->size(Size::Large)
+                    ->authorize('update')
                     ->visible(function (WorkOrder $record): bool {
                         $productionState = $record->manufacturingOrder?->state;
 
@@ -206,6 +207,7 @@ class WorkOrdersTable
                     ->icon('heroicon-m-pause-circle')
                     ->color('warning')
                     ->size(Size::Large)
+                    ->authorize('update')
                     ->visible(function (WorkOrder $record): bool {
                         $productionState = $record->manufacturingOrder?->state;
 
@@ -227,6 +229,7 @@ class WorkOrdersTable
                     ->icon('heroicon-m-check-circle')
                     ->color('primary')
                     ->size(Size::Large)
+                    ->authorize('update')
                     ->visible(function (WorkOrder $record): bool {
                         $productionState = $record->manufacturingOrder?->state;
 
