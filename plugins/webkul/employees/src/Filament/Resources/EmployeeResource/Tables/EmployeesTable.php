@@ -66,7 +66,7 @@ class EmployeesTable
                                     ->searchable()
                                     ->sortable(),
                             ])
-                                ->visible(fn ($record) => filled($record->job_title)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->job_title)),
 
                             Stack::make([
                                 TextColumn::make('department.name')
@@ -74,7 +74,7 @@ class EmployeesTable
                                     ->icon('heroicon-o-building-office')
                                     ->color('gray'),
                             ])
-                                ->visible(fn ($record) => filled($record->department_id)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->department_id)),
 
                             Stack::make([
                                 TextColumn::make('work_email')
@@ -87,7 +87,7 @@ class EmployeesTable
                                     ->lineClamp(1)
                                     ->extraAttributes(['class' => 'break-all']),
                             ])
-                                ->visible(fn ($record) => filled($record->work_email)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->work_email)),
 
                             Stack::make([
                                 TextColumn::make('work_phone')
@@ -98,7 +98,7 @@ class EmployeesTable
                                     ->sortable()
                                     ->limit(30),
                             ])
-                                ->visible(fn ($record) => filled($record->work_phone)),
+                                ->visible(fn ($record): bool => blank($record) || filled($record->work_phone)),
                         ])->space(1),
                     ])->from('sm'),
 
@@ -109,7 +109,7 @@ class EmployeesTable
                             ->icon('heroicon-m-briefcase')
                             ->color('gray'),
                     ])
-                        ->visible(fn ($record) => filled($record->employee_type)),
+                        ->visible(fn ($record): bool => blank($record) || filled($record->employee_type)),
                 ])->space(3),
             ], $customColumns))
             ->recordClasses('fi-ta-card-select')

@@ -51,7 +51,8 @@ export class UserManagementPage {
      */
     async openCreateUserForm() {
         await this.erpLocators.usersCreateButton.click();
-        await expect(this.page).toHaveURL(/.*(users|create)/);
+        await expect(this.page).toHaveURL(/\/users\/create/);
+        await this.page.waitForLoadState("networkidle");
     }
 
     /**

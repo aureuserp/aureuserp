@@ -115,6 +115,7 @@ return [
         'discard'              => 'Descartar',
         'confirm'              => 'Confirmar',
         'counted'              => 'Contado',
+        'over-quantity'        => 'Más de lo esperado.',
         'lot-serial'           => 'Número de lote / serie',
         'stock-title'          => 'Cantidad en existencias',
         'empty-moves'          => 'No se encontraron movimientos.',
@@ -141,6 +142,8 @@ return [
         'move-located'             => 'Movimiento localizado. Introduzca la cantidad contada.',
         'move-updated'             => 'Cantidad del movimiento actualizada.',
         'move-counted'             => 'Movimiento marcado como contado.',
+        'over-quantity'            => 'Se contó más que la cantidad esperada.',
+        'quantity-capped'          => 'La cantidad contada no puede superar la cantidad esperada.',
     ],
 
     'pagination' => [
@@ -164,6 +167,9 @@ return [
         'backorder-col-product'    => 'Producto',
         'backorder-col-done-todo'  => 'Hecho / Por hacer',
         'backorder-col-backorder'  => 'Pedido pendiente',
+        'nothing-scanned-title'    => 'Nada escaneado',
+        'nothing-scanned-prompt'   => 'No se ha escaneado nada. ¿Desea validar igualmente las :count línea(s) con sus cantidades reservadas?',
+        'nothing-scanned-confirm'  => 'Validar de todos modos',
         'completed'                => 'Acción completada.',
         'unsupported'              => 'Acción de código de barras no admitida.',
         'no-moves'                 => 'Esta operación no tiene movimientos.',

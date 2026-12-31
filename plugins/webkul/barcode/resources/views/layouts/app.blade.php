@@ -52,6 +52,10 @@
         </style>
 
         @livewireStyles
+
+        <script>
+            document.addEventListener('livewire:navigated', () => window.Alpine.store('theme', 'light'))
+        </script>
     </head>
     <body class="fi-body fi-panel-admin bg-gray-50 text-gray-950" x-data="{ sidebarOpen: false }">
         @if ($nativeBridgeEnabled)

@@ -121,6 +121,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand />
+
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.general-ledger.navigation.title') }}</h1>
         <p>{{ __('accounting::filament/clusters/reporting/pages/general-ledger.pdf.period', ['from' => format_date($data['date_from'], 'LL'), 'to' => format_date($data['date_to'], 'LL')]) }}</p>
