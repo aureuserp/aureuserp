@@ -274,6 +274,7 @@ class ScrapsTable
                         ),
                 ]),
             ])
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => ScrapResource::can('delete', $record) && $record->state !== ScrapState::DONE,
             );

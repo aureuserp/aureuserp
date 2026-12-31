@@ -42,7 +42,7 @@ class PurchaseTrendWidget extends DashboardChartWidget
         $labels = [];
         $series = array_fill_keys(array_keys(self::SERIES_COLORS), []);
 
-        foreach (new DatePeriod($start, new DateInterval('P1D'), (clone $end)->addDay()) as $date) {
+        foreach (new DatePeriod($start, new DateInterval('P1D'), $end) as $date) {
             $labels[] = $date->format('M d');
 
             $daily = $byDay[$date->format('Y-m-d')] ?? collect();

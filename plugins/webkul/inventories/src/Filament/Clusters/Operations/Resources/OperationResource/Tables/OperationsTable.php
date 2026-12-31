@@ -239,6 +239,7 @@ class OperationsTable
                     ->slideOver(),
             )
             ->filtersFormColumns(2)
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => OperationResource::can('delete', $record) && $record->state !== OperationState::DONE,
             );

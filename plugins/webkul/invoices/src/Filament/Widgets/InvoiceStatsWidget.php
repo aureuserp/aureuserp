@@ -16,6 +16,8 @@ class InvoiceStatsWidget extends BaseWidget
 
     protected static bool $isLazy = false;
 
+    protected ?string $pollingInterval = null;
+
     protected int|string|array $columnSpan = 'full';
 
     public function getHeading(): ?string

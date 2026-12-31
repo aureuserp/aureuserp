@@ -201,7 +201,9 @@ class JournalChartWidget extends Component
             ->where('journal_id', $this->journal->id)
             ->where('state', MoveState::POSTED)
             ->whereBetween('date', [$start, $end])
+            ->groupBy('date')
             ->orderBy('date')
+            ->selectRaw('date, SUM(amount_total) as amount_total')
             ->get();
 
         $labels = [];
@@ -266,6 +268,8 @@ class JournalChartWidget extends Component
             ->where('state', MoveState::POSTED)
             ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
             ->where('amount_residual', '>', 0)
+            ->groupBy('invoice_date_due')
+            ->selectRaw('invoice_date_due, SUM(amount_residual) as amount_residual')
             ->get();
 
         foreach ($moves as $move) {

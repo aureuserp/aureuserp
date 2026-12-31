@@ -175,7 +175,7 @@ const dashboardChartEntrance = {
 
                         ctx.xStarted = true
 
-                        return ctx.index * stagger
+                        return ctx.index * Math.min(stagger, duration / ctx.chart.data.labels.length)
                     },
                 },
                 y: {
@@ -190,7 +190,7 @@ const dashboardChartEntrance = {
 
                         ctx.yStarted = true
 
-                        return ctx.index * stagger
+                        return ctx.index * Math.min(stagger, duration / ctx.chart.data.labels.length)
                     },
                 },
             })

@@ -428,6 +428,7 @@ class TasksTable
                         ),
                 ]),
             ])
+            ->selectCurrentPageOnly()
             ->checkIfRecordIsSelectableUsing(
                 fn (Model $record): bool => TaskResource::can('delete', $record) || TaskResource::can('forceDelete', $record) || TaskResource::can('restore', $record),
             );
