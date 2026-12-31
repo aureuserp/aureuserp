@@ -42,6 +42,7 @@ use Webkul\Purchase\Filament\Admin\Clusters\Products\Resources\ProductResource;
 use Webkul\Purchase\Livewire\OrderSummary;
 use Webkul\Purchase\Models\OrderLine;
 use Webkul\Purchase\Models\Product;
+use Webkul\Purchase\Models\ProductSupplier;
 use Webkul\Purchase\Models\Requisition;
 use Webkul\Support\Filament\Forms\Components\Repeater;
 use Webkul\Support\Filament\Forms\Components\Repeater\TableColumn;
@@ -748,7 +749,7 @@ class OrderForm
 
         $set('product_packaging_qty', $packaging['packaging_qty'] ?? null);
 
-        if (! $get('from_requisition')) {
+        if (! $get('from_requisition') && static::shouldRecalculateUnitPriceOnQuantityChange($get)) {
             $priceUnit = static::calculateUnitPrice($get);
 
             $set('price_unit', round($priceUnit, 2));
@@ -757,6 +758,49 @@ class OrderForm
         self::calculateLineTotals($set, $get);
 
         self::checkBlanketOrderQtyLimit($get);
+    }
+
+    private static function shouldRecalculateUnitPriceOnQuantityChange(Get $get): bool
+    {
+        if ((float) ($get('qty_invoiced') ?? 0) > 0) {
+            return false;
+        }
+
+        $lineId = $get('id');
+
+        if ($lineId && OrderLine::query()->find($lineId)?->accountMoveLines()->exists()) {
+            return false;
+        }
+
+        if (! static::matchingVendorPrice($get)) {
+            $currentPrice = (float) ($get('price_unit') ?? 0);
+            $computedPrice = static::calculateUnitPrice($get);
+
+            if ($currentPrice != 0.0 && abs($currentPrice - $computedPrice) > 0.0001) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function matchingVendorPrice(Get $get): ?ProductSupplier
+    {
+        $product = Product::find($get('product_id'));
+
+        if (! $product) {
+            return null;
+        }
+
+        $vendorPrices = $product->sellers->sortByDesc('sort');
+
+        if ($get('../../partner_id')) {
+            $vendorPrices = $vendorPrices->where('partner_id', $get('../../partner_id'));
+        }
+
+        return $vendorPrices
+            ->where('min_qty', '<=', $get('product_qty') ?? 1)
+            ->first();
     }
 
     private static function afterUOMUpdated(Set $set, Get $get): void
