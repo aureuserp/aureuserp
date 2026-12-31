@@ -5,6 +5,7 @@ namespace Webkul\Barcode\Livewire;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Webkul\Barcode\Support\Barcode;
 use Webkul\Inventory\Enums\LocationType;
@@ -34,6 +35,11 @@ class Adjustments extends Component
     public float|string|null $editingCountedQuantity = null;
 
     public int $perPage = 50;
+
+    public function mount(): void
+    {
+        Gate::authorize('viewAny', ProductQuantity::class);
+    }
 
     public function scan(): void
     {
@@ -228,6 +234,8 @@ class Adjustments extends Component
 
     public function clearQuantityCount(int $quantityId): void
     {
+        Gate::authorize('create', ProductQuantity::class);
+
         if (! $quantity = $this->quantityRecord($quantityId)) {
             return;
         }
@@ -245,6 +253,8 @@ class Adjustments extends Component
 
     public function applyQuantityCount(int $quantityId): void
     {
+        Gate::authorize('create', ProductQuantity::class);
+
         if (! $quantity = $this->quantityRecord($quantityId)) {
             return;
         }
@@ -418,6 +428,8 @@ class Adjustments extends Component
 
     private function persistCountedQuantity(ProductQuantity $quantity, float $countedQuantity): void
     {
+        Gate::authorize('create', ProductQuantity::class);
+
         $quantity->update([
             'counted_quantity'        => $countedQuantity,
             'inventory_quantity_set'  => true,

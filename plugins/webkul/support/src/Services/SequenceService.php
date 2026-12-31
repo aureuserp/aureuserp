@@ -74,7 +74,7 @@ class SequenceService
 
             $sequence ??= static::createSequence($createKeys, $defaults);
 
-            return $sequence->consumeNumber($date);
+            return $sequence->consumeNumber($date, $defaults['period_initial'] ?? null);
         });
     }
 

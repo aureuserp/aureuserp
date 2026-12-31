@@ -52,6 +52,10 @@
         </style>
 
         @livewireStyles
+
+        <script>
+            document.addEventListener('livewire:navigated', () => window.Alpine.store('theme', 'light'))
+        </script>
     </head>
     <body class="fi-body fi-panel-admin bg-gray-50 text-gray-950" x-data="{ sidebarOpen: false }">
         @if ($nativeBridgeEnabled)
@@ -80,7 +84,7 @@
                 ></div>
 
                 <aside
-                    class="fixed top-0 left-0 z-40 w-[calc(100vw-40px)] max-w-80 will-change-transform"
+                    class="fixed top-0 bottom-0 left-0 z-40 w-[calc(100vw-40px)] max-w-80 overflow-y-auto will-change-transform"
                     x-show="sidebarOpen"
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="-translate-x-full"

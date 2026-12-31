@@ -67,12 +67,12 @@ class JournalChartWidget extends Component
                     'url'   => $this->getUrl('index', ['activeTableView' => 'overdue']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
+                        ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today())
                         ->count(),
                     'amount' => $amount = (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
+                        ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today())
                         ->sum('amount_residual'),
                     'formatted_amount' => money($amount),
@@ -105,12 +105,12 @@ class JournalChartWidget extends Component
                     'url'   => $this->getUrl('index', ['activeTableView' => 'overdue']),
                     'value' => (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
+                        ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today())
                         ->count(),
                     'amount' => $amount = (clone $baseQuery)
                         ->where('state', MoveState::POSTED)
-                        ->where('payment_state', PaymentState::NOT_PAID)
+                        ->whereIn('payment_state', [PaymentState::NOT_PAID, PaymentState::PARTIAL])
                         ->where('invoice_date_due', '<', today())
                         ->sum('amount_residual'),
                     'formatted_amount' => money($amount),

@@ -30,11 +30,7 @@ class PrintAndSendAction extends Action
         $this
             ->label(__('accounts::filament/resources/invoice/actions/print-and-send.title'))
             ->color('gray')
-            ->visible(function (Move $record) {
-                return
-                    $record->state == MoveState::CANCEL
-                    || $record->state == MoveState::POSTED;
-            });
+            ->visible(fn (Move $record) => $record->state == MoveState::POSTED);
 
         $this->beforeFormFilled(function (Move $record, Action $action) {
             $money = function ($amount, $currency) {
@@ -104,7 +100,7 @@ class PrintAndSendAction extends Action
     private function prepareInvoice(Move $record): ?string
     {
         return $this->savePDF(
-            view('accounts::invoice/actions/preview.index', compact('record'))->render(),
+            view('accounts::invoice/actions/preview.index', ['record' => $record, 'isPdf' => true])->render(),
             'invoice-'.$record->created_at->format('d-m-Y')
         );
     }

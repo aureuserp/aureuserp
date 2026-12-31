@@ -19,6 +19,7 @@ use Webkul\Crm\Filament\Concerns\HasCRMTableViews;
 use Webkul\Crm\Filament\Concerns\HasGroupBoardLayout;
 use Webkul\Crm\Filament\Concerns\HasViewLayouts;
 use Webkul\Crm\Filament\Concerns\KeepsKanbanMoves;
+use Webkul\Crm\Filament\Concerns\LimitsKanbanColumns;
 use Webkul\Crm\Filament\Support\KanbanCard;
 use Webkul\Crm\Filament\Support\Reports\Dimension;
 use Webkul\Partner\Enums\AccountType;
@@ -28,7 +29,7 @@ use Wezlo\FilamentKanban\KanbanColumn;
 
 class ListCustomers extends BaseListPartners
 {
-    use HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves;
+    use HasCRMKanbanBoard, HasCRMTableViews, HasGroupBoardLayout, HasViewLayouts, KeepsKanbanMoves, LimitsKanbanColumns;
 
     protected static string $resource = CustomerResource::class;
 
@@ -116,13 +117,14 @@ class ListCustomers extends BaseListPartners
             return [];
         }
 
-        $records = $this->getKanbanQuery($this->getKanbanBoard())
+        $query = $this->getKanbanQuery($this->getKanbanBoard())
             ->with($group->relation() ? [$group->relation()] : [])
             ->reorder()
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
 
-        $groups = $records->groupBy(fn (Partner $record): string => $this->boardValue($record, $group));
+        $counts = $this->kanbanColumnCounts($query, $group->field());
+
+        $groups = $this->kanbanColumnRecords($query, $group->field(), $counts);
 
         $labels = $groups
             ->map(fn (Collection $records, string $value): string => $value === 'none' ? Dimension::getNoneLabel() : CustomersTable::groupTitle($records->first(), $group))
@@ -131,11 +133,11 @@ class ListCustomers extends BaseListPartners
         $labels = $labels->has('none') ? collect(['none' => $labels->pull('none')])->union($labels) : $labels;
 
         return $labels
-            ->map(function (string $label, string|int $value) use ($groups): KanbanColumn {
+            ->map(function (string $label, string|int $value) use ($groups, $counts): KanbanColumn {
                 $column = new KanbanColumn(value: (string) $value, label: $label, color: 'gray');
 
                 $column->records = $groups->get((string) $value, new Collection)->values();
-                $column->count = $column->records->count();
+                $column->count = $counts->get((string) $value, 0);
 
                 return $column;
             })

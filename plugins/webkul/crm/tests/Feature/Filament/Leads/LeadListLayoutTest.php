@@ -175,6 +175,44 @@ it('shows the leads as a board with one column per group on the kanban', functio
     expect($unassigned->fresh()->user_id)->toBe($user->id);
 });
 
+it('limits the cards in each lead kanban column and loads more on request', function () {
+    $user = CRMHelper::actingAsCRMUser(['lead']);
+
+    $total = ListLeads::KANBAN_RECORDS_PER_COLUMN + 5;
+
+    $recordIds = collect(range(1, $total))
+        ->map(fn () => CRMHelper::lead(['user_id' => $user->id, 'name' => 'Same lead name'])->id)
+        ->reverse()
+        ->values()
+        ->all();
+
+    $component = Livewire::withQueryParams(['layout' => 'kanban', 'activeTableView' => 'all'])->test(ListLeads::class)->set('tableGrouping', 'user.name');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    $firstPageIds = $column->records->modelKeys();
+
+    expect($column->count)->toBe($total)
+        ->and($column->records)->toHaveCount(ListLeads::KANBAN_RECORDS_PER_COLUMN);
+
+    $component->assertSee('Load more (5 remaining)')
+        ->call('loadMoreKanbanRecords', (string) $user->id)
+        ->assertOk();
+
+    $partials = $component->effects['partials'] ?? [];
+    $partialKey = 'kanban-column-'.$user->id;
+
+    expect($component->effects)->not->toHaveKey('html')
+        ->and(array_keys($partials))->toBe([$partialKey])
+        ->and($partials[$partialKey])->toContain('data-kanban-count="'.$total.'"')
+        ->not->toContain('Load more (5 remaining)');
+
+    $column = collect($component->instance()->getKanbanColumns())->firstWhere('value', (string) $user->id);
+
+    expect($column->records->modelKeys())->toBe($recordIds)
+        ->and(array_slice($column->records->modelKeys(), 0, ListLeads::KANBAN_RECORDS_PER_COLUMN))->toBe($firstPageIds);
+});
+
 it('keeps the list when no group is chosen', function () {
     CRMHelper::actingAsCRMUser(['lead']);
 

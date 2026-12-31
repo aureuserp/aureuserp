@@ -20,6 +20,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Webkul\Account\Enums\MoveState;
 use Webkul\Account\Enums\MoveType;
 use Webkul\Accounting\Filament\Clusters\Customers\Resources\InvoiceResource;
 use Webkul\Accounting\Filament\Clusters\Vendors\Resources\BillResource;
@@ -163,6 +164,7 @@ class JournalEntriesTable
                             return $resource::getUrl('edit', ['record' => $record]);
                         }),
                     DeleteAction::make()
+                        ->hidden(fn (Model $record): bool => $record->state == MoveState::POSTED)
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -186,6 +188,9 @@ class JournalEntriesTable
                     ->icon('heroicon-o-arrow-up-tray')
                     ->exporter(JournalEntryExporter::class),
             ])
+            ->checkIfRecordIsSelectableUsing(
+                fn (Model $record): bool => $resource::can('delete', $record) && $record->state !== MoveState::POSTED,
+            )
             ->modifyQueryUsing(function (Builder $query) {
                 $query->with('currency');
             });

@@ -39,7 +39,7 @@ class JournalRequest extends FormRequest
             'profit_account_id'         => ['nullable', 'integer', 'exists:accounts_accounts,id'],
             'loss_account_id'           => ['nullable', 'integer', 'exists:accounts_accounts,id'],
             'bank_account_id'           => ['nullable', 'integer', 'exists:partners_bank_accounts,id'],
-            'color'                     => ['nullable', 'string', 'max:7'],
+            'color'                     => ['nullable', 'string', 'hex_color'],
             'show_on_dashboard'         => ['nullable', 'boolean'],
             'refund_order'              => ['nullable', 'boolean'],
             'payment_order'             => ['nullable', 'boolean'],

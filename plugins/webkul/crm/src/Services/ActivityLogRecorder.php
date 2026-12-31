@@ -17,6 +17,11 @@ class ActivityLogRecorder
 
     protected bool $isRegistered = false;
 
+    public function flushState(): void
+    {
+        $this->postedMessages = [];
+    }
+
     public function register(): void
     {
         if ($this->isRegistered) {

@@ -5,6 +5,7 @@ namespace Webkul\Barcode\Livewire;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use Livewire\Component;
 use Throwable;
@@ -42,6 +43,8 @@ class ManufacturingOrder extends Component
 
     public function mount(Order $order): void
     {
+        Gate::authorize('view', $order);
+
         $this->order = $order;
         $this->quantityProducing = (float) $order->quantity_producing;
 
@@ -148,6 +151,8 @@ class ManufacturingOrder extends Component
 
     public function executeAction(string $action): void
     {
+        Gate::authorize('update', $this->order);
+
         try {
             DB::transaction(function () use ($action): void {
                 $this->runAction($action);

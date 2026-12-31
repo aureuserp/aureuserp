@@ -13,6 +13,7 @@ use Webkul\Purchase\Filament\Admin\Clusters\Orders\Resources\PurchaseAgreementRe
 use Webkul\Purchase\Models\Requisition;
 use Webkul\Support\Filament\Concerns\HandlesCrossCompanyException;
 use Webkul\Support\Filament\Concerns\HasRepeaterColumnManager;
+use Webkul\Support\SupportServiceProvider;
 use Webkul\Support\Traits\HasRecordNavigationTabs;
 use Webkul\Support\Traits\RefreshesRecordState;
 
@@ -107,9 +108,15 @@ class EditPurchaseAgreement extends EditRecord
                 ->icon('heroicon-o-printer')
                 ->color('gray')
                 ->action(function (Requisition $record) {
-                    $pdf = Pdf::loadView('purchases::filament.admin.clusters.orders.purchase-agreements.print', [
+                    $html = view('purchases::filament.admin.clusters.orders.purchase-agreements.print', [
                         'records' => collect([$record]),
-                    ]);
+                    ])->render();
+
+                    if (SupportServiceProvider::isRtl()) {
+                        $html = prepare_rtl_html($html);
+                    }
+
+                    $pdf = Pdf::loadHTML($html);
 
                     $pdf->setPaper('a4', 'portrait');
 

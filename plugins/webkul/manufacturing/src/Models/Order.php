@@ -954,7 +954,7 @@ class Order extends Model
                 && in_array($move->product->tracking, [ProductTracking::LOT, ProductTracking::SERIAL])
                 && (
                     ! $move->is_picked
-                    || $move->lines->filter(fn ($line) => $line->quantity && $line->is_picked && ! $line->lot_id)->isNotEmpty()
+                    || $move->lines->filter(fn ($line) => $line->qty && $line->is_picked && ! $line->lot_id)->isNotEmpty()
                 )
             ) {
                 $missingLotIdProducts .= "\n  - {$move->product->name}";
@@ -1058,7 +1058,7 @@ class Order extends Model
             }
 
             foreach ($move->lines as $moveLine) {
-                if (float_is_zero($moveLine->quantity, precisionRounding: $moveLine->uom->rounding)) {
+                if (float_is_zero($moveLine->qty, precisionRounding: $moveLine->uom->rounding)) {
                     continue;
                 }
 
@@ -1086,7 +1086,7 @@ class Order extends Model
             foreach ($move->lines as $moveLine) {
                 if (
                     ! $moveLine->is_picked
-                    || float_is_zero($moveLine->quantity, precisionRounding: $moveLine->uom->rounding)
+                    || float_is_zero($moveLine->qty, precisionRounding: $moveLine->uom->rounding)
                     || ! $moveLine->lot_id
                 ) {
                     continue;
@@ -1106,8 +1106,8 @@ class Order extends Model
                 $coProdMoveLines = $this->rawMaterialMoves->flatMap->lines;
 
                 $duplicates = $coProdMoveLines
-                    ->filter(fn ($moveLine) => $moveLine->quantity && $moveLine->lot_id === $smlSn->id)
-                    ->filter(fn ($moveLine) => $moveLine->id !== $moveLine->id);
+                    ->filter(fn ($line) => $line->qty && $line->lot_id === $smlSn->id)
+                    ->filter(fn ($line) => $line->id !== $moveLine->id);
 
                 if ($duplicates->isNotEmpty()) {
                     throw new \Exception($message);
@@ -1120,12 +1120,12 @@ class Order extends Model
         }
 
         $consumedSmlGroups = MoveLine::whereIn('lot_id', $consumedSnIds)
-            ->where('quantity', 1)
+            ->where('qty', 1)
             ->where('state', MoveState::DONE)
             ->whereHas('destinationLocation', fn ($q) => $q->where('type', LocationType::PRODUCTION))
             ->whereNotNull('order_id')
             ->groupBy('lot_id')
-            ->selectRaw('lot_id, SUM(quantity) as total')
+            ->selectRaw('lot_id, SUM(qty) as total')
             ->pluck('total', 'lot_id')
             ->all();
 
@@ -1136,12 +1136,12 @@ class Order extends Model
         }
 
         $cancelledSmlGroups = MoveLine::whereIn('lot_id', $problematicSnIds)
-            ->where('quantity', 1)
+            ->where('qty', 1)
             ->where('state', MoveState::DONE)
             ->whereHas('sourceLocation', fn ($q) => $q->where('type', LocationType::PRODUCTION))
             ->whereDoesntHave('move.order')
             ->groupBy('lot_id')
-            ->selectRaw('lot_id, SUM(quantity) as total')
+            ->selectRaw('lot_id, SUM(qty) as total')
             ->pluck('total', 'lot_id')
             ->all();
 
@@ -1266,7 +1266,7 @@ class Order extends Model
         }
 
         $duplicates = MoveLine::where('lot_id', $lot->id)
-            ->where('quantity', 1)
+            ->where('qty', 1)
             ->where('state', MoveState::DONE)
             ->whereHas('sourceLocation', fn ($q) => $q->where('type', LocationType::PRODUCTION))
             ->whereHas('move', fn ($q) => $q->whereNull('unbuild_order_id'))
@@ -1274,7 +1274,7 @@ class Order extends Model
 
         if ($duplicates) {
             $duplicatesUnbuild = MoveLine::where('lot_id', $lot->id)
-                ->where('quantity', 1)
+                ->where('qty', 1)
                 ->where('state', MoveState::DONE)
                 ->whereNull('order_id')
                 ->whereHas('destinationLocation', fn ($q) => $q->where('type', LocationType::PRODUCTION))
@@ -1298,7 +1298,7 @@ class Order extends Model
             }
         }
 
-        $duplicates = $coProdMoveLines->filter(fn ($moveLine) => $moveLine->quantity && $moveLine->lot_id === $lot->id);
+        $duplicates = $coProdMoveLines->filter(fn ($moveLine) => $moveLine->qty && $moveLine->lot_id === $lot->id);
 
         return $duplicates->isNotEmpty();
     }

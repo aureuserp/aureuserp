@@ -31,6 +31,7 @@ class DoneAction extends Action
 
         $this
             ->label(__('manufacturing::filament/clusters/operations/actions/done.label'))
+            ->authorize('update')
             ->label(function (Order $record) {
                 if (
                     $record->quantity_producing == 0

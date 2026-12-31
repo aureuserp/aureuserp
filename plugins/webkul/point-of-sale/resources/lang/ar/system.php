@@ -146,6 +146,7 @@ return [
     'session-closer' => [
         'entry-reference'                 => 'جلسة نقطة البيع :session',
         'payment-difference-reference'    => 'فرق على :method لـ :session',
+        'bank-payment-memo'               => 'مدفوعات :method من :session',
         'cogs-reference'                  => 'تكلفة البضاعة المباعة لـ :session',
         'sales-line'                      => 'مبيعات نقطة البيع',
         'tax-line'                        => 'ضرائب نقطة البيع',

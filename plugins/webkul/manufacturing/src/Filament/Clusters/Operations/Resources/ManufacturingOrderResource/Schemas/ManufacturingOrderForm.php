@@ -911,6 +911,7 @@ class ManufacturingOrderForm
                             ->icon('heroicon-m-play-circle')
                             ->color('success')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {
@@ -941,6 +942,7 @@ class ManufacturingOrderForm
                             ->icon('heroicon-m-pause-circle')
                             ->color('warning')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {
@@ -971,6 +973,7 @@ class ManufacturingOrderForm
                             ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.actions.done.label'))
                             ->color('primary')
                             ->size(Size::Large)
+                            ->authorize('update')
                             ->databaseTransaction()
                             ->visible(function (?WorkOrder $record): bool {
                                 if (! $record) {

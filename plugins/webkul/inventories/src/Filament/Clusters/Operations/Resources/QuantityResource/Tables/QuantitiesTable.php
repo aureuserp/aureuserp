@@ -77,6 +77,7 @@ class QuantitiesTable
                 TextInputColumn::make('counted_quantity')
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.columns.counted'))
                     ->sortable()
+                    ->disabled(fn (): bool => ! auth()->user()->can('update_inventory_quantity'))
                     ->rules(['numeric', 'min:0'])
                     ->beforeStateUpdated(function ($record, $state) {
                         $record->update([
@@ -287,6 +288,7 @@ class QuantitiesTable
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.actions.apply.label'))
                     ->icon('heroicon-o-check')
                     ->visible(fn (ProductQuantity $record) => $record->inventory_quantity_set)
+                    ->authorize('update_inventory_quantity')
                     ->successNotification(
                         Notification::make()
                             ->success()
@@ -297,15 +299,17 @@ class QuantitiesTable
                         $countedQuantity = $record->counted_quantity;
 
                         $record->update([
-                            'quantity'               => $countedQuantity,
-                            'counted_quantity'       => 0,
-                            'inventory_quantity_set' => false,
+                            'quantity'                => $countedQuantity,
+                            'counted_quantity'        => 0,
+                            'inventory_quantity_set'  => false,
+                            'inventory_diff_quantity' => $countedQuantity - $record->quantity,
                         ]);
                     }),
                 Action::make('clear')
                     ->label(__('inventories::filament/clusters/operations/resources/quantity.table.actions.clear.label'))
                     ->icon('heroicon-o-x-mark')
                     ->visible(fn (ProductQuantity $record) => $record->inventory_quantity_set)
+                    ->authorize('update_inventory_quantity')
                     ->color('gray')
                     ->successNotification(
                         Notification::make()

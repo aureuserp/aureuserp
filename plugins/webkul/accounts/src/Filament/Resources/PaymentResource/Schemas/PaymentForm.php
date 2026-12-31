@@ -3,6 +3,7 @@
 namespace Webkul\Account\Filament\Resources\PaymentResource\Schemas;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -75,7 +76,9 @@ class PaymentForm
                                     ->label(__('accounts::filament/resources/payment.form.sections.fields.payment-type'))
                                     ->options(PaymentType::class)
                                     ->inline(true)
+                                    ->required()
                                     ->live(),
+                                Hidden::make('partner_type'),
                             ]),
 
                         Group::make()
@@ -84,7 +87,7 @@ class PaymentForm
                                     ->schema([
                                         Select::make('partner_id')
                                             ->label(
-                                                fn (Get $get) => $get('payment_type') === PaymentType::RECEIVE
+                                                fn (Get $get) => $get('partner_type') === 'customer'
                                                     ? __('accounts::filament/resources/payment.form.sections.fields.customer')
                                                     : __('accounts::filament/resources/payment.form.sections.fields.vendor')
                                             )
@@ -190,7 +193,7 @@ class PaymentForm
                                             ->live(),
                                         Select::make('partner_bank_id')
                                             ->label(
-                                                fn (Get $get) => $get('payment_type') === PaymentType::RECEIVE
+                                                fn (Get $get) => $get('partner_type') === 'customer'
                                                     ? __('accounts::filament/resources/payment.form.sections.fields.customer-bank-account')
                                                     : __('accounts::filament/resources/payment.form.sections.fields.vendor-bank-account')
                                             )

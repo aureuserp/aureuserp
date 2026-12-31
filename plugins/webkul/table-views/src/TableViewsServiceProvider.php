@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Webkul\PluginManager\Package;
 use Webkul\PluginManager\PackageServiceProvider;
 use Webkul\Support\Support\VersionedCss;
+use Webkul\TableViews\Filament\Components\PresetView;
 
 class TableViewsServiceProvider extends PackageServiceProvider
 {
@@ -36,6 +37,8 @@ class TableViewsServiceProvider extends PackageServiceProvider
 
     public function packageRegistered()
     {
+        Package::onFlush(static fn () => PresetView::flushState());
+
         FilamentView::registerRenderHook(
             PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE,
             fn (): View => view('table-views::filament.resources.pages.list-records.favorites-views'),

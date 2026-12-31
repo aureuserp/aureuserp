@@ -3,6 +3,8 @@
 namespace Webkul\Sale\Services;
 
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Mail\SaleOrderCancelQuotation;
@@ -67,11 +69,52 @@ class OrderMailer
         $record->addAttachments([$data['file']], ['message_id' => $message->id]);
     }
 
-    public function sendCancellation(Order $record, array $data): void
+    /**
+     * @return Collection<int, Partner>
+     */
+    public function cancellationRecipients(array $data): Collection
     {
+        $recipients = Partner::withTrashed()->whereIn('id', $data['partners'] ?? [])->get();
+
+        if ($recipients->isEmpty()) {
+            throw ValidationException::withMessages([
+                'partners' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-recipient'),
+            ]);
+        }
+
+        if (blank($data['subject'] ?? null)) {
+            throw ValidationException::withMessages([
+                'subject' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-subject'),
+            ]);
+        }
+
+        if (blank(trim(strip_tags((string) ($data['description'] ?? ''))))) {
+            throw ValidationException::withMessages([
+                'description' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-description'),
+            ]);
+        }
+
+        $recipientWithoutEmail = $recipients->first(fn (Partner $partner): bool => blank($partner->email));
+
+        if ($recipientWithoutEmail) {
+            throw ValidationException::withMessages([
+                'partners' => __('sales::filament/clusters/orders/resources/quotation/actions/cancel-quotation.footer-actions.send-and-cancel.notification.missing-email', ['partner' => $recipientWithoutEmail->name]),
+            ]);
+        }
+
+        return $recipients;
+    }
+
+    /**
+     * @param  Collection<int, Partner>|null  $recipients
+     */
+    public function sendCancellation(Order $record, array $data, ?Collection $recipients = null): void
+    {
+        $recipients ??= $this->cancellationRecipients($data);
+
         $view = 'sales::mails.sale-order-cancel-quotation';
 
-        foreach (Partner::withTrashed()->whereIn('id', $data['partners'])->get() as $partner) {
+        foreach ($recipients as $partner) {
             $payload = $this->payload($record, $partner, $data, 'Quotation');
 
             app(EmailService::class)->send(

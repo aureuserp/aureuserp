@@ -5,6 +5,7 @@ namespace Webkul\Barcode\Livewire;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Webkul\Barcode\Support\Barcode;
 use Webkul\Manufacturing\Enums\ManufacturingOrderState;
@@ -22,6 +23,11 @@ class ManufacturingOrders extends Component
     public array $matchingOrderIds = [];
 
     public int $perPage = 50;
+
+    public function mount(): void
+    {
+        Gate::authorize('viewAny', Order::class);
+    }
 
     public function openOrder()
     {

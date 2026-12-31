@@ -11,6 +11,7 @@ return [
         'open'        => 'فتح التنقل',
         'coming-soon' => 'قريباً',
         'back-office' => 'الواجهة الخلفية',
+        'logout'      => 'تسجيل الخروج',
     ],
 
     'auth' => [
@@ -114,6 +115,7 @@ return [
         'discard'              => 'تجاهل',
         'confirm'              => 'تأكيد',
         'counted'              => 'تم العد',
+        'over-quantity'        => 'أكثر من المتوقع.',
         'lot-serial'           => 'رقم الدفعة/الرقم التسلسلي',
         'stock-title'          => 'الكمية في المخزون',
         'empty-moves'          => 'لم يتم العثور على حركات.',
@@ -140,6 +142,8 @@ return [
         'move-located'             => 'تم تحديد الحركة. أدخل الكمية المعدودة.',
         'move-updated'             => 'تم تحديث كمية الحركة.',
         'move-counted'             => 'تم تعليم الحركة كمعدودة.',
+        'over-quantity'            => 'تم عد كمية أكبر من الكمية المتوقعة.',
+        'quantity-capped'          => 'لا يمكن أن تتجاوز الكمية المعدودة الكمية المتوقعة.',
     ],
 
     'pagination' => [
@@ -163,6 +167,9 @@ return [
         'backorder-col-product'    => 'المنتج',
         'backorder-col-done-todo'  => 'منجز / للتنفيذ',
         'backorder-col-backorder'  => 'الطلب المؤجل',
+        'nothing-scanned-title'    => 'لم يتم المسح',
+        'nothing-scanned-prompt'   => 'لم يتم مسح أي شيء. هل تريد التحقق من جميع البنود البالغ عددها :count بكمياتها المحجوزة على أي حال؟',
+        'nothing-scanned-confirm'  => 'تحقق على أي حال',
         'completed'                => 'تم إكمال الإجراء.',
         'unsupported'              => 'إجراء باركود غير مدعوم.',
         'no-moves'                 => 'لا توجد حركات لهذه العملية.',

@@ -27,6 +27,7 @@ class SetAsCheckedAction extends Action
 
                 $livewire->refreshFormData(['checked']);
             })
+            ->authorize('update')
             ->hidden(function (Move $record) {
                 return
                     $record->checked

@@ -46,14 +46,19 @@ class PosInvoicer
                 );
             }
 
+            $isRefund = (float) $order->amount_total < 0;
+
+            $reversedInvoice = $isRefund ? $order->refundedOrder?->accountMove : null;
+
             $invoice = Move::create([
-                'move_type'               => (float) $order->amount_total < 0 ? MoveType::OUT_REFUND : MoveType::OUT_INVOICE,
+                'move_type'               => $isRefund ? MoveType::OUT_REFUND : MoveType::OUT_INVOICE,
                 'state'                   => MoveState::DRAFT,
                 'journal_id'              => $config->invoice_journal_id,
                 'company_id'              => $order->company_id,
                 'currency_id'             => $order->currency_id,
                 'partner_id'              => $order->partner_id,
                 'invoice_origin'          => $order->name ?? $order->reference,
+                'reversed_entry_id'       => $reversedInvoice?->id,
                 'date'                    => $order->ordered_at,
                 'invoice_date'            => $order->ordered_at,
                 'fiscal_position_id'      => $order->fiscal_position_id,

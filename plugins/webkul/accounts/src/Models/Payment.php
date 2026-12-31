@@ -222,6 +222,11 @@ class Payment extends Model
         return $account;
     }
 
+    public function isDeletable(): bool
+    {
+        return in_array($this->state, [PaymentStatus::DRAFT, PaymentStatus::CANCELED], true);
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -234,6 +239,10 @@ class Payment extends Model
             $move->computeName();
 
             $move->save();
+        });
+
+        static::deleted(function ($payment) {
+            $payment->move?->delete();
         });
 
         static::saving(function ($payment) {
@@ -509,6 +518,7 @@ class Payment extends Model
         AccountFacade::computeAccountMove($move);
 
         parent::updateQuietly([
+            'name'    => $move->name,
             'move_id' => $move->id,
             'state'   => PaymentStatus::IN_PROCESS,
         ]);

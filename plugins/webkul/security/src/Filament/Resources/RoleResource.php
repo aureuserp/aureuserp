@@ -47,6 +47,15 @@ class RoleResource extends RolesRoleResource
 
     protected static ?Collection $allFormPermissions = null;
 
+    public static function flushState(): void
+    {
+        static::$permissions = null;
+
+        static::$permissionsCollection = null;
+
+        static::$allFormPermissions = null;
+    }
+
     public static function canGloballySearch(): bool
     {
         return false;
