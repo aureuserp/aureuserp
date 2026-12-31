@@ -183,12 +183,18 @@ class RefundProcessor
             $due = float_round((float) $refund->amount_total - $refund->paidAmount(), precisionDigits: 2);
 
             if (! float_is_zero($due, precisionDigits: 2)) {
-                Payment::create([
+                $payment = Payment::create([
                     'order_id'          => $refund->id,
                     'session_id'        => $refund->session_id,
                     'payment_method_id' => $method->id,
                     'amount'            => $due,
                 ]);
+
+                $total = (float) $refund->amount_total;
+
+                $refund = $this->calculator->recompute($refund->refresh());
+
+                $payment->update(['amount' => float_round($due + (float) $refund->amount_total - $total, precisionDigits: 2)]);
             }
 
             $refund = $this->orders->markPaid($refund->refresh());
