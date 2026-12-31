@@ -104,7 +104,14 @@ class QuotationForm
                                                 $partner = $state ? Partner::find($state) : null;
 
                                                 $set('user_id', $partner?->user?->id);
-                                                $set('payment_term_id', $partner?->propertyPaymentTerm?->id);
+
+                                                if ($partner?->propertyPaymentTerm) {
+                                                    $set('payment_term_id', $partner->propertyPaymentTerm->id);
+                                                } elseif ($get('partner_payment_term_id') && (int) $get('payment_term_id') === (int) $get('partner_payment_term_id')) {
+                                                    $set('payment_term_id', null);
+                                                }
+
+                                                $set('partner_payment_term_id', $partner?->propertyPaymentTerm?->id);
 
                                                 static::applyPartnerPriceList($partner, $set, $get);
                                             })
@@ -289,6 +296,9 @@ class QuotationForm
                                         Hidden::make('currency_id')
                                             ->dehydrated(false)
                                             ->default(current_company()?->currency_id),
+                                        Hidden::make('partner_payment_term_id')
+                                            ->dehydrated(false)
+                                            ->formatStateUsing(fn ($record) => $record?->partner?->property_payment_term_id),
                                         ...$customFormFields,
                                     ]),
                             ]),
