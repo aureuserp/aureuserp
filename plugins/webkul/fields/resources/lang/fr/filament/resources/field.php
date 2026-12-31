@@ -73,7 +73,6 @@ return [
                                 'none'     => 'Aucun',
                                 'decimal'  => 'Décimal',
                                 'search'   => 'Recherche',
-                                'url'      => 'URL',
                             ],
                         ],
                     ],

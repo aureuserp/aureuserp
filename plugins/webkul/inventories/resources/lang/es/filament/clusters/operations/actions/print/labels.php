@@ -10,7 +10,6 @@ return [
             'format'        => 'Formato',
             'layout'        => 'Diseño de etiquetas',
             'quantity-type' => 'Cantidad a imprimir',
-            'quantity'      => 'Cantidad',
 
             'quantity-type-options' => [
                 'operation' => 'Cantidad de operación',

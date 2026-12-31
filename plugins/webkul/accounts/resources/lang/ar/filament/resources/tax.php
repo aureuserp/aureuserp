@@ -64,7 +64,6 @@ return [
             'country'                => 'البلد',
             'tax-type'               => 'نوع الضريبة',
             'tax-scope'              => 'نطاق الضريبة',
-            'amount-type'            => 'نوع المبلغ',
             'invoice-label'          => 'تسمية الفاتورة',
             'tax-exigibility'        => 'استحقاق الضريبة',
             'price-include-override' => 'تجاوز تضمين السعر',

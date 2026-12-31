@@ -95,10 +95,8 @@ return [
             'company-registry' => 'Company Registry',
             'responsible'      => 'Responsible',
             'reference'        => 'Reference',
-            'parent'           => 'Parent',
             'creator'          => 'Creator',
             'company'          => 'Company',
-            'industry'         => 'Industry',
             'industry'         => 'Industry',
         ],
 

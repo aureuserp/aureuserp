@@ -10,7 +10,6 @@ return [
             'format'        => 'التنسيق',
             'layout'        => 'تخطيط الملصقات',
             'quantity-type' => 'الكمية للطباعة',
-            'quantity'      => 'الكمية',
 
             'quantity-type-options' => [
                 'operation' => 'كمية العملية',

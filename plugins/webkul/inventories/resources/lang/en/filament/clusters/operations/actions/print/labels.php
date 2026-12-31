@@ -10,7 +10,6 @@ return [
             'format'        => 'Format',
             'layout'        => 'Layout Of Labels',
             'quantity-type' => 'Quantity To Print',
-            'quantity'      => 'Quantity',
 
             'quantity-type-options' => [
                 'operation' => 'Operation Quantity',

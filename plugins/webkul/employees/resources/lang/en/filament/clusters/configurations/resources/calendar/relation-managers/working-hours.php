@@ -11,7 +11,6 @@ return [
                 'title'  => 'General Information',
                 'fields' => [
                     'attendance-name' => 'Attendance Name',
-                    'attendance-name' => 'Attendance Name',
                     'day-of-week'     => 'Day of Week',
                 ],
             ],

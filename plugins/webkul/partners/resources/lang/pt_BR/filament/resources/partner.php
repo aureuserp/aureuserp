@@ -95,10 +95,8 @@ return [
             'company-registry' => 'Registro da empresa',
             'responsible'      => 'Responsável',
             'reference'        => 'Referência',
-            'parent'           => 'Pai',
             'creator'          => 'Criador',
             'company'          => 'Empresa',
-            'industry'         => 'Setor',
             'industry'         => 'Setor',
         ],
 

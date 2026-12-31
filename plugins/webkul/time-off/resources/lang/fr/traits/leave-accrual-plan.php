@@ -52,8 +52,6 @@ return [
             'cap-accrued-time'            => 'Plafonner le temps acquis',
             'action-with-unused-accruals' => 'Action avec les acquisitions non utilisées',
             'accrual-amount'              => 'Montant de l\'acquisition',
-            'accrual-frequency'           => 'Fréquence de l\'acquisition',
-            'start-type'                  => 'Type de début',
             'created-at'                  => 'Créé le',
             'updated-at'                  => 'Mis à jour le',
         ],

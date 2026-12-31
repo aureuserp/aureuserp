@@ -23,7 +23,6 @@ return [
             'parent'      => 'Parent',
             'creator'     => 'Créateur',
             'created-at'  => 'Créé le',
-            'created-at'  => 'Créé le',
             'updated-at'  => 'Mis à jour le',
         ],
 

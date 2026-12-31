@@ -166,7 +166,6 @@ return [
             'company'          => 'Empresa',
             'payment-term'     => 'Condición de pago',
             'incoterm'         => 'Incoterm',
-            'status'           => 'Estado',
             'created-at'       => 'Creado el',
             'updated-at'       => 'Actualizado el',
         ],

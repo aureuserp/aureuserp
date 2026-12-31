@@ -11,7 +11,6 @@ return [
                 'title'  => 'المعلومات العامة',
                 'fields' => [
                     'attendance-name' => 'اسم الحضور',
-                    'attendance-name' => 'اسم الحضور',
                     'day-of-week'     => 'يوم الأسبوع',
                 ],
             ],

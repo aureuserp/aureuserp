@@ -52,8 +52,6 @@ return [
             'cap-accrued-time'            => 'Limitar tiempo acumulado',
             'action-with-unused-accruals' => 'Acción con acumulaciones no utilizadas',
             'accrual-amount'              => 'Cantidad de acumulación',
-            'accrual-frequency'           => 'Frecuencia de acumulación',
-            'start-type'                  => 'Tipo de inicio',
             'created-at'                  => 'Creado el',
             'updated-at'                  => 'Actualizado el',
         ],

@@ -64,7 +64,6 @@ return [
             'country'                => 'Country',
             'tax-type'               => 'Tax Type',
             'tax-scope'              => 'Tax Scope',
-            'amount-type'            => 'Amount Type',
             'invoice-label'          => 'Invoice Label',
             'tax-exigibility'        => 'Tax Exigibility',
             'price-include-override' => 'Price Include Override',

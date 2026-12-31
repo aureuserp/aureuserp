@@ -166,7 +166,6 @@ return [
             'company'          => 'الشركة',
             'payment-term'     => 'شروط الدفع',
             'incoterm'         => 'شروط التجارة الدولية',
-            'status'           => 'الحالة',
             'created-at'       => 'تاريخ الإنشاء',
             'updated-at'       => 'تاريخ التحديث',
         ],

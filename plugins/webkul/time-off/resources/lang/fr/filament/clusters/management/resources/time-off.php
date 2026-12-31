@@ -29,7 +29,6 @@ return [
             'period'            => 'Période',
             'half-day'          => 'Demi-journée',
             'requested-days'    => 'Demandé (Jours/Heures)',
-            'description'       => 'Description',
             'attachment'        => 'Pièce jointe',
             'day'               => ':day jour',
             'days'              => ':days jour(s)',

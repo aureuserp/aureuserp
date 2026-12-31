@@ -242,7 +242,6 @@ return [
                             'checked'           => 'Vérifié',
                             'fiscal-position'   => 'Position fiscale',
                             'cash-rounding'     => 'Méthode d\'arrondi de caisse',
-                            'checked'           => 'Vérifié',
                         ],
                     ],
                 ],

@@ -71,7 +71,6 @@ return [
             'user'                => 'Usuario',
             'created-at'          => 'Creado el',
             'updated-at'          => 'Actualizado el',
-            'company'             => 'Empresa',
             'creator'             => 'Creador',
         ],
 

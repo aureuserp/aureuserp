@@ -10,7 +10,6 @@ return [
             'format'        => 'Format',
             'layout'        => 'Mise en page des étiquettes',
             'quantity-type' => 'Quantité à imprimer',
-            'quantity'      => 'Quantité',
 
             'quantity-type-options' => [
                 'operation' => 'Quantité de l\'opération',

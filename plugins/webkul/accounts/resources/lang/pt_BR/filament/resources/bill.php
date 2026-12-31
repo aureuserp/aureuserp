@@ -242,7 +242,6 @@ return [
                             'checked'           => 'Verificado',
                             'fiscal-position'   => 'Posição fiscal',
                             'cash-rounding'     => 'Método de arredondamento de caixa',
-                            'checked'           => 'Verificado',
                         ],
                     ],
                 ],
