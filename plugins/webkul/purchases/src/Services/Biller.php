@@ -6,15 +6,16 @@ use Webkul\Account\Enums as AccountEnums;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Purchase\Models\AccountMove;
 use Webkul\Purchase\Models\Order;
+use Webkul\Purchase\Models\OrderLine;
 
 class Biller
 {
     public function createBill(Order $record): void
     {
         $accountMove = AccountMove::create([
-            'move_type'               => $record->qty_to_invoice >= 0
-                ? AccountEnums\MoveType::IN_INVOICE
-                : AccountEnums\MoveType::IN_REFUND,
+            'move_type'               => $this->isRefund($record)
+                ? AccountEnums\MoveType::IN_REFUND
+                : AccountEnums\MoveType::IN_INVOICE,
             'invoice_origin'          => $record->name,
             'date'                    => now(),
             'company_id'              => $record->company_id,
@@ -35,11 +36,13 @@ class Biller
 
     public function createBillLine($accountMove, $orderLine): void
     {
+        $isRefund = $accountMove->move_type === AccountEnums\MoveType::IN_REFUND;
+
         $accountMoveLine = $accountMove->lines()->create([
             'name'                   => $orderLine->name,
             'date'                   => $accountMove->date,
             'parent_state'           => $accountMove->state,
-            'quantity'               => abs($orderLine->qty_to_invoice),
+            'quantity'               => $isRefund ? -$orderLine->qty_to_invoice : $orderLine->qty_to_invoice,
             'price_unit'             => $orderLine->price_unit,
             'discount'               => $orderLine->discount,
             'company_id'             => $accountMove->company_id,
@@ -52,5 +55,29 @@ class Biller
         ]);
 
         $accountMoveLine->taxes()->sync($orderLine->taxes->pluck('id'));
+    }
+
+    /**
+     * A bill can't be posted with a negative total, so the amount decides, not the net quantity:
+     * returning two expensive units outweighs billing five cheap ones.
+     */
+    protected function isRefund(Order $record): bool
+    {
+        $amount = $record->lines->sum(fn (OrderLine $line): float => $this->amountToInvoice($line));
+
+        if (float_is_zero($amount, precisionRounding: $record->currency->rounding)) {
+            return $record->qty_to_invoice < 0;
+        }
+
+        return $amount < 0;
+    }
+
+    protected function amountToInvoice(OrderLine $line): float
+    {
+        $unitAmount = (float) $line->product_qty
+            ? $line->price_total / $line->product_qty
+            : $line->price_unit * (1 - $line->discount / 100);
+
+        return $line->qty_to_invoice * $unitAmount;
     }
 }
