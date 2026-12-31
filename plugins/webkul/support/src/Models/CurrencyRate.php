@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Webkul\Security\Models\User;
 use Webkul\Support\Database\Factories\CurrencyRateFactory;
+use Webkul\Support\Traits\BelongsToCompany;
 
 class CurrencyRate extends Model
 {
+    use BelongsToCompany;
     use HasFactory;
 
     protected $fillable = [
@@ -58,6 +60,11 @@ class CurrencyRate extends Model
         static::creating(function ($currencyRate) {
             $currencyRate->creator_id ??= Auth::id();
         });
+    }
+
+    public static function autoAssignsCompany(): bool
+    {
+        return false;
     }
 
     protected static function newFactory(): CurrencyRateFactory
