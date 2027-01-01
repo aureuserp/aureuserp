@@ -319,17 +319,20 @@ it('converts the default amount into the journal currency when paying a foreign-
 
     $invoice = foreignCurrencyInvoiceRecord();
     $companyCurrencyId = AccountHelper::company()->currency_id;
-    $foreignJournal = AccountHelper::bankJournal();
-    $foreignJournal->update(['currency_id' => $invoice->currency_id]);
 
-    Livewire::test(EditInvoice::class, ['record' => $invoice->id])
+    // Mount with only the company journal so the default does not depend on query order.
+    $component = Livewire::test(EditInvoice::class, ['record' => $invoice->id])
         ->mountAction(PayAction::class)
         ->assertActionDataSet(['currency_id' => $companyCurrencyId, 'amount' => 800])
         ->setActionData(['currency_id' => $invoice->currency_id])
         ->assertActionDataSet(['amount' => 200])
         ->setActionData(['currency_id' => $companyCurrencyId])
-        ->assertActionDataSet(['amount' => 800])
-        ->setActionData(['journal_id' => $foreignJournal->id])
+        ->assertActionDataSet(['amount' => 800]);
+
+    $foreignJournal = AccountHelper::bankJournal();
+    $foreignJournal->update(['currency_id' => $invoice->currency_id]);
+
+    $component->setActionData(['journal_id' => $foreignJournal->id])
         ->assertActionDataSet(['currency_id' => $invoice->currency_id, 'amount' => 200])
         ->setActionData(['currency_id' => $companyCurrencyId])
         ->callMountedAction();
