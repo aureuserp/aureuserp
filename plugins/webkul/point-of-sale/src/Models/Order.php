@@ -320,7 +320,7 @@ class Order extends Model
 
         $this->currency_id ??= $session->currency_id;
 
-        $this->user_id ??= $session->user_id;
+        $this->user_id ??= Auth::id() ?? $session->user_id;
     }
 
     public function computeSequenceNumber(): void

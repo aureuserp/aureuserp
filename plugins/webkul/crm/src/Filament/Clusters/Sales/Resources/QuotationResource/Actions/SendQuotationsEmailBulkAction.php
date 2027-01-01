@@ -12,6 +12,7 @@ use Webkul\Crm\Filament\Clusters\Sales\Resources\QuotationResource;
 use Webkul\Sale\Enums\OrderState;
 use Webkul\Sale\Facades\SaleOrder;
 use Webkul\Sale\Models\Order;
+use Webkul\Support\SupportServiceProvider;
 
 class SendQuotationsEmailBulkAction extends BulkAction
 {
@@ -58,7 +59,9 @@ class SendQuotationsEmailBulkAction extends BulkAction
         try {
             $filePath = 'sales-orders/'.$order->name.'-'.time().'.pdf';
 
-            Storage::disk('public')->put($filePath, Pdf::loadView('sales::sales.quotation', ['record' => $order, 'isPdf' => true])
+            $html = view('sales::sales.quotation', ['record' => $order, 'isPdf' => true])->render();
+
+            Storage::disk('public')->put($filePath, Pdf::loadHTML(SupportServiceProvider::isRtl() ? prepare_rtl_html($html) : $html)
                 ->setPaper('A4', 'portrait')
                 ->setOption('defaultFont', 'Arial')
                 ->output());

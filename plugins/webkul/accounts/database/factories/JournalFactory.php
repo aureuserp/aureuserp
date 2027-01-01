@@ -28,7 +28,7 @@ class JournalFactory extends Factory
             'loss_account_id'          => null,
             'bank_account_id'          => null,
             'creator_id'               => User::query()->value('id') ?? User::factory(),
-            'color'                    => fake()->numberBetween(1, 10),
+            'color'                    => fake()->hexColor(),
             'access_token'             => null,
             'code'                     => strtoupper(fake()->unique()->lexify('??')),
             'type'                     => JournalType::GENERAL,

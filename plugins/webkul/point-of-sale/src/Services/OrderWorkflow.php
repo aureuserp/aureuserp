@@ -282,7 +282,7 @@ class OrderWorkflow
 
         $session->forceFill([
             'order_count'            => $orders->count(),
-            'total_payments_amount'  => (float) $payments->where('is_change', false)->sum('amount'),
+            'total_payments_amount'  => (float) $payments->sum('amount'),
             'cash_transaction_total' => (float) $payments
                 ->filter(fn (Payment $payment): bool => $cashMethodIds->contains($payment->payment_method_id))
                 ->sum('amount'),

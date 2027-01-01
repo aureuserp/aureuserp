@@ -35,12 +35,17 @@ return [
             'form'         => [
                 'fields' => [
                     'notify'   => 'Notify',
+                    'no-email' => 'The candidate has no email address.',
                     'email-to' => 'Email To',
                 ],
             ],
             'notification' => [
                 'title' => 'Applicant refused',
                 'body'  => 'The applicant has been refused successfully.',
+            ],
+            'email-failed' => [
+                'title' => 'Applicant Refused, Email Not Sent',
+                'body'  => 'The applicant has been refused, but the email could not be sent: :reason',
             ],
         ],
 

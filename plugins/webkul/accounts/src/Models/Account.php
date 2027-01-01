@@ -46,6 +46,11 @@ class Account extends Model
         'account_type' => AccountType::class,
     ];
 
+    public function getDisplayNameAttribute(): string
+    {
+        return trim("{$this->code} {$this->name}");
+    }
+
     public function currency(): BelongsTo
     {
         return $this->belongsTo(Currency::class);

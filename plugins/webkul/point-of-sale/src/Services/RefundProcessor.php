@@ -20,6 +20,7 @@ class RefundProcessor
         protected OrderCalculator $calculator,
         protected OrderWorkflow $orders,
         protected SessionWorkflow $sessions,
+        protected PosInvoicer $invoicer,
     ) {}
 
     public function refund(Order $order, array $lineQuantities, ?Session $session = null): Order
@@ -37,6 +38,7 @@ class RefundProcessor
                 'fiscal_position_id' => $order->fiscal_position_id,
                 'currency_id'        => $order->currency_id,
                 'refunded_order_id'  => $order->id,
+                'is_to_invoice'      => $order->is_invoiced,
                 'origin'             => $order->name ?? $order->reference,
             ]);
 
@@ -80,7 +82,7 @@ class RefundProcessor
 
     /**
      * @param  array<int, float|int|string>  $lineQuantities
-     * @return array{refunded_order_id: int, partner_id: ?int, price_list_id: ?int, fiscal_position_id: ?int, lines: array<int, array<string, mixed>>, products: array<int, array<string, mixed>>}
+     * @return array{refunded_order_id: int, to_invoice: bool, partner_id: ?int, price_list_id: ?int, fiscal_position_id: ?int, lines: array<int, array<string, mixed>>, products: array<int, array<string, mixed>>}
      */
     public function pendingRefund(Order $order, array $lineQuantities): array
     {
@@ -136,6 +138,7 @@ class RefundProcessor
 
         return [
             'refunded_order_id'  => $order->id,
+            'to_invoice'         => $order->is_invoiced,
             'partner_id'         => $order->partner_id,
             'price_list_id'      => $order->price_list_id,
             'fiscal_position_id' => $order->fiscal_position_id,
@@ -180,15 +183,27 @@ class RefundProcessor
             $due = float_round((float) $refund->amount_total - $refund->paidAmount(), precisionDigits: 2);
 
             if (! float_is_zero($due, precisionDigits: 2)) {
-                Payment::create([
+                $payment = Payment::create([
                     'order_id'          => $refund->id,
                     'session_id'        => $refund->session_id,
                     'payment_method_id' => $method->id,
                     'amount'            => $due,
                 ]);
+
+                $total = (float) $refund->amount_total;
+
+                $refund = $this->calculator->recompute($refund->refresh());
+
+                $payment->update(['amount' => float_round($due + (float) $refund->amount_total - $total, precisionDigits: 2)]);
             }
 
-            return $this->orders->markPaid($refund->refresh());
+            $refund = $this->orders->markPaid($refund->refresh());
+
+            if ($refund->is_to_invoice) {
+                $this->invoicer->invoice($refund);
+            }
+
+            return $refund->refresh();
         });
     }
 

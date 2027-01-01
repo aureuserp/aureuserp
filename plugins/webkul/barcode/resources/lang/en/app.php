@@ -115,6 +115,7 @@ return [
         'discard'              => 'Discard',
         'confirm'              => 'Confirm',
         'counted'              => 'Counted',
+        'over-quantity'        => 'More than expected.',
         'lot-serial'           => 'Lot/Serial Number',
         'stock-title'          => 'Quantity in Stock',
         'empty-moves'          => 'No moves found.',
@@ -141,6 +142,8 @@ return [
         'move-located'             => 'Move located. Enter the counted quantity.',
         'move-updated'             => 'Move quantity updated.',
         'move-counted'             => 'Move marked as counted.',
+        'over-quantity'            => 'More than the expected quantity was counted.',
+        'quantity-capped'          => 'The counted quantity cannot be more than the expected quantity.',
     ],
 
     'pagination' => [
@@ -164,6 +167,9 @@ return [
         'backorder-col-product'    => 'Product',
         'backorder-col-done-todo'  => 'Done / To Do',
         'backorder-col-backorder'  => 'Backorder',
+        'nothing-scanned-title'    => 'Nothing Scanned',
+        'nothing-scanned-prompt'   => 'Nothing has been scanned. Validate all :count line(s) at their reserved quantities anyway?',
+        'nothing-scanned-confirm'  => 'Validate Anyway',
         'completed'                => 'Action completed.',
         'unsupported'              => 'Unsupported barcode action.',
         'no-moves'                 => 'This operation has no moves.',

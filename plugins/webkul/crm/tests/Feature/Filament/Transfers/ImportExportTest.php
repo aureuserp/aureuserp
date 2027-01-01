@@ -311,3 +311,15 @@ it('exports quotations with totals and translated statuses', function () {
     expect(collect(QuotationExporter::getColumns())->map->getName()->all())
         ->toContain('name', 'partner.name', 'amount_untaxed', 'amount_tax', 'amount_total', 'state', 'invoice_status');
 });
+
+it('exports values that start with a formula character as plain text', function () {
+    CRMHelper::actingAsCRMUser(['lead']);
+
+    $row = transferExportRow(LeadExporter::class, CRMHelper::lead([
+        'name'         => '=HYPERLINK("http://example.com","Click me")',
+        'contact_name' => '=1+1',
+    ]));
+
+    expect($row['name'])->toBe('\'=HYPERLINK("http://example.com","Click me")')
+        ->and($row['contact_name'])->toBe('\'=1+1');
+});

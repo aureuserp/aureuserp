@@ -139,6 +139,8 @@
     </style>
 </head>
 <body>
+    <x-support::report-brand />
+
     <div class="header">
         <h1>{{ __('accounting::filament/clusters/reporting.pages.balance-sheet.navigation.title') }}</h1>
         <p>{{ __('accounting::filament/clusters/reporting/pages/balance-sheet.as-of', ['date' => format_date($data['date'], 'LL')]) }}</p>

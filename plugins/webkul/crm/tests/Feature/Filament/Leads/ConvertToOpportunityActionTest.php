@@ -13,6 +13,7 @@ use Webkul\Crm\Models\Lead;
 use Webkul\Partner\Enums\AccountType;
 use Webkul\Partner\Models\Partner;
 use Webkul\Sale\Models\Team;
+use Webkul\Security\Enums\PermissionType;
 use Webkul\Security\Models\User;
 use Webkul\Support\Models\Company;
 
@@ -372,4 +373,24 @@ it('is not offered for an existing opportunity', function () {
 
     expect(ConvertToOpportunityAction::make()->record($lead)->isVisible())->toBeTrue()
         ->and(ConvertToOpportunityAction::make()->record($opportunity)->isVisible())->toBeFalse();
+});
+
+it('does not offer the conversion of another lead the user cannot edit after a conversion in the same request', function () {
+    $user = CRMHelper::actingAsCRMUser(['lead', 'opportunity']);
+
+    $user->forceFill(['resource_permission' => PermissionType::INDIVIDUAL])->saveQuietly();
+
+    $own = CRMHelper::lead(['user_id' => $user->id]);
+    $other = CRMHelper::lead(['user_id' => User::factory()->create()->id]);
+
+    $page = Livewire::test(ViewLead::class, ['record' => $own->id])->instance();
+
+    $page->mountAction('convertToOpportunity');
+    $page->callMountedAction();
+
+    $action = $page->getAction('convertToOpportunity');
+
+    expect($own->refresh()->type)->toBe(LeadType::OPPORTUNITY)
+        ->and($action->record($own)->isVisible())->toBeTrue()
+        ->and($action->record($other)->isVisible())->toBeFalse();
 });
