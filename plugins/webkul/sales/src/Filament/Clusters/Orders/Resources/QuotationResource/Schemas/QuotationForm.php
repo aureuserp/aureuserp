@@ -1253,7 +1253,7 @@ class QuotationForm
         return $fromUom->computeQuantity((float) ($quantity ?? 0), $toUom, false);
     }
 
-    private static function calculateUnitPrice($get)
+    private static function calculateUnitPrice($get): float
     {
         $product = Product::withTrashed()->find($get('product_id'));
 
@@ -1394,7 +1394,7 @@ class QuotationForm
         return $cost * $uomQty;
     }
 
-    private static function getBestPackaging($productId, $quantity)
+    private static function getBestPackaging($productId, $quantity): ?array
     {
         $packagings = Packaging::where('product_id', $productId)
             ->orderByDesc('qty')

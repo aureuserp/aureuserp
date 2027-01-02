@@ -1020,7 +1020,7 @@ class OperationForm
         return $value == 0 ? 0.0 : $value; // convert -0.0 to 0.0
     }
 
-    private static function getBestPackaging($productId, $quantity)
+    private static function getBestPackaging($productId, $quantity): ?array
     {
         $product = Product::find($productId);
 

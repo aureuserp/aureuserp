@@ -884,7 +884,7 @@ class OrderForm
         );
     }
 
-    private static function calculateUnitPrice($get)
+    private static function calculateUnitPrice($get): float
     {
         $product = Product::find($get('product_id'));
 
@@ -912,7 +912,7 @@ class OrderForm
         return (float) ($vendorPrice * $uomQty);
     }
 
-    private static function getBestPackaging($productId, $quantity)
+    private static function getBestPackaging($productId, $quantity): ?array
     {
         $packagings = Packaging::where('product_id', $productId)
             ->orderByDesc('qty')

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::table('accounts_partial_reconciles', function (Blueprint $table) {
             $table->dropForeign(['debit_move_id']);
@@ -26,7 +26,7 @@ return new class extends Migration
         });
     }
 
-    public function down()
+    public function down(): void
     {
         $foreignKeys = collect(Schema::getForeignKeys('accounts_partial_reconciles'))
             ->pluck('name');

@@ -157,7 +157,7 @@ class Candidate extends Model
         });
     }
 
-    private function handlePartnerCreation(self $candidate)
+    private function handlePartnerCreation(self $candidate): void
     {
         $partner = $candidate->partner()->create([
             'creator_id' => Auth::user()->id ?? $candidate->id,
@@ -172,7 +172,7 @@ class Candidate extends Model
         $candidate->save();
     }
 
-    private function handlePartnerUpdation(self $candidate)
+    private function handlePartnerUpdation(self $candidate): void
     {
         $partner = Partner::updateOrCreate(
             ['id' => $candidate->partner_id],

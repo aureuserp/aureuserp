@@ -236,7 +236,7 @@ class PluginsTable
             ->paginated([16, 24, 32]);
     }
 
-    private static function uninstallPlugin($record)
+    private static function uninstallPlugin($record): void
     {
         $errors = [];
 

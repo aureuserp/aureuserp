@@ -628,7 +628,7 @@ class InstallERP extends Command
     /**
      * Storage link command to create a symbolic link from "public/storage" to "storage/app/public".
      */
-    private function storageLink()
+    private function storageLink(): void
     {
         if (file_exists(public_path('storage'))) {
             return;
@@ -661,7 +661,7 @@ class InstallERP extends Command
     /**
      * Resolve default settings for the user.
      */
-    private function syncDefaultSettings($user)
+    private function syncDefaultSettings($user): void
     {
         $settings = [
             [
