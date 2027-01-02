@@ -12,7 +12,7 @@ class TaxComputer
 {
     public function addTaxDetailsToAll(array $baseLines, $company): array
     {
-        return array_map(fn (array $baseLine) => $this->withTaxDetails($baseLine, $company), $baseLines);
+        return array_map(fn (array $baseLine): array => $this->withTaxDetails($baseLine, $company), $baseLines);
     }
 
     public function withTaxDetails(array $baseLine, $company, ?string $roundingMethod = null): array
@@ -225,7 +225,7 @@ class TaxComputer
         return [
             'total_excluded' => $totalExcluded,
             'total_included' => $totalIncluded,
-            'taxes_data'     => array_map(fn ($taxData) => [
+            'taxes_data'     => array_map(fn ($taxData): array => [
                 'tax'               => $taxData['tax'],
                 'group'             => $batching['group_per_tax'][$taxData['tax']->id] ?? new Tax,
                 'batch'             => $batching['batch_per_tax'][$taxData['tax']->id],
@@ -242,7 +242,7 @@ class TaxComputer
 
         $groupPerTax = [];
 
-        foreach ($taxes->sortBy(fn ($tax) => [$tax->sort, $tax->id]) as $tax) {
+        foreach ($taxes->sortBy(fn ($tax): array => [$tax->sort, $tax->id]) as $tax) {
             if ($tax->amount_type !== AmountType::GROUP) {
                 $sorted->push($tax);
 
@@ -269,7 +269,7 @@ class TaxComputer
 
     protected function batchTaxes(Collection $sortedTaxes, string|bool $specialMode): array
     {
-        $priceIncludes = $sortedTaxes->mapWithKeys(fn ($tax) => [$tax->id => (bool) $tax->price_include])->all();
+        $priceIncludes = $sortedTaxes->mapWithKeys(fn ($tax): array => [$tax->id => (bool) $tax->price_include])->all();
 
         $batchPerTax = [];
 

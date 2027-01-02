@@ -45,7 +45,7 @@ class JournalEntryInfolist
                             ->badge(),
                     ])
                     ->compact()
-                    ->visible(fn ($record) => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED])),
+                    ->visible(fn ($record): bool => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED])),
 
                 Section::make(__('accounting::filament/clusters/accounting/resources/journal-entry.infolist.section.general.title'))
                     ->icon('heroicon-o-document-text')
@@ -143,7 +143,7 @@ class JournalEntryInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })

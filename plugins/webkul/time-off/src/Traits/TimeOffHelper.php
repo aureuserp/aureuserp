@@ -116,7 +116,7 @@ trait TimeOffHelper
                                 ->native(false)
                                 ->label(__('time-off::traits/leave-accrual-plan.form.fields.to-date'))
                                 ->hidden(fn (Get $get) => $get('request_unit_half'))
-                                ->required(fn (Get $get) => ! $get('request_unit_half'))
+                                ->required(fn (Get $get): bool => ! $get('request_unit_half'))
                                 ->live()
                                 ->prefixIcon('heroicon-o-calendar')
                                 ->disabled(fn (Get $get) => blank($get('request_date_from')))
@@ -307,7 +307,7 @@ trait TimeOffHelper
         $totalTaken = Leave::where('employee_id', $employee->id)
             ->where('holiday_status_id', $leaveTypeId)
             ->where('state', '!=', State::REFUSE->value)
-            ->where(fn ($q) => true)
+            ->where(fn ($q): true => true)
             ->sum('number_of_days');
 
         $availableBalance = round($totalAllocated - $totalTaken, 1);

@@ -3,6 +3,8 @@
 namespace Webkul\Account;
 
 use Filament\Panel;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Foundation\AliasLoader;
@@ -220,15 +222,15 @@ class AccountServiceProvider extends PackageServiceProvider
             return;
         }
 
-        PartnerSchemaRegistry::form('sales.fields', fn () => AccountPartnerSchema::salesFields());
-        PartnerSchemaRegistry::form('salesPurchase.append', fn () => AccountPartnerSchema::salesPurchaseAppend());
-        PartnerSchemaRegistry::form('tabs.append', fn () => AccountPartnerSchema::invoicingTab(), 10);
-        PartnerSchemaRegistry::form('tabs.append', fn () => AccountPartnerSchema::internalNotesTab(), 20);
+        PartnerSchemaRegistry::form('sales.fields', fn (): array => AccountPartnerSchema::salesFields());
+        PartnerSchemaRegistry::form('salesPurchase.append', fn (): array => AccountPartnerSchema::salesPurchaseAppend());
+        PartnerSchemaRegistry::form('tabs.append', fn (): Tab => AccountPartnerSchema::invoicingTab(), 10);
+        PartnerSchemaRegistry::form('tabs.append', fn (): Tab => AccountPartnerSchema::internalNotesTab(), 20);
 
-        PartnerSchemaRegistry::infolist('sales.fields', fn () => AccountPartnerSchema::salesEntries());
-        PartnerSchemaRegistry::infolist('salesPurchase.append', fn () => AccountPartnerSchema::salesPurchaseAppendInfolist());
-        PartnerSchemaRegistry::infolist('tabs.append', fn () => AccountPartnerSchema::invoicingTabInfolist(), 10);
-        PartnerSchemaRegistry::infolist('tabs.append', fn () => AccountPartnerSchema::internalNotesTabInfolist(), 20);
+        PartnerSchemaRegistry::infolist('sales.fields', fn (): array => AccountPartnerSchema::salesEntries());
+        PartnerSchemaRegistry::infolist('salesPurchase.append', fn (): array => AccountPartnerSchema::salesPurchaseAppendInfolist());
+        PartnerSchemaRegistry::infolist('tabs.append', fn (): Tab => AccountPartnerSchema::invoicingTabInfolist(), 10);
+        PartnerSchemaRegistry::infolist('tabs.append', fn (): Tab => AccountPartnerSchema::internalNotesTabInfolist(), 20);
 
         Partner::contributeFillable([
             'message_bounce',
@@ -296,17 +298,17 @@ class AccountServiceProvider extends PackageServiceProvider
             return;
         }
 
-        ProductSchemaRegistry::form('right.pricing.fields', fn () => AccountProductSchema::taxFields());
-        ProductSchemaRegistry::form('left.append', fn () => AccountProductSchema::policySection());
-        ProductSchemaRegistry::form('hidden', fn () => AccountProductSchema::hiddenFields());
+        ProductSchemaRegistry::form('right.pricing.fields', fn (): array => AccountProductSchema::taxFields());
+        ProductSchemaRegistry::form('left.append', fn (): Section => AccountProductSchema::policySection());
+        ProductSchemaRegistry::form('hidden', fn (): array => AccountProductSchema::hiddenFields());
         ProductSchemaRegistry::eagerLoad(['productTaxes', 'supplierTaxes', CompanyProperty::RELATION]);
 
         ProductSchemaRegistry::companyDefaultFields([
-            'property_account_income_id' => fn (?int $companyId) => Account::resolveForCompany(
+            'property_account_income_id' => fn (?int $companyId): ?int => Account::resolveForCompany(
                 settings(DefaultAccountSettings::class)->income_account_id,
                 $companyId,
             ),
-            'property_account_expense_id' => fn (?int $companyId) => Account::resolveForCompany(
+            'property_account_expense_id' => fn (?int $companyId): ?int => Account::resolveForCompany(
                 settings(DefaultAccountSettings::class)->expense_account_id,
                 $companyId,
             ),

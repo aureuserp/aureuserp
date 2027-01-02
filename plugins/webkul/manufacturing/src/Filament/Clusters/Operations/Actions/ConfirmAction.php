@@ -50,6 +50,6 @@ class ConfirmAction extends Action
                 //     $this->halt(shouldRollBackDatabaseTransaction: true);
                 // }
             })
-            ->hidden(fn () => $this->getRecord()->state !== ManufacturingOrderState::DRAFT);
+            ->hidden(fn (): bool => $this->getRecord()->state !== ManufacturingOrderState::DRAFT);
     }
 }

@@ -28,7 +28,7 @@ class ApplicantInfolist
                                 InfolistProgressStepper::make('stage_id')
                                     ->hiddenLabel()
                                     ->inline()
-                                    ->options(fn () => RecruitmentStage::orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name])->toArray())
+                                    ->options(fn () => RecruitmentStage::orderBy('sort')->get()->mapWithKeys(fn ($stage): array => [$stage->id => $stage->name])->toArray())
                                     ->columnSpan('full')
                                     ->hidden(function ($record, Set $set) {
                                         if ($record->refuse_reason_id) {
@@ -68,7 +68,7 @@ class ApplicantInfolist
                                                             'color' => $record->application_status->getColor(),
                                                         ];
                                                     })
-                                                    ->hidden(fn ($record) => $record->application_status->value === ApplicationStatus::ONGOING->value)
+                                                    ->hidden(fn ($record): bool => $record->application_status->value === ApplicationStatus::ONGOING->value)
                                                     ->formatStateUsing(function ($record, $state) {
                                                         $html = '<span style="display: inline-flex; align-items: center; background-color: '.$record->application_status->getColor().'; color: white; padding: 4px 8px; border-radius: 12px; font-size: 18px; font-weight: 500;">';
 
@@ -122,7 +122,7 @@ class ApplicantInfolist
                                             ->state(function (Applicant $record): array {
                                                 $tags = $record->categories ?? $record->candidate->categories;
 
-                                                return $tags->map(fn ($category) => [
+                                                return $tags->map(fn ($category): array => [
                                                     'label' => $category->name,
                                                     'color' => $category->color ?? '#808080',
                                                 ])->toArray();
@@ -143,7 +143,7 @@ class ApplicantInfolist
                                 Section::make()
                                     ->schema([
                                         TextEntry::make('applicant_notes')
-                                            ->formatStateUsing(fn ($state) => new HtmlString($state))
+                                            ->formatStateUsing(fn ($state): HtmlString => new HtmlString($state))
                                             ->placeholder('—')
                                             ->label(__('recruitments::filament/clusters/applications/resources/applicant.infolist.sections.general-information.entries.notes')),
                                     ]),

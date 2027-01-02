@@ -61,7 +61,7 @@ class ApplicantFactory extends Factory
 
     public function hired(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'       => ApplicationStatus::HIRED,
             'probability' => 100,
             'date_closed' => now(),
@@ -70,7 +70,7 @@ class ApplicantFactory extends Factory
 
     public function contract(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'       => ApplicationStatus::ONGOING,
             'probability' => 80,
         ]);
@@ -78,7 +78,7 @@ class ApplicantFactory extends Factory
 
     public function refused(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'            => ApplicationStatus::REFUSED,
             'is_active'        => false,
             'refuse_date'      => now(),
@@ -88,14 +88,14 @@ class ApplicantFactory extends Factory
 
     public function inactive(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_active' => false,
         ]);
     }
 
     public function withUTM(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'source_id' => UTMSource::factory(),
             'medium_id' => UTMMedium::factory(),
         ]);
@@ -103,7 +103,7 @@ class ApplicantFactory extends Factory
 
     public function withSalary(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'salary_proposed' => fake()->randomFloat(2, 30000, 150000),
             'salary_expected' => fake()->randomFloat(2, 35000, 160000),
         ]);
@@ -111,7 +111,7 @@ class ApplicantFactory extends Factory
 
     public function highPriority(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'priority' => 3,
         ]);
     }

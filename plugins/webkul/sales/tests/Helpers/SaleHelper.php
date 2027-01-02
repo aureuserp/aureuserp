@@ -191,7 +191,7 @@ class SaleHelper
     {
         return $order->operations()->get()
             ->first(fn (Operation $op) => $op->moves
-                ->contains(fn ($move) => $move->destinationLocation?->type === LocationType::CUSTOMER));
+                ->contains(fn ($move): bool => $move->destinationLocation?->type === LocationType::CUSTOMER));
     }
 
     public static function deliverNextLeg(Order $order): ?Operation
@@ -199,8 +199,8 @@ class SaleHelper
         $order->load('operations.moves');
 
         $ready = $order->operations
-            ->first(fn (Operation $op) => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
-                && $op->moves->contains(fn ($move) => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
+            ->first(fn (Operation $op): bool => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
+                && $op->moves->contains(fn ($move): bool => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
 
         if ($ready) {
             Inventory::completeTransfer($ready->refresh());
@@ -223,8 +223,8 @@ class SaleHelper
         $order->load('operations.moves');
 
         return $order->operations
-            ->first(fn (Operation $op) => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
-                && $op->moves->contains(fn ($move) => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
+            ->first(fn (Operation $op): bool => ! in_array($op->state, [OperationState::DONE, OperationState::CANCELED])
+                && $op->moves->contains(fn ($move): bool => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])));
     }
 
     public static function partialDeliver(Order $order, float $qty): ?Operation

@@ -21,7 +21,7 @@ class BackToQuotationAction extends Action
         $this
             ->label(__('sales::filament/clusters/orders/resources/quotation/actions/back-to-quotation.title'))
             ->color('gray')
-            ->hidden(fn ($record) => $record->state != OrderState::CANCEL)
+            ->hidden(fn ($record): bool => $record->state != OrderState::CANCEL)
             ->action(function ($record, $livewire) {
                 SaleOrder::backToQuotation($record);
 

@@ -178,7 +178,7 @@ class Product extends BaseProduct
             return $seen;
         }
 
-        if ($seen->contains(fn ($seenRule) => $seenRule->id === $rule->id)) {
+        if ($seen->contains(fn ($seenRule): bool => $seenRule->id === $rule->id)) {
             throw new \Exception(__('inventories::system.product.endless-loop-rule', ['name' => $rule->name]));
         }
 
@@ -213,7 +213,7 @@ class Product extends BaseProduct
         if ($this->is_configurable) {
             return $this->variants
                 ->reduce(
-                    fn (StockLevels $totals, self $variant) => $totals->plus(
+                    fn (StockLevels $totals, self $variant): StockLevels => $totals->plus(
                         $variant->withStockScope($this->stockScope())->stockLevels()
                     ),
                     StockLevels::empty()
@@ -252,7 +252,7 @@ class Product extends BaseProduct
     {
         $row = ProductQuantity::query()
             ->where('product_id', $this->id)
-            ->where(fn (Builder $query) => $scopes->quantities($query))
+            ->where(fn (Builder $query): Builder => $scopes->quantities($query))
             ->when($scope->lotId() !== null, fn ($query) => $query->where('lot_id', $scope->lotId()))
             ->when($scope->packageId() !== null, fn ($query) => $query->where('package_id', $scope->packageId()))
             ->selectRaw('SUM(quantity) as quantity, SUM(reserved_quantity) as reserved_quantity')
@@ -269,7 +269,7 @@ class Product extends BaseProduct
         return (float) (Move::query()
             ->where('product_id', $this->id)
             ->whereIn('state', [MoveState::WAITING, MoveState::CONFIRMED, MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])
-            ->where(fn (Builder $query) => $incoming ? $scopes->incomingMoves($query) : $scopes->outgoingMoves($query))
+            ->where(fn (Builder $query): Builder => $incoming ? $scopes->incomingMoves($query) : $scopes->outgoingMoves($query))
             ->when($scope->fromDate(), fn ($query, $from) => $query->where('scheduled_at', '>=', $from))
             ->when($scope->untilDate(), fn ($query, $until) => $query->where('scheduled_at', '<=', $until))
             ->groupBy('product_id')
@@ -283,7 +283,7 @@ class Product extends BaseProduct
             ->where('product_id', $this->id)
             ->where('state', MoveState::DONE)
             ->where('scheduled_at', '>', $scope->untilDate())
-            ->where(fn (Builder $query) => $incoming ? $scopes->incomingMoves($query) : $scopes->outgoingMoves($query))
+            ->where(fn (Builder $query): Builder => $incoming ? $scopes->incomingMoves($query) : $scopes->outgoingMoves($query))
             ->groupBy('product_id', 'uom_id')
             ->selectRaw('uom_id, SUM(quantity) as total')
             ->get()
@@ -341,8 +341,8 @@ class Product extends BaseProduct
         return Location::query()
             ->whereIn('id', $scope->locationIds())
             ->get(['id', 'parent_path'])
-            ->filter(fn (Location $location) => $location->parent_path
-                && collect($rootPaths)->contains(fn ($path) => str_starts_with($location->parent_path, $path)))
+            ->filter(fn (Location $location): bool => $location->parent_path
+                && collect($rootPaths)->contains(fn ($path): bool => str_starts_with($location->parent_path, $path)))
             ->pluck('id')
             ->unique()
             ->values()

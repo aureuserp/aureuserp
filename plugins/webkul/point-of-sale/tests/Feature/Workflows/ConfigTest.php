@@ -194,7 +194,7 @@ it('does not recreate the terminal journal once its type was changed', function 
 
     $config = new Config(['company_id' => $company->id]);
 
-    expect((fn () => $this->terminalJournal())->call($config))->toBeNull();
+    expect((fn (): ?Journal => $this->terminalJournal())->call($config))->toBeNull();
 
     expect(Journal::query()->withoutGlobalScope(CompanyScope::class)->where('company_id', $company->id)->where('key', 'journal.pos-terminal')->count())->toBe(1);
 });

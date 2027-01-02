@@ -26,14 +26,14 @@ class AccountTagFactory extends Factory
 
     public function withCountry(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'country_id' => Country::factory(),
         ]);
     }
 
     public function negated(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'tax_negate' => true,
         ]);
     }

@@ -386,7 +386,7 @@ class Operation extends Model
         }
 
         InventoryFacade::confirmMoves(
-            $this->moves->filter(fn (Move $move) => $move->state === MoveState::DRAFT && $move->quantity)
+            $this->moves->filter(fn (Move $move): bool => $move->state === MoveState::DRAFT && $move->quantity)
         );
     }
 
@@ -439,7 +439,7 @@ class Operation extends Model
     public function computeScheduledAt(): void
     {
         $movesDates = $this->moves
-            ->filter(fn ($move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
+            ->filter(fn ($move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
             ->pluck('scheduled_at');
 
         $defaultDate = $this->scheduled_at ?: now();
@@ -457,23 +457,23 @@ class Operation extends Model
             return;
         }
 
-        if ($this->moves->isEmpty() || $this->moves->some(fn ($move) => $move->state === MoveState::DRAFT)) {
+        if ($this->moves->isEmpty() || $this->moves->some(fn ($move): bool => $move->state === MoveState::DRAFT)) {
             $this->state = OperationState::DRAFT;
-        } elseif ($this->moves->every(fn ($move) => $move->state === MoveState::CANCELED)) {
+        } elseif ($this->moves->every(fn ($move): bool => $move->state === MoveState::CANCELED)) {
             $this->state = OperationState::CANCELED;
-        } elseif ($this->moves->every(fn ($move) => in_array($move->state, [MoveState::CANCELED, MoveState::DONE]))) {
+        } elseif ($this->moves->every(fn ($move): bool => in_array($move->state, [MoveState::CANCELED, MoveState::DONE]))) {
             $allDoneAreScraped = $this->moves->every(fn ($move) => $move->state === MoveState::DONE ? $move->is_scraped : true);
 
-            $anyCancelNotScrapped = $this->moves->some(fn ($move) => $move->state === MoveState::CANCELED && ! $move->is_scraped);
+            $anyCancelNotScrapped = $this->moves->some(fn ($move): bool => $move->state === MoveState::CANCELED && ! $move->is_scraped);
 
             $this->state = ($allDoneAreScraped && $anyCancelNotScrapped)
                 ? OperationState::CANCELED
                 : OperationState::DONE;
-        } elseif ($this->moves->every(fn ($move) => $move->state === MoveState::CONFIRMED)) {
+        } elseif ($this->moves->every(fn ($move): bool => $move->state === MoveState::CONFIRMED)) {
             $this->state = OperationState::CONFIRMED;
         } elseif (
             $this->sourceLocation->bypassesReservation() &&
-            $this->moves->every(fn (Move $move) => $move->procure_method === ProcureMethod::MAKE_TO_STOCK)
+            $this->moves->every(fn (Move $move): bool => $move->procure_method === ProcureMethod::MAKE_TO_STOCK)
         ) {
             $this->state = OperationState::ASSIGNED;
         } else {
@@ -510,7 +510,7 @@ class Operation extends Model
                 $next = $next->merge($move->moveDestinations);
             }
 
-            $frontier = $next->filter(fn (Move $move) => ! $visited->contains('id', $move->id));
+            $frontier = $next->filter(fn (Move $move): bool => ! $visited->contains('id', $move->id));
         }
 
         return $impacted->unique('id');

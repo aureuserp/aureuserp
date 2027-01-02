@@ -34,7 +34,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     PurchaseHelper::actingAsAdmin();
 
@@ -264,8 +264,8 @@ it('pushes only the extra quantity onto the receipt when the ordered quantity is
 
     $totalMoveQty = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED)
-        ->sum(fn ($move) => (float) $move->product_uom_qty);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED)
+        ->sum(fn ($move): float => (float) $move->product_uom_qty);
 
     expect((float) $totalMoveQty)->toBe(15.0);
 });
@@ -279,10 +279,10 @@ it('creates a fresh receipt for the extra quantity after the first receipt is va
 
     $order->refresh();
 
-    $openReceipts = $order->operations->filter(fn ($op) => $op->state !== OperationState::DONE);
+    $openReceipts = $order->operations->filter(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($openReceipts)->toHaveCount(1)
-        ->and((float) $openReceipts->first()->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(5.0);
+        ->and((float) $openReceipts->first()->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(5.0);
 });
 
 it('refuses to decrease the ordered quantity below the received quantity', function () {
@@ -484,10 +484,10 @@ it('backorders the unreceived remainder and marks the receipt partial', function
     expect((float) $order->lines->first()->qty_received)->toBe(6.0)
         ->and($order->refresh()->receipt_status)->toBe(OrderReceiptStatus::PARTIAL);
 
-    $backorder = $order->operations->first(fn ($op) => $op->state !== OperationState::DONE);
+    $backorder = $order->operations->first(fn ($op): bool => $op->state !== OperationState::DONE);
 
     expect($backorder)->not->toBeNull()
-        ->and((float) $backorder->moves->sum(fn ($m) => (float) $m->product_uom_qty))->toBe(4.0);
+        ->and((float) $backorder->moves->sum(fn ($m): float => (float) $m->product_uom_qty))->toBe(4.0);
 });
 
 it('merges the change into a single open move when the quantity is decreased before receipt', function () {
@@ -499,7 +499,7 @@ it('merges the change into a single open move when the quantity is decreased bef
 
     $openMoves = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED);
 
     expect($openMoves)->toHaveCount(1)
         ->and((float) $openMoves->first()->product_uom_qty)->toBe(7.0);

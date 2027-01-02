@@ -100,13 +100,13 @@ class FindMissingTranslations extends Command
             ->filter(fn ($path) => File::isDirectory($path))
             ->flatMap(fn ($basePath) => File::directories($basePath))
             ->when($targetPlugin, fn ($collection) => $collection->filter(
-                fn ($path) => Str::lower(basename($path)) === Str::lower($targetPlugin)
+                fn ($path): bool => Str::lower(basename($path)) === Str::lower($targetPlugin)
             ))
             ->each(function ($pluginDir) use ($targetLocale) {
                 $pluginName = basename($pluginDir);
 
                 $langPath = collect(self::PLUGIN_LANG_PATHS)
-                    ->map(fn ($path) => $pluginDir.$path)
+                    ->map(fn ($path): string => $pluginDir.$path)
                     ->first(fn ($path) => File::isDirectory($path));
 
                 if ($langPath) {
@@ -134,9 +134,9 @@ class FindMissingTranslations extends Command
         $enFilesRel = $enFiles->map(fn ($f) => Str::after($f, $enPath.'/'));
 
         $locales = collect(self::supportedLocales())
-            ->reject(fn ($d) => $d === self::BASE_LOCALE)
+            ->reject(fn ($d): bool => $d === self::BASE_LOCALE)
             ->when($targetLocale, fn ($collection) => $collection->filter(
-                fn ($l) => Str::lower($l) === Str::lower($targetLocale)
+                fn ($l): bool => Str::lower($l) === Str::lower($targetLocale)
             ))
             ->sort()
             ->values();
@@ -190,7 +190,7 @@ class FindMissingTranslations extends Command
         $issues = [];
 
         $missingFiles = $enFilesRel->filter(
-            fn ($relFile) => ! File::exists("{$localePath}/{$relFile}")
+            fn ($relFile): bool => ! File::exists("{$localePath}/{$relFile}")
         )->values();
 
         if ($missingFiles->isNotEmpty()) {
@@ -250,7 +250,7 @@ class FindMissingTranslations extends Command
 
                 if ($fileMissing->isNotEmpty()) {
                     $missingWithLines = $fileMissing->mapWithKeys(
-                        fn ($key) => [$key => $enKeysWithLines[$key] ?? null]
+                        fn ($key): array => [$key => $enKeysWithLines[$key] ?? null]
                     )->all();
 
                     $missingKeys[$relFile] = $missingWithLines;
@@ -260,7 +260,7 @@ class FindMissingTranslations extends Command
 
                 if ($fileExtra->isNotEmpty()) {
                     $extraWithLines = $fileExtra->mapWithKeys(
-                        fn ($key) => [$key => $locKeysWithLines[$key] ?? null]
+                        fn ($key): array => [$key => $locKeysWithLines[$key] ?? null]
                     )->all();
 
                     $extraKeys[$relFile] = $extraWithLines;
@@ -374,13 +374,13 @@ class FindMissingTranslations extends Command
         }
 
         if (! empty($issues['missing_keys'])) {
-            $count = collect($issues['missing_keys'])->map(fn ($keys) => count($keys))->sum();
+            $count = collect($issues['missing_keys'])->map(fn ($keys): int => count($keys))->sum();
 
             $summary->push("{$count} missing key(s)");
         }
 
         if (! empty($issues['extra_keys'])) {
-            $count = collect($issues['extra_keys'])->map(fn ($keys) => count($keys))->sum();
+            $count = collect($issues['extra_keys'])->map(fn ($keys): int => count($keys))->sum();
 
             $summary->push("{$count} extra key(s)");
         }
@@ -484,7 +484,7 @@ class FindMissingTranslations extends Command
 
         $this->newLine();
 
-        $grouped = $this->errors->groupBy(fn ($error) => "{$error['plugin']}:{$error['locale']}");
+        $grouped = $this->errors->groupBy(fn ($error): string => "{$error['plugin']}:{$error['locale']}");
 
         $grouped->each(function ($errors, $key) {
             [$plugin, $locale] = explode(':', $key);
@@ -857,7 +857,7 @@ class FindMissingTranslations extends Command
         }
 
         return collect(File::allFiles($dir))
-            ->filter(fn ($file) => $file->getExtension() === 'php')
+            ->filter(fn ($file): bool => $file->getExtension() === 'php')
             ->map(fn ($file) => str_replace('\\', '/', $file->getPathname()))
             ->sort()
             ->values();

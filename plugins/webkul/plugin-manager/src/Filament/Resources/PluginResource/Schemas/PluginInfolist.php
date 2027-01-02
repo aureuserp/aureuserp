@@ -23,7 +23,7 @@ class PluginInfolist
                         ->schema([
                             TextEntry::make('name')
                                 ->label(__('plugin-manager::filament/resources/plugin.infolist.name'))
-                                ->formatStateUsing(fn ($state) => PluginResource::localize('names', $state, ucfirst($state)))
+                                ->formatStateUsing(fn ($state): string => PluginResource::localize('names', $state, ucfirst($state)))
                                 ->weight('bold')
                                 ->size('lg'),
 
@@ -56,7 +56,7 @@ class PluginInfolist
 
                     TextEntry::make('summary')
                         ->label(__('plugin-manager::filament/resources/plugin.infolist.summary'))
-                        ->formatStateUsing(fn ($state, $record) => PluginResource::localize('summaries', $record->name, $state))
+                        ->formatStateUsing(fn ($state, $record): string => PluginResource::localize('summaries', $record->name, $state))
                         ->columnSpanFull(),
                 ]),
 
@@ -75,7 +75,7 @@ class PluginInfolist
         return RepeatableEntry::make($type)
             ->label(__('plugin-manager::filament/resources/plugin.infolist.'.$key.'.title'))
             ->state(function ($record) use ($type) {
-                return collect($record->{'get'.ucfirst($type).'FromConfig'}())->map(fn ($dep) => [
+                return collect($record->{'get'.ucfirst($type).'FromConfig'}())->map(fn ($dep): array => [
                     'name'         => $dep,
                     'is_installed' => Package::isPluginInstalled($dep),
                 ]);
@@ -83,7 +83,7 @@ class PluginInfolist
             ->schema([
                 TextEntry::make('name')
                     ->label(__('plugin-manager::filament/resources/plugin.infolist.'.$key.'.name'))
-                    ->formatStateUsing(fn ($state) => PluginResource::localize('names', $state, ucfirst($state)))
+                    ->formatStateUsing(fn ($state): string => PluginResource::localize('names', $state, ucfirst($state)))
                     ->badge()
                     ->color($color),
 

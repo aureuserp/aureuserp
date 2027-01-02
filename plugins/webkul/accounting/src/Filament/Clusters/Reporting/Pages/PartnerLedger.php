@@ -91,7 +91,7 @@ class PartnerLedger extends Page implements HasForms
                     }
 
                     return Excel::download(
-                        new PartnerLedgerExport($partners, $dateFrom, $dateTo, fn ($id) => $this->getPartnerMoves($id), $this->expandedPartners),
+                        new PartnerLedgerExport($partners, $dateFrom, $dateTo, fn ($id): array => $this->getPartnerMoves($id), $this->expandedPartners),
                         'partner-ledger-'.$dateFrom.'-to-'.$dateTo.'.xlsx'
                     );
                 }),
@@ -102,7 +102,7 @@ class PartnerLedger extends Page implements HasForms
                 ->color('danger')
                 ->action(function () {
                     $data = $this->partnerLedgerData;
-                    $getPartnerMoves = fn ($partnerId) => $this->getPartnerMoves($partnerId);
+                    $getPartnerMoves = fn ($partnerId): array => $this->getPartnerMoves($partnerId);
 
                     $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.partner-ledger', [
                         'data'             => $data,

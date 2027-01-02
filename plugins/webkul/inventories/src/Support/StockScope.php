@@ -131,8 +131,8 @@ class StockScope
     protected function toIds(int|array|null $value): array
     {
         return collect(is_array($value) ? $value : [$value])
-            ->reject(fn ($id) => $id === null || $id === '')
-            ->map(fn ($id) => (int) $id)
+            ->reject(fn ($id): bool => $id === null || $id === '')
+            ->map(fn ($id): int => (int) $id)
             ->unique()
             ->values()
             ->all();

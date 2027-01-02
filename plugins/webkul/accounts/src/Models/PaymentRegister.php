@@ -341,7 +341,7 @@ class PaymentRegister extends Model
             $this->is_single_batch = true;
         } else {
             $companyId = $this->batches
-                ? $batch['lines']->sortBy(fn ($line) => count($line->company->parents->pluck('id')))->first()->company_id
+                ? $batch['lines']->sortBy(fn ($line): int => count($line->company->parents->pluck('id')))->first()->company_id
                 : null;
 
             $this->fill([
@@ -399,12 +399,12 @@ class PaymentRegister extends Model
         }
 
         $partnerUniqueInbound = collect($banksPerPartner)
-            ->filter(fn ($banks) => count($banks['inbound']) == 1)
+            ->filter(fn ($banks): bool => count($banks['inbound']) == 1)
             ->keys()
             ->all();
 
         $partnerUniqueOutbound = collect($banksPerPartner)
-            ->filter(fn ($banks) => count($banks['outbound']) == 1)
+            ->filter(fn ($banks): bool => count($banks['outbound']) == 1)
             ->keys()
             ->all();
 
@@ -435,8 +435,8 @@ class PaymentRegister extends Model
                     $otherVals = $batches[$otherKey];
 
                     $allMatch = collect($vals['payment_values'])
-                        ->filter(fn ($value, $key) => ! in_array($key, ['partner_bank_id', 'payment_type']))
-                        ->every(fn ($value, $key) => $otherVals['payment_values'][$key] == $value);
+                        ->filter(fn ($value, $key): bool => ! in_array($key, ['partner_bank_id', 'payment_type']))
+                        ->every(fn ($value, $key): bool => $otherVals['payment_values'][$key] == $value);
 
                     if ($allMatch) {
                         $lines = $lines->merge($otherVals['lines']);
@@ -518,7 +518,7 @@ class PaymentRegister extends Model
             ->company;
 
         return collect($batch['lines']->first()->partner?->bankAccounts ?? [])
-            ->filter(fn ($bankAccount) => ! $bankAccount->company_id || $bankAccount->company_id == $company->id)
+            ->filter(fn ($bankAccount): bool => ! $bankAccount->company_id || $bankAccount->company_id == $company->id)
             ->values();
     }
 
@@ -601,7 +601,7 @@ class PaymentRegister extends Model
     public function getNextPaymentDateInContext()
     {
         return $this->lines
-            ->filter(fn ($line) => ! $line->reconciled && ! empty($line->payment_date))
+            ->filter(fn ($line): bool => ! $line->reconciled && ! empty($line->payment_date))
             ->min('payment_date') ?? false;
     }
 
@@ -609,7 +609,7 @@ class PaymentRegister extends Model
     {
         $totalPerCurrency = collect($installments)
             ->groupBy('line.currency_id')
-            ->map(fn ($group) => [
+            ->map(fn ($group): array => [
                 'amount_residual'          => $group->sum('amount_residual'),
                 'amount_residual_currency' => $group->sum('amount_residual_currency'),
             ]);
@@ -663,7 +663,7 @@ class PaymentRegister extends Model
     {
         $paymentValues = $batch['payment_values'];
 
-        $company = $batch['lines']->sortBy(fn ($line) => count($line->company->parents->pluck('id')))->first()->company;
+        $company = $batch['lines']->sortBy(fn ($line): int => count($line->company->parents->pluck('id')))->first()->company;
 
         return [
             'company_id'             => $company->id,

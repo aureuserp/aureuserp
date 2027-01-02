@@ -41,7 +41,7 @@ class OrderWorkflow
         $order->linkWorkOrdersAndMoves($order->workOrders->sortBy('id'));
 
         $order->inventory_operations
-            ->filter(fn ($operation) => ! in_array($operation->state, [MoveState::CANCELED, MoveState::DONE]))
+            ->filter(fn ($operation): bool => ! in_array($operation->state, [MoveState::CANCELED, MoveState::DONE]))
             ->each(fn ($operation) => InventoryFacade::confirmTransfer($operation));
 
         if ($order->state === ManufacturingOrderState::DRAFT) {
@@ -69,7 +69,7 @@ class OrderWorkflow
             $attributes['uom_id'] = $order->product->uom_id;
 
             $order->finishedMoves
-                ->filter(fn (Move $move) => $move->product_id === $order->product_id)
+                ->filter(fn (Move $move): bool => $move->product_id === $order->product_id)
                 ->each(fn (Move $move) => $move->update([
                     'product_uom_qty' => $move->uom->computeQuantity($move->product_uom_qty, $move->product->uom),
                     'uom_id'          => $move->product->uom_id,
@@ -130,11 +130,11 @@ class OrderWorkflow
 
     protected function assertUnplannable(Order $order): void
     {
-        if ($order->workOrders->some(fn (WorkOrder $workOrder) => $workOrder->state === WorkOrderState::DONE)) {
+        if ($order->workOrders->some(fn (WorkOrder $workOrder): bool => $workOrder->state === WorkOrderState::DONE)) {
             throw new \Exception(__('manufacturing::system.manufacturing-manager.unplan-order.work-orders-already-done'));
         }
 
-        if ($order->workOrders->some(fn (WorkOrder $workOrder) => $workOrder->state === WorkOrderState::PROGRESS)) {
+        if ($order->workOrders->some(fn (WorkOrder $workOrder): bool => $workOrder->state === WorkOrderState::PROGRESS)) {
             throw new \Exception(__('manufacturing::system.manufacturing-manager.unplan-order.work-orders-already-started'));
         }
     }
@@ -147,7 +147,7 @@ class OrderWorkflow
 
         $order->rawMaterialMoves
             ->merge($order->finishedMoves)
-            ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
+            ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]))
             ->each->update(['state' => MoveState::DONE]);
 
         $order->update([
@@ -163,7 +163,7 @@ class OrderWorkflow
     public function cancel(Order $order): Order
     {
         $order->workOrders
-            ->filter(fn (WorkOrder $workOrder) => ! in_array($workOrder->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
+            ->filter(fn (WorkOrder $workOrder): bool => ! in_array($workOrder->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
             ->each(function (WorkOrder $workOrder) {
                 $workOrder->calendarLeave?->delete();
 
@@ -174,12 +174,12 @@ class OrderWorkflow
 
         $openMoves = $order->finishedMoves
             ->merge($order->rawMaterialMoves)
-            ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]));
+            ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]));
 
         InventoryFacade::cancelMoves($openMoves);
 
         $order->inventoryOperations
-            ->filter(fn ($operation) => ! in_array($operation->state, [OperationState::DONE, OperationState::CANCELED]))
+            ->filter(fn ($operation): bool => ! in_array($operation->state, [OperationState::DONE, OperationState::CANCELED]))
             ->each(fn ($operation) => InventoryFacade::cancelTransfer($operation));
 
         $order->refresh();
@@ -230,7 +230,7 @@ class OrderWorkflow
             ->each(fn (WorkOrder $workOrder) => $workOrder->plan($replan));
 
         $scheduled = $order->workOrders->filter(
-            fn (WorkOrder $workOrder) => ! in_array($workOrder->state, [WorkOrderState::DONE, WorkOrderState::CANCEL])
+            fn (WorkOrder $workOrder): bool => ! in_array($workOrder->state, [WorkOrderState::DONE, WorkOrderState::CANCEL])
         );
 
         if ($scheduled->isEmpty()) {

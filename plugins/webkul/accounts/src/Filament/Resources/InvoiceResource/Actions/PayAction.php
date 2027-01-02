@@ -178,7 +178,7 @@ class PayAction extends Action
                                     return is_trashed_option($component, $value);
                                 })
                                 ->label(__('accounts::filament/resources/invoice/actions/pay-action.form.fields.recipient-bank-account'))
-                                ->default(fn () => $this->resolvePartnerBankId($paymentRegister, $paymentRegister->journal_id))
+                                ->default(fn (): ?int => $this->resolvePartnerBankId($paymentRegister, $paymentRegister->journal_id))
                                 ->searchable()
                                 ->preload()
                                 ->required(function (Get $get) use ($paymentRegister) {
@@ -312,7 +312,7 @@ class PayAction extends Action
             ->action(function (Move $record, $data, Component $livewire): void {
                 try {
                     $lineIds = $record->paymentTermLines
-                        ->filter(fn ($line) => ! $line->reconciled)
+                        ->filter(fn ($line): bool => ! $line->reconciled)
                         ->pluck('id')
                         ->toArray();
 

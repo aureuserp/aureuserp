@@ -97,7 +97,7 @@ class ProcurementRequester
     public function outgoingAndIncomingMoves(OrderLine $orderLine, bool $strict = true): array
     {
         $moves = $orderLine->inventoryMoves->filter(
-            fn ($move) => $move->state != InventoryEnums\MoveState::CANCELED
+            fn ($move): bool => $move->state != InventoryEnums\MoveState::CANCELED
                 && ! $move->is_scraped
                 && $orderLine->product_id == $move->product_id
         );
@@ -221,7 +221,7 @@ class ProcurementRequester
         }
 
         $record->operations
-            ->filter(fn ($operation) => ! in_array($operation->state, [
+            ->filter(fn ($operation): bool => ! in_array($operation->state, [
                 InventoryEnums\OperationState::DONE,
                 InventoryEnums\OperationState::CANCELED,
             ]))

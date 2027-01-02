@@ -95,7 +95,7 @@ class ActivityAction extends Action
                                         ->live(),
                                     DatePicker::make('date_deadline')
                                         ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.plan-date'))
-                                        ->hidden(fn (Get $get) => ! $get('activity_plan_id'))
+                                        ->hidden(fn (Get $get): bool => ! $get('activity_plan_id'))
                                         ->live()
                                         ->native(false),
                                 ])
@@ -124,7 +124,7 @@ class ActivityAction extends Action
                                             $html .= '</div>';
 
                                             return new HtmlString($html);
-                                        })->hidden(fn (Get $get) => ! $get('activity_plan_id')),
+                                        })->hidden(fn (Get $get): bool => ! $get('activity_plan_id')),
                                     Select::make('activity_type_id')
                                         ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.activity-type'))
                                         ->options(ActivityType::pluck('name', 'id'))
@@ -132,28 +132,28 @@ class ActivityAction extends Action
                                         ->preload()
                                         ->live()
                                         ->required()
-                                        ->visible(fn (Get $get) => ! $get('activity_plan_id')),
+                                        ->visible(fn (Get $get): bool => ! $get('activity_plan_id')),
                                     DatePicker::make('date_deadline')
                                         ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.due-date'))
                                         ->native(false)
-                                        ->visible(fn (Get $get) => ! $get('activity_plan_id')),
+                                        ->visible(fn (Get $get): bool => ! $get('activity_plan_id')),
                                     TextInput::make('summary')
                                         ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.summary'))
-                                        ->visible(fn (Get $get) => ! $get('activity_plan_id')),
+                                        ->visible(fn (Get $get): bool => ! $get('activity_plan_id')),
                                     Select::make('assigned_to')
                                         ->label(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.assigned-to'))
                                         ->searchable()
                                         ->live()
-                                        ->visible(fn (Get $get) => ! $get('activity_plan_id'))
+                                        ->visible(fn (Get $get): bool => ! $get('activity_plan_id'))
                                         ->options(User::all()->pluck('name', 'id')->toArray())
                                         ->required(),
                                 ])->columns(2),
                             RichEditor::make('body')
                                 ->hiddenLabel()
                                 ->mentions([ChatterMentions::provider()])
-                                ->visible(fn (Get $get) => ! $get('activity_plan_id'))
+                                ->visible(fn (Get $get): bool => ! $get('activity_plan_id'))
                                 ->placeholder(__('chatter::filament/resources/actions/chatter/activity-action.setup.form.fields.log-note'))
-                                ->visible(fn (Get $get) => ! $get('activity_plan_id')),
+                                ->visible(fn (Get $get): bool => ! $get('activity_plan_id')),
                             Hidden::make('type')
                                 ->default('activity'),
                         ]),

@@ -47,7 +47,7 @@ class RequisitionFactory extends Factory
      */
     public function draft(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => RequisitionState::DRAFT,
         ]);
     }
@@ -57,7 +57,7 @@ class RequisitionFactory extends Factory
      */
     public function confirmed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => RequisitionState::CONFIRMED,
         ]);
     }
@@ -67,7 +67,7 @@ class RequisitionFactory extends Factory
      */
     public function closed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => RequisitionState::CLOSED,
         ]);
     }
@@ -77,7 +77,7 @@ class RequisitionFactory extends Factory
      */
     public function canceled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => RequisitionState::CANCELED,
         ]);
     }

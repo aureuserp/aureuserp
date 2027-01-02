@@ -34,6 +34,6 @@ class LockAction extends Action
                     ->success()
                     ->send();
             })
-            ->visible(fn () => $this->getRecord()->state === OrderState::PURCHASE);
+            ->visible(fn (): bool => $this->getRecord()->state === OrderState::PURCHASE);
     }
 }

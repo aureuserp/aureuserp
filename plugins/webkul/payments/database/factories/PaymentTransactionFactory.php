@@ -57,14 +57,14 @@ class PaymentTransactionFactory extends Factory
 
     public function withStatement(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'statement_id' => BankStatement::factory(),
         ]);
     }
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id'   => Partner::query()->value('id') ?? Partner::factory(),
             'partner_name' => fake()->company(),
         ]);
@@ -72,7 +72,7 @@ class PaymentTransactionFactory extends Factory
 
     public function reconciled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_reconciled'   => true,
             'amount_residual' => 0,
         ]);

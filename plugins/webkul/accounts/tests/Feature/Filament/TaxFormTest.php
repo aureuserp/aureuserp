@@ -29,7 +29,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs(['create_account_tax', 'view_any_account_tax', 'update_account_tax']);
 });
@@ -87,7 +87,7 @@ it('saves a valid formula tax', function () {
 
     $account = AccountHelper::account('income');
 
-    $lines = fn (string $documentType) => [
+    $lines = fn (string $documentType): array => [
         ['document_type' => $documentType, 'repartition_type' => 'base', 'factor_percent' => null, 'account_id' => null],
         ['document_type' => $documentType, 'repartition_type' => 'tax', 'factor_percent' => 100, 'account_id' => $account->id],
     ];
@@ -254,7 +254,7 @@ it('still holds back a non group tax whose repartition lines do not add up', fun
 
     $account = AccountHelper::account('income');
 
-    $lines = fn (string $documentType) => [
+    $lines = fn (string $documentType): array => [
         ['document_type' => $documentType, 'repartition_type' => 'base', 'factor_percent' => null, 'account_id' => null],
         ['document_type' => $documentType, 'repartition_type' => 'tax', 'factor_percent' => 40, 'account_id' => $account->id],
     ];

@@ -17,7 +17,7 @@ class OrderCalculator
     {
         $order->loadMissing(['lines.product', 'lines.taxes', 'payments.paymentMethod']);
 
-        $order->lines->each(fn (OrderLine $line) => $this->recomputeLine($line));
+        $order->lines->each(fn (OrderLine $line): OrderLine => $this->recomputeLine($line));
 
         $order->load('lines');
 

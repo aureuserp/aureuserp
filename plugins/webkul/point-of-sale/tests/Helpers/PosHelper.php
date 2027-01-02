@@ -251,7 +251,7 @@ class PosHelper
     {
         return Account::query()
             ->where('account_type', AccountType::LIABILITY_CURRENT)
-            ->firstOr(fn () => static::incomeAccount());
+            ->firstOr(fn (): Account => static::incomeAccount());
     }
 
     public static function taxWithAccounts(float $amount = 10.0): Tax

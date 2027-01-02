@@ -40,7 +40,7 @@ class BankAccountForm
                     ->required()
                     ->searchable()
                     ->preload()
-                    ->createOptionForm(fn (Schema $schema) => BankResource::form($schema)),
+                    ->createOptionForm(fn (Schema $schema): Schema => BankResource::form($schema)),
                 Select::make('partner_id')
                     ->label(__('partners::filament/resources/bank-account.form.account-holder'))
                     ->relationship('partner', 'name')

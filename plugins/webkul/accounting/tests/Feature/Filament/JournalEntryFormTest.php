@@ -25,7 +25,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     $this->debitAccount = AccountHelper::account('expense');
     $this->creditAccount = AccountHelper::account('income');

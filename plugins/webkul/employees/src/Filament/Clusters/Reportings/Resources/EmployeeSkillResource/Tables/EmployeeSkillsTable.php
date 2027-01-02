@@ -36,7 +36,7 @@ class EmployeeSkillsTable
                 TextColumn::make('skillLevel.name')
                     ->label(__('employees::filament/clusters/reportings/resources/employee-skill.table.columns.skill-level'))
                     ->badge()
-                    ->color(fn ($record) => match ($record->skillLevel->name) {
+                    ->color(fn ($record): string => match ($record->skillLevel->name) {
                         'Beginner'     => 'gray',
                         'Intermediate' => 'warning',
                         'Advanced'     => 'success',

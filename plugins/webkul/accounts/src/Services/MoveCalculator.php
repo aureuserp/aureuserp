@@ -157,7 +157,7 @@ class MoveCalculator
     {
         $baseLines = $move->lines
             ->where('display_type', DisplayType::PRODUCT)
-            ->map(fn (MoveLine $line) => $this->productBaseLine($line))
+            ->map(fn (MoveLine $line): array => $this->productBaseLine($line))
             ->all();
 
         $roundingLines = $move->lines

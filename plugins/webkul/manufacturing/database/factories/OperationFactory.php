@@ -37,7 +37,7 @@ class OperationFactory extends Factory
 
     public function manualCycle(float $minutes): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'time_mode'         => OperationTimeMode::MANUAL,
             'manual_cycle_time' => $minutes,
         ]);
@@ -45,6 +45,6 @@ class OperationFactory extends Factory
 
     public function auto(): static
     {
-        return $this->state(fn () => ['time_mode' => OperationTimeMode::AUTO]);
+        return $this->state(fn (): array => ['time_mode' => OperationTimeMode::AUTO]);
     }
 }

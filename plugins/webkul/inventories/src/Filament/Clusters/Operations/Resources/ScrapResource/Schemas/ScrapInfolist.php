@@ -40,7 +40,7 @@ class ScrapInfolist
                                                         TextEntry::make('qty')
                                                             ->label(__('inventories::filament/clusters/operations/resources/scrap.infolist.sections.general.entries.quantity'))
                                                             ->icon('heroicon-o-calculator')
-                                                            ->suffix(fn (Scrap $record) => ' '.$record->uom?->name),
+                                                            ->suffix(fn (Scrap $record): string => ' '.$record->uom?->name),
 
                                                         TextEntry::make('lot.name')
                                                             ->label(__('inventories::filament/clusters/operations/resources/scrap.infolist.sections.general.entries.lot'))

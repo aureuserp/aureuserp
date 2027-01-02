@@ -21,7 +21,7 @@ require_once __DIR__.'/../../../../support/tests/Helpers/FilamentHelper.php';
 beforeEach(function () {
     TestBootstrapHelper::ensureERPInstalled();
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));

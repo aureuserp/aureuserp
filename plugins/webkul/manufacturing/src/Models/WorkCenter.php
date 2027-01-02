@@ -145,7 +145,7 @@ class WorkCenter extends Model implements Sortable
         array $extraLeavesSlots = []
     ): array {
         $blockers = collect($extraLeavesSlots)
-            ->map(fn (array $slot) => [Carbon::parse($slot[0]), Carbon::parse($slot[1])]);
+            ->map(fn (array $slot): array => [Carbon::parse($slot[0]), Carbon::parse($slot[1])]);
 
         $leaveFilter = $this->workOrderLeaveFilter($leavesToIgnore);
 

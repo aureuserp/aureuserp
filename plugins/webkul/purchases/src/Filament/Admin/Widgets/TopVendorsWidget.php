@@ -63,7 +63,7 @@ class TopVendorsWidget extends BaseWidget
                 ->alignEnd(),
             Tables\Columns\TextColumn::make('total_spent')
                 ->label(__('purchases::filament/admin/widgets/purchase-dashboard.top-vendors.columns.amount'))
-                ->formatStateUsing(fn ($state) => money($state ?? 0, $this->dashboardCurrency()))
+                ->formatStateUsing(fn ($state): string => money($state ?? 0, $this->dashboardCurrency()))
                 ->weight(FontWeight::Bold)
                 ->alignEnd(),
         ];

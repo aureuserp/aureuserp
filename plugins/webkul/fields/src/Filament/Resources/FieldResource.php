@@ -68,9 +68,9 @@ class FieldResource extends Resource
     {
         return collect(static::customizableResources())
             ->when(filled($plugin), fn ($resources) => $resources->filter(
-                fn ($resource) => static::resourcePluginDirectory($resource) === $plugin
+                fn ($resource): bool => static::resourcePluginDirectory($resource) === $plugin
             ))
-            ->mapWithKeys(fn ($resource) => [$resource::getModel() => static::resourceLabel($resource)])
+            ->mapWithKeys(fn ($resource): array => [$resource::getModel() => static::resourceLabel($resource)])
             ->sort()
             ->toArray();
     }
@@ -78,7 +78,7 @@ class FieldResource extends Resource
     public static function customizableResources(): array
     {
         return static::$customizableResources ??= collect(static::adminPanelResources())
-            ->filter(fn ($resource) => static::isCustomizableResource($resource))
+            ->filter(fn ($resource): bool => static::isCustomizableResource($resource))
             ->values()
             ->all();
     }

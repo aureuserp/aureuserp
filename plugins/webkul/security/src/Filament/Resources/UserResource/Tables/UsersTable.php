@@ -152,7 +152,7 @@ class UsersTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()
-                        ->visible(fn (?User $record) => $record && UserResource::canDeleteUser($record))
+                        ->visible(fn (?User $record): bool => $record && UserResource::canDeleteUser($record))
                         ->successNotification(
                             Notification::make()
                                 ->success()
@@ -190,7 +190,7 @@ class UsersTable
             ->modifyQueryUsing(function ($query) {
                 $query->with('roles', 'teams', 'defaultCompany', 'allowedCompanies');
             })
-            ->checkIfRecordIsSelectableUsing(fn (User $record) => UserResource::canDeleteUser($record))
+            ->checkIfRecordIsSelectableUsing(fn (User $record): bool => UserResource::canDeleteUser($record))
             ->emptyStateActions([
                 CreateAction::make()
                     ->icon('heroicon-o-plus-circle')

@@ -39,7 +39,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     $this->user = AccountHelper::actingAsAdmin();
     $this->company = AccountHelper::company();
@@ -184,7 +184,7 @@ it('runs validators when an entry is posted outside the service', function () {
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100);
 
-    expect(postingErrorOf(fn () => AccountHelper::post($entry)))->toBe(PostingError::REJECTED_BY_VALIDATOR)
+    expect(postingErrorOf(fn (): Move => AccountHelper::post($entry)))->toBe(PostingError::REJECTED_BY_VALIDATOR)
         ->and($entry->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
@@ -193,7 +193,7 @@ it('refuses to post an entry whose persisted lines do not balance', function () 
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 90);
 
-    expect(postingErrorOf(fn () => AccountHelper::post($entry)))->toBe(PostingError::UNBALANCED)
+    expect(postingErrorOf(fn (): Move => AccountHelper::post($entry)))->toBe(PostingError::UNBALANCED)
         ->and($entry->refresh()->state)->toBe(MoveState::DRAFT);
 });
 
@@ -214,7 +214,7 @@ it('reverses an entry so both entries net to zero after recomputation', function
 
     $net = $original->refresh()->lines->merge($reversal->refresh()->lines)
         ->groupBy('account_id')
-        ->map(fn ($lines) => round((float) $lines->sum('debit') - (float) $lines->sum('credit'), 2));
+        ->map(fn ($lines): float => round((float) $lines->sum('debit') - (float) $lines->sum('credit'), 2));
 
     $reversedCash = $reversal->lines->firstWhere('account_id', $this->debitAccount->id);
 
@@ -295,7 +295,7 @@ it('refuses to post persisted lines that differ by a residue under half a cent',
     AccountHelper::entryLine($entry, $this->debitAccount, debit: 100, credit: 0);
     AccountHelper::entryLine($entry, $this->creditAccount, debit: 0, credit: 100.004);
 
-    $exception = postingExceptionOf(fn () => AccountHelper::post($entry));
+    $exception = postingExceptionOf(fn (): Move => AccountHelper::post($entry));
 
     expect($exception?->error)->toBe(PostingError::UNBALANCED)
         ->and($exception->getMessage())->toBe(__('accounts::system.posting.unbalanced', $exception->details))
@@ -374,7 +374,7 @@ it('authorizes the acting user before looking up an existing reversal source key
 it('replays a request whose header and lines match the stored entry', function () {
     $partner = AccountHelper::partner();
 
-    $entry = fn () => postingEntry([
+    $entry = fn (): EntryData => postingEntry([
         'date'  => '2026-03-10',
         'lines' => [
             new LineData(accountId: $this->debitAccount->id, debit: 100, partnerId: $partner->id),
@@ -432,7 +432,7 @@ it('posts a foreign-currency entry whose currency amounts balance', function () 
     ]))->move;
 
     expect($move->currency_id)->toBe($foreign->id)
-        ->and($move->lines->map(fn ($line) => (float) $line->amount_currency)->sort()->values()->all())->toBe([-100.0, 100.0]);
+        ->and($move->lines->map(fn ($line): float => (float) $line->amount_currency)->sort()->values()->all())->toBe([-100.0, 100.0]);
 });
 
 it('rejects a foreign-currency entry whose currency amounts do not balance and leaves nothing behind', function () {
@@ -477,7 +477,7 @@ it('reports an unexpected failure with a generic reason instead of the raw error
 it('keeps the translated rule message when a posting rule refuses the entry', function () {
     $entry = AccountHelper::journalEntry($this->journal);
 
-    $exception = postingExceptionOf(fn () => AccountHelper::post($entry));
+    $exception = postingExceptionOf(fn (): Move => AccountHelper::post($entry));
 
     expect($exception?->error)->toBe(PostingError::MOVE_NOT_POSTABLE)
         ->and($exception->getMessage())->toBe(__('accounts::account-manager.post-action-validate.lines-required'));
@@ -623,7 +623,7 @@ it('leaves no payment or entry behind when a validator refuses to post a registe
 
     $moves = Move::count();
 
-    $error = postingErrorOf(fn () => AccountHelper::pay($invoice));
+    $error = postingErrorOf(fn (): Move => AccountHelper::pay($invoice));
 
     expect($error)->toBe(PostingError::REJECTED_BY_VALIDATOR)
         ->and(Payment::count())->toBe($payments)

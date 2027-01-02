@@ -55,7 +55,7 @@ class JobPositionForm
                                                     $set('company_id', $department->company_id);
                                                 }
                                             })
-                                            ->createOptionForm(fn (Schema $schema) => DepartmentResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => DepartmentResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalHeading(__('employees::filament/clusters/configurations/resources/job-position.form.sections.employment-information.fields.department-modal-title'));
@@ -70,7 +70,7 @@ class JobPositionForm
                                             ->afterStateUpdated(fn (Set $set, Get $get, $state) => clear_foreign_company_values($set, $get, [
                                                 'department_id' => Department::class,
                                             ], $state))
-                                            ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 return $action
                                                     ->modalIcon('heroicon-o-building-office')

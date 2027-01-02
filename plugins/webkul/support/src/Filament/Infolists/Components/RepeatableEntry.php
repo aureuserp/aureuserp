@@ -156,8 +156,8 @@ class RepeatableEntry extends BaseRepeatableEntry
         }
 
         $columnState = collect($columns)
-            ->filter(fn ($column) => filled(data_get($column, 'name')) && ! is_null(data_get($column, 'isToggled')))
-            ->mapWithKeys(fn ($column) => [
+            ->filter(fn ($column): bool => filled(data_get($column, 'name')) && ! is_null(data_get($column, 'isToggled')))
+            ->mapWithKeys(fn ($column): array => [
                 data_get($column, 'name') => [
                     'isToggled'    => data_get($column, 'isToggled'),
                     'isToggleable' => data_get($column, 'isToggleable', true),
@@ -212,9 +212,9 @@ class RepeatableEntry extends BaseRepeatableEntry
         return $this->wrapEmbeddedHtml(
             view('support::filament.infolists.components.repeatable-entry.table', [
                 'getItems'                      => fn () => $this->getItems(),
-                'getTableColumns'               => fn () => $this->getTableColumns(),
+                'getTableColumns'               => fn (): array => $this->getTableColumns(),
                 'getExtraItemActions'           => fn () => $this->getExtraItemActions(),
-                'hasColumnManager'              => fn () => $this->hasColumnManager(),
+                'hasColumnManager'              => fn (): bool => $this->hasColumnManager(),
                 'getExtraAttributeBag'          => fn () => $this->getExtraAttributeBag(),
                 'getEmptyTooltip'               => fn () => $this->getEmptyTooltip(),
                 'getPlaceholder'                => fn () => $this->getPlaceholder(),
@@ -222,14 +222,14 @@ class RepeatableEntry extends BaseRepeatableEntry
                 'getColumnManagerWidth'         => fn () => $this->getColumnManagerWidth(),
                 'getId'                         => fn () => $this->getId(),
                 'getStatePath'                  => fn () => $this->getStatePath(),
-                'getColumnManagerTriggerAction' => fn () => $this->getColumnManagerTriggerAction(),
-                'getColumnManagerApplyAction'   => fn () => $this->getColumnManagerApplyAction(),
-                'getMappedColumns'              => fn () => $this->getMappedColumns(),
+                'getColumnManagerTriggerAction' => fn (): Action => $this->getColumnManagerTriggerAction(),
+                'getColumnManagerApplyAction'   => fn (): Action => $this->getColumnManagerApplyAction(),
+                'getMappedColumns'              => fn (): array => $this->getMappedColumns(),
                 'getColumnManagerColumns'       => fn () => $this->getColumnManagerColumns(),
-                'hasToggleableColumns'          => fn () => $this->hasToggleableColumns(),
+                'hasToggleableColumns'          => fn (): bool => $this->hasToggleableColumns(),
                 'wrapEmbeddedHtml'              => fn ($html) => $this->wrapEmbeddedHtml($html),
-                'hasAnySummarizers'             => fn () => $this->hasAnySummarizers(),
-                'getSummaryForColumn'           => fn (string $columnName) => $this->getSummaryForColumn($columnName),
+                'hasAnySummarizers'             => fn (): bool => $this->hasAnySummarizers(),
+                'getSummaryForColumn'           => fn (string $columnName): ?string => $this->getSummaryForColumn($columnName),
             ])->render()
         );
     }
@@ -237,7 +237,7 @@ class RepeatableEntry extends BaseRepeatableEntry
     public function getSummaryForColumn(string $columnName): ?string
     {
         $column = collect($this->getTableColumns())
-            ->first(fn (TableColumn $col) => $col->getName() === $columnName);
+            ->first(fn (TableColumn $col): bool => $col->getName() === $columnName);
 
         if (
             ! $column

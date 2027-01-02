@@ -34,10 +34,10 @@ class SendEmailAction extends Action
                     ? __('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.label')
                     : __('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.resend-label')
             )
-            ->schema(fn (Order $record) => [
+            ->schema(fn (Order $record): array => [
                 Select::make('vendors')
                     ->label(__('purchases::filament/admin/clusters/orders/resources/order/actions/send-email.form.fields.to'))
-                    ->options(fn (Order $record) => Partner::get()->push($record->partner)->filter()->mapWithKeys(fn ($partner) => [
+                    ->options(fn (Order $record) => Partner::get()->push($record->partner)->filter()->mapWithKeys(fn ($partner): array => [
                         $partner->id => $partner->email
                             ? "{$partner->name} <{$partner->email}>"
                             : $partner->name,
@@ -130,7 +130,7 @@ MD;
             ->color(
                 fn (Order $record): string => $record->state === OrderState::DRAFT ? 'primary' : 'gray'
             )
-            ->visible(fn (Order $record) => in_array($record->state, [
+            ->visible(fn (Order $record): bool => in_array($record->state, [
                 OrderState::DRAFT,
                 OrderState::SENT,
             ]));

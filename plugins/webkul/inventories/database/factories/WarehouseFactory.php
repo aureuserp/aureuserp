@@ -55,21 +55,21 @@ class WarehouseFactory extends Factory
 
     public function withAddress(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_address_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function twoStepReception(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'reception_steps' => ReceptionStep::TWO_STEPS,
         ]);
     }
 
     public function pickAndShip(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'delivery_steps' => DeliveryStep::TWO_STEPS,
         ]);
     }

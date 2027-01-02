@@ -173,7 +173,7 @@ class PurchaseAgreementsTable
                                 ->body(__('purchases::filament/admin/clusters/orders/resources/purchase-agreement.table.actions.restore.notification.body')),
                         ),
                     DeleteAction::make()
-                        ->hidden(fn (Model $record) => in_array($record->state, [RequisitionState::CONFIRMED, RequisitionState::CLOSED]))
+                        ->hidden(fn (Model $record): bool => in_array($record->state, [RequisitionState::CONFIRMED, RequisitionState::CLOSED]))
                         ->successNotification(
                             Notification::make()
                                 ->success()

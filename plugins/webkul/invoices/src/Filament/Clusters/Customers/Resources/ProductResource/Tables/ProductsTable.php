@@ -10,7 +10,7 @@ class ProductsTable
     public static function configure(Table $table): Table
     {
         $filtered = collect($table->getFilters()['queryBuilder']->getConstraints())
-            ->reject(fn ($constraint) => $constraint->getName() == 'responsible')
+            ->reject(fn ($constraint): bool => $constraint->getName() == 'responsible')
             ->all();
 
         return $table->filters([

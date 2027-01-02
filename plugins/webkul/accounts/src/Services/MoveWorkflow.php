@@ -183,7 +183,7 @@ class MoveWorkflow
         }
 
         if ($cancel) {
-            $reversals->each(fn (AccountMove $reversal) => $this->post($reversal));
+            $reversals->each(fn (AccountMove $reversal): AccountMove => $this->post($reversal));
         }
 
         $moves->each(fn (AccountMove $move) => MoveReversed::dispatch($move));
@@ -232,7 +232,7 @@ class MoveWorkflow
 
         $view = 'accounts::mail/invoice/actions/invoice';
 
-        $attachments = array_map(fn ($file) => ['path' => $file, 'name' => basename($file)], $data['files']);
+        $attachments = array_map(fn ($file): array => ['path' => $file, 'name' => basename($file)], $data['files']);
 
         $lastPartner = null;
 
@@ -346,7 +346,7 @@ class MoveWorkflow
             $this->refusePosting(__('accounts::account-manager.post-action-validate.lines-required'));
         }
 
-        if ($move->lines->some(fn (MoveLine $line) => $line->account && $line->account->deprecated)) {
+        if ($move->lines->some(fn (MoveLine $line): bool => $line->account && $line->account->deprecated)) {
             $this->refusePosting(__('accounts::account-manager.post-action-validate.account-deprecated'));
         }
 
@@ -359,9 +359,9 @@ class MoveWorkflow
         }
 
         if ($move->move_type === MoveType::ENTRY) {
-            $debit = $move->lines->sum(fn (MoveLine $line) => (float) $line->debit);
+            $debit = $move->lines->sum(fn (MoveLine $line): float => (float) $line->debit);
 
-            $credit = $move->lines->sum(fn (MoveLine $line) => (float) $line->credit);
+            $credit = $move->lines->sum(fn (MoveLine $line): float => (float) $line->credit);
 
             $currency = $move->company->currency;
 
@@ -431,7 +431,7 @@ class MoveWorkflow
         $reconciler->reconcileReversals(collect([$move->reversedEntry]), collect([$move]));
 
         $provisionalNumbers = $move->lines
-            ->filter(fn (MoveLine $line) => ! empty($line->matching_number) && str_starts_with($line->matching_number, 'I'))
+            ->filter(fn (MoveLine $line): bool => ! empty($line->matching_number) && str_starts_with($line->matching_number, 'I'))
             ->pluck('matching_number')
             ->unique()
             ->values();
@@ -443,10 +443,10 @@ class MoveWorkflow
         $grouped = MoveLine::with(['move', 'account'])
             ->whereIn('matching_number', $provisionalNumbers)
             ->get()
-            ->groupBy(fn (MoveLine $line) => $line->matching_number.':'.$line->account_id);
+            ->groupBy(fn (MoveLine $line): string => $line->matching_number.':'.$line->account_id);
 
         foreach ($grouped as $lines) {
-            if (! $lines->every(fn (MoveLine $line) => $line->move->state === MoveState::POSTED)) {
+            if (! $lines->every(fn (MoveLine $line): bool => $line->move->state === MoveState::POSTED)) {
                 continue;
             }
 
@@ -483,7 +483,7 @@ class MoveWorkflow
             [AccountType::LIABILITY_PAYABLE, 'supplier_rank'],
         ] as [$accountType, $column]) {
             $move->lines
-                ->filter(fn (MoveLine $line) => $line->partner_id && $line->account->account_type == $accountType)
+                ->filter(fn (MoveLine $line): bool => $line->partner_id && $line->account->account_type == $accountType)
                 ->pluck('partner')
                 ->unique()
                 ->each(fn ($partner) => $partner?->update([$column => DB::raw("COALESCE({$column}, 0) + 1")]));

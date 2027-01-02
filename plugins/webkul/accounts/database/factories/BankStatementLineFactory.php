@@ -50,14 +50,14 @@ class BankStatementLineFactory extends Factory
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function reconciled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_reconciled'   => true,
             'amount_residual' => 0,
         ]);

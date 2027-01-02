@@ -25,7 +25,7 @@ class TimeOffInfolist
 
                                 TextEntry::make('request_unit_half')
                                     ->label(__('time-off::filament/clusters/my-time/resources/my-time-off.infolist.entries.half-day'))
-                                    ->formatStateUsing(fn ($record) => $record->request_unit_half ? 'Yes' : 'No')
+                                    ->formatStateUsing(fn ($record): string => $record->request_unit_half ? 'Yes' : 'No')
                                     ->icon('heroicon-o-clock'),
 
                                 TextEntry::make('request_date_from')

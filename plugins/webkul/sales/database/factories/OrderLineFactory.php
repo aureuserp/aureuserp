@@ -105,7 +105,7 @@ class OrderLineFactory extends Factory
      */
     public function draft(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::DRAFT,
         ]);
     }
@@ -115,7 +115,7 @@ class OrderLineFactory extends Factory
      */
     public function sale(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::SALE,
         ]);
     }
@@ -125,7 +125,7 @@ class OrderLineFactory extends Factory
      */
     public function downpayment(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_downpayment' => true,
         ]);
     }
@@ -135,7 +135,7 @@ class OrderLineFactory extends Factory
      */
     public function expense(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_expense' => true,
         ]);
     }
@@ -203,7 +203,7 @@ class OrderLineFactory extends Factory
      */
     public function withPackaging(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_packaging_id'  => Packaging::factory(),
             'product_packaging_qty' => fake()->randomFloat(2, 1, 10),
         ]);
@@ -214,7 +214,7 @@ class OrderLineFactory extends Factory
      */
     public function withWarehouse(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warehouse_id' => Warehouse::factory(),
         ]);
     }
@@ -224,7 +224,7 @@ class OrderLineFactory extends Factory
      */
     public function withRoute(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'route_id' => Route::factory(),
         ]);
     }

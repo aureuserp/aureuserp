@@ -55,7 +55,7 @@ class ActivityTemplateRelationManager extends RelationManager
                                                     ->searchable()
                                                     ->required()
                                                     ->default(ActivityType::first()?->id)
-                                                    ->createOptionForm(fn (Schema $schema) => ActivityTypeResource::form($schema))
+                                                    ->createOptionForm(fn (Schema $schema): Schema => ActivityTypeResource::form($schema))
                                                     ->preload()
                                                     ->live()
                                                     ->afterStateUpdated(function ($state, callable $set) {
@@ -91,7 +91,7 @@ class ActivityTemplateRelationManager extends RelationManager
                                         Select::make('responsible_id')
                                             ->label(__('projects::filament/clusters/configurations/resources/activity-plan/relation-managers/activity-template.form.sections.assignment.fields.assignee'))
                                             ->options(fn () => User::pluck('name', 'id'))
-                                            ->hidden(fn (Get $get) => $get('responsible_type') !== ActivityResponsibleType::OTHER->value)
+                                            ->hidden(fn (Get $get): bool => $get('responsible_type') !== ActivityResponsibleType::OTHER->value)
                                             ->searchable()
                                             ->preload(),
                                     ]),

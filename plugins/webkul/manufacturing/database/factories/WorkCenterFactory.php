@@ -40,26 +40,26 @@ class WorkCenterFactory extends Factory
 
     public function blocked(): static
     {
-        return $this->state(fn () => ['working_state' => WorkCenterWorkingState::BLOCKED]);
+        return $this->state(fn (): array => ['working_state' => WorkCenterWorkingState::BLOCKED]);
     }
 
     public function costsPerHour(float $amount): static
     {
-        return $this->state(fn () => ['costs_per_hour' => $amount]);
+        return $this->state(fn (): array => ['costs_per_hour' => $amount]);
     }
 
     public function setupTimes(float $setup, float $cleanup): static
     {
-        return $this->state(fn () => ['setup_time' => $setup, 'cleanup_time' => $cleanup]);
+        return $this->state(fn (): array => ['setup_time' => $setup, 'cleanup_time' => $cleanup]);
     }
 
     public function efficiency(float $percent): static
     {
-        return $this->state(fn () => ['time_efficiency' => $percent]);
+        return $this->state(fn (): array => ['time_efficiency' => $percent]);
     }
 
     public function capacity(int $capacity): static
     {
-        return $this->state(fn () => ['default_capacity' => $capacity]);
+        return $this->state(fn (): array => ['default_capacity' => $capacity]);
     }
 }

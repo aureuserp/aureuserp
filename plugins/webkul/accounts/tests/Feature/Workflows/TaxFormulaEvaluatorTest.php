@@ -45,7 +45,7 @@ it('caps and floors the amount with min and max', function (string $formula, flo
 ]);
 
 it('rejects calls that are not min or max', function (string $formula) {
-    expect(fn () => evaluateFormula($formula, ['price_unit' => 1.0]))
+    expect(fn (): float => evaluateFormula($formula, ['price_unit' => 1.0]))
         ->toThrow(InvalidTaxFormulaException::class);
 })->with([
     'abs'                => ['abs(price_unit)'],
@@ -67,7 +67,7 @@ it('returns zero instead of dividing by zero', function () {
 });
 
 it('rejects anything that is not plain arithmetic', function (?string $formula) {
-    expect(fn () => evaluateFormula($formula, ['price_unit' => 1.0]))
+    expect(fn (): float => evaluateFormula($formula, ['price_unit' => 1.0]))
         ->toThrow(InvalidTaxFormulaException::class);
 })->with([
     'empty'            => [''],

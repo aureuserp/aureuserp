@@ -79,7 +79,7 @@ class InvoiceSummary extends Component implements HasActions, HasSchemas
 
                 $lines = MoveLine::where('id', $arguments['lineId'])->get();
 
-                $lines = $lines->merge($this->record->lines->filter(fn ($line) => $line->account_id == $lines->first()->account_id && ! $line->reconciled
+                $lines = $lines->merge($this->record->lines->filter(fn ($line): bool => $line->account_id == $lines->first()->account_id && ! $line->reconciled
                 ));
 
                 AccountFacade::reconcile($lines);

@@ -59,6 +59,6 @@ class TodoAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
-            ->hidden(fn () => $this->getRecord()->state !== OperationState::DRAFT);
+            ->hidden(fn (): bool => $this->getRecord()->state !== OperationState::DRAFT);
     }
 }

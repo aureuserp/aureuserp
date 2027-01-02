@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -147,7 +148,7 @@ class ListActivities extends ListRecords
             ViewLayout::KANBAN => $this->configureKanbanLayoutTable($table),
             ViewLayout::GRAPH  => $table
                 ->paginated(false)
-                ->emptyState(fn () => RecordsChart::embedGraph($this->getRecordsGraph())),
+                ->emptyState(fn (): Htmlable => RecordsChart::embedGraph($this->getRecordsGraph())),
             default => $table,
         };
     }

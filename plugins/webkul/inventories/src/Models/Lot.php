@@ -128,7 +128,7 @@ class Lot extends Model
 
         $initialNumber = (int) $initialNumber;
 
-        return array_map(fn ($i) => [
+        return array_map(fn ($i): array => [
             'lot_name' => sprintf('%s%s%s', $prefix, str_pad($initialNumber + $i, $padding, '0', STR_PAD_LEFT), $suffix),
         ], range(0, $count - 1));
     }

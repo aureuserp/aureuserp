@@ -25,7 +25,7 @@ class StageFactory extends Factory
 
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'done' => true,
         ]);
     }

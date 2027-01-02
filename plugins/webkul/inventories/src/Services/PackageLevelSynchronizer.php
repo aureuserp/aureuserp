@@ -32,9 +32,9 @@ class PackageLevelSynchronizer
             $operations = $lines->pluck('operation')->unique('id');
 
             $packageLevels = $operations->flatMap->packageLevels
-                ->filter(fn (PackageLevel $level) => $level->package_id === $packageId);
+                ->filter(fn (PackageLevel $level): bool => $level->package_id === $packageId);
 
-            $unpacked = $lines->filter(fn (MoveLine $line) => ! $line->result_package_id
+            $unpacked = $lines->filter(fn (MoveLine $line): bool => ! $line->result_package_id
                 && ! in_array($line->state, [MoveState::DONE, MoveState::CANCELED]));
 
             if ($packageLevels->isEmpty()) {
@@ -114,7 +114,7 @@ class PackageLevelSynchronizer
         foreach ($unpacked->pluck('move')->unique('id') as $move) {
             $levelIds = $move->lines->pluck('package_level_id');
 
-            if ($levelIds->every(fn ($id) => (bool) $id) && $levelIds->unique()->count() === 1) {
+            if ($levelIds->every(fn ($id): bool => (bool) $id) && $levelIds->unique()->count() === 1) {
                 $move->update(['package_level_id' => $move->lines->first()->package_level_id]);
             }
         }

@@ -28,21 +28,21 @@ class PartnerFactory extends BasePartnerFactory
 
     public function withPayableAccount(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'property_account_payable_id' => Account::factory()->payable(),
         ]);
     }
 
     public function withReceivableAccount(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'property_account_receivable_id' => Account::factory()->receivable(),
         ]);
     }
 
     public function withAccounts(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'property_account_payable_id'    => Account::factory()->payable(),
             'property_account_receivable_id' => Account::factory()->receivable(),
         ]);

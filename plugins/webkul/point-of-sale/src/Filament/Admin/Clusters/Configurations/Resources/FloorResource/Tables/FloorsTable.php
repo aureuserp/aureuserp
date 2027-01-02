@@ -45,7 +45,7 @@ class FloorsTable
                     ->queries(
                         true: fn (Builder $query) => $query->withTrashed(),
                         false: fn (Builder $query) => $query->onlyTrashed(),
-                        blank: fn (Builder $query) => $query,
+                        blank: fn (Builder $query): Builder => $query,
                     ),
             ])
             ->recordTitleAttribute('name')

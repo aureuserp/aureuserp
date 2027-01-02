@@ -191,13 +191,13 @@ class ProductQuantity extends Model
         $package = $this->package;
 
         $stocked = $package->quantities->filter(
-            fn (self $stock) => float_compare($stock->quantity, 0, precisionRounding: $stock->uom->rounding) > 0
+            fn (self $stock): bool => float_compare($stock->quantity, 0, precisionRounding: $stock->uom->rounding) > 0
         );
 
         $package->location_id = $stocked->first()?->location_id;
 
         $package->company_id = $stocked->isNotEmpty()
-            && $package->quantities->every(fn (self $stock) => $stock->company_id === $stocked->first()->company_id)
+            && $package->quantities->every(fn (self $stock): bool => $stock->company_id === $stocked->first()->company_id)
                 ? $stocked->first()->company_id
                 : null;
 
@@ -335,7 +335,7 @@ class ProductQuantity extends Model
             $stock->update(array_filter([
                 'quantity'          => $quantityDelta ? $stock->quantity + $quantityDelta : null,
                 'reserved_quantity' => $reservedDelta ? $stock->reserved_quantity + $reservedDelta : null,
-            ], fn ($value) => $value !== null));
+            ], fn ($value): bool => $value !== null));
         } else {
             static::create(array_filter([
                 'product_id'        => $product->id,
@@ -344,7 +344,7 @@ class ProductQuantity extends Model
                 'package_id'        => $package?->id,
                 'quantity'          => $quantityDelta ?: null,
                 'reserved_quantity' => $reservedDelta ?: null,
-            ], fn ($value) => $value !== null));
+            ], fn ($value): bool => $value !== null));
         }
 
         return [
@@ -432,7 +432,7 @@ class ProductQuantity extends Model
         }
 
         return $query->get()
-            ->sortBy(fn (self $stock) => $stock->lot_id ? 0 : 1)
+            ->sortBy(fn (self $stock): int => $stock->lot_id ? 0 : 1)
             ->values();
     }
 
@@ -506,7 +506,7 @@ class ProductQuantity extends Model
         }
 
         return (float) array_sum(
-            array_filter($perLot, fn ($value) => float_compare($value, 0.0, precisionRounding: $rounding) > 0)
+            array_filter($perLot, fn ($value): bool => float_compare($value, 0.0, precisionRounding: $rounding) > 0)
         );
     }
 
@@ -546,7 +546,7 @@ class ProductQuantity extends Model
         $isReserving = float_compare($quantity, 0.0, precisionRounding: $rounding) > 0;
 
         if ($isReserving) {
-            $available = $stocks->filter(fn (self $stock) => float_compare($stock->quantity, 0.0, precisionRounding: $rounding) > 0)->sum('quantity')
+            $available = $stocks->filter(fn (self $stock): bool => float_compare($stock->quantity, 0.0, precisionRounding: $rounding) > 0)->sum('quantity')
                 - $stocks->sum('reserved_quantity');
         } else {
             $available = $stocks->sum('reserved_quantity');

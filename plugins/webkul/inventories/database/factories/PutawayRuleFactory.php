@@ -46,21 +46,21 @@ class PutawayRuleFactory extends Factory
 
     public function withProduct(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_id' => Product::factory(),
         ]);
     }
 
     public function withCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'category_id' => Category::factory(),
         ]);
     }
 
     public function withStorageCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'storage_category_id' => StorageCategory::factory(),
         ]);
     }

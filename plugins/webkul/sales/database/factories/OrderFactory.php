@@ -89,7 +89,7 @@ class OrderFactory extends Factory
      */
     public function draft(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::DRAFT,
         ]);
     }
@@ -99,7 +99,7 @@ class OrderFactory extends Factory
      */
     public function sent(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::SENT,
         ]);
     }
@@ -109,7 +109,7 @@ class OrderFactory extends Factory
      */
     public function sale(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::SALE,
         ]);
     }
@@ -119,7 +119,7 @@ class OrderFactory extends Factory
      */
     public function cancelled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::CANCEL,
         ]);
     }
@@ -129,7 +129,7 @@ class OrderFactory extends Factory
      */
     public function locked(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'locked' => true,
         ]);
     }
@@ -139,7 +139,7 @@ class OrderFactory extends Factory
      */
     public function withSeparateShipping(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_shipping_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
@@ -149,7 +149,7 @@ class OrderFactory extends Factory
      */
     public function withoutShipping(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_shipping_id' => null,
         ]);
     }
@@ -159,7 +159,7 @@ class OrderFactory extends Factory
      */
     public function systemGenerated(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'user_id'    => null,
             'creator_id' => null,
         ]);
@@ -170,7 +170,7 @@ class OrderFactory extends Factory
      */
     public function withRequirements(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'require_signature' => true,
             'require_payment'   => true,
         ]);
@@ -181,7 +181,7 @@ class OrderFactory extends Factory
      */
     public function withUTMTracking(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'utm_source_id' => UTMSource::factory(),
             'medium_id'     => UTMMedium::factory(),
             'campaign_id'   => UtmCampaign::factory(),
@@ -193,7 +193,7 @@ class OrderFactory extends Factory
      */
     public function withTeam(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'team_id' => Team::factory(),
         ]);
     }
@@ -203,7 +203,7 @@ class OrderFactory extends Factory
      */
     public function withWarehouse(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warehouse_id' => Warehouse::factory(),
         ]);
     }
@@ -213,7 +213,7 @@ class OrderFactory extends Factory
      */
     public function withPaymentTerms(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_term_id' => PaymentTerm::factory(),
         ]);
     }
@@ -223,7 +223,7 @@ class OrderFactory extends Factory
      */
     public function withFiscalPosition(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'fiscal_position_id' => FiscalPosition::factory(),
         ]);
     }

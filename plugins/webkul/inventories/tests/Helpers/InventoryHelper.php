@@ -517,7 +517,7 @@ class InventoryHelper
     {
         return $move->lines
             ->pluck('qty')
-            ->map(fn ($qty) => (float) $qty)
+            ->map(fn ($qty): float => (float) $qty)
             ->sort()
             ->values()
             ->all();

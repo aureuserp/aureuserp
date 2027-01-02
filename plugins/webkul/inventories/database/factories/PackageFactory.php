@@ -35,7 +35,7 @@ class PackageFactory extends Factory
 
     public function disposable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'package_use' => PackageUse::DISPOSABLE,
         ]);
     }

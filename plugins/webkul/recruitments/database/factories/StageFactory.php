@@ -31,28 +31,28 @@ class StageFactory extends Factory
 
     public function default(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_default' => true,
         ]);
     }
 
     public function hired(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'hired_stage' => true,
         ]);
     }
 
     public function folded(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'fold' => true,
         ]);
     }
 
     public function withLegend(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'legend_blocked' => fake()->words(2, true),
             'legend_done'    => fake()->words(2, true),
             'legend_normal'  => fake()->words(2, true),
@@ -61,7 +61,7 @@ class StageFactory extends Factory
 
     public function withRequirements(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'requirements' => fake()->sentence(),
         ]);
     }

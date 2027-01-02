@@ -74,7 +74,7 @@ class FiscalPositionForm
                                             }
 
                                             $referenced = collect($rows)
-                                                ->flatMap(fn ($row) => array_map(fn ($field) => $row[$field] ?? null, $mappedFields))
+                                                ->flatMap(fn ($row): array => array_map(fn ($field) => $row[$field] ?? null, $mappedFields))
                                                 ->filter()
                                                 ->unique()
                                                 ->all();

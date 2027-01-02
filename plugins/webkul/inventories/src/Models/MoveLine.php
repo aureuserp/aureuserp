@@ -460,7 +460,7 @@ class MoveLine extends Model
             ->where('is_picked', false)
             ->whereNotIn('id', $excludedLineIds->all())
             ->get()
-            ->sortBy(fn (MoveLine $candidate) => $this->releasePriority($candidate));
+            ->sortBy(fn (MoveLine $candidate): array => $this->releasePriority($candidate));
 
         $movesToReserve = collect();
 

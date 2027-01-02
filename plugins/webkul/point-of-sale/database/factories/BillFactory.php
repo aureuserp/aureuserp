@@ -28,6 +28,6 @@ class BillFactory extends Factory
 
     public function forAllConfigs(bool $condition = true): static
     {
-        return $this->state(fn () => ['is_for_all_configs' => $condition]);
+        return $this->state(fn (): array => ['is_for_all_configs' => $condition]);
     }
 }

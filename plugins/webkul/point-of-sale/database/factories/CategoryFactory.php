@@ -26,7 +26,7 @@ class CategoryFactory extends Factory
 
     public function childOf(Category|int $parent): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'parent_id' => $parent instanceof Category ? $parent->id : $parent,
         ]);
     }

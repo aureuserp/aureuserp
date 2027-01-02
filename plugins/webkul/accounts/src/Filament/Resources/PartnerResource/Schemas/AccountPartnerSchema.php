@@ -113,12 +113,12 @@ class AccountPartnerSchema
                                 Select::make('peppol_eas')
                                     ->label(__('accounts::filament/resources/partner.form.tabs.invoicing.fieldsets.customer-invoices.fields.peppol-eas'))
                                     ->live()
-                                    ->visible(fn (Get $get) => $get('invoice_edi_format_store') !== InvoiceFormat::FACTURX_X_CII->value && ! empty($get('invoice_edi_format_store')))
+                                    ->visible(fn (Get $get): bool => $get('invoice_edi_format_store') !== InvoiceFormat::FACTURX_X_CII->value && ! empty($get('invoice_edi_format_store')))
                                     ->options(PartyIdentificationScheme::class),
                                 TextInput::make('peppol_endpoint')
                                     ->label(__('accounts::filament/resources/partner.form.tabs.invoicing.fieldsets.customer-invoices.fields.endpoint'))
                                     ->live()
-                                    ->visible(fn (Get $get) => $get('invoice_edi_format_store') !== InvoiceFormat::FACTURX_X_CII->value && ! empty($get('invoice_edi_format_store'))),
+                                    ->visible(fn (Get $get): bool => $get('invoice_edi_format_store') !== InvoiceFormat::FACTURX_X_CII->value && ! empty($get('invoice_edi_format_store'))),
                             ])->columns(2),
                     ]),
 

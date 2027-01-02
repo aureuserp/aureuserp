@@ -56,14 +56,14 @@ class LeaveTypeForm
                                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.form.sections.general.fields.employee-requests'))
                                                             ->inline(false)
                                                             ->live()
-                                                            ->visible(fn (Get $get) => $get('requires_allocation') === RequiresAllocation::YES)
+                                                            ->visible(fn (Get $get): bool => $get('requires_allocation') === RequiresAllocation::YES)
                                                             ->default(EmployeeRequest::NO->value)
                                                             ->options(EmployeeRequest::class),
                                                         Radio::make('allocation_validation_type')
                                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.form.sections.general.fields.approval'))
                                                             ->inline(false)
                                                             ->live()
-                                                            ->visible(fn (Get $get) => $get('requires_allocation') === RequiresAllocation::YES)
+                                                            ->visible(fn (Get $get): bool => $get('requires_allocation') === RequiresAllocation::YES)
                                                             ->default(AllocationValidationType::HR->value)
                                                             ->options(AllocationValidationType::class),
                                                     ]),
@@ -108,14 +108,14 @@ class LeaveTypeForm
                                             ->default(TimeType::LEAVE->value)
                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.form.sections.configuration.fields.kind-of-time')),
                                         Toggle::make('allows_negative')
-                                            ->visible(fn (Get $get) => $get('requires_allocation') === RequiresAllocation::YES)
+                                            ->visible(fn (Get $get): bool => $get('requires_allocation') === RequiresAllocation::YES)
                                             ->live()
                                             ->inline(false)
                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.form.sections.configuration.fields.allow-negative-cap')),
                                         TextInput::make('max_allowed_negative')
                                             ->numeric()
                                             ->default(0)
-                                            ->visible(fn (Get $get) => $get('requires_allocation') === RequiresAllocation::YES && $get('allows_negative') === true)
+                                            ->visible(fn (Get $get): bool => $get('requires_allocation') === RequiresAllocation::YES && $get('allows_negative') === true)
                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.form.sections.configuration.fields.max-negative-cap'))
                                             ->step(1)
                                             ->live()

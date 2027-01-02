@@ -29,7 +29,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     SaleHelper::actingAsAdmin();
 
@@ -68,7 +68,7 @@ it('links both the pick and ship legs to the sale order once the chain completes
 
     $order->refresh()->load('operations.moves');
 
-    expect($order->operations->filter(fn ($op) => $op->state === OperationState::DONE))->toHaveCount(2)
+    expect($order->operations->filter(fn ($op): bool => $op->state === OperationState::DONE))->toHaveCount(2)
         ->and(SaleHelper::customerDelivery($order)->moves->first()->destinationLocation->type)->toBe(LocationType::CUSTOMER);
 });
 
@@ -93,8 +93,8 @@ it('propagates a decreased ordered quantity to the pick leg before validation', 
 
     $activeQty = $order->operations
         ->flatMap->moves
-        ->filter(fn ($move) => $move->state !== MoveState::CANCELED)
-        ->sum(fn ($move) => (float) $move->product_uom_qty);
+        ->filter(fn ($move): bool => $move->state !== MoveState::CANCELED)
+        ->sum(fn ($move): float => (float) $move->product_uom_qty);
 
     expect((float) $activeQty)->toBe(6.0);
 });

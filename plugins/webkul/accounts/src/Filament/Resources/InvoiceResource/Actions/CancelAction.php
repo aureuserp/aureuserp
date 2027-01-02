@@ -44,6 +44,6 @@ class CancelAction extends Action
                 }
             })
             ->authorize('update')
-            ->hidden(fn (Move $record) => $record->state != MoveState::DRAFT);
+            ->hidden(fn (Move $record): bool => $record->state != MoveState::DRAFT);
     }
 }

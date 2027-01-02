@@ -39,6 +39,6 @@ class PrintPOAction extends Action
                 }, 'Purchase Order-'.str_replace('/', '_', $record->name).'.pdf');
             })
             ->color('primary')
-            ->visible(fn (Order $record) => $record->state == OrderState::PURCHASE);
+            ->visible(fn (Order $record): bool => $record->state == OrderState::PURCHASE);
     }
 }

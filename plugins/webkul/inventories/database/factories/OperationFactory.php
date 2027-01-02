@@ -50,7 +50,7 @@ class OperationFactory extends Factory
 
     public function receipt(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'operation_type_id'       => OperationType::factory()->receipt(),
             'source_location_id'      => Location::factory()->supplier(),
             'destination_location_id' => Location::factory()->internal(),
@@ -59,7 +59,7 @@ class OperationFactory extends Factory
 
     public function internal(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'operation_type_id'       => OperationType::factory()->internal(),
             'source_location_id'      => Location::factory()->internal(),
             'destination_location_id' => Location::factory()->internal(),
@@ -68,7 +68,7 @@ class OperationFactory extends Factory
 
     public function delivery(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'operation_type_id'       => OperationType::factory()->delivery(),
             'source_location_id'      => Location::factory()->internal(),
             'destination_location_id' => Location::factory()->customer(),
@@ -77,7 +77,7 @@ class OperationFactory extends Factory
 
     public function dropship(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'operation_type_id'       => OperationType::factory()->dropship(),
             'source_location_id'      => Location::factory()->supplier(),
             'destination_location_id' => Location::factory()->customer(),
@@ -86,14 +86,14 @@ class OperationFactory extends Factory
 
     public function confirmed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OperationState::CONFIRMED,
         ]);
     }
 
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'     => OperationState::DONE,
             'closed_at' => now(),
         ]);
@@ -101,14 +101,14 @@ class OperationFactory extends Factory
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function withDeadline(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'deadline' => now()->addDays(7),
         ]);
     }

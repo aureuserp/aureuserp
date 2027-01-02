@@ -74,10 +74,10 @@ class Calendar extends Model
         [$dayDt, $revert] = make_aware($dayDt);
 
         if ($computeLeaves) {
-            $getIntervals = fn ($start, $end) => $this->getWorkIntervalsBatch($start, $end, resources: $resource, filter: $filter);
+            $getIntervals = fn ($start, $end): array => $this->getWorkIntervalsBatch($start, $end, resources: $resource, filter: $filter);
             $resourceId = $resource?->id;
         } else {
-            $getIntervals = fn ($start, $end) => $this->getAttendanceIntervalsBatch($start, $end);
+            $getIntervals = fn ($start, $end): array => $this->getAttendanceIntervalsBatch($start, $end);
             $resourceId = null;
         }
 
@@ -239,7 +239,7 @@ class Calendar extends Model
 
         $attendancePerResource = [];
 
-        $attendancesPerDay = array_map(fn () => [], range(0, 13));
+        $attendancesPerDay = array_map(fn (): array => [], range(0, 13));
 
         $weekdays = [];
 
@@ -333,7 +333,7 @@ class Calendar extends Model
         foreach ($resourcesPerTz as $resourceTz => $tzResources) {
             $bounds = $boundsPerTz[$resourceTz];
 
-            $resultPerTz[$resourceTz] = collect($baseResult)->map(fn ($val) => [
+            $resultPerTz[$resourceTz] = collect($baseResult)->map(fn ($val): array => [
                 Carbon::parse(max($bounds[0], Carbon::parse($val[0])->setTimezone($resourceTz))),
                 Carbon::parse(min($bounds[1], Carbon::parse($val[1])->setTimezone($resourceTz))),
                 $val[2],
@@ -351,7 +351,7 @@ class Calendar extends Model
                 if ($resource && isset($perResourceResult[$resourceId])) {
                     $bounds = $boundsPerTz[$resourceTz];
 
-                    $resourceSpecificResult = collect($perResourceResult[$resourceId])->map(fn ($val) => [
+                    $resourceSpecificResult = collect($perResourceResult[$resourceId])->map(fn ($val): array => [
                         Carbon::parse(max($bounds[0], Carbon::parse($val[0])->setTimezone($resourceTz))),
                         Carbon::parse(min($bounds[1], Carbon::parse($val[1])->setTimezone($resourceTz))),
                         $val[2],

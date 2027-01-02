@@ -49,7 +49,7 @@ class PrintRFQAction extends Action
                 }, 'Request for Quotation-'.str_replace('/', '_', $record->name).'.pdf');
             })
             ->color(fn (): string => $this->getRecord()->state === OrderState::DRAFT ? 'primary' : 'gray')
-            ->visible(fn () => in_array($this->getRecord()->state, [
+            ->visible(fn (): bool => in_array($this->getRecord()->state, [
                 OrderState::DRAFT,
                 OrderState::SENT,
             ]));

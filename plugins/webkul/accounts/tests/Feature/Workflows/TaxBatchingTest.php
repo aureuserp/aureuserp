@@ -45,8 +45,8 @@ function computeFor(array $taxes, float $priceUnit, float $quantity = 1.0): arra
     return [
         'total_excluded' => round($result['total_excluded'], 2),
         'total_included' => round($result['total_included'], 2),
-        'tax_amounts'    => collect($result['taxes_data'])->map(fn ($d) => round($d['tax_amount'], 2))->values()->all(),
-        'base_amounts'   => collect($result['taxes_data'])->map(fn ($d) => round($d['base_amount'], 2))->values()->all(),
+        'tax_amounts'    => collect($result['taxes_data'])->map(fn ($d): float => round($d['tax_amount'], 2))->values()->all(),
+        'base_amounts'   => collect($result['taxes_data'])->map(fn ($d): float => round($d['base_amount'], 2))->values()->all(),
     ];
 }
 

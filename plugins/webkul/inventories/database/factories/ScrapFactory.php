@@ -47,7 +47,7 @@ class ScrapFactory extends Factory
 
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'     => ScrapState::DONE,
             'closed_at' => now(),
         ]);
@@ -55,14 +55,14 @@ class ScrapFactory extends Factory
 
     public function withLot(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'lot_id' => Lot::factory(),
         ]);
     }
 
     public function withOperation(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'operation_id' => Operation::factory(),
         ]);
     }

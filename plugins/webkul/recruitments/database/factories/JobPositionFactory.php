@@ -31,7 +31,7 @@ class JobPositionFactory extends EmployeeJobPositionFactory
 
     public function withAddress(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'address_id' => Partner::query()
                 ->where('sub_type', 'company')
                 ->value('id') ?? Partner::factory()->state(['sub_type' => 'company']),
@@ -40,28 +40,28 @@ class JobPositionFactory extends EmployeeJobPositionFactory
 
     public function withManager(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'manager_id' => Employee::factory(),
         ]);
     }
 
     public function withIndustry(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'industry_id' => Industry::factory(),
         ]);
     }
 
     public function withRecruiter(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'recruiter_id' => Employee::factory(),
         ]);
     }
 
     public function withDates(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'date_from' => now(),
             'date_to'   => now()->addMonths(6),
         ]);
@@ -69,7 +69,7 @@ class JobPositionFactory extends EmployeeJobPositionFactory
 
     public function hired(int $count = 1): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'no_of_hired_employee' => $count,
         ]);
     }

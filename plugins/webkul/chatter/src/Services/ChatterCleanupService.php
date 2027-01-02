@@ -29,7 +29,7 @@ class ChatterCleanupService
     public static function purgeForModels(array $models): void
     {
         $types = collect($models)
-            ->filter(fn ($model) => is_subclass_of($model, Model::class))
+            ->filter(fn ($model): bool => is_subclass_of($model, Model::class))
             ->map(fn ($model) => (new $model)->getMorphClass())
             ->unique()
             ->values();

@@ -95,7 +95,7 @@ class TrialBalanceExport implements FromArray, WithColumnWidths, WithHeadings, W
     public function columnWidths(): array
     {
         return collect(range('A', 'G'))
-            ->mapWithKeys(fn ($col) => [
+            ->mapWithKeys(fn ($col): array => [
                 $col => match ($col) {
                     'A'     => 35,
                     default => 15,

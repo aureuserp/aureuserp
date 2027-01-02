@@ -70,12 +70,12 @@ class InvoiceInfolist
                                         TextEntry::make('partner.name')
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.customer'))
-                                            ->visible(fn ($record) => $record->partner_id !== null)
+                                            ->visible(fn ($record): bool => $record->partner_id !== null)
                                             ->icon('heroicon-o-user'),
                                         TextEntry::make('invoice_partner_display_name')
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.customer'))
-                                            ->visible(fn ($record) => $record->partner_id === null)
+                                            ->visible(fn ($record): bool => $record->partner_id === null)
                                             ->icon('heroicon-o-user'),
                                     ]),
 
@@ -90,12 +90,12 @@ class InvoiceInfolist
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.due-date'))
                                             ->icon('heroicon-o-clock')
-                                            ->hidden(fn ($record) => $record->invoice_payment_term_id !== null)
+                                            ->hidden(fn ($record): bool => $record->invoice_payment_term_id !== null)
                                             ->date(),
                                         TextEntry::make('invoicePaymentTerm.name')
                                             ->placeholder('-')
                                             ->label(__('accounts::filament/resources/invoice.infolist.section.general.entries.payment-term'))
-                                            ->hidden(fn ($record) => $record->invoice_payment_term_id === null)
+                                            ->hidden(fn ($record): bool => $record->invoice_payment_term_id === null)
                                             ->icon('heroicon-o-calendar-days'),
                                         Grid::make()
                                             ->schema([
@@ -137,7 +137,7 @@ class InvoiceInfolist
                                             ->alignCenter()
                                             ->toggleable()
                                             ->label(__('accounts::filament/resources/invoice.infolist.tabs.invoice-lines.repeater.products.entries.unit'))
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                                         InfolistTableColumn::make('price_unit')
                                             ->alignCenter()
                                             ->toggleable()
@@ -162,7 +162,7 @@ class InvoiceInfolist
                                         TextEntry::make('uom')
                                             ->placeholder('-')
                                             ->formatStateUsing(fn ($state) => $state['name'])
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                                         TextEntry::make('price_unit')
                                             ->placeholder('-')
                                             ->money(fn ($record) => $record->currency?->name),
@@ -172,7 +172,7 @@ class InvoiceInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })
@@ -258,7 +258,7 @@ class InvoiceInfolist
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => [
+                                                return $record->taxes->map(fn ($tax): array => [
                                                     'name' => $tax->name,
                                                 ])->toArray();
                                             })

@@ -44,7 +44,7 @@ class EditPage extends EditRecord
                         ->body(__('website::filament/admin/resources/page/pages/edit-record.header-actions.publish.notification.body'))
                         ->send();
                 })
-                ->visible(fn (Page $record) => ! $record->is_published),
+                ->visible(fn (Page $record): bool => ! $record->is_published),
             Action::make('draft')
                 ->label(__('website::filament/admin/resources/page/pages/edit-record.header-actions.draft.label'))
                 ->icon('heroicon-o-archive-box')

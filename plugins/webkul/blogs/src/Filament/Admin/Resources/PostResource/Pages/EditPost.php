@@ -53,7 +53,7 @@ class EditPost extends EditRecord
                         ->body(__('blogs::filament/admin/resources/post/pages/edit-post.header-actions.publish.notification.body'))
                         ->send();
                 })
-                ->visible(fn (Post $record) => ! $record->is_published),
+                ->visible(fn (Post $record): bool => ! $record->is_published),
             Action::make('draft')
                 ->label(__('blogs::filament/admin/resources/post/pages/edit-post.header-actions.draft.label'))
                 ->icon('heroicon-o-archive-box')

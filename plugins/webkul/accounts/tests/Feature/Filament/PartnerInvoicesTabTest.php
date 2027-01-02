@@ -34,7 +34,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     $this->partner = Partner::factory()->create();
 
@@ -91,7 +91,7 @@ it('shows the reverse action on an invoice but not on a credit note opened from 
 
         $header = new ReflectionMethod($page, 'getHeaderActions');
 
-        $action = collect($header->invoke($page))->first(fn ($action) => $action instanceof ReverseAction);
+        $action = collect($header->invoke($page))->first(fn ($action): bool => $action instanceof ReverseAction);
 
         return $action->record($move)->isVisible();
     };

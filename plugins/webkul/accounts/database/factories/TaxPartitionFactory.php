@@ -33,14 +33,14 @@ class TaxPartitionFactory extends Factory
 
     public function refund(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'document_type' => DocumentType::REFUND,
         ]);
     }
 
     public function taxRepartition(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'repartition_type' => RepartitionType::TAX,
         ]);
     }

@@ -58,7 +58,7 @@ class ViewApplicant extends ViewRecord
                         ->inline()
                         ->options(RecruitmentState::class),
                 ])
-                ->fillForm(fn ($record) => [
+                ->fillForm(fn ($record): array => [
                     'state' => $record->state,
                 ])
                 ->tooltip(function ($record) {
@@ -87,7 +87,7 @@ class ViewApplicant extends ViewRecord
                 }),
             Action::make('gotoEmployee')
                 ->tooltip(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.goto-employee'))
-                ->visible(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->visible(fn ($record): bool => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->icon('heroicon-s-arrow-top-right-on-square')
                 ->iconButton()
                 ->action(function (Applicant $record) {
@@ -100,7 +100,7 @@ class ViewApplicant extends ViewRecord
                 ->activityPlans($this->getRecord()->activityPlans()),
             Action::make('createEmployee')
                 ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/edit-applicant.create-employee'))
-                ->hidden(fn ($record) => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
+                ->hidden(fn ($record): bool => $record->application_status->value == ApplicationStatus::HIRED->value || $record->candidate->employee_id)
                 ->action(function (Applicant $record) {
                     $employee = $record->createEmployee();
 
@@ -115,7 +115,7 @@ class ViewApplicant extends ViewRecord
                 ),
             Action::make('Refuse')
                 ->modalIcon('heroicon-s-bug-ant')
-                ->hidden(fn ($record) => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
+                ->hidden(fn ($record): bool => $record->refuse_reason_id || $record->application_status->value === ApplicationStatus::ARCHIVED->value)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.title'))
                 ->schema(function (Schema $schema, $record) {
                     return $schema->components([
@@ -134,7 +134,7 @@ class ViewApplicant extends ViewRecord
                         TextInput::make('email')
                             ->email()
                             ->required()
-                            ->visible(fn (Get $get) => $get('notify') && $get('refuse_reason_id'))
+                            ->visible(fn (Get $get): bool => $get('notify') && $get('refuse_reason_id'))
                             ->default($record->candidate->email_from)
                             ->label(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.refuse.form.fields.email-to')),
                     ]);
@@ -175,7 +175,7 @@ class ViewApplicant extends ViewRecord
                         ->send();
                 }),
             Action::make('Restore')
-                ->hidden(fn ($record) => ! $record->refuse_reason_id)
+                ->hidden(fn ($record): bool => ! $record->refuse_reason_id)
                 ->modalHeading(__('recruitments::filament/clusters/applications/resources/applicant/pages/view-applicant.header-actions.reopen.title'))
                 ->requiresConfirmation()
                 ->color('gray')

@@ -60,9 +60,9 @@ class BackorderCreator
     public function createFor(Operation $operation, ?Collection $moves = null): ?Operation
     {
         $carriedOver = $moves
-            ? $moves->filter(fn (Move $move) => $move->operation_id === $operation->id)
+            ? $moves->filter(fn (Move $move): bool => $move->operation_id === $operation->id)
             : $operation->moves()->get()->filter(
-                fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
+                fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
             );
 
         $carriedOver->each(function (Move $move) {

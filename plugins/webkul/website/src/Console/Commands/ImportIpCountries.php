@@ -42,7 +42,7 @@ class ImportIpCountries extends Command
 
         $rows = [];
         $count = 0;
-        $read = fn () => str_ends_with($path, '.gz') ? gzgets($handle) : fgets($handle);
+        $read = fn (): string|false => str_ends_with($path, '.gz') ? gzgets($handle) : fgets($handle);
 
         while (($line = $read()) !== false) {
             $columns = str_getcsv(trim($line));

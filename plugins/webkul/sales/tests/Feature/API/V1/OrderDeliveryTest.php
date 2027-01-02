@@ -147,5 +147,5 @@ it('includes operation type for deliveries when requested', function () {
         return;
     }
 
-    $response->assertJsonPath('data.0.operation_type.id', fn ($id) => is_int($id));
+    $response->assertJsonPath('data.0.operation_type.id', fn ($id): bool => is_int($id));
 });

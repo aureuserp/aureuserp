@@ -86,7 +86,7 @@ class MessageAction extends Action
                             })
                             ->link()
                             ->size('sm')
-                            ->icon(fn (Get $get) => ! $get('showSubject') ? 'heroicon-s-plus' : 'heroicon-s-minus'),
+                            ->icon(fn (Get $get): string => ! $get('showSubject') ? 'heroicon-s-plus' : 'heroicon-s-minus'),
                     ])
                         ->columnSpan('full')
                         ->alignRight(),

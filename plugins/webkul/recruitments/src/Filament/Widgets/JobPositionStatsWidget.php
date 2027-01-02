@@ -134,7 +134,7 @@ class JobPositionStatsWidget extends DashboardStatsWidget
             ->perDay()
             ->count();
 
-        return $trend->map(fn (TrendValue $value) => (int) $value->aggregate)->toArray();
+        return $trend->map(fn (TrendValue $value): int => (int) $value->aggregate)->toArray();
     }
 
     protected function getStats(): array

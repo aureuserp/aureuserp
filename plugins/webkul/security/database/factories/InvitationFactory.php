@@ -27,7 +27,7 @@ class InvitationFactory extends Factory
 
     public function expired(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'expires_at' => now()->subDay(),
         ]);
     }

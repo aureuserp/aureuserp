@@ -30,6 +30,6 @@ class PrinterFactory extends Factory
 
     public function epsonEpos(): static
     {
-        return $this->state(fn () => ['printer_type' => PrinterType::EPSON_EPOS]);
+        return $this->state(fn (): array => ['printer_type' => PrinterType::EPSON_EPOS]);
     }
 }

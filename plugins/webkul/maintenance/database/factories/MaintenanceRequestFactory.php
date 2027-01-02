@@ -50,35 +50,35 @@ class MaintenanceRequestFactory extends Factory
 
     public function corrective(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'maintenance_type' => 'corrective',
         ]);
     }
 
     public function preventive(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'maintenance_type' => 'preventive',
         ]);
     }
 
     public function scheduled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'scheduled_at' => now()->addWeek(),
         ]);
     }
 
     public function closed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'closed_at' => now(),
         ]);
     }
 
     public function recurring(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'recurring_maintenance' => true,
             'repeat_interval'       => 1,
             'repeat_unit'           => 'month',
@@ -88,42 +88,42 @@ class MaintenanceRequestFactory extends Factory
 
     public function withEquipment(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'equipment_id' => Equipment::factory(),
         ]);
     }
 
     public function withStage(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'stage_id' => Stage::factory(),
         ]);
     }
 
     public function withCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'category_id' => EquipmentCategory::factory(),
         ]);
     }
 
     public function withUser(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }
 
     public function withDescription(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'description' => fake()->paragraph(),
         ]);
     }
 
     public function withTextInstruction(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'instruction_type' => 'text',
             'instruction_text' => fake()->paragraph(),
         ]);
@@ -131,7 +131,7 @@ class MaintenanceRequestFactory extends Factory
 
     public function withGoogleSlideInstruction(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'instruction_type'         => 'google_slide',
             'instruction_google_slide' => fake()->url(),
         ]);

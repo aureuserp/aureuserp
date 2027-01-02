@@ -507,7 +507,7 @@ if (! function_exists('reapply_company_defaults')) {
             $path = filled($prefix) ? $prefix.'.'.$field : $field;
 
             $target = $root->getComponent(
-                fn ($candidate) => $candidate instanceof Field
+                fn ($candidate): bool => $candidate instanceof Field
                     && $candidate->getStatePath() === $path,
                 withHidden: true,
             );
@@ -539,7 +539,7 @@ if (! function_exists('clear_foreign_company_values')) {
                 ->all();
 
             if (is_array($state)) {
-                $kept = array_values(array_filter($state, fn ($key) => in_array($key, $allowed)));
+                $kept = array_values(array_filter($state, fn ($key): bool => in_array($key, $allowed)));
 
                 if (count($kept) !== count($state)) {
                     $set($field, $kept);

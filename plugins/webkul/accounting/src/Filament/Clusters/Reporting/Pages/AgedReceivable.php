@@ -431,7 +431,7 @@ class AgedReceivable extends Page implements HasForms
             $partnerData[$partnerId]['total'] += $amount;
         }
 
-        $partnerData = array_filter($partnerData, fn ($partner) => abs($partner['total']) > 0.01);
+        $partnerData = array_filter($partnerData, fn ($partner): bool => abs($partner['total']) > 0.01);
 
         $hasUnposted = MoveLine::join('accounts_account_moves', 'accounts_account_move_lines.move_id', '=', 'accounts_account_moves.id')
             ->join('accounts_accounts', 'accounts_account_move_lines.account_id', '=', 'accounts_accounts.id')

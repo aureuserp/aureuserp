@@ -252,7 +252,7 @@ describe('rule-based assignment', function () {
         app(TeamMembership::class)->addMember($team, $big->id, ['assignment_max' => 2]);
         app(TeamMembership::class)->addMember($team, $small->id, ['assignment_max' => 1]);
 
-        $usLeads = collect(range(1, 3))->map(fn () => assignmentLead(['country_id' => $us]));
+        $usLeads = collect(range(1, 3))->map(fn (): Lead => assignmentLead(['country_id' => $us]));
         $frLead = assignmentLead(['country_id' => $fr]);
 
         app(LeadAssignment::class)->run();

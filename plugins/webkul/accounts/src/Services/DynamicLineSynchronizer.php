@@ -103,9 +103,9 @@ class DynamicLineSynchronizer
         }
 
         $others = $move->lines
-            ->filter(fn (MoveLine $line) => $line->account
+            ->filter(fn (MoveLine $line): bool => $line->account
                 && ! in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]))
-            ->reject(fn (MoveLine $line) => $existing && $line->id === $existing->id);
+            ->reject(fn (MoveLine $line): bool => $existing && $line->id === $existing->id);
 
         [$diffBalance, $diffAmountCurrency] = $this->cashRoundingDifference($move, $others->sum('amount_currency'));
 
@@ -154,7 +154,7 @@ class DynamicLineSynchronizer
 
         if ($move->invoiceCashRounding->strategy === 'biggest_tax') {
             $biggest = $move->lines
-                ->filter(fn (MoveLine $line) => $line->tax_repartition_line_id !== null)
+                ->filter(fn (MoveLine $line): bool => $line->tax_repartition_line_id !== null)
                 ->sortByDesc(fn (MoveLine $line) => abs($line->balance))
                 ->first();
 
@@ -210,7 +210,7 @@ class DynamicLineSynchronizer
             ]];
         });
 
-        $existing = $move->paymentTermLines->keyBy(fn (MoveLine $line) => json_encode($line->term_key ?? []));
+        $existing = $move->paymentTermLines->keyBy(fn (MoveLine $line): string|false => json_encode($line->term_key ?? []));
 
         foreach ($existing as $key => $line) {
             if ($needed->has($key)) {

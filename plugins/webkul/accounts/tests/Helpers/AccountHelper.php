@@ -346,7 +346,7 @@ class AccountHelper
         $amounts = $register->getTotalAmountsToPay($register->batches);
 
         $lineIds = $move->paymentTermLines
-            ->filter(fn ($line) => ! $line->reconciled)
+            ->filter(fn ($line): bool => ! $line->reconciled)
             ->pluck('id')
             ->toArray();
 
@@ -460,7 +460,7 @@ class AccountHelper
     {
         $lines = $a->refresh()->lines
             ->merge($b->refresh()->lines)
-            ->filter(fn ($line) => in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE])
+            ->filter(fn ($line): bool => in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE])
                 && ! $line->reconciled)
             ->values();
 
@@ -470,7 +470,7 @@ class AccountHelper
     public static function unreconcile(Move $move): void
     {
         $line = $move->refresh()->lines
-            ->firstWhere(fn ($line) => in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]));
+            ->firstWhere(fn ($line): bool => in_array($line->account->account_type, [AccountType::ASSET_RECEIVABLE, AccountType::LIABILITY_PAYABLE]));
 
         $partial = $line->matchedDebits->merge($line->matchedCredits)->first();
 

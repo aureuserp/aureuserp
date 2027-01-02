@@ -148,7 +148,7 @@ class FieldForm
                                     ->live()
                                     ->dehydrated(false)
                                     ->disabledOn('edit')
-                                    ->options(fn () => static::getPluginOptions())
+                                    ->options(fn (): array => static::getPluginOptions())
                                     ->afterStateHydrated(fn (Set $set, $record) => $record?->customizable_type
                                         ? $set('plugin', static::pluginForModel($record->customizable_type))
                                         : null)
@@ -1084,10 +1084,10 @@ class FieldForm
     private static function getPluginOptions(): array
     {
         return collect(FieldResource::customizableResources())
-            ->map(fn ($resource) => FieldResource::resourcePluginDirectory($resource))
+            ->map(fn ($resource): string => FieldResource::resourcePluginDirectory($resource))
             ->unique()
             ->sort()
-            ->mapWithKeys(fn ($plugin) => [$plugin => str($plugin)->headline()->toString()])
+            ->mapWithKeys(fn ($plugin): array => [$plugin => str($plugin)->headline()->toString()])
             ->toArray();
     }
 

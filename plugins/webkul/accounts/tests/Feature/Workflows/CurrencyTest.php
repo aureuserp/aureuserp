@@ -32,7 +32,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -116,8 +116,8 @@ it('keeps a foreign-currency invoice balanced in company currency', function () 
 
     $lines = $invoice->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))
-        ->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))
+        ->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });
 
 it('creates an exchange-difference entry when reconciling foreign documents at different rates', function () {
@@ -353,7 +353,7 @@ it('blocks reset to draft before unreconciling anything when the validator rejec
 
     AccountFacade::posting()->registerValidator($validator);
 
-    expect(fn () => AccountHelper::resetToDraft($invoice))->toThrow(PostingRejectedException::class)
+    expect(fn (): Move => AccountHelper::resetToDraft($invoice))->toThrow(PostingRejectedException::class)
         ->and(collect($validator->operations)->first())->toBe(PostingOperation::RESET_TO_DRAFT)
         ->and(PartialReconcile::whereKey($partial->id)->exists())->toBeTrue()
         ->and(Move::where('reversed_entry_id', $partial->exchange_move_id)->exists())->toBeFalse()
@@ -368,7 +368,7 @@ it('blocks cancelling a draft entry when the validator rejects it', function () 
 
     AccountFacade::posting()->registerValidator($validator);
 
-    expect(fn () => AccountHelper::cancel($invoice))->toThrow(PostingRejectedException::class)
+    expect(fn (): Move => AccountHelper::cancel($invoice))->toThrow(PostingRejectedException::class)
         ->and($validator->operations)->toBe([PostingOperation::CANCEL])
         ->and($invoice->refresh()->state)->toBe(MoveState::DRAFT);
 });
@@ -436,7 +436,7 @@ it('keeps every reconciliation when resetting to draft is stopped by a rejected 
         }
     });
 
-    expect(fn () => AccountHelper::resetToDraft($invoice))->toThrow(PostingRejectedException::class)
+    expect(fn (): Move => AccountHelper::resetToDraft($invoice))->toThrow(PostingRejectedException::class)
         ->and(PartialReconcile::whereKey($partials->pluck('id'))->count())->toBe($partials->count())
         ->and(Move::whereIn('reversed_entry_id', $partials->pluck('exchange_move_id')->filter())->exists())->toBeFalse()
         ->and($invoice->refresh()->state)->toBe(MoveState::POSTED);

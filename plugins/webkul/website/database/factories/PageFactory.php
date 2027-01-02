@@ -45,7 +45,7 @@ class PageFactory extends Factory
 
     public function published(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_published' => true,
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
         ]);
@@ -53,7 +53,7 @@ class PageFactory extends Factory
 
     public function hideHeaderFooter(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_header_visible' => false,
             'is_footer_visible' => false,
         ]);

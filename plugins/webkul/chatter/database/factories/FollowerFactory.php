@@ -25,7 +25,7 @@ class FollowerFactory extends Factory
 
     public function followable($followable): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'followable_id'   => $followable->id,
             'followable_type' => get_class($followable),
         ]);

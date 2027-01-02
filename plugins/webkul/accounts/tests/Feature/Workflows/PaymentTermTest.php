@@ -20,7 +20,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -71,8 +71,8 @@ it('keeps a multi-installment invoice balanced', function () {
 
     $lines = $invoice->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('sets an early payment discount date on the receivable line', function () {

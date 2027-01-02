@@ -61,7 +61,7 @@ class UserForm
                                             ->revealable(filament()->arePasswordsRevealable())
                                             ->hiddenOn('edit')
                                             ->dehydrated(false)
-                                            ->rule('required', fn ($get) => (bool) $get('password'))
+                                            ->rule('required', fn ($get): bool => (bool) $get('password'))
                                             ->same('password'),
                                     ])
                                     ->columns(2),
@@ -122,8 +122,8 @@ class UserForm
                                             ->multiple()
                                             ->preload()
                                             ->searchable()
-                                            ->required(fn (Get $get) => $get('resource_permission') == PermissionType::GROUP)
-                                            ->createOptionForm(fn (Schema $schema) => TeamResource::form($schema)),
+                                            ->required(fn (Get $get): bool => $get('resource_permission') == PermissionType::GROUP)
+                                            ->createOptionForm(fn (Schema $schema): Schema => TeamResource::form($schema)),
                                     ])
                                     ->columns(2),
                             ])
@@ -155,7 +155,7 @@ class UserForm
                                             ->label(__('security::filament/resources/user.form.sections.lang-and-status.fields.language'))
                                             ->options(
                                                 collect(config('app.supported_locales', []))
-                                                    ->mapWithKeys(fn ($meta, $code) => [
+                                                    ->mapWithKeys(fn ($meta, $code): array => [
                                                         $code => ($meta['native'] ?? $code).' ('.($meta['label'] ?? $code).')',
                                                     ])
                                                     ->all()
@@ -196,7 +196,7 @@ class UserForm
                                                 }
                                             })
                                             ->searchable()
-                                            ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema))
                                             ->createOptionAction(function (Action $action) {
                                                 $action
                                                     ->fillForm(function (array $arguments): array {

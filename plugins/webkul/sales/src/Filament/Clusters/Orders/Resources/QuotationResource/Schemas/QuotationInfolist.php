@@ -90,7 +90,7 @@ class QuotationInfolist
                                     ->live()
                                     ->columnManager()
                                     ->columnManagerColumns(2)
-                                    ->table(fn ($record) => [
+                                    ->table(fn ($record): array => [
                                         InfolistTableColumn::make('name')
                                             ->width(250)
                                             ->toggleable()
@@ -113,7 +113,7 @@ class QuotationInfolist
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.uom'))
                                             ->width(100)
                                             ->toggleable()
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                                         InfolistTableColumn::make('customer_lead')
                                             ->width(100)
                                             ->toggleable(isToggledHiddenByDefault: true)
@@ -122,11 +122,11 @@ class QuotationInfolist
                                             ->toggleable(isToggledHiddenByDefault: true)
                                             ->width(150)
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.packaging-qty'))
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_packagings),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings),
                                         InfolistTableColumn::make('productPackaging')
                                             ->toggleable(isToggledHiddenByDefault: true)
                                             ->width(150)
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_packagings)
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings)
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.packaging')),
                                         InfolistTableColumn::make('price_unit')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.unit-price'))
@@ -136,12 +136,12 @@ class QuotationInfolist
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.margin'))
                                             ->toggleable(isToggledHiddenByDefault: true)
                                             ->width(100)
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_margin),
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin),
                                         InfolistTableColumn::make('margin_percent')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.margin-percentage'))
                                             ->toggleable(isToggledHiddenByDefault: true)
                                             ->width(100)
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_margin),
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin),
                                         InfolistTableColumn::make('taxes')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.taxes'))
                                             ->toggleable()
@@ -150,7 +150,7 @@ class QuotationInfolist
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.discount-percentage'))
                                             ->toggleable(isToggledHiddenByDefault: true)
                                             ->width(100)
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_discount),
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount),
                                         InfolistTableColumn::make('price_subtotal')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.products.entries.amount'))
                                             ->toggleable()
@@ -180,7 +180,7 @@ class QuotationInfolist
                                             ->formatStateUsing(function ($state, ProductSettings $settings) {
                                                 return $settings->enable_uom && $state ? $state['name'] : '-';
                                             })
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
 
                                         TextEntry::make('customer_lead')
                                             ->placeholder('-')
@@ -191,12 +191,12 @@ class QuotationInfolist
                                             ->formatStateUsing(function ($state, ProductSettings $settings) {
                                                 return $settings->enable_packagings && $state ? $state : '-';
                                             })
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_packagings),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings),
 
                                         TextEntry::make('productPackaging')
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->placeholder('-')
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_packagings),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings),
 
                                         TextEntry::make('price_unit')
                                             ->placeholder('-')
@@ -207,18 +207,18 @@ class QuotationInfolist
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_margin && $state ? $state : '-';
                                             })
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_margin)
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin)
                                             ->money(fn ($record) => $record->currency->code),
 
                                         TextEntry::make('margin_percent')
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_margin && $state ? $state : '-';
                                             })
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_margin),
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin),
                                         TextEntry::make('taxes')
                                             ->badge()
                                             ->state(function ($record): array {
-                                                return $record->taxes->map(fn ($tax) => ['name' => $tax->name])->toArray();
+                                                return $record->taxes->map(fn ($tax): array => ['name' => $tax->name])->toArray();
                                             })
 
                                             ->formatStateUsing(fn ($state) => $state['name'])
@@ -228,7 +228,7 @@ class QuotationInfolist
                                             ->formatStateUsing(function ($state, PriceSettings $settings) {
                                                 return $settings->enable_discount && $state ? $state : '-';
                                             })
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount)
                                             ->numeric()
                                             ->suffix('%'),
 
@@ -239,7 +239,7 @@ class QuotationInfolist
                                     ->extraItemActions([
                                         Action::make('viewProduct')
                                             ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
-                                            ->size(fn () => 'sm') // problematic if not evaluated
+                                            ->size(fn (): string => 'sm') // problematic if not evaluated
                                             ->iconButton()
                                             ->icon('heroicon-m-arrow-top-right-on-square')
                                             ->url(function (array $arguments, Get $get): ?string {
@@ -285,7 +285,7 @@ class QuotationInfolist
 
                         Tab::make(__('Optional Products'))
                             ->icon('heroicon-o-arrow-path-rounded-square')
-                            ->hidden(fn ($record) => $record->optionalLines->isEmpty()
+                            ->hidden(fn ($record): bool => $record->optionalLines->isEmpty()
                                 || ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT]))
                             ->schema([
                                 RepeatableEntry::make('optionalLines')
@@ -299,7 +299,7 @@ class QuotationInfolist
                                             ->toggleable()
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.uom'))
                                             ->alignment(Alignment::Start)
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                                         InfolistTableColumn::make('quantity')
                                             ->toggleable()
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.quantity'))
@@ -308,7 +308,7 @@ class QuotationInfolist
                                             ->toggleable()
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.discount-percentage'))
                                             ->alignment(Alignment::Start)
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_discount),
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount),
                                         InfolistTableColumn::make('price_unit')
                                             ->toggleable()
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.unit-price'))
@@ -322,7 +322,7 @@ class QuotationInfolist
                                             ->alignment(Alignment::Start),
                                         TextEntry::make('uom.name')
                                             ->placeholder('-')
-                                            ->visible(fn (ProductSettings $settings) => $settings->enable_uom)
+                                            ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom)
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.uom'))
                                             ->alignment(Alignment::Start),
                                         TextEntry::make('quantity')
@@ -332,7 +332,7 @@ class QuotationInfolist
                                         TextEntry::make('discount')
                                             ->placeholder('-')
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.infolist.tabs.order-line.repeater.product-optional.entries.discount-percentage'))
-                                            ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
+                                            ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount)
                                             ->suffix('%')
                                             ->alignment(Alignment::Start),
                                         TextEntry::make('price_unit')
@@ -361,7 +361,7 @@ class QuotationInfolist
                                                 TextEntry::make('tags.name')
                                                     ->badge()
                                                     ->state(function ($record): array {
-                                                        return $record->tags->map(fn ($tag) => [
+                                                        return $record->tags->map(fn ($tag): array => [
                                                             'name' => $tag->name,
                                                         ])->toArray();
                                                     })

@@ -112,7 +112,7 @@ class OrderInfolist
 
                                         TextEntry::make('taxes')
                                             ->badge()
-                                            ->state(fn ($record): array => $record->taxes->map(fn ($tax) => ['name' => $tax->name])->toArray())
+                                            ->state(fn ($record): array => $record->taxes->map(fn ($tax): array => ['name' => $tax->name])->toArray())
                                             ->formatStateUsing(fn ($state) => $state['name'])
                                             ->placeholder('-'),
 
@@ -151,7 +151,7 @@ class OrderInfolist
                                                     ->inlineLabel()
                                                     ->alignEnd()
                                                     ->money(fn ($record) => $record->currency?->name)
-                                                    ->formatStateUsing(fn ($state, $record) => money($state, $record->currency?->name)
+                                                    ->formatStateUsing(fn ($state, $record): string => money($state, $record->currency?->name)
                                                         .' ('.number_format((float) $record->margin_percent * 100, 2).'%)'),
                                             ])
                                             ->columnStart(3),

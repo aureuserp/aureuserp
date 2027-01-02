@@ -44,49 +44,49 @@ class CandidateFactory extends Factory
 
     public function inactive(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_active' => false,
         ]);
     }
 
     public function bounced(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'message_bounced' => true,
         ]);
     }
 
     public function withLinkedIn(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'linkedin_profile' => fake()->url(),
         ]);
     }
 
     public function withManager(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'manager_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }
 
     public function withEmployee(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'employee_id' => Employee::factory(),
         ]);
     }
 
     public function withAvailability(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'availability_date' => fake()->date(),
         ]);
     }
 
     public function highPriority(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'priority' => 3,
         ]);
     }

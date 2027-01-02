@@ -52,7 +52,7 @@ class ProductionRecorder
     protected function stampProducedQuantity(Order $order): void
     {
         $outputMoves = $order->finishedMoves->filter(
-            fn (Move $move) => $move->product_id === $order->product_id
+            fn (Move $move): bool => $move->product_id === $order->product_id
                 && ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
         );
 
@@ -97,7 +97,7 @@ class ProductionRecorder
     protected function produceOutput(Order $order, bool $cancelBackorder): void
     {
         $outputMoves = $order->finishedMoves()->get()->filter(
-            fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
+            fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED])
         );
 
         $outputMoves->each->update(['is_picked' => true]);

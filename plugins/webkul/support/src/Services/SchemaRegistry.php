@@ -134,7 +134,7 @@ class SchemaRegistry
         }
 
         // Sort by priority (lower number = higher priority)
-        usort($allModifiers, fn ($a, $b) => $a['priority'] <=> $b['priority']);
+        usort($allModifiers, fn ($a, $b): int => $a['priority'] <=> $b['priority']);
 
         // Apply each modifier
         foreach ($allModifiers as $modifierData) {
@@ -192,7 +192,7 @@ class SchemaRegistry
         }
 
         // Sort by priority
-        usort($allModifiers, fn ($a, $b) => $a['priority'] <=> $b['priority']);
+        usort($allModifiers, fn ($a, $b): int => $a['priority'] <=> $b['priority']);
 
         // Apply each modifier
         foreach ($allModifiers as $modifierData) {

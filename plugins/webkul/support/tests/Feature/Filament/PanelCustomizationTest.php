@@ -212,7 +212,7 @@ it('resolves a replaced resource so links keep pointing to the host resource', f
 });
 
 it('hides the navigation entries of resources that repeat another plugin entry', function () {
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     $duplicates = [
         TaxResource::class,

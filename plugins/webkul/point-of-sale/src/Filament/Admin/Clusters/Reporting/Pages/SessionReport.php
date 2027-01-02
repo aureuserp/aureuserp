@@ -57,7 +57,7 @@ class SessionReport extends Page implements HasForms
                             ->options(fn (): array => $this->sessionsQuery()
                                 ->limit(50)
                                 ->get()
-                                ->mapWithKeys(fn (Session $session) => [$session->id => $this->sessionLabel($session)])
+                                ->mapWithKeys(fn (Session $session): array => [$session->id => $this->sessionLabel($session)])
                                 ->all())
                             ->getSearchResultsUsing(fn (string $search): array => $this->sessionsQuery()
                                 ->where(fn (Builder $query) => $query
@@ -67,7 +67,7 @@ class SessionReport extends Page implements HasForms
                                     ->orWhereHas('config', fn (Builder $config) => $config->where('name', 'like', "%{$search}%")))
                                 ->limit(50)
                                 ->get()
-                                ->mapWithKeys(fn (Session $session) => [$session->id => $this->sessionLabel($session)])
+                                ->mapWithKeys(fn (Session $session): array => [$session->id => $this->sessionLabel($session)])
                                 ->all())
                             ->getOptionLabelUsing(fn ($value): ?string => ($session = Session::query()->with('config')->find($value)) ? $this->sessionLabel($session) : null)
                             ->live(),

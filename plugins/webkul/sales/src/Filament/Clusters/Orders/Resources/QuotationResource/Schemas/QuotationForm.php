@@ -98,7 +98,7 @@ class QuotationForm
                                             ->searchable()
                                             ->preload()
                                             ->required()
-                                            ->createOptionForm(fn (Schema $schema) => CustomerResource::form($schema))
+                                            ->createOptionForm(fn (Schema $schema): Schema => CustomerResource::form($schema))
                                             ->live()
                                             ->afterStateUpdated(function (Set $set, Get $get, $state) {
                                                 $partner = $state ? Partner::find($state) : null;
@@ -181,10 +181,10 @@ class QuotationForm
                                 })
                                     ->key('quotationSummary')
                                     ->reactive()
-                                    ->visible(fn (Get $get) => $get('currency_id') && ! empty($get('products'))),
+                                    ->visible(fn (Get $get): bool => $get('currency_id') && ! empty($get('products'))),
                             ]),
                         Tab::make(__('Optional Products'))
-                            ->hidden(fn ($record) => $record && ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT]))
+                            ->hidden(fn ($record): bool => $record && ! in_array($record->state, [OrderState::DRAFT, OrderState::SENT]))
                             ->icon('heroicon-o-arrow-path-rounded-square')
                             ->schema(function (Set $set, Get $get) {
                                 return [
@@ -227,11 +227,11 @@ class QuotationForm
                                             ))
                                             ->searchable()
                                             ->preload()
-                                            ->disabled(fn ($record) => in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))
                                             ->live()
                                             ->visible(fn (): bool => static::canUseInventoryWarehouses()),
                                         DatePicker::make('commitment_date')
-                                            ->disabled(fn ($record) => in_array($record?->state, [OrderState::CANCEL]))
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [OrderState::CANCEL]))
                                             ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.other-information.fieldset.shipping.fields.commitment-date'))
                                             ->native(false),
                                     ]),
@@ -364,7 +364,7 @@ class QuotationForm
             })
             ->addable(fn ($record): bool => ! in_array($record?->state, [OrderState::CANCEL]))
             ->compact()
-            ->table(fn ($record) => [
+            ->table(fn ($record): array => [
                 TableColumn::make('product_id')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.product'))
                     ->resizable()
@@ -383,14 +383,14 @@ class QuotationForm
                     ->markAsRequired()
                     ->resizable()
                     ->wrapHeader(false)
-                    ->visible(fn () => in_array($record?->state, [OrderState::SALE])),
+                    ->visible(fn (): bool => in_array($record?->state, [OrderState::SALE])),
                 TableColumn::make('qty_invoiced')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.qty-invoiced'))
                     ->markAsRequired()
                     ->toggleable()
                     ->resizable()
                     ->wrapHeader(false)
-                    ->visible(fn () => in_array($record?->state, [OrderState::SALE])),
+                    ->visible(fn (): bool => in_array($record?->state, [OrderState::SALE])),
                 TableColumn::make('product_uom_id')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.columns.uom'))
                     ->toggleable()
@@ -450,7 +450,7 @@ class QuotationForm
                     ->resizable()
                     ->wrapHeader(false),
             ])
-            ->schema(fn ($record) => [
+            ->schema(fn ($record): array => [
                 Select::make('product_id')
                     ->label(fn (ProductSettings $settings) => $settings->enable_variants ? __('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.product-variants') : __('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.product-simple'))
                     ->relationship(
@@ -619,7 +619,7 @@ class QuotationForm
                     ->native(false)
                     ->selectablePlaceholder(false)
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterUOMUpdated($set, $get))
-                    ->visible(fn (ProductSettings $settings) => $settings->enable_uom)
+                    ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom)
                     ->disabled(fn (Get $get): bool => filled($get('id')) && ($record?->locked || in_array($record?->state, [OrderState::SALE, OrderState::CANCEL]))),
                 TextInput::make('customer_lead')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.lead-time'))
@@ -637,7 +637,7 @@ class QuotationForm
                     ->maxValue(99999999999)
                     ->default(0)
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterProductPackagingQtyUpdated($set, $get))
-                    ->visible(fn (ProductSettings $settings) => $settings->enable_packagings)
+                    ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings)
                     ->disabled(fn (): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
                 Select::make('product_packaging_id')
                     ->wrapOptionLabels(false)
@@ -651,7 +651,7 @@ class QuotationForm
                     ->preload()
                     ->live()
                     ->afterStateUpdated(fn (Set $set, Get $get) => static::afterProductPackagingUpdated($set, $get))
-                    ->visible(fn (ProductSettings $settings) => $settings->enable_packagings)
+                    ->visible(fn (ProductSettings $settings): bool => $settings->enable_packagings)
                     ->disableOptionWhen(fn ($value): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
                 TextInput::make('price_unit')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.unit-price'))
@@ -668,14 +668,14 @@ class QuotationForm
                     ->numeric()
                     ->default(0)
                     ->maxValue(99999999999)
-                    ->visible(fn (PriceSettings $settings) => $settings->enable_margin)
+                    ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin)
                     ->readonly(),
                 TextInput::make('margin_percent')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.margin-percentage'))
                     ->numeric()
                     ->default(0)
                     ->maxValue(100)
-                    ->visible(fn (PriceSettings $settings) => $settings->enable_margin)
+                    ->visible(fn (PriceSettings $settings): bool => $settings->enable_margin)
                     ->readonly(),
                 Select::make('taxes')
                     ->wrapOptionLabels(false)
@@ -700,7 +700,7 @@ class QuotationForm
                     ->minValue(0)
                     ->maxValue(100)
                     ->live(onBlur: true)
-                    ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
+                    ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount)
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::calculateLineTotals($set, $get))
                     ->disabled(fn (): bool => $record?->locked || in_array($record?->state, [OrderState::CANCEL])),
                 TextInput::make('price_subtotal')
@@ -717,8 +717,8 @@ class QuotationForm
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.fields.cost'))
                     ->default(0),
             ])
-            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data, $record, $livewire) => static::mutateProductRelationship($data, $record, $livewire))
-            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record, $livewire) => static::mutateProductRelationship($data, $record, $livewire))
+            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data, $record, $livewire): array => static::mutateProductRelationship($data, $record, $livewire))
+            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, $record, $livewire): array => static::mutateProductRelationship($data, $record, $livewire))
             ->extraItemActions([
                 Action::make('openProduct')
                     ->tooltip(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.products.actions.open-product.tooltip'))
@@ -745,7 +745,7 @@ class QuotationForm
             }
 
             return collect($parentGet('products') ?? [])
-                ->contains(fn ($product) => ($product['product_id'] ?? null) == $productId);
+                ->contains(fn ($product): bool => ($product['product_id'] ?? null) == $productId);
         };
 
         return Repeater::make('optionalProducts')
@@ -880,7 +880,7 @@ class QuotationForm
                     ->wrapOptionLabels(false)
                     ->selectablePlaceholder(false)
                     ->dehydrated()
-                    ->visible(fn (ProductSettings $settings) => $settings->enable_uom),
+                    ->visible(fn (ProductSettings $settings): bool => $settings->enable_uom),
                 TextInput::make('price_unit')
                     ->label(__('sales::filament/clusters/orders/resources/quotation.form.tabs.order-line.repeater.product-optional.fields.unit-price'))
                     ->numeric()
@@ -897,7 +897,7 @@ class QuotationForm
                     ->minValue(0)
                     ->maxValue(100)
                     ->live(onBlur: true)
-                    ->visible(fn (PriceSettings $settings) => $settings->enable_discount)
+                    ->visible(fn (PriceSettings $settings): bool => $settings->enable_discount)
                     ->dehydrated(),
             ])
             ->extraItemActions([

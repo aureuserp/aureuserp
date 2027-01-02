@@ -88,7 +88,7 @@ class GeneralLedger extends Page implements HasForms
                             $data['accounts'],
                             $data['date_from'],
                             $data['date_to'],
-                            fn ($accountId) => $this->getAccountMoves($accountId),
+                            fn ($accountId): array => $this->getAccountMoves($accountId),
                             $this->expandedAccounts
                         ),
                         'general-ledger-'.$data['date_from']->format('Y-m-d').'-'.$data['date_to']->format('Y-m-d').'.xlsx'
@@ -100,7 +100,7 @@ class GeneralLedger extends Page implements HasForms
                 ->color('danger')
                 ->action(function () {
                     $data = $this->generalLedgerData;
-                    $getAccountMoves = fn ($accountId) => $this->getAccountMoves($accountId);
+                    $getAccountMoves = fn ($accountId): array => $this->getAccountMoves($accountId);
 
                     $pdf = Pdf::loadView('accounting::filament.clusters.reporting.pages.pdfs.general-ledger', [
                         'data'             => $data,

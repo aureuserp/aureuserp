@@ -35,8 +35,8 @@ class ProjectForm
                             ->inline()
                             ->required()
                             ->visible(ProjectResource::getTaskSettings()->enable_project_stages)
-                            ->options(fn () => ProjectStage::orderBy('sort')->get()->mapWithKeys(fn ($stage) => [$stage->id => $stage->name]))
-                            ->default(fn () => static::getDefaultStageId(current_company_id())),
+                            ->options(fn () => ProjectStage::orderBy('sort')->get()->mapWithKeys(fn ($stage): array => [$stage->id => $stage->name]))
+                            ->default(fn (): ?int => static::getDefaultStageId(current_company_id())),
                         Section::make(__('projects::filament/resources/project.form.sections.general.title'))
                             ->schema([
                                 TextInput::make('name')
@@ -57,14 +57,14 @@ class ProjectForm
                                     ->relationship('user', 'name')
                                     ->searchable()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => UserResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => UserResource::form($schema)),
                                 Select::make('partner_id')
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.customer'))
                                     ->relationship('partner', 'name')
                                     ->searchable()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => PartnerResource::form($schema))
-                                    ->editOptionForm(fn (Schema $schema) => PartnerResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema))
+                                    ->editOptionForm(fn (Schema $schema): Schema => PartnerResource::form($schema)),
                                 DatePicker::make('start_date')
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.start-date'))
                                     ->native(false)
@@ -91,7 +91,7 @@ class ProjectForm
                                     ->multiple()
                                     ->searchable()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => TagResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => TagResource::form($schema)),
                                 Select::make('company_id')
                                     ->relationship('company', 'name')
                                     ->searchable()
@@ -99,7 +99,7 @@ class ProjectForm
                                     ->label(__('projects::filament/resources/project.form.sections.additional.fields.company'))
                                     ->live()
                                     ->afterStateUpdated(fn (Set $set, $state) => $set('stage_id', static::getDefaultStageId($state)))
-                                    ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema)),
                             ], $customFormFields))
                             ->columns(2),
                     ])

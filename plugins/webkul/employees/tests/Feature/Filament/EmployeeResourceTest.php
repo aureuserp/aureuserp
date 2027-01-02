@@ -13,7 +13,7 @@ require_once __DIR__.'/../../Helpers/EmployeeHelper.php';
 beforeEach(function () {
     TestBootstrapHelper::ensurePluginInstalled('employees');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     FilamentHelper::actingAs([
         'view_any_employee_employee',

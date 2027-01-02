@@ -87,7 +87,7 @@ function creditNotePayload(int $lineCount = 1, array $overrides = []): array
         'invoice_date'     => now()->format('Y-m-d'),
         'invoice_date_due' => now()->addDays(30)->format('Y-m-d'),
         'invoice_lines'    => collect(range(1, $lineCount))
-            ->map(fn () => makeCreditNoteLinePayload())
+            ->map(fn (): array => makeCreditNoteLinePayload())
             ->all(),
     ];
 

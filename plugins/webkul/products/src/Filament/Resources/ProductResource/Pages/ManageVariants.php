@@ -51,7 +51,7 @@ class ManageVariants extends ManageRelatedRecords
         if (isset($flatActions['view'])) {
             $flatActions['view']
                 ->modalWidth(Width::SevenExtraLarge)
-                ->extraModalFooterActions(fn (Action $action) => [
+                ->extraModalFooterActions(fn (Action $action): array => [
                     Action::make('print')
                         ->label(__('products::filament/resources/product/pages/manage-variants.table.actions.view.extra-footer-actions.print.label'))
                         ->color('gray')

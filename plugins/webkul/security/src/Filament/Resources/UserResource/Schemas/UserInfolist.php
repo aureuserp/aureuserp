@@ -47,7 +47,7 @@ class UserInfolist
                                             ->placeholder('—')
                                             ->label(__('security::filament/resources/user.infolist.sections.permissions.entries.roles'))
                                             ->listWithLineBreaks()
-                                            ->formatStateUsing(fn ($state) => ucfirst($state))
+                                            ->formatStateUsing(fn ($state): string => ucfirst($state))
                                             ->bulleted(),
                                         TextEntry::make('teams.name')
                                             ->badge()

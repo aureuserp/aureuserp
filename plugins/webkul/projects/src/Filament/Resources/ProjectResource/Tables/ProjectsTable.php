@@ -94,7 +94,7 @@ class ProjectsTable
                         TextColumn::make('tags.name')
                             ->badge()
                             ->state(function (Project $record): array {
-                                return $record->tags->map(fn ($tag) => [
+                                return $record->tags->map(fn ($tag): array => [
                                     'label' => $tag->name,
                                     'color' => $tag->color ?? '#808080',
                                 ])->toArray();
@@ -252,7 +252,7 @@ class ProjectsTable
                     ->tooltip(fn (Project $record): string => __('projects::filament/resources/project.table.actions.milestones', ['completed' => $record->milestones->where('is_completed', true)->count(), 'all' => $record->milestones->count()]))
                     ->url('https:example.com/tasks/{record}')
                     ->hidden(fn (Project $record) => $record->trashed())
-                    ->visible(fn (Project $record) => ProjectResource::getTaskSettings()->enable_milestones && $record->allow_milestones)
+                    ->visible(fn (Project $record): bool => ProjectResource::getTaskSettings()->enable_milestones && $record->allow_milestones)
                     ->url(fn (Project $record): string => ManageMilestones::getUrl(['record' => $record])),
 
                 ActionGroup::make([

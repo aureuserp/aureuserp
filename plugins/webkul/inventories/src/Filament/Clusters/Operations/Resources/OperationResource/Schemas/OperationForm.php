@@ -293,7 +293,7 @@ class OperationForm
 
                 return $data;
             })
-            ->table(fn ($record) => [
+            ->table(fn ($record): array => [
                 TableColumn::make('product_id')
                     ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.columns.product'))
                     ->width(300)
@@ -328,7 +328,7 @@ class OperationForm
                     ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.columns.quantity'))
                     ->resizable()
                     ->markAsRequired()
-                    ->visible(fn () => $record?->moves->contains(fn ($move) => $move->id && $move->state !== MoveState::DRAFT)),
+                    ->visible(fn () => $record?->moves->contains(fn ($move): bool => $move->id && $move->state !== MoveState::DRAFT)),
                 TableColumn::make('uom_id')
                     ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.columns.unit'))
                     ->resizable()
@@ -476,7 +476,7 @@ class OperationForm
                     ->required()
                     ->visible(fn (?Move $record): bool => ! $record?->id || $record?->state !== MoveState::DRAFT)
                     ->disabled(fn (?Move $record): bool => ! $record?->id || in_array($record?->state, [MoveState::DONE, MoveState::CANCELED]))
-                    ->suffixAction(fn (?Move $record) => $record?->id ? static::getMoveLinesAction($record) : null),
+                    ->suffixAction(fn (?Move $record): ?Action => $record?->id ? static::getMoveLinesAction($record) : null),
                 Select::make('uom_id')
                     ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.unit'))
                     ->relationship(
@@ -559,14 +559,14 @@ class OperationForm
                                 ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.quantity-per-lot'))
                                 ->numeric()
                                 ->minValue(1)
-                                ->default(fn () => $move->product->tracking == ProductTracking::SERIAL ? 1 : (int) ceil((float) ($move->product_uom_qty ?? 1)))
+                                ->default(fn (): int => $move->product->tracking == ProductTracking::SERIAL ? 1 : (int) ceil((float) ($move->product_uom_qty ?? 1)))
                                 ->disabled($move->product->tracking == ProductTracking::SERIAL)
                                 ->dehydrated(),
                             TextInput::make('quantity_received')
                                 ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.quantity-received'))
                                 ->numeric()
                                 ->minValue(1)
-                                ->default(fn () => (int) ceil((float) ($move->product_uom_qty ?? 0)))
+                                ->default(fn (): int => (int) ceil((float) ($move->product_uom_qty ?? 0)))
                                 ->required(),
                             Toggle::make('keep_current_lines')
                                 ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.keep-current-lines'))
@@ -611,7 +611,7 @@ class OperationForm
                         ])
                         ->action(function (array $data, Get $get, Set $set) use ($move) {
                             $names = collect(preg_split('/\r\n|\r|\n/', (string) $data['serials']))
-                                ->map(fn ($name) => trim($name))
+                                ->map(fn ($name): string => trim($name))
                                 ->filter()
                                 ->values()
                                 ->all();
@@ -643,7 +643,7 @@ class OperationForm
                     ->hiddenLabel()
                     ->compact()
                     ->relationship('lines')
-                    ->table(fn () => [
+                    ->table(fn (): array => [
                         TableColumn::make('quantity_id')
                             ->label(__('inventories::filament/clusters/operations/resources/operation.form.tabs.operations.fields.lines.fields.pick-from'))
                             ->markAsRequired()
@@ -836,7 +836,7 @@ class OperationForm
                             ->numeric()
                             ->minValue(0)
                             ->maxValue(99999999999)
-                            ->maxValue(fn () => $move->product->tracking == ProductTracking::SERIAL ? 1 : 999999999)
+                            ->maxValue(fn (): int => $move->product->tracking == ProductTracking::SERIAL ? 1 : 999999999)
                             ->required()
                             ->suffix(function () use ($move) {
                                 if (! OperationResource::getProductSettings()->enable_uom) {

@@ -97,7 +97,7 @@ class Tax extends Model implements Sortable
 
         if ($companyId) {
             $taxes = $taxes->filter(
-                fn (self $tax) => $tax->company_id === null || (int) $tax->company_id === (int) $companyId,
+                fn (self $tax): bool => $tax->company_id === null || (int) $tax->company_id === (int) $companyId,
             );
         }
 

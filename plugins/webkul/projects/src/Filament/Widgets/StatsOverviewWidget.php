@@ -117,7 +117,7 @@ class StatsOverviewWidget extends DashboardStatsWidget
             ->perDay()
             ->aggregate($column, $aggregate);
 
-        return $trend->map(fn (TrendValue $value) => round((float) $value->aggregate, 2))->toArray();
+        return $trend->map(fn (TrendValue $value): float => round((float) $value->aggregate, 2))->toArray();
     }
 
     protected function getStats(): array

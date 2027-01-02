@@ -55,7 +55,7 @@ class CompanyConsistencyGuard
                     }
                 })
                 ->get()
-                ->mapWithKeys(fn ($record) => [$record->getKey() => $record->name ?? $record->getKey()]);
+                ->mapWithKeys(fn ($record): array => [$record->getKey() => $record->name ?? $record->getKey()]);
 
             foreach ($foreign as $id) {
                 $conflicts[] = $names[$id] ?? $id;

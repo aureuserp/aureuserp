@@ -42,7 +42,7 @@ class PackageTypeFactory extends Factory
 
     public function withDimensions(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'height'      => fake()->randomFloat(2, 10, 100),
             'width'       => fake()->randomFloat(2, 10, 100),
             'length'      => fake()->randomFloat(2, 10, 100),

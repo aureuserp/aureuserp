@@ -23,7 +23,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -71,8 +71,8 @@ it('balances the vendor bill entry so total debit equals total credit', function
 
     $lines = $bill->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))->toBe(200.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->credit))->toBe(200.0);
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))->toBe(200.0)
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->credit))->toBe(200.0);
 });
 
 it('leaves the posted vendor bill unpaid with the full amount residual', function () {

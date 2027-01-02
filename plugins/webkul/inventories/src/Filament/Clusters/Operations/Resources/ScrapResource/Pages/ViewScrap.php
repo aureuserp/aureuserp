@@ -39,9 +39,9 @@ class ViewScrap extends ViewRecord
                             ->send();
                     }
                 })
-                ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE),
+                ->hidden(fn (): bool => $this->getRecord()->state == ScrapState::DONE),
             DeleteAction::make()
-                ->hidden(fn () => $this->getRecord()->state == ScrapState::DONE)
+                ->hidden(fn (): bool => $this->getRecord()->state == ScrapState::DONE)
                 ->action(function (DeleteAction $action, Scrap $record) {
                     try {
                         $record->delete();

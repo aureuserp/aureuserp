@@ -40,7 +40,7 @@ class FieldFactory extends Factory
 
     public function select(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'    => 'select',
             'options' => ['Option 1', 'Option 2', 'Option 3'],
         ]);
@@ -48,7 +48,7 @@ class FieldFactory extends Factory
 
     public function multiselect(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'           => 'select',
             'is_multiselect' => true,
             'options'        => ['Option 1', 'Option 2', 'Option 3'],
@@ -57,28 +57,28 @@ class FieldFactory extends Factory
 
     public function required(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_required' => true,
         ]);
     }
 
     public function unique(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_unique' => true,
         ]);
     }
 
     public function searchable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_searchable' => true,
         ]);
     }
 
     public function forModel(string $modelType): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'model_type' => $modelType,
         ]);
     }

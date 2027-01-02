@@ -61,7 +61,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
         $rowIndex = 4;
 
         $totals = collect(['debit', 'credit'])
-            ->mapWithKeys(fn ($key) => [$key => 0])
+            ->mapWithKeys(fn ($key): array => [$key => 0])
             ->all();
 
         foreach ($this->accounts as $account) {
@@ -129,7 +129,7 @@ class GeneralLedgerExport implements FromArray, WithColumnWidths, WithHeadings, 
     public function columnWidths(): array
     {
         return collect(range('A', 'G'))
-            ->mapWithKeys(fn ($col) => [
+            ->mapWithKeys(fn ($col): array => [
                 $col => match ($col) {
                     'A'      => 35,
                     'B'      => 15,

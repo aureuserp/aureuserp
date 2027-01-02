@@ -42,21 +42,21 @@ class StorageCategoryFactory extends Factory
 
     public function emptyOnly(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'allow_new_products' => AllowNewProduct::EMPTY,
         ]);
     }
 
     public function sameProduct(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'allow_new_products' => AllowNewProduct::SAME,
         ]);
     }
 
     public function withMaxWeight(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'max_weight' => fake()->randomFloat(2, 10, 1000),
         ]);
     }

@@ -35,7 +35,7 @@ class ProductCategoryForm
                         ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                         ->preload()
                         ->searchable(['code', 'name'])
-                        ->default(fn (DefaultAccountSettings $settings) => Account::resolveForCompany($settings->income_account_id))
+                        ->default(fn (DefaultAccountSettings $settings): ?int => Account::resolveForCompany($settings->income_account_id))
                         ->afterStateHydrated(function (Select $component, $state, DefaultAccountSettings $settings): void {
                             if (filled($state)) {
                                 return;
@@ -54,7 +54,7 @@ class ProductCategoryForm
                         ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                         ->preload()
                         ->searchable(['code', 'name'])
-                        ->default(fn (DefaultAccountSettings $settings) => Account::resolveForCompany($settings->expense_account_id))
+                        ->default(fn (DefaultAccountSettings $settings): ?int => Account::resolveForCompany($settings->expense_account_id))
                         ->afterStateHydrated(function (Select $component, $state, DefaultAccountSettings $settings): void {
                             if (filled($state)) {
                                 return;

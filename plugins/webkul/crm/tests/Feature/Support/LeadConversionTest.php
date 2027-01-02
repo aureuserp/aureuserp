@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Collection;
 use Livewire\Livewire;
 use Webkul\Crm\Enums\LeadConversionAction;
 use Webkul\Crm\Enums\LeadConversionCustomer;
@@ -108,7 +109,7 @@ it('merges each lead with its similar records when deduplicating', function () {
     $mass = app(LeadConverter::class)->massConvert(
         collect([$lead->fresh()]),
         ['customer' => LeadConversionCustomer::NONE, 'deduplicate' => true],
-        fn (Lead $lead) => ConvertToOpportunityAction::mergeableDuplicates($lead),
+        fn (Lead $lead): Collection => ConvertToOpportunityAction::mergeableDuplicates($lead),
     );
 
     expect($mass->merged_count)->toBe(1)

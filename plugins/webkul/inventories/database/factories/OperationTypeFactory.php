@@ -64,7 +64,7 @@ class OperationTypeFactory extends Factory
     {
         $company = current_company_id() ?? Company::query()->value('id') ?? Company::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'                    => OperationTypeEnum::INCOMING,
             'source_location_id'      => Location::factory()->supplier()->state(['company_id' => $company]),
             'destination_location_id' => Location::factory()->internal()->state(['company_id' => $company]),
@@ -77,7 +77,7 @@ class OperationTypeFactory extends Factory
     {
         $company = current_company_id() ?? Company::query()->value('id') ?? Company::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'                    => OperationTypeEnum::INTERNAL,
             'source_location_id'      => Location::factory()->internal()->state(['company_id' => $company]),
             'destination_location_id' => Location::factory()->internal()->state(['company_id' => $company]),
@@ -90,7 +90,7 @@ class OperationTypeFactory extends Factory
     {
         $company = current_company_id() ?? Company::query()->value('id') ?? Company::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'                    => OperationTypeEnum::OUTGOING,
             'source_location_id'      => Location::factory()->internal()->state(['company_id' => $company]),
             'destination_location_id' => Location::factory()->customer()->state(['company_id' => $company]),
@@ -103,7 +103,7 @@ class OperationTypeFactory extends Factory
     {
         $company = current_company_id() ?? Company::query()->value('id') ?? Company::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'                    => OperationTypeEnum::DROPSHIP,
             'source_location_id'      => Location::factory()->supplier()->state(['company_id' => $company]),
             'destination_location_id' => Location::factory()->customer()->state(['company_id' => $company]),
@@ -114,7 +114,7 @@ class OperationTypeFactory extends Factory
 
     public function withLotTracking(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'use_create_lots'   => true,
             'use_existing_lots' => true,
         ]);

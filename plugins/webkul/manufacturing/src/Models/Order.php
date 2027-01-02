@@ -273,9 +273,9 @@ class Order extends Model
             return null;
         }
 
-        $expected = $bomLines->sum(fn ($line) => (float) $line->quantity * (float) $this->quantity);
+        $expected = $bomLines->sum(fn ($line): float => (float) $line->quantity * (float) $this->quantity);
 
-        $actual = $this->rawMaterialMoves->sum(fn ($move) => (float) $move->quantity);
+        $actual = $this->rawMaterialMoves->sum(fn ($move): float => (float) $move->quantity);
 
         if ($actual <= 0) {
             return null;
@@ -289,7 +289,7 @@ class Order extends Model
         $doneMoves = $this->finishedMoves()
             ->get()
             ->filter(
-                fn ($move) => $move->state !== MoveState::CANCELED
+                fn ($move): bool => $move->state !== MoveState::CANCELED
                     && $move->product_id === $this->product_id
             );
 
@@ -301,7 +301,7 @@ class Order extends Model
     public function getMoveByproductsAttribute()
     {
         return $this->finishedMoves
-            ->filter(fn ($move) => $move->product_id !== $this->product_id);
+            ->filter(fn ($move): bool => $move->product_id !== $this->product_id);
     }
 
     public function getComponentsAvailabilityStateAttribute()
@@ -472,7 +472,7 @@ class Order extends Model
             $this->state === ManufacturingOrderState::CANCEL
             || (
                 $this->finishedMoves->isNotEmpty()
-                && $this->finishedMoves->every(fn ($move) => $move->state === MoveState::CANCELED
+                && $this->finishedMoves->every(fn ($move): bool => $move->state === MoveState::CANCELED
                 )
             )
         ) {
@@ -485,8 +485,8 @@ class Order extends Model
             $this->state === ManufacturingOrderState::DONE ||
             (
                 $this->rawMaterialMoves->isNotEmpty() &&
-                $this->rawMaterialMoves->every(fn ($m) => in_array($m->state, [MoveState::CANCELED, MoveState::DONE])) &&
-                $this->finishedMoves->every(fn ($m) => in_array($m->state, [MoveState::CANCELED, MoveState::DONE]))
+                $this->rawMaterialMoves->every(fn ($m): bool => in_array($m->state, [MoveState::CANCELED, MoveState::DONE])) &&
+                $this->finishedMoves->every(fn ($m): bool => in_array($m->state, [MoveState::CANCELED, MoveState::DONE]))
             )
         ) {
             $this->state = ManufacturingOrderState::DONE;
@@ -496,7 +496,7 @@ class Order extends Model
 
         if (
             $this->workOrders->isNotEmpty()
-            && $this->workOrders->every(fn ($wo) => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
+            && $this->workOrders->every(fn ($wo): bool => in_array($wo->state, [WorkOrderState::DONE, WorkOrderState::CANCEL]))
         ) {
             $this->state = ManufacturingOrderState::TO_CLOSE;
 
@@ -512,7 +512,7 @@ class Order extends Model
             return;
         }
 
-        if ($this->workOrders->some(fn ($wo) => in_array($wo->state, [WorkOrderState::PROGRESS, WorkOrderState::DONE]))) {
+        if ($this->workOrders->some(fn ($wo): bool => in_array($wo->state, [WorkOrderState::PROGRESS, WorkOrderState::DONE]))) {
             $this->state = ManufacturingOrderState::PROGRESS;
 
             return;
@@ -543,7 +543,7 @@ class Order extends Model
         }
 
         $relevantMoveState = InventoryFacade::relevantMoveState(
-            $this->rawMaterialMoves->filter(fn ($move) => ! $move->is_picked)
+            $this->rawMaterialMoves->filter(fn ($move): bool => ! $move->is_picked)
         );
 
         if ($relevantMoveState === MoveState::PARTIALLY_ASSIGNED) {
@@ -603,7 +603,7 @@ class Order extends Model
     public function computeIsPlanned()
     {
         $this->is_planned = $this->workOrders->isNotEmpty()
-            && $this->workOrders->some(fn ($workOrder) => $workOrder->started_at && $workOrder->finished_at);
+            && $this->workOrders->some(fn ($workOrder): bool => $workOrder->started_at && $workOrder->finished_at);
     }
 
     public function computeFinishedMoves(): void
@@ -647,17 +647,17 @@ class Order extends Model
             $firstOperation = $operations->first();
 
             $movesInFirstOperation = $this->rawMaterialMoves
-                ->filter(fn ($move) => $move->mo_operation_id === $firstOperation->id);
+                ->filter(fn ($move): bool => $move->mo_operation_id === $firstOperation->id);
         }
 
         $movesInFirstOperation = $movesInFirstOperation->filter(
-            fn ($move) => $move->bom_line_id
+            fn ($move): bool => $move->bom_line_id
                 && ! $move->bomLine->skipBomLine(
                     $this->product
                 )
         );
 
-        if ($movesInFirstOperation->every(fn ($move) => $move->state === MoveState::ASSIGNED)) {
+        if ($movesInFirstOperation->every(fn ($move): bool => $move->state === MoveState::ASSIGNED)) {
             return ManufacturingOrderReservationState::ASSIGNED;
         }
 
@@ -679,7 +679,7 @@ class Order extends Model
         if ($groupOrders->count() > 1) {
             $additionalDestinationIds = $groupOrders->first()
                 ->finishedMoves
-                ->filter(fn ($move) => $move->product_id === $this->product_id)
+                ->filter(fn ($move): bool => $move->product_id === $this->product_id)
                 ->flatMap->moveDestinations
                 ->pluck('id')
                 ->all();
@@ -821,7 +821,7 @@ class Order extends Model
             ->keyBy('byproduct_id');
 
         $moveFinished = $this->finishedMoves()->get()
-            ->filter(fn ($move) => $move->product_id === $this->product_id)
+            ->filter(fn ($move): bool => $move->product_id === $this->product_id)
             ->first();
 
         foreach ($movesFinishedValues as $moveFinishedValues) {
@@ -862,7 +862,7 @@ class Order extends Model
 
         $allowWorkOrderDependencies = $this->billOfMaterial?->allow_operation_dependencies;
 
-        $workOrderOrder = fn ($workOrder) => [$workOrder->sort, $workOrder->id];
+        $workOrderOrder = fn ($workOrder): array => [$workOrder->sort, $workOrder->id];
 
         if ($allowWorkOrderDependencies) {
             foreach ($this->workOrders->sortBy($workOrderOrder) as $workOrder) {
@@ -954,7 +954,7 @@ class Order extends Model
                 && in_array($move->product->tracking, [ProductTracking::LOT, ProductTracking::SERIAL])
                 && (
                     ! $move->is_picked
-                    || $move->lines->filter(fn ($line) => $line->qty && $line->is_picked && ! $line->lot_id)->isNotEmpty()
+                    || $move->lines->filter(fn ($line): bool => $line->qty && $line->is_picked && ! $line->lot_id)->isNotEmpty()
                 )
             ) {
                 $missingLotIdProducts .= "\n  - {$move->product->name}";
@@ -988,13 +988,13 @@ class Order extends Model
 
         $isWaiting = $this->warehouse->manufacture_steps !== ManufactureStep::ONE_STEP
             && $this->inventoryOperations->some(
-                fn ($operation) => $operation->operation_type_id === $this->warehouse->pbm_type_id
+                fn ($operation): bool => $operation->operation_type_id === $this->warehouse->pbm_type_id
                     && ! in_array($operation->state, [OperationState::DONE, OperationState::CANCELED])
             );
 
-        $rawMoves = $this->rawMaterialMoves()->get()->filter(fn ($move) => ! $isWaiting || $move->product->tracking === ProductTracking::QTY);
+        $rawMoves = $this->rawMaterialMoves()->get()->filter(fn ($move): bool => ! $isWaiting || $move->product->tracking === ProductTracking::QTY);
 
-        $finishedMoves = $this->finishedMoves()->get()->filter(fn ($move) => $move->product_id !== $this->product_id);
+        $finishedMoves = $this->finishedMoves()->get()->filter(fn ($move): bool => $move->product_id !== $this->product_id);
 
         foreach ($rawMoves->merge($finishedMoves) as $move) {
             if ($move->manual_consumption && $move->is_picked) {
@@ -1024,7 +1024,7 @@ class Order extends Model
             ->merge($this->finishedMoves->pluck('product'))
             ->unique('id');
 
-        return $products->every(fn ($product) => $product->tracking === ProductTracking::QTY)
+        return $products->every(fn ($product): bool => $product->tracking === ProductTracking::QTY)
             || $this->product_uom_qty == 1
             || (
                 $this->product->tracking !== ProductTracking::SERIAL
@@ -1106,8 +1106,8 @@ class Order extends Model
                 $coProdMoveLines = $this->rawMaterialMoves->flatMap->lines;
 
                 $duplicates = $coProdMoveLines
-                    ->filter(fn ($line) => $line->qty && $line->lot_id === $smlSn->id)
-                    ->filter(fn ($line) => $line->id !== $moveLine->id);
+                    ->filter(fn ($line): bool => $line->qty && $line->lot_id === $smlSn->id)
+                    ->filter(fn ($line): bool => $line->id !== $moveLine->id);
 
                 if ($duplicates->isNotEmpty()) {
                     throw new \Exception($message);
@@ -1262,7 +1262,7 @@ class Order extends Model
         $coProdMoveLines = $this->finishedMoves->flatMap->lines;
 
         if ($excludedSml) {
-            $coProdMoveLines = $coProdMoveLines->filter(fn ($moveLine) => $moveLine->id !== $excludedSml->id);
+            $coProdMoveLines = $coProdMoveLines->filter(fn ($moveLine): bool => $moveLine->id !== $excludedSml->id);
         }
 
         $duplicates = MoveLine::where('lot_id', $lot->id)
@@ -1298,7 +1298,7 @@ class Order extends Model
             }
         }
 
-        $duplicates = $coProdMoveLines->filter(fn ($moveLine) => $moveLine->qty && $moveLine->lot_id === $lot->id);
+        $duplicates = $coProdMoveLines->filter(fn ($moveLine): bool => $moveLine->qty && $moveLine->lot_id === $lot->id);
 
         return $duplicates->isNotEmpty();
     }

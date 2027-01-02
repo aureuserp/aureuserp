@@ -92,7 +92,7 @@ class ManufacturingOrderForm
 
                 Section::make(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.sections.general.title'))
                     ->columns(2)
-                    ->schema(fn ($record) => [
+                    ->schema(fn ($record): array => [
                         Group::make()
                             ->columns(1)
                             ->schema([
@@ -114,7 +114,7 @@ class ManufacturingOrderForm
                                     ->native(false)
                                     ->wrapOptionLabels(false)
                                     ->live()
-                                    ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                    ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                     ->getOptionLabelFromRecordUsing(function ($record): string {
                                         return $record->name.trashed_label_suffix($record);
                                     })
@@ -209,7 +209,7 @@ class ManufacturingOrderForm
                                     ->native(false)
                                     ->wrapOptionLabels(false)
                                     ->live()
-                                    ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                    ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                     ->afterStateUpdated(function (Set $set, Get $get, ?string $state): void {
                                         $product = Product::query()->withTrashed()->find($get('product_id'));
 
@@ -231,13 +231,13 @@ class ManufacturingOrderForm
                                     ->default(now())
                                     ->seconds(false)
                                     ->required()
-                                    ->disabled(fn (?Order $record) => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
+                                    ->disabled(fn (?Order $record): bool => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
                                 DateTimePicker::make('finished_at')
                                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.sections.general.fields.scheduled-end'))
                                     ->default(now())
                                     ->seconds(false)
                                     ->disabled()
-                                    ->visible(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT),
+                                    ->visible(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT),
                                 Select::make('assigned_user_id')
                                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.sections.general.fields.responsible'))
                                     ->relationship('assignedUser', 'name')
@@ -245,7 +245,7 @@ class ManufacturingOrderForm
                                     ->preload()
                                     ->native(false)
                                     ->default(Auth::id())
-                                    ->disabled(fn (?Order $record) => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
+                                    ->disabled(fn (?Order $record): bool => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
                             ]),
                     ]),
 
@@ -289,7 +289,7 @@ class ManufacturingOrderForm
                                             ->wrapOptionLabels(false)
                                             ->live()
                                             ->required()
-                                            ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                            ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                             ->afterStateUpdated(function (Set $set, Get $get, ?string $state): void {
                                                 $operationType = OperationType::query()->withTrashed()->find($state);
 
@@ -316,7 +316,7 @@ class ManufacturingOrderForm
                                             ->preload()
                                             ->required()
                                             ->native(false)
-                                            ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                            ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                             ->visible(ManufacturingOrderResource::getWarehouseSettings()->enable_locations)
                                             ->wrapOptionLabels(false)
                                             ->live()
@@ -341,7 +341,7 @@ class ManufacturingOrderForm
                                             ->native(false)
                                             ->wrapOptionLabels(false)
                                             ->live()
-                                            ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                            ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                             ->visible(ManufacturingOrderResource::getWarehouseSettings()->enable_locations)
                                             ->afterStateUpdated(function (Set $set, ?string $state): void {
                                                 $set('destination_location_id', $state);
@@ -352,7 +352,7 @@ class ManufacturingOrderForm
                                             ->searchable()
                                             ->preload()
                                             ->native(false)
-                                            ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                                            ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                                             ->default(current_company_id())
                                             ->live()
                                             ->afterStateUpdated(fn (Set $set, Get $get, $state) => clear_foreign_company_values($set, $get, [
@@ -454,10 +454,10 @@ class ManufacturingOrderForm
                         $get('workOrders') ?? [],
                     );
                 })
-                ->required(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
-                ->hidden(fn (?Order $record) => ! $record || $record->state === ManufacturingOrderState::DRAFT)
-                ->dehydrated(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
-                ->disabled(fn (?Order $record) => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL]))
+                ->required(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                ->hidden(fn (?Order $record): bool => ! $record || $record->state === ManufacturingOrderState::DRAFT)
+                ->dehydrated(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                ->disabled(fn (?Order $record): bool => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL]))
                 ->columnSpan(1),
             TextInput::make('quantity')
                 ->numeric()
@@ -477,8 +477,8 @@ class ManufacturingOrderForm
                         $get('uom_id'),
                     );
                 })
-                ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
-                ->prefix(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT ? '/' : null)
+                ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                ->prefix(fn (?Order $record): ?string => $record && $record->state !== ManufacturingOrderState::DRAFT ? '/' : null)
                 ->required()
                 ->columnSpan(fn (?Order $record): int => $record && $record->state !== ManufacturingOrderState::DRAFT ? 2 : 3),
             Select::make('uom_id')
@@ -487,7 +487,7 @@ class ManufacturingOrderForm
                 ->required()
                 ->searchable()
                 ->preload()
-                ->disabled(fn (?Order $record) => $record && $record->state !== ManufacturingOrderState::DRAFT)
+                ->disabled(fn (?Order $record): bool => $record && $record->state !== ManufacturingOrderState::DRAFT)
                 ->live()
                 ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
                     $billOfMaterial = BillOfMaterial::query()->withTrashed()->find($get('bill_of_material_id'));
@@ -580,7 +580,7 @@ class ManufacturingOrderForm
             ->deletable(true)
             ->reorderable(false)
             ->compact()
-            ->table(fn ($record) => [
+            ->table(fn ($record): array => [
                 RepeaterTableColumn::make('product_id')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.components.columns.component')),
                 RepeaterTableColumn::make('rendered_display_from')
@@ -590,7 +590,7 @@ class ManufacturingOrderForm
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.components.columns.to-consume')),
                 RepeaterTableColumn::make('quantity')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.components.columns.quantity'))
-                    ->visible(fn () => $record?->rawMaterialMoves->contains(fn ($move) => $move->id && $move->state !== MoveState::DRAFT)),
+                    ->visible(fn () => $record?->rawMaterialMoves->contains(fn ($move): bool => $move->id && $move->state !== MoveState::DRAFT)),
                 RepeaterTableColumn::make('uom_id')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.components.columns.uom')),
                 RepeaterTableColumn::make('rendered_display_forecast')
@@ -764,7 +764,7 @@ class ManufacturingOrderForm
                     ->openUrlInNewTab()
                     ->visible(fn (array $arguments, Get $get): bool => filled($get("workOrders.{$arguments['item']}.id"))),
             ])
-            ->table(fn ($record) => [
+            ->table(fn ($record): array => [
                 RepeaterTableColumn::make('name')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.operation')),
                 RepeaterTableColumn::make('work_center_id')
@@ -773,10 +773,10 @@ class ManufacturingOrderForm
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.product')),
                 RepeaterTableColumn::make('rendered_display_quantity_remaining')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.quantity-remaining'))
-                    ->visible(fn () => $record && ! in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
+                    ->visible(fn (): bool => $record && ! in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
                 RepeaterTableColumn::make('rendered_display_quantity_produced')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.quantity-produced'))
-                    ->visible(fn () => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
+                    ->visible(fn (): bool => $record && in_array($record->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL])),
                 RepeaterTableColumn::make('started_at')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.start'))
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -789,7 +789,7 @@ class ManufacturingOrderForm
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.real-duration')),
                 RepeaterTableColumn::make('state')
                     ->label(__('manufacturing::filament/clusters/operations/resources/manufacturing-order.form.tabs.work-orders.columns.status'))
-                    ->visible(fn () => $record && $record?->state !== ManufacturingOrderState::DRAFT)
+                    ->visible(fn (): bool => $record && $record?->state !== ManufacturingOrderState::DRAFT)
                     ->resizable(),
             ])
             ->schema([

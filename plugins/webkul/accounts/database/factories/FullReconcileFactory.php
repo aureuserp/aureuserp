@@ -29,7 +29,7 @@ class FullReconcileFactory extends Factory
 
     public function withExchangeMove(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'exchange_move_id' => Move::factory(),
         ]);
     }

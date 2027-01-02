@@ -52,7 +52,7 @@ class OrderOptionFactory extends Factory
      */
     public function withDiscount(?float $discount = null): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'discount' => $discount ?? fake()->randomFloat(2, 5, 20),
         ]);
     }
@@ -62,7 +62,7 @@ class OrderOptionFactory extends Factory
      */
     public function withOrderLine(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'line_id' => OrderLine::factory(),
         ]);
     }

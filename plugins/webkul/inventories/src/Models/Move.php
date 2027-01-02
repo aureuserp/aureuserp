@@ -218,7 +218,7 @@ class Move extends Model
     public function returnedQuantity(): float
     {
         return $this->returnedMoves
-            ->reject(fn (self $move) => $move->state === MoveState::CANCELED)
+            ->reject(fn (self $move): bool => $move->state === MoveState::CANCELED)
             ->sum(fn (self $move) => $move->uom->computeQuantity(
                 $move->state === MoveState::DONE ? $move->quantity : $move->product_uom_qty,
                 $this->uom,
@@ -674,7 +674,7 @@ class Move extends Model
         }
 
         return collect(range(1, $unitCount))
-            ->map(fn () => array_merge($this->buildLineAttributes(quantity: 0), [
+            ->map(fn (): array => array_merge($this->buildLineAttributes(quantity: 0), [
                 'qty'            => 1,
                 'product_uom_id' => $this->product->uom->id,
             ]));
@@ -769,7 +769,7 @@ class Move extends Model
             'package_level_id'        => null,
             'move_origin_ids'         => $this->moveOrigins->pluck('id')->all(),
             'move_destination_ids'    => $this->moveDestinations
-                ->filter(fn ($x) => ! in_array($x->state, [MoveState::DONE, MoveState::CANCELED]))
+                ->filter(fn ($x): bool => ! in_array($x->state, [MoveState::DONE, MoveState::CANCELED]))
                 ->pluck('id')
                 ->all(),
         ];
@@ -799,7 +799,7 @@ class Move extends Model
             || (
                 $this->moveOrigins->isNotEmpty()
                 && $this->moveOrigins->some(
-                    fn ($orig) => float_compare($orig->product_uom_qty, 0, precisionRounding: $orig->uom->rounding) > 0
+                    fn ($orig): bool => float_compare($orig->product_uom_qty, 0, precisionRounding: $orig->uom->rounding) > 0
                     && ! in_array($orig->state, [MoveState::DONE, MoveState::CANCELED])
                 )
             )
@@ -928,9 +928,9 @@ class Move extends Model
         return $this->moveOrigins
             ->flatMap->moveDestinations
             ->flatMap->moveOrigins
-            ->filter(fn (Move $move) => $move->state === MoveState::DONE)
+            ->filter(fn (Move $move): bool => $move->state === MoveState::DONE)
             ->flatMap->lines
-            ->groupBy(fn (MoveLine $line) => implode('_', [
+            ->groupBy(fn (MoveLine $line): string => implode('_', [
                 $line->destination_location_id,
                 $line->lot_id,
                 $line->result_package_id,
@@ -945,12 +945,12 @@ class Move extends Model
     {
         $siblings = $this->moveOrigins
             ->flatMap->moveDestinations
-            ->filter(fn (Move $move) => $move->id !== $this->id);
+            ->filter(fn (Move $move): bool => $move->id !== $this->id);
 
-        $key = fn (MoveLine $line) => implode('_', [$line->source_location_id, $line->lot_id, $line->package_id]);
+        $key = fn (MoveLine $line): string => implode('_', [$line->source_location_id, $line->lot_id, $line->package_id]);
 
         $claimed = $siblings
-            ->filter(fn (Move $move) => $move->state === MoveState::DONE)
+            ->filter(fn (Move $move): bool => $move->state === MoveState::DONE)
             ->flatMap->lines
             ->groupBy($key)
             ->map(fn (Collection $lines) => $lines->sum(
@@ -959,7 +959,7 @@ class Move extends Model
             ->all();
 
         $reserved = $siblings
-            ->filter(fn (Move $move) => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])
+            ->filter(fn (Move $move): bool => in_array($move->state, [MoveState::ASSIGNED, MoveState::PARTIALLY_ASSIGNED])
                 || $reservedMoveIds->contains($move->id)
                 || $partiallyReservedMoveIds->contains($move->id))
             ->flatMap->lines
@@ -1084,7 +1084,7 @@ class Move extends Model
     public function buildSerialLineAttributes(ProductQuantity $reservedFrom, float $quantity): array
     {
         return array_map(
-            fn () => $this->buildLineAttributes(quantity: 1, reservedFrom: $reservedFrom),
+            fn (): array => $this->buildLineAttributes(quantity: 1, reservedFrom: $reservedFrom),
             range(0, (int) $quantity - 1)
         );
     }
@@ -1139,8 +1139,8 @@ class Move extends Model
         $running = 0.0;
 
         $timeline = $incoming
-            ->map(fn (self $move) => ['incoming' => true, 'move' => $move, 'date' => $move->scheduled_at])
-            ->concat($outgoing->map(fn (self $move) => ['incoming' => false, 'move' => $move, 'date' => $move->scheduled_at]))
+            ->map(fn (self $move): array => ['incoming' => true, 'move' => $move, 'date' => $move->scheduled_at])
+            ->concat($outgoing->map(fn (self $move): array => ['incoming' => false, 'move' => $move, 'date' => $move->scheduled_at]))
             ->sortBy('date')
             ->values();
 
@@ -1165,7 +1165,7 @@ class Move extends Model
                 $covered ? $running : -$move->product_qty,
                 $covered
                     ? ($incoming
-                        ->filter(fn (self $candidate) => $candidate->scheduled_at <= $move->scheduled_at)
+                        ->filter(fn (self $candidate): bool => $candidate->scheduled_at <= $move->scheduled_at)
                         ->sortByDesc('scheduled_at')
                         ->first()?->scheduled_at ?? false)
                     : false,
@@ -1253,7 +1253,7 @@ class Move extends Model
             ->whereIn('location_id', $this->destinationLocation->internalDescendants()->pluck('id')->unique())
             ->whereIn('lot_id', $this->lines->pluck('lot_id')->unique()->filter())
             ->get()
-            ->filter(fn (ProductQuantity $stock) => $stock->product->tracking === ProductTracking::SERIAL
+            ->filter(fn (ProductQuantity $stock): bool => $stock->product->tracking === ProductTracking::SERIAL
                 && $stock->location->type !== LocationType::INVENTORY
                 && $stock->lot_id);
 

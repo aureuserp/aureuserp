@@ -106,7 +106,7 @@ class JournalForm
                                                                     ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
                                                                     ->searchable(['code', 'name'])
-                                                                    ->visible(fn (Get $get) => in_array($get('type'), [
+                                                                    ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                                         JournalType::CASH,
                                                                         JournalType::SALE,
                                                                         JournalType::BANK,
@@ -126,7 +126,7 @@ class JournalForm
                                                                     ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
                                                                     ->searchable(['code', 'name'])
-                                                                    ->visible(fn (Get $get) => in_array($get('type'), [
+                                                                    ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                                         JournalType::CASH,
                                                                         JournalType::BANK,
                                                                         JournalType::PURCHASE,
@@ -142,7 +142,7 @@ class JournalForm
                                                                     ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
                                                                     ->preload()
                                                                     ->searchable(['code', 'name'])
-                                                                    ->visible(fn (Get $get) => in_array($get('type'), [
+                                                                    ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                                         JournalType::BANK,
                                                                         JournalType::CASH,
                                                                         JournalType::CREDIT_CARD,
@@ -182,7 +182,7 @@ class JournalForm
                                             ]),
 
                                         Tab::make(__('accounts::filament/resources/journal.form.tabs.incoming-payments.title'))
-                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                 JournalType::BANK,
                                                 JournalType::CASH,
                                                 JournalType::CREDIT_CARD,
@@ -241,7 +241,7 @@ class JournalForm
                                             ]),
 
                                         Tab::make(__('accounts::filament/resources/journal.form.tabs.outgoing-payments.title'))
-                                            ->visible(fn (Get $get) => in_array($get('type'), [
+                                            ->visible(fn (Get $get): bool => in_array($get('type'), [
                                                 JournalType::BANK,
                                                 JournalType::CASH,
                                                 JournalType::CREDIT_CARD,
@@ -327,7 +327,7 @@ class JournalForm
                                                             ]),
                                                     ]),
                                                 Fieldset::make(__('accounts::filament/resources/journal.form.tabs.advanced-settings.fields.payment-communication'))
-                                                    ->visible(fn (Get $get) => $get('type') === JournalType::SALE)
+                                                    ->visible(fn (Get $get): bool => $get('type') === JournalType::SALE)
                                                     ->schema([
                                                         Select::make('invoice_reference_type')
                                                             ->options(CommunicationType::class)

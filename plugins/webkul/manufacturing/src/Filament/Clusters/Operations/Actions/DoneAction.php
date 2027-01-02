@@ -42,14 +42,14 @@ class DoneAction extends Action
 
                 return __('manufacturing::filament/clusters/operations/actions/done.partial-label');
             })
-            ->modal(fn (Order $record) => $this->hasAnyCondition($record))
+            ->modal(fn (Order $record): bool => $this->hasAnyCondition($record))
             ->mountUsing(function (Order $record, Schema $form): void {
                 try {
                     $record->checkSnUniqueness();
 
                     if (! float_is_zero($record->quantity_producing, precisionRounding: $record->uom->rounding)) {
                         $record->rawMaterialMoves
-                            ->filter(fn ($move) => $move->manual_consumption && ! $move->is_picked)
+                            ->filter(fn ($move): bool => $move->manual_consumption && ! $move->is_picked)
                             ->each(fn ($move) => $move->update(['is_picked' => true]));
                     } else {
                         if ($record->autoProductionChecks()) {
@@ -74,11 +74,11 @@ class DoneAction extends Action
                 $form->fill($this->buildFormData($record));
             })
             ->form($this->buildForm())
-            ->extraModalFooterActions(fn (Order $record) => $this->getExtraFooterActions($record))
+            ->extraModalFooterActions(fn (Order $record): array => $this->getExtraFooterActions($record))
             ->action(function (Order $record, Component $livewire): void {
                 $this->executeDone($record, $livewire);
             })
-            ->hidden(fn () => ! in_array($this->getRecord()->state, [
+            ->hidden(fn (): bool => ! in_array($this->getRecord()->state, [
                 ManufacturingOrderState::CONFIRMED,
                 ManufacturingOrderState::PROGRESS,
                 ManufacturingOrderState::TO_CLOSE,
@@ -188,7 +188,7 @@ class DoneAction extends Action
             ->deletable(false)
             ->addable(false)
             ->reorderable(false)
-            ->visible(fn (Order $record) => $this->hasConsumptionIssues($record))
+            ->visible(fn (Order $record): bool => $this->hasConsumptionIssues($record))
             ->table([
                 RepeaterTableColumn::make('product_name')
                     ->label(__('manufacturing::filament/clusters/operations/actions/done.modal.consumption-warning.form.product')),
@@ -210,7 +210,7 @@ class DoneAction extends Action
     private function getConsumedMovesData(Order $record): array
     {
         return collect($record->getConsumptionIssues())
-            ->map(fn ($issue) => [
+            ->map(fn ($issue): array => [
                 'product_name' => $issue[1]->name,
                 'to_consume'   => $issue[3],
                 'consumed'     => $issue[2],
@@ -249,7 +249,7 @@ class DoneAction extends Action
         $consumptionWarningLines = $record->getConsumptionIssues();
 
         foreach ($consumptionWarningLines as [, $product, $consumed, $toConsume]) {
-            $rawMaterialMoves = $record->rawMaterialMoves->filter(fn ($move) => $move->product_id === $product->id);
+            $rawMaterialMoves = $record->rawMaterialMoves->filter(fn ($move): bool => $move->product_id === $product->id);
 
             foreach ($rawMaterialMoves as $move) {
                 $qtyExpected = $product->uom->computeQuantity($toConsume, $move->uom);

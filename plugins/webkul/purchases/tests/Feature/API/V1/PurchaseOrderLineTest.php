@@ -154,5 +154,5 @@ it('includes related product for purchase order lines', function () {
 
     $this->getJson(purchaseOrderLineRoute('index', $order->id).'?include=product')
         ->assertOk()
-        ->assertJsonPath('data.0.product.id', fn ($id) => is_int($id));
+        ->assertJsonPath('data.0.product.id', fn ($id): bool => is_int($id));
 });

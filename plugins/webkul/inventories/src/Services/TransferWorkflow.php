@@ -28,7 +28,7 @@ class TransferWorkflow
     public function confirm(Operation $operation): Operation
     {
         app(MoveConfirmer::class)->confirm(
-            $operation->moves->filter(fn (Move $move) => $move->state === MoveState::DRAFT)
+            $operation->moves->filter(fn (Move $move): bool => $move->state === MoveState::DRAFT)
         );
 
         $this->refreshState($operation);
@@ -45,9 +45,9 @@ class TransferWorkflow
         }
 
         $moves = $operation->moves
-            ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DRAFT, MoveState::CANCELED, MoveState::DONE]))
+            ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DRAFT, MoveState::CANCELED, MoveState::DONE]))
             ->sortBy([
-                fn (Move $move) => ! (bool) $move->deadline,
+                fn (Move $move): bool => ! (bool) $move->deadline,
                 fn (Move $move) => $move->deadline,
                 fn (Move $move) => $move->scheduled_at,
                 fn (Move $move) => $move->id,
@@ -70,7 +70,7 @@ class TransferWorkflow
     {
         app(TransferValidator::class)->assertReadyToComplete($operation);
 
-        $pending = $operation->moves->filter(fn (Move $move) => in_array($move->state, [
+        $pending = $operation->moves->filter(fn (Move $move): bool => in_array($move->state, [
             MoveState::DRAFT,
             MoveState::WAITING,
             MoveState::PARTIALLY_ASSIGNED,
@@ -194,7 +194,7 @@ class TransferWorkflow
         foreach ($sourceMoves as $move) {
             app(MoveReserver::class)->release(
                 $move->moveDestinations->filter(
-                    fn (Move $destination) => ! in_array($destination->state, [MoveState::DONE, MoveState::CANCELED])
+                    fn (Move $destination): bool => ! in_array($destination->state, [MoveState::DONE, MoveState::CANCELED])
                 )
             );
         }
@@ -240,18 +240,18 @@ class TransferWorkflow
             ->merge(collect([$move]))
             ->merge(
                 $move->moveDestinations
-                    ->filter(fn (Move $destination) => $destination->state !== MoveState::CANCELED)
+                    ->filter(fn (Move $destination): bool => $destination->state !== MoveState::CANCELED)
                     ->flatMap->moveOrigins
-                    ->filter(fn (Move $origin) => $origin->state !== MoveState::CANCELED)
+                    ->filter(fn (Move $origin): bool => $origin->state !== MoveState::CANCELED)
             );
 
         $destinations = $move->moveOrigins->flatMap->returnedMoves
             ->merge(
                 $move->moveOrigins->flatMap->returnedMoves
                     ->flatMap->moveOrigins
-                    ->filter(fn (Move $origin) => $origin->state !== MoveState::CANCELED)
+                    ->filter(fn (Move $origin): bool => $origin->state !== MoveState::CANCELED)
                     ->flatMap->moveDestinations
-                    ->filter(fn (Move $destination) => $destination->state !== MoveState::CANCELED)
+                    ->filter(fn (Move $destination): bool => $destination->state !== MoveState::CANCELED)
             );
 
         $returnMove->moveOrigins()->syncWithoutDetaching($origins->pluck('id')->all());

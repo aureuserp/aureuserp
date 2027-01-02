@@ -35,7 +35,7 @@ return new class extends Migration
             ->orderBy('duplicates.id')
             ->get(['duplicates.id', 'duplicates.company_id', 'duplicates.barcode']);
 
-        foreach ($duplicates->groupBy(fn ($row) => $row->company_id.'|'.strtolower((string) $row->barcode)) as $rows) {
+        foreach ($duplicates->groupBy(fn ($row): string => $row->company_id.'|'.strtolower((string) $row->barcode)) as $rows) {
             Log::warning('Cleared duplicate product barcodes to apply the unique (company_id, barcode) constraint.', [
                 'company_id'  => $rows->first()->company_id,
                 'barcode'     => $rows->first()->barcode,

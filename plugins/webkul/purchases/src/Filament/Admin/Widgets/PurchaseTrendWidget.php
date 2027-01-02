@@ -48,7 +48,7 @@ class PurchaseTrendWidget extends DashboardChartWidget
             $daily = $byDay[$date->format('Y-m-d')] ?? collect();
 
             foreach (array_keys(self::SERIES_COLORS) as $state) {
-                $series[$state][] = $daily->filter(fn ($order) => $this->stateValue($order->state) === $state)->count();
+                $series[$state][] = $daily->filter(fn ($order): bool => $this->stateValue($order->state) === $state)->count();
             }
         }
 

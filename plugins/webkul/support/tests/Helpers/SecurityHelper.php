@@ -82,7 +82,7 @@ class SecurityHelper
     {
         $records = collect($permissionNames)
             ->crossJoin(self::GUARDS)
-            ->map(fn ($pair) => [
+            ->map(fn ($pair): array => [
                 'name'       => $pair[0],
                 'guard_name' => $pair[1],
             ])

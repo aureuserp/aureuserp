@@ -290,7 +290,7 @@ class QuotationsTable
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()
-                        ->hidden(fn (Model $record) => $record->state == OrderState::SALE)
+                        ->hidden(fn (Model $record): bool => $record->state == OrderState::SALE)
                         ->successNotification(
                             Notification::make()
                                 ->success()

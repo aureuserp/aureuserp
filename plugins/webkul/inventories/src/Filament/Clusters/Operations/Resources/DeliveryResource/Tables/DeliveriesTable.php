@@ -30,7 +30,7 @@ class DeliveriesTable
                     ViewAction::make(),
                     EditAction::make(),
                     DeleteAction::make()
-                        ->hidden(fn (Delivery $record) => $record->state == OperationState::DONE)
+                        ->hidden(fn (Delivery $record): bool => $record->state == OperationState::DONE)
                         ->action(function (Delivery $record) {
                             try {
                                 $record->delete();

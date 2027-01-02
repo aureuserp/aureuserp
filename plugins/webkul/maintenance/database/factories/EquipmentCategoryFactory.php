@@ -28,14 +28,14 @@ class EquipmentCategoryFactory extends Factory
 
     public function withNote(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'note' => fake()->sentence(),
         ]);
     }
 
     public function withTechnician(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'technician_user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }

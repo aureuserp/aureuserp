@@ -21,7 +21,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 
     AccountHelper::actingAsAdmin();
 
@@ -55,8 +55,8 @@ it('keeps a cash-rounded invoice balanced', function () {
 
     $lines = $invoice->refresh()->lines;
 
-    expect((float) $lines->sum(fn ($l) => (float) $l->debit))
-        ->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+    expect((float) $lines->sum(fn ($l): float => (float) $l->debit))
+        ->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });
 
 it('does not add a rounding line when the total already lands on the step', function () {
@@ -93,6 +93,6 @@ it('folds the rounding into the biggest tax line under the biggest-tax strategy'
         ->and($roundingLine->tax_repartition_line_id)->not->toBeNull()
         ->and($roundingLine->taxes->pluck('id')->sort()->values()->all())->toBe($taxLine->taxes->pluck('id')->sort()->values()->all())
         ->and((float) $invoice->amount_total)->toBe(110.0)
-        ->and((float) $lines->sum(fn ($l) => (float) $l->debit))
-        ->toBe((float) $lines->sum(fn ($l) => (float) $l->credit));
+        ->and((float) $lines->sum(fn ($l): float => (float) $l->debit))
+        ->toBe((float) $lines->sum(fn ($l): float => (float) $l->credit));
 });

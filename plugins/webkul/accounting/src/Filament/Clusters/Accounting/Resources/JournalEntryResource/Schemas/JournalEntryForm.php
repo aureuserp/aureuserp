@@ -76,7 +76,7 @@ class JournalEntryForm
                             Action::make('payment_state')
                                 ->icon(fn ($record) => $record->payment_state->getIcon())
                                 ->color(fn ($record) => $record->payment_state->getColor())
-                                ->visible(fn ($record) => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED]))
+                                ->visible(fn ($record): bool => in_array($record?->payment_state, [PaymentState::PAID, PaymentState::REVERSED]))
                                 ->label(fn ($record) => $record->payment_state->getLabel())
                                 ->size(Size::Large->value),
                         ]),
@@ -87,7 +87,7 @@ class JournalEntryForm
                                     ->schema([
                                         TextInput::make('reference')
                                             ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.section.general.fields.reference'))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                     ]),
 
                                 Group::make()
@@ -96,7 +96,7 @@ class JournalEntryForm
                                             ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.section.general.fields.accounting-date'))
                                             ->default(now())
                                             ->native(false)
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
 
                                         Select::make('journal_id')
                                             ->relationship(
@@ -112,8 +112,8 @@ class JournalEntryForm
                                             ->preload()
                                             ->required()
                                             ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.section.general.fields.journal'))
-                                            ->createOptionForm(fn ($form) => JournalResource::form($form))
-                                            ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                            ->createOptionForm(fn ($form): Schema => JournalResource::form($form))
+                                            ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                                     ]),
                             ])->columns(2),
                     ]),
@@ -168,7 +168,7 @@ class JournalEntryForm
                                     ->searchable()
                                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.fields.fiscal-position'))
                                     ->hintIcon('heroicon-o-question-mark-circle', tooltip: __('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.other-information.fields.fiscal-position-tooltip'))
-                                    ->disabled(fn ($record) => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
+                                    ->disabled(fn ($record): bool => in_array($record?->state, [MoveState::POSTED, MoveState::CANCEL])),
                             ])
                             ->columns(2),
                         Tab::make(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.term-and-conditions.title'))
@@ -270,7 +270,7 @@ class JournalEntryForm
                     ->wrapOptionLabels(false)
                     ->selectablePlaceholder(false)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('partner_id')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.partner'))
                     ->relationship('partner', 'name', modifyQueryUsing: fn (Builder $query, $state) => $query->withTrashed()->where(hide_deleted_unless_selected($state)))
@@ -279,11 +279,11 @@ class JournalEntryForm
                     ->preload()
                     ->selectablePlaceholder(false)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 TextInput::make('name')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.label'))
                     ->dehydrated()
-                    ->disabled(fn ($record, Get $get) => self::isAutoGeneratedLine(['display_type' => $get('display_type'), 'name' => $get('name')]) || in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record, Get $get): bool => self::isAutoGeneratedLine(['display_type' => $get('display_type'), 'name' => $get('name')]) || in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 TextInput::make('amount_currency')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.amount-currency'))
                     ->numeric()
@@ -292,7 +292,7 @@ class JournalEntryForm
                     ->live(onBlur: true)
                     ->dehydrated()
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::amountCurrencyUpdated($set, $get))
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('currency_id')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.currency'))
                     ->relationship(
@@ -307,7 +307,7 @@ class JournalEntryForm
                     ->dehydrated()
                     ->wrapOptionLabels(false)
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::currencyUpdated($set, $get))
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 Select::make('taxes')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.taxes'))
                     ->relationship(
@@ -324,7 +324,7 @@ class JournalEntryForm
                     ->live()
                     ->wrapOptionLabels(false)
                     ->afterStateUpdated(fn (Get $get, Set $set) => self::taxesUpdated($set, $get))
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL])),
                 TextInput::make('debit')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.debit'))
                     ->required()
@@ -334,7 +334,7 @@ class JournalEntryForm
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::debitUpdated($set, $get)),
                 TextInput::make('credit')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.credit'))
@@ -345,7 +345,7 @@ class JournalEntryForm
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::creditUpdated($set, $get)),
                 TextInput::make('discount_amount_currency')
                     ->label(__('accounting::filament/clusters/accounting/resources/journal-entry.form.tabs.lines.repeater.fields.discount-amount-currency'))
@@ -355,7 +355,7 @@ class JournalEntryForm
                     ->maxValue(99999999999)
                     ->live(onBlur: true)
                     ->dehydrated()
-                    ->disabled(fn ($record) => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
+                    ->disabled(fn ($record): bool => in_array($record?->parent_state, [MoveState::POSTED, MoveState::CANCEL]))
                     ->afterStateUpdated(fn (Set $set, Get $get) => self::discountAmountCurrencyUpdated($set, $get)),
             ]);
     }
@@ -511,8 +511,8 @@ class JournalEntryForm
         $mockMove->setRelation('currency', $currency);
         $mockMove->setRelation('company', $company);
 
-        $totalDebit = collect($lines)->sum(fn ($lineData) => (float) ($lineData['debit'] ?? 0));
-        $totalCredit = collect($lines)->sum(fn ($lineData) => (float) ($lineData['credit'] ?? 0));
+        $totalDebit = collect($lines)->sum(fn ($lineData): float => (float) ($lineData['debit'] ?? 0));
+        $totalCredit = collect($lines)->sum(fn ($lineData): float => (float) ($lineData['credit'] ?? 0));
 
         $baseLines = [];
 

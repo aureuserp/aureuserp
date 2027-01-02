@@ -458,10 +458,10 @@ trait HasTableViews
 
         return ActionGroup::make([
             ($this->applyTableViewAction())($args)
-                ->visible(fn () => $key != $this->activeTableView),
+                ->visible(fn (): bool => $key != $this->activeTableView),
 
             ($this->addTableViewToFavoritesAction())($args)
-                ->visible(fn () => ! $tableView->isFavorite($key)),
+                ->visible(fn (): bool => ! $tableView->isFavorite($key)),
 
             ($this->removeTableViewFromFavoritesAction())($args)
                 ->visible(fn () => $tableView->isFavorite($key)),
@@ -471,10 +471,10 @@ trait HasTableViews
 
             ActionGroup::make([
                 ($this->replaceTableViewAction())($args)
-                    ->visible(fn () => $tableView->isReplaceable() && $key == $this->activeTableView && $this->isActiveTableViewModified()),
+                    ->visible(fn (): bool => $tableView->isReplaceable() && $key == $this->activeTableView && $this->isActiveTableViewModified()),
 
                 ($this->deleteTableViewAction())($args)
-                    ->visible(fn () => $key == $tableView->isDeletable()),
+                    ->visible(fn (): bool => $key == $tableView->isDeletable()),
             ])->dropdown(false),
         ])->dropdownPlacement('bottom-start')->dropdownTeleport();
     }

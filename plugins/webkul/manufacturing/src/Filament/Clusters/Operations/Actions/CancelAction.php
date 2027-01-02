@@ -49,6 +49,6 @@ class CancelAction extends Action
                     $this->halt(shouldRollBackDatabaseTransaction: true);
                 }
             })
-            ->hidden(fn () => in_array($this->getRecord()->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL]));
+            ->hidden(fn (): bool => in_array($this->getRecord()->state, [ManufacturingOrderState::DONE, ManufacturingOrderState::CANCEL]));
     }
 }

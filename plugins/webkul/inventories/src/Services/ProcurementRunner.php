@@ -129,7 +129,7 @@ class ProcurementRunner
             $freeStock[$locationId] = Product::query()
                 ->whereIn('id', array_unique($productIds))
                 ->get()
-                ->mapWithKeys(fn (Product $product) => [
+                ->mapWithKeys(fn (Product $product): array => [
                     $product->id => $product->withStockScope(StockScope::make()->forLocations($locationId))->free_qty,
                 ])
                 ->all();

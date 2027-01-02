@@ -343,7 +343,7 @@ class Payment extends Model
         if (
             $this->state === PaymentStatus::IN_PROCESS
             && $this->invoices()->exists()
-            && $this->invoices->every(fn ($invoice) => $invoice->payment_state === PaymentState::PAID)
+            && $this->invoices->every(fn ($invoice): bool => $invoice->payment_state === PaymentState::PAID)
         ) {
             $this->state = PaymentStatus::PAID;
         }
@@ -621,7 +621,7 @@ class Payment extends Model
 
             $lineIdsCommands = array_merge(
                 $lineIdsCommands,
-                $writeoffLines->map(fn ($line) => ['delete' => $line->id])->all(),
+                $writeoffLines->map(fn ($line): array => ['delete' => $line->id])->all(),
                 array_slice($lineValsList, 2)
             );
 

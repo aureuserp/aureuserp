@@ -32,11 +32,11 @@ class TableFactory extends Factory
 
     public function round(): static
     {
-        return $this->state(fn () => ['shape' => TableShape::ROUND]);
+        return $this->state(fn (): array => ['shape' => TableShape::ROUND]);
     }
 
     public function seats(int $seats): static
     {
-        return $this->state(fn () => ['seats' => $seats]);
+        return $this->state(fn (): array => ['seats' => $seats]);
     }
 }

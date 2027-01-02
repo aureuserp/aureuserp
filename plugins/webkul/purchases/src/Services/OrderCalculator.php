@@ -114,12 +114,12 @@ class OrderCalculator
             return $order;
         }
 
-        $isSettled = fn ($line) => abs($line->qty_to_invoice) < pow(10, -static::AMOUNT_PRECISION);
+        $isSettled = fn ($line): bool => abs($line->qty_to_invoice) < pow(10, -static::AMOUNT_PRECISION);
 
         $order->invoice_status = match (true) {
-            $order->lines->contains(fn ($line) => ! $isSettled($line))           => PurchaseEnums\OrderInvoiceStatus::TO_INVOICED,
-            $order->lines->every($isSettled) && $order->accountMoves()->exists() => PurchaseEnums\OrderInvoiceStatus::INVOICED,
-            default                                                              => PurchaseEnums\OrderInvoiceStatus::NO,
+            $order->lines->contains(fn ($line): bool => ! $isSettled($line))           => PurchaseEnums\OrderInvoiceStatus::TO_INVOICED,
+            $order->lines->every($isSettled) && $order->accountMoves()->exists()       => PurchaseEnums\OrderInvoiceStatus::INVOICED,
+            default                                                                    => PurchaseEnums\OrderInvoiceStatus::NO,
         };
 
         return $order;
@@ -135,18 +135,18 @@ class OrderCalculator
 
         $operations = $order->operations;
 
-        $isCanceled = fn ($receipt) => $receipt->state == InventoryEnums\OperationState::CANCELED;
+        $isCanceled = fn ($receipt): bool => $receipt->state == InventoryEnums\OperationState::CANCELED;
 
-        $isSettled = fn ($receipt) => in_array($receipt->state, [
+        $isSettled = fn ($receipt): bool => in_array($receipt->state, [
             InventoryEnums\OperationState::DONE,
             InventoryEnums\OperationState::CANCELED,
         ]);
 
         $order->receipt_status = match (true) {
-            $operations->isEmpty() || $operations->every($isCanceled)                                      => PurchaseEnums\OrderReceiptStatus::NO,
-            $operations->every($isSettled)                                                                 => PurchaseEnums\OrderReceiptStatus::FULL,
-            $operations->contains(fn ($receipt) => $receipt->state == InventoryEnums\OperationState::DONE) => PurchaseEnums\OrderReceiptStatus::PARTIAL,
-            default                                                                                        => PurchaseEnums\OrderReceiptStatus::PENDING,
+            $operations->isEmpty() || $operations->every($isCanceled)                                            => PurchaseEnums\OrderReceiptStatus::NO,
+            $operations->every($isSettled)                                                                       => PurchaseEnums\OrderReceiptStatus::FULL,
+            $operations->contains(fn ($receipt): bool => $receipt->state == InventoryEnums\OperationState::DONE) => PurchaseEnums\OrderReceiptStatus::PARTIAL,
+            default                                                                                              => PurchaseEnums\OrderReceiptStatus::PENDING,
         };
 
         return $order;

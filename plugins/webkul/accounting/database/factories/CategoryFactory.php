@@ -22,7 +22,7 @@ class CategoryFactory extends AccountCategoryFactory
 
     public function withProductProperties(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'product_properties_definition' => fake()->sentence(),
         ]);
     }

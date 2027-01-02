@@ -55,7 +55,7 @@ class SupportPlugin implements Plugin
     {
         FilamentView::registerRenderHook(
             name: 'panels::scripts.before',
-            hook: fn () => new HtmlString(html: "
+            hook: fn (): HtmlString => new HtmlString(html: "
             <script>
                 document.addEventListener('livewire:navigated', function() {
                     setTimeout(() => {

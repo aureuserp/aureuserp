@@ -201,7 +201,7 @@ class UserResource extends Resource
                     || str_contains($normalizedRoleName, 'admin');
             })
             ->pluck('id')
-            ->map(static fn ($id) => (int) $id)
+            ->map(static fn ($id): int => (int) $id)
             ->values()
             ->all();
 

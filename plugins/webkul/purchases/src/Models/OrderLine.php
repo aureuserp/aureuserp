@@ -192,7 +192,7 @@ class OrderLine extends Model implements Sortable
 
             if ($orderLine->wasChanged('product_packaging_id')) {
                 $orderLine->inventoryMoves
-                    ->filter(fn ($move) => ! in_array($move->state, [MoveState::CANCELED, MoveState::DONE]))
+                    ->filter(fn ($move): bool => ! in_array($move->state, [MoveState::CANCELED, MoveState::DONE]))
                     ->each->update(['product_packaging_id' => $orderLine->product_packaging_id]);
             }
 
@@ -200,7 +200,7 @@ class OrderLine extends Model implements Sortable
 
             if ($orderLine->wasChanged('price_unit')) {
                 $orderLine->inventoryMoves
-                    ->filter(fn ($move) => ! in_array($move->state, [MoveState::CANCELED, MoveState::DONE])
+                    ->filter(fn ($move): bool => ! in_array($move->state, [MoveState::CANCELED, MoveState::DONE])
                         && $move->product_id === $orderLine->product_id
                     )
                     ->each->update(['price_unit' => $orderLine->getInventoryMovePriceUnit()]);

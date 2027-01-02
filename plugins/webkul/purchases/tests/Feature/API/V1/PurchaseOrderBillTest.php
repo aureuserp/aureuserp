@@ -124,5 +124,5 @@ it('includes company relationship for purchase order bills', function () {
 
     $this->getJson(purchaseOrderBillRoute($order->id).'?include=company')
         ->assertOk()
-        ->assertJsonPath('data.0.company.id', fn ($id) => is_int($id));
+        ->assertJsonPath('data.0.company.id', fn ($id): bool => is_int($id));
 });

@@ -56,7 +56,7 @@ beforeEach(function () {
 
     Package::$plugins = Plugin::all()->keyBy('name');
 
-    URL::resolveMissingNamedRoutesUsing(fn () => '#');
+    URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
 });
 
 afterEach(fn () => Model::preventSilentlyDiscardingAttributes(false));
@@ -336,8 +336,8 @@ it('serves a host page on each concrete page registered for it, keeping route an
 it('adds host header actions to every page that extends the registered page, once', function () {
     FilamentHelper::bootAdminPanel();
 
-    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('baseHostAction')]);
-    PanelCustomizer::headerActions(AccountingViewBill::class, fn (?Move $record) => [Action::make('subclassHostAction')]);
+    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record): array => [Action::make('baseHostAction')]);
+    PanelCustomizer::headerActions(AccountingViewBill::class, fn (?Move $record): array => [Action::make('subclassHostAction')]);
 
     $actionNames = fn (string $page): array => array_map(
         fn (Action $action): string => $action->getName(),
@@ -359,9 +359,9 @@ it('adds host header actions to every page that extends the registered page, onc
 });
 
 it('collects host header actions in registration order across a page and its parents', function () {
-    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('firstBaseAction')]);
-    PanelCustomizer::headerActions(AccountingViewBill::class, fn (?Move $record) => [Action::make('subclassAction')]);
-    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('secondBaseAction')]);
+    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record): array => [Action::make('firstBaseAction')]);
+    PanelCustomizer::headerActions(AccountingViewBill::class, fn (?Move $record): array => [Action::make('subclassAction')]);
+    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record): array => [Action::make('secondBaseAction')]);
 
     try {
         expect(array_map(fn (Action $action): string => $action->getName(), PanelCustomizer::headerActionsFor(AccountingViewBill::class, null)))
@@ -389,7 +389,7 @@ it('registers the header actions render hook once per panel however often it is 
 
     PanelCustomizer::apply($panel);
 
-    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record) => [Action::make('lateHostAction')]);
+    PanelCustomizer::headerActions(ViewBill::class, fn (?Move $record): array => [Action::make('lateHostAction')]);
 
     $panelHookCount = fn (): int => (fn (): int => count($this->renderHooks[PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER] ?? []))
         ->call($panel);
@@ -406,7 +406,7 @@ it('registers the header actions render hook once per panel however often it is 
 it('shows host header actions on a page that extends the registered page', function () {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
-    PanelCustomizer::headerActions(EditBill::class, fn (?Move $record) => [
+    PanelCustomizer::headerActions(EditBill::class, fn (?Move $record): array => [
         Action::make('authorizeBillPayment')->action(fn (Move $record) => $record->update(['reference' => 'authorized'])),
     ]);
 
@@ -427,7 +427,7 @@ it('shows host header actions on a page that extends the registered page', funct
 it('shows host header actions on a page without changing the page', function () {
     FilamentHelper::actingAs(['view_any_account_bill', 'update_account_bill']);
 
-    PanelCustomizer::headerActions(EditBill::class, fn (?Move $record) => [
+    PanelCustomizer::headerActions(EditBill::class, fn (?Move $record): array => [
         Action::make('authorizeBillPayment')->action(fn (Move $record) => $record->update(['reference' => 'authorized'])),
     ]);
 

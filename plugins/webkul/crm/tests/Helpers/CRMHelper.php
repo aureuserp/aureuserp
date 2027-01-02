@@ -54,14 +54,14 @@ class CRMHelper
 
         static::forgetFavoriteTableViews();
 
-        Closure::bind(fn () => LeadScoring::$refreshScheduled = false, null, LeadScoring::class)();
+        Closure::bind(fn (): false => LeadScoring::$refreshScheduled = false, null, LeadScoring::class)();
 
-        URL::resolveMissingNamedRoutesUsing(fn () => '#');
+        URL::resolveMissingNamedRoutesUsing(fn (): string => '#');
     }
 
     public static function forgetFavoriteTableViews(): void
     {
-        Closure::bind(fn () => PresetView::$cachedFavoriteTableViews = null, null, PresetView::class)();
+        Closure::bind(fn (): null => PresetView::$cachedFavoriteTableViews = null, null, PresetView::class)();
     }
 
     protected static function ensureSeeded(): void

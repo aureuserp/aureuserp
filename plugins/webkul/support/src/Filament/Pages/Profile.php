@@ -124,7 +124,7 @@ class Profile extends Page implements HasForms
                                 Select::make('language')
                                     ->label(__('support::filament/pages/profile.fields.language'))
                                     ->options(collect(config('app.supported_locales', []))
-                                        ->mapWithKeys(fn ($meta, $code) => [
+                                        ->mapWithKeys(fn ($meta, $code): array => [
                                             $code => ($meta['native'] ?? $code).' ('.($meta['label'] ?? $code).')',
                                         ])
                                         ->all())

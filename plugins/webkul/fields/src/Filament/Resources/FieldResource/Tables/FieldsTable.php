@@ -62,7 +62,7 @@ class FieldsTable
                     ]),
                 SelectFilter::make('customizable_type')
                     ->label(__('fields::filament/resources/field.table.filters.resource'))
-                    ->options(fn () => FieldResource::getCustomizableResourceOptions()),
+                    ->options(fn (): array => FieldResource::getCustomizableResourceOptions()),
             ])
             ->recordActions([
                 ActionGroup::make([

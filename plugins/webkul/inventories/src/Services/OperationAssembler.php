@@ -15,7 +15,7 @@ class OperationAssembler
             return;
         }
 
-        $grouped = $moves->groupBy(fn (Move $move) => implode('_', $move->operationGroupingKey()));
+        $grouped = $moves->groupBy(fn (Move $move): string => implode('_', $move->operationGroupingKey()));
 
         foreach ($grouped as $group) {
             $operation = $this->findReusableOperation($group->first());
@@ -24,7 +24,7 @@ class OperationAssembler
                 $this->relaxSharedFields($operation, $group);
             } else {
                 $group = $group->filter(
-                    fn (Move $move) => float_compare($move->product_uom_qty, 0.0, precisionRounding: $move->uom->rounding) >= 0
+                    fn (Move $move): bool => float_compare($move->product_uom_qty, 0.0, precisionRounding: $move->uom->rounding) >= 0
                 );
 
                 if ($group->isEmpty()) {
@@ -101,11 +101,11 @@ class OperationAssembler
     {
         $attributes = [];
 
-        if ($moves->some(fn (Move $move) => $operation->partner_id !== $move->partner_id)) {
+        if ($moves->some(fn (Move $move): bool => $operation->partner_id !== $move->partner_id)) {
             $attributes['partner_id'] = null;
         }
 
-        if ($moves->some(fn (Move $move) => $operation->origin !== $move->origin)) {
+        if ($moves->some(fn (Move $move): bool => $operation->origin !== $move->origin)) {
             $attributes['origin'] = null;
         }
 

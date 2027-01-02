@@ -70,7 +70,7 @@ class MoveFactory extends Factory
 
     public function demand(float $quantity, ?UOM $uom = null): static
     {
-        return $this->state(fn (array $attributes) => array_merge([
+        return $this->state(fn (array $attributes): array => array_merge([
             'product_uom_qty' => $quantity,
             'product_qty'     => null,
             'quantity'        => 0,
@@ -79,35 +79,35 @@ class MoveFactory extends Factory
 
     public function confirmed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => MoveState::CONFIRMED,
         ]);
     }
 
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => MoveState::DONE,
         ]);
     }
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function withWarehouse(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warehouse_id' => Warehouse::factory(),
         ]);
     }
 
     public function withRule(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'rule_id' => Rule::factory(),
         ]);
     }

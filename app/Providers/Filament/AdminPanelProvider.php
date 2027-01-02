@@ -65,7 +65,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups(
                 collect(NavigationGroup::cases())->mapWithKeys(
-                    fn (NavigationGroup $case) => [
+                    fn (NavigationGroup $case): array => [
                         $case->name => FilamentNavigationGroup::make()
                             ->label(fn () => $case->getLabel())
                             ->icon(fn () => $case->getIcon()),

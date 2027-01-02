@@ -33,8 +33,8 @@ class MoveMerger
         $moves->each(fn (Move $move) => $move->load('operation'));
 
         $returnMoves = $moves->filter(
-            fn (Move $move) => float_compare($move->product_qty, 0.0, precisionRounding: $move->uom->rounding) < 0
-        )->each(fn (Move $move) => $move->operation_id = null);
+            fn (Move $move): bool => float_compare($move->product_qty, 0.0, precisionRounding: $move->uom->rounding) < 0
+        )->each(fn (Move $move): null => $move->operation_id = null);
 
         $obsolete = collect();
 
@@ -46,12 +46,12 @@ class MoveMerger
 
         foreach ($this->candidateSets($moves, $mergeInto) as $candidates) {
             $candidates = $candidates
-                ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DRAFT, MoveState::DONE, MoveState::CANCELED]))
+                ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DRAFT, MoveState::DONE, MoveState::CANCELED]))
                 ->diff($returnMoves)
                 ->sortBy('id')
                 ->values();
 
-            foreach ($candidates->groupBy(fn (Move $move) => $this->identityKey($move)) as $group) {
+            foreach ($candidates->groupBy(fn (Move $move): string => $this->identityKey($move)) as $group) {
                 if ($group->count() > 1) {
                     $merged->push($this->collapse($group, (bool) $mergeInto, $obsolete));
                 }
@@ -72,7 +72,7 @@ class MoveMerger
         $this->discard($obsolete);
 
         if ($toCancel->isNotEmpty()) {
-            $this->cancellation()->cancel($toCancel->filter(fn (Move $move) => ! $move->is_picked));
+            $this->cancellation()->cancel($toCancel->filter(fn (Move $move): bool => ! $move->is_picked));
         }
 
         return $moves->merge($merged)->reject(fn (Move $move) => $obsolete->contains('id', $move->id));
@@ -81,7 +81,7 @@ class MoveMerger
     public function mergedAttributes(Collection $moves, bool $keepFirstQuantity = false): array
     {
         $allDirect = $moves->pluck('operation')->every(
-            fn (?Operation $operation) => $operation?->move_type === MoveType::DIRECT
+            fn (?Operation $operation): bool => $operation?->move_type === MoveType::DIRECT
         );
 
         return [
@@ -105,7 +105,7 @@ class MoveMerger
             ->pluck('operation')
             ->filter()
             ->unique('id')
-            ->mapWithKeys(fn (Operation $operation) => [$operation->id => $operation->moves])
+            ->mapWithKeys(fn (Operation $operation): array => [$operation->id => $operation->moves])
             ->all();
     }
 
@@ -175,12 +175,12 @@ class MoveMerger
             $outbound->product_qty += $returnMove->product_qty;
 
             $destinationIds = $returnMove->moveDestinations
-                ->filter(fn (Move $move) => $move->source_location_id === $outbound->destination_location_id)
+                ->filter(fn (Move $move): bool => $move->source_location_id === $outbound->destination_location_id)
                 ->pluck('id')
                 ->all();
 
             $originIds = $returnMove->moveOrigins
-                ->filter(fn (Move $move) => $move->destination_location_id === $outbound->source_location_id)
+                ->filter(fn (Move $move): bool => $move->destination_location_id === $outbound->source_location_id)
                 ->pluck('id')
                 ->all();
 

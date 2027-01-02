@@ -427,15 +427,15 @@ class Product extends Model implements Sortable
     {
         $sellers = $this->sellers
             ->filter(
-                fn ($supplier) => (! $supplier->company_id || $supplier->company_id === $company->id)
+                fn ($supplier): bool => (! $supplier->company_id || $supplier->company_id === $company->id)
                     && (! $supplier->product_id || $supplier->product_id === $this->id)
             );
 
         return $sellers->sortBy([
-            fn ($a, $b) => $a->sort <=> $b->sort,
-            fn ($a, $b) => $b->min_qty <=> $a->min_qty,
-            fn ($a, $b) => $a->price <=> $b->price,
-            fn ($a, $b) => $a->id <=> $b->id,
+            fn ($a, $b): int => $a->sort <=> $b->sort,
+            fn ($a, $b): int => $b->min_qty <=> $a->min_qty,
+            fn ($a, $b): int => $a->price <=> $b->price,
+            fn ($a, $b): int => $a->id <=> $b->id,
         ]);
     }
 

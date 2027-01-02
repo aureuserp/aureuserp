@@ -100,7 +100,7 @@ class PartnerInfolist
                             ->label(__('partners::filament/resources/partner.infolist.sections.general.fields.tags'))
                             ->badge()
                             ->state(function (Partner $record): array {
-                                return $record->tags()->get()->map(fn ($tag) => [
+                                return $record->tags()->get()->map(fn ($tag): array => [
                                     'label' => $tag->name,
                                     'color' => $tag->color ?? '#808080',
                                 ])->toArray();

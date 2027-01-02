@@ -31,7 +31,7 @@ class CreateRole extends CreateRecord
             $this->permissions = collect();
         } else {
             $this->permissions = collect($data)
-                ->filter(fn ($permission, $key) => ! in_array($key, ['name', 'guard_name', 'permissions_sync_mode', 'select_all'], true))
+                ->filter(fn ($permission, $key): bool => ! in_array($key, ['name', 'guard_name', 'permissions_sync_mode', 'select_all'], true))
                 ->values()
                 ->flatten()
                 ->unique();

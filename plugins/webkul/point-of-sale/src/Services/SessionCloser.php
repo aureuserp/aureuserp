@@ -10,6 +10,7 @@ use Webkul\Account\Enums\MoveType;
 use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveLine;
+use Webkul\Account\Models\Payment;
 use Webkul\PointOfSale\Enums\OrderState;
 use Webkul\PointOfSale\Exceptions\PosConfigurationException;
 use Webkul\PointOfSale\Exceptions\UnbalancedSessionException;
@@ -123,7 +124,7 @@ class SessionCloser
     {
         return $session->config->paymentMethods
             ->reject(fn ($method): bool => $method->is_cash_count)
-            ->map(fn ($method) => $this->bankPayments->post($session, $method))
+            ->map(fn ($method): ?Payment => $this->bankPayments->post($session, $method))
             ->filter();
     }
 

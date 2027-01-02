@@ -97,7 +97,7 @@ class MoveFactory extends Factory
 
     public function posted(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'         => MoveState::POSTED,
             'posted_before' => true,
         ]);
@@ -109,7 +109,7 @@ class MoveFactory extends Factory
         $dueDate = fake()->dateTimeBetween($invoiceDate, '+30 days');
         $partner = Partner::query()->value('id') ?? Partner::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'move_type'             => MoveType::OUT_INVOICE,
             'partner_id'            => $partner,
             'commercial_partner_id' => $partner,
@@ -122,7 +122,7 @@ class MoveFactory extends Factory
 
     public function withFiscalPosition(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'fiscal_position_id' => FiscalPosition::factory(),
         ]);
     }
@@ -133,7 +133,7 @@ class MoveFactory extends Factory
         $dueDate = fake()->dateTimeBetween($invoiceDate, '+30 days');
         $partner = Partner::query()->value('id') ?? Partner::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'move_type'             => MoveType::IN_INVOICE,
             'partner_id'            => $partner,
             'commercial_partner_id' => $partner,
@@ -149,7 +149,7 @@ class MoveFactory extends Factory
         $invoiceDate = fake()->dateTimeBetween('-30 days', 'now');
         $partner = Partner::query()->value('id') ?? Partner::factory();
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'move_type'             => MoveType::OUT_REFUND,
             'partner_id'            => $partner,
             'commercial_partner_id' => $partner,
@@ -161,14 +161,14 @@ class MoveFactory extends Factory
 
     public function withPaymentTerm(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'invoice_payment_term_id' => PaymentTerm::factory(),
         ]);
     }
 
     public function paid(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_state'   => PaymentState::PAID,
             'amount_residual' => 0.0,
         ]);
@@ -176,7 +176,7 @@ class MoveFactory extends Factory
 
     public function cancelled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => MoveState::CANCEL,
         ]);
     }
@@ -186,7 +186,7 @@ class MoveFactory extends Factory
         $total = fake()->randomFloat(2, 100, 1000);
         $paid = fake()->randomFloat(2, 10, $total - 10);
 
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_state'   => PaymentState::PARTIAL,
             'amount_total'    => $total,
             'amount_residual' => $total - $paid,
@@ -195,7 +195,7 @@ class MoveFactory extends Factory
 
     public function credited(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'reversed_entry_id' => Move::factory(),
         ]);
     }

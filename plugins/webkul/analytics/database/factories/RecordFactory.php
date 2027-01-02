@@ -35,7 +35,7 @@ class RecordFactory extends Factory
 
     public function revenue(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'   => 'revenue',
             'amount' => fake()->randomFloat(2, 100, 10000),
         ]);
@@ -43,7 +43,7 @@ class RecordFactory extends Factory
 
     public function expense(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'   => 'expense',
             'amount' => fake()->randomFloat(2, 50, 5000),
         ]);
@@ -51,7 +51,7 @@ class RecordFactory extends Factory
 
     public function hours(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'        => 'hours',
             'unit_amount' => fake()->randomFloat(2, 1, 10),
         ]);
@@ -59,14 +59,14 @@ class RecordFactory extends Factory
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function withUser(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }

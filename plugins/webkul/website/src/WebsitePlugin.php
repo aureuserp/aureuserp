@@ -138,7 +138,7 @@ class WebsitePlugin implements Plugin
         $pages->each(function ($page) use ($navigationItems) {
             $navigationItems->push(
                 NavigationItem::make($page->slug)
-                    ->label(fn () => $this->getTranslatedPageTitle($page))
+                    ->label(fn (): string => $this->getTranslatedPageTitle($page))
                     ->url(fn (): string => PageResource::getUrl('view', ['record' => $page->slug]))
                     ->isActiveWhen(function () use ($page) {
                         if (! request()->routeIs(PageResource::getRouteBaseName().'.view')) {
@@ -169,7 +169,7 @@ class WebsitePlugin implements Plugin
         $pages->each(function ($page) use ($navigationItems) {
             $navigationItems->push(
                 NavigationItem::make($page->slug)
-                    ->label(fn () => $this->getTranslatedPageTitle($page))
+                    ->label(fn (): string => $this->getTranslatedPageTitle($page))
                     ->url(fn (): string => PageResource::getUrl('view', ['record' => $page->slug]))
                     ->isActiveWhen(function () use ($page) {
                         if (! request()->routeIs(PageResource::getRouteBaseName().'.view')) {

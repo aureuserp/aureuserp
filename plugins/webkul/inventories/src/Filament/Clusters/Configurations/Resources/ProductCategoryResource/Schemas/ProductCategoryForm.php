@@ -32,7 +32,7 @@ class ProductCategoryForm
                     ])
                     ->columns(1),
             ])
-            ->visible(fn (WarehouseSettings $settings) => $settings->enable_multi_steps_routes);
+            ->visible(fn (WarehouseSettings $settings): bool => $settings->enable_multi_steps_routes);
 
         $components[1]->childComponents($childComponents);
 

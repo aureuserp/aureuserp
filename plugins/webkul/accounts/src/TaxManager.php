@@ -84,7 +84,7 @@ class TaxManager
     public function addAccountingDataToAll(array $baseLines, $company, bool $useRawAmounts = false): array
     {
         return array_map(
-            fn (array $baseLine) => $this->mapper->withAccountingData($baseLine, $company, $useRawAmounts),
+            fn (array $baseLine): array => $this->mapper->withAccountingData($baseLine, $company, $useRawAmounts),
             $baseLines
         );
     }
@@ -204,7 +204,7 @@ class TaxManager
 
     public function priceWithoutIncludedTaxes(float $price, $productTaxes, $lineTaxes): float
     {
-        $includedTaxes = $productTaxes->filter(fn ($tax) => ! $lineTaxes->contains($tax) && $tax->price_include);
+        $includedTaxes = $productTaxes->filter(fn ($tax): bool => ! $lineTaxes->contains($tax) && $tax->price_include);
 
         if ($includedTaxes->isEmpty()) {
             return $price;
@@ -217,8 +217,8 @@ class TaxManager
     {
         return $this->priceWithoutIncludedTaxes(
             $price,
-            $productTaxes->filter(fn ($tax) => $tax->company_id === $company->id),
-            $lineTaxes->filter(fn ($tax) => $tax->company_id === $company->id)
+            $productTaxes->filter(fn ($tax): bool => $tax->company_id === $company->id),
+            $lineTaxes->filter(fn ($tax): bool => $tax->company_id === $company->id)
         );
     }
 }

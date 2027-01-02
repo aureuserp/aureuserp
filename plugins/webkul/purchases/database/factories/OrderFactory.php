@@ -51,7 +51,7 @@ class OrderFactory extends Factory
      */
     public function draft(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::DRAFT,
         ]);
     }
@@ -61,7 +61,7 @@ class OrderFactory extends Factory
      */
     public function sent(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::SENT,
         ]);
     }
@@ -71,7 +71,7 @@ class OrderFactory extends Factory
      */
     public function purchase(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::PURCHASE,
         ]);
     }
@@ -81,7 +81,7 @@ class OrderFactory extends Factory
      */
     public function done(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::DONE,
         ]);
     }
@@ -91,7 +91,7 @@ class OrderFactory extends Factory
      */
     public function canceled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state' => OrderState::CANCELED,
         ]);
     }

@@ -80,7 +80,7 @@ function purchaseAgreementPayload(int $lineCount = 1, array $overrides = []): ar
         'company_id'  => $companyId,
         'starts_at'   => now()->addDay()->format('Y-m-d'),
         'lines'       => collect(range(1, $lineCount))
-            ->map(fn () => makeAgreementLinePayload())
+            ->map(fn (): array => makeAgreementLinePayload())
             ->all(),
     ];
 

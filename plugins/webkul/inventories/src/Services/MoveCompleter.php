@@ -18,17 +18,17 @@ class MoveCompleter
     public function complete(Collection $moves, bool $cancelBackorder = false): Collection
     {
         $reconfirmed = app(MoveConfirmer::class)->confirm(
-            $moves->filter(fn (Move $move) => $move->state === MoveState::DRAFT
+            $moves->filter(fn (Move $move): bool => $move->state === MoveState::DRAFT
                 || float_is_zero($move->product_uom_qty, precisionRounding: $move->uom->rounding)),
             merge: false
         );
 
         $moves = $moves->merge($reconfirmed)
-            ->filter(fn (Move $move) => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]));
+            ->filter(fn (Move $move): bool => ! in_array($move->state, [MoveState::DONE, MoveState::CANCELED]));
 
         $this->dropUnpickedLines($moves, $cancelBackorder);
 
-        $completable = $moves->filter(fn (Move $move) => ! (
+        $completable = $moves->filter(fn (Move $move): bool => ! (
             $move->state === MoveState::CANCELED
             || ($move->quantity <= 0 && ! $move->is_inventory)
             || ! $move->is_picked
@@ -42,7 +42,7 @@ class MoveCompleter
 
         $this->assertPackagesStayWhole($completable);
 
-        if ($completable->flatMap->lines->some(fn (MoveLine $line) => $line->package_id && $line->package_id === $line->result_package_id)) {
+        if ($completable->flatMap->lines->some(fn (MoveLine $line): bool => $line->package_id && $line->package_id === $line->result_package_id)) {
             ProductQuantity::purgeEmpty();
         }
 
@@ -50,7 +50,7 @@ class MoveCompleter
 
         $completable->each->update(['state' => MoveState::DONE, 'scheduled_at' => now()]);
 
-        $pushable = $completable->filter(fn (Move $move) => ! $move->skipsPushRules());
+        $pushable = $completable->filter(fn (Move $move): bool => ! $move->skipsPushRules());
 
         if ($pushable->isNotEmpty()) {
             app(PushRuleRunner::class)->run($pushable);
@@ -63,7 +63,7 @@ class MoveCompleter
         if ($operation && ! $cancelBackorder) {
             $backorder = app(BackorderCreator::class)->createFor($operation);
 
-            if ($backorder?->moves->some(fn (Move $move) => $move->state === MoveState::ASSIGNED)) {
+            if ($backorder?->moves->some(fn (Move $move): bool => $move->state === MoveState::ASSIGNED)) {
                 app(PackageLevelSynchronizer::class)->syncFor($backorder);
             }
         }
@@ -129,7 +129,7 @@ class MoveCompleter
             throw new \Exception(__('inventories::system.inventory-manager.validate.missing-lot-serial-number', [
                 'products' => MoveLine::whereIn('id', $missingLotIds)->get()
                     ->pluck('product.name')
-                    ->map(fn ($name) => "- $name")
+                    ->map(fn ($name): string => "- $name")
                     ->implode("\n"),
             ]));
         }
@@ -262,11 +262,11 @@ class MoveCompleter
             ->pluck('resultPackage')
             ->filter()
             ->unique('id')
-            ->filter(fn ($package) => $package->quantities->count() > 1);
+            ->filter(fn ($package): bool => $package->quantities->count() > 1);
 
         foreach ($packages as $package) {
             $locationCount = $package->quantities
-                ->filter(fn (ProductQuantity $stock) => float_compare($stock->quantity, 0.0, precisionRounding: $stock->uom->rounding) > 0)
+                ->filter(fn (ProductQuantity $stock): bool => float_compare($stock->quantity, 0.0, precisionRounding: $stock->uom->rounding) > 0)
                 ->pluck('location_id')
                 ->unique()
                 ->count();
@@ -288,7 +288,7 @@ class MoveCompleter
 
     protected function reserveWaitingOnRestock(Collection $moves): void
     {
-        $restocked = $moves->filter(fn (Move $move) => in_array(
+        $restocked = $moves->filter(fn (Move $move): bool => in_array(
             $move->operationType?->type,
             [OperationType::INCOMING, OperationType::INTERNAL],
             true
@@ -299,8 +299,8 @@ class MoveCompleter
         }
 
         $pairs = $restocked
-            ->map(fn (Move $move) => [$move->product_id, $move->destination_location_id])
-            ->unique(fn (array $pair) => $pair[0].'-'.$pair[1]);
+            ->map(fn (Move $move): array => [$move->product_id, $move->destination_location_id])
+            ->unique(fn (array $pair): string => $pair[0].'-'.$pair[1]);
 
         $waiting = Move::query()
             ->whereIn('state', [MoveState::CONFIRMED, MoveState::PARTIALLY_ASSIGNED])

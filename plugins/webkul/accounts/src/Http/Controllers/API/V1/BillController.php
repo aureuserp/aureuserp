@@ -341,7 +341,7 @@ class BillController extends Controller
         }
 
         $lineIds = $invoice->paymentTermLines
-            ->filter(fn ($line) => ! $line->reconciled)
+            ->filter(fn ($line): bool => ! $line->reconciled)
             ->pluck('id')
             ->toArray();
 

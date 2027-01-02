@@ -87,7 +87,7 @@ class EmployeeForm
                                                     $set('work_email', $state);
                                                 }
                                             })
-                                            ->url(fn (?string $state) => $state ? "mailto:{$state}" : '#')
+                                            ->url(fn (?string $state): string => $state ? "mailto:{$state}" : '#')
                                     )
                                     ->email(),
                                 Select::make('department_id')
@@ -103,7 +103,7 @@ class EmployeeForm
                                     ->disableOptionWhen(fn ($component, $value): bool => is_trashed_option($component, $value))
                                     ->searchable()
                                     ->preload()
-                                    ->createOptionForm(fn (Schema $schema) => DepartmentResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => DepartmentResource::form($schema)),
                                 TextInput::make('mobile_phone')
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-mobile'))
                                     ->suffixAction(
@@ -113,7 +113,7 @@ class EmployeeForm
                                             ->action(function (Set $set, ?string $state) {
                                                 $set('mobile_phone', $state);
                                             })
-                                            ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
+                                            ->url(fn (?string $state): string => $state ? "tel:{$state}" : '#')
                                     )
                                     ->tel(),
                                 Select::make('job_id')
@@ -125,7 +125,7 @@ class EmployeeForm
                                     ->searchable()
                                     ->preload()
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.job-position'))
-                                    ->createOptionForm(fn (Schema $schema) => JobPositionResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => JobPositionResource::form($schema)),
                                 TextInput::make('work_phone')
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.work-phone'))
                                     ->suffixAction(
@@ -135,7 +135,7 @@ class EmployeeForm
                                             ->action(function (Set $set, ?string $state) {
                                                 $set('work_phone', $state);
                                             })
-                                            ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
+                                            ->url(fn (?string $state): string => $state ? "tel:{$state}" : '#')
                                     )
                                     ->tel(),
                                 Select::make('parent_id')
@@ -154,7 +154,7 @@ class EmployeeForm
                                     ->searchable()
                                     ->preload()
                                     ->label(__('employees::filament/resources/employee.form.sections.fields.employee-tags'))
-                                    ->createOptionForm(fn (Schema $schema) => EmployeeCategoryResource::form($schema)),
+                                    ->createOptionForm(fn (Schema $schema): Schema => EmployeeCategoryResource::form($schema)),
                                 Select::make('coach_id')
                                     ->searchable()
                                     ->preload()
@@ -197,8 +197,8 @@ class EmployeeForm
                                                             ->preload()
                                                             ->label(__('employees::filament/resources/employee.form.tabs.work-information.fields.work-location'))
                                                             ->prefixIcon('heroicon-o-map-pin')
-                                                            ->createOptionForm(fn (Schema $schema) => WorkLocationResource::form($schema))
-                                                            ->editOptionForm(fn (Schema $schema) => WorkLocationResource::form($schema)),
+                                                            ->createOptionForm(fn (Schema $schema): Schema => WorkLocationResource::form($schema))
+                                                            ->editOptionForm(fn (Schema $schema): Schema => WorkLocationResource::form($schema)),
                                                     ])->columns(1),
                                                 Fieldset::make(__('employees::filament/resources/employee.form.tabs.work-information.fields.approver'))
                                                     ->schema([
@@ -260,7 +260,7 @@ class EmployeeForm
                                                                     ], $state))
                                                                     ->prefixIcon('heroicon-o-building-office')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.work-information.fields.company'))
-                                                                    ->createOptionForm(fn (Schema $schema) => CompanyResource::form($schema)),
+                                                                    ->createOptionForm(fn (Schema $schema): Schema => CompanyResource::form($schema)),
                                                                 ColorPicker::make('color')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.work-information.fields.color'))
                                                                     ->hexColor(),
@@ -338,7 +338,7 @@ class EmployeeForm
                                                                             ->action(function (Set $set, $state) {
                                                                                 $set('private_phone', $state);
                                                                             })
-                                                                            ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
+                                                                            ->url(fn (?string $state): string => $state ? "tel:{$state}" : '#')
                                                                     )
                                                                     ->tel(),
                                                                 Select::make('bank_account_id')
@@ -388,7 +388,7 @@ class EmployeeForm
                                                                             ->modalHeading(__('employees::filament/resources/employee.form.tabs.private-information.fields.create-bank-account'))
                                                                             ->modalSubmitActionLabel(__('employees::filament/resources/employee.form.tabs.private-information.fields.create-bank-account'))
                                                                     )
-                                                                    ->disabled(fn ($livewire) => ! $livewire->record?->user)
+                                                                    ->disabled(fn ($livewire): bool => ! $livewire->record?->user)
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.bank-account')),
                                                                 TextInput::make('private_email')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.private-email'))
@@ -401,7 +401,7 @@ class EmployeeForm
                                                                                     $set('private_email', $state);
                                                                                 }
                                                                             })
-                                                                            ->url(fn (?string $state) => $state ? "mailto:{$state}" : '#')
+                                                                            ->url(fn (?string $state): string => $state ? "mailto:{$state}" : '#')
                                                                     )
                                                                     ->email(),
                                                                 TextInput::make('private_car_plate')
@@ -439,7 +439,7 @@ class EmployeeForm
                                                                                     ->action(function (Set $set, $state) {
                                                                                         $set('emergency_phone', $state);
                                                                                     })
-                                                                                    ->url(fn (?string $state) => $state ? "tel:{$state}" : '#')
+                                                                                    ->url(fn (?string $state): string => $state ? "tel:{$state}" : '#')
                                                                             )
                                                                             ->tel(),
                                                                     ])->columns(2),
@@ -456,24 +456,24 @@ class EmployeeForm
                                                                     ->live(),
                                                                 TextInput::make('spouse_complete_name')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.spouse-name'))
-                                                                    ->hidden(fn (Get $get) => $get('marital') === MaritalStatus::Single->value)
-                                                                    ->dehydrated(fn (Get $get) => $get('marital') !== MaritalStatus::Single->value)
-                                                                    ->required(fn (Get $get) => $get('marital') !== MaritalStatus::Single->value),
+                                                                    ->hidden(fn (Get $get): bool => $get('marital') === MaritalStatus::Single->value)
+                                                                    ->dehydrated(fn (Get $get): bool => $get('marital') !== MaritalStatus::Single->value)
+                                                                    ->required(fn (Get $get): bool => $get('marital') !== MaritalStatus::Single->value),
                                                                 DatePicker::make('spouse_birthdate')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.spouse-birthday'))
                                                                     ->native(false)
                                                                     ->suffixIcon('heroicon-o-calendar')
-                                                                    ->disabled(fn (Get $get) => $get('marital') === MaritalStatus::Single->value)
-                                                                    ->hidden(fn (Get $get) => $get('marital') === MaritalStatus::Single->value)
-                                                                    ->dehydrated(fn (Get $get) => $get('marital') !== MaritalStatus::Single->value),
+                                                                    ->disabled(fn (Get $get): bool => $get('marital') === MaritalStatus::Single->value)
+                                                                    ->hidden(fn (Get $get): bool => $get('marital') === MaritalStatus::Single->value)
+                                                                    ->dehydrated(fn (Get $get): bool => $get('marital') !== MaritalStatus::Single->value),
                                                                 TextInput::make('children')
                                                                     ->label(__('employees::filament/resources/employee.form.tabs.private-information.fields.number-of-children'))
                                                                     ->numeric()
                                                                     ->minValue(0)
                                                                     ->maxValue(99999999999)
-                                                                    ->disabled(fn (Get $get) => $get('marital') === MaritalStatus::Single->value)
-                                                                    ->hidden(fn (Get $get) => $get('marital') === MaritalStatus::Single->value)
-                                                                    ->dehydrated(fn (Get $get) => $get('marital') !== MaritalStatus::Single->value),
+                                                                    ->disabled(fn (Get $get): bool => $get('marital') === MaritalStatus::Single->value)
+                                                                    ->hidden(fn (Get $get): bool => $get('marital') === MaritalStatus::Single->value)
+                                                                    ->dehydrated(fn (Get $get): bool => $get('marital') !== MaritalStatus::Single->value),
                                                             ])->columns(2),
                                                         Fieldset::make(__('employees::filament/resources/employee.form.tabs.private-information.fields.education'))
                                                             ->schema([
@@ -662,10 +662,10 @@ class EmployeeForm
                                                             ->preload()
                                                             ->label(__('employees::filament/resources/employee.form.tabs.settings.fields.related-user'))
                                                             ->prefixIcon('heroicon-o-user')
-                                                            ->createOptionForm(fn (Schema $schema) => UserResource::form($schema))
+                                                            ->createOptionForm(fn (Schema $schema): Schema => UserResource::form($schema))
                                                             ->createOptionAction(
                                                                 fn (Action $action, Get $get) => $action
-                                                                    ->fillForm(fn () => [
+                                                                    ->fillForm(fn (): array => [
                                                                         'name'  => $get('name'),
                                                                         'email' => $get('work_email'),
                                                                     ])
@@ -678,18 +678,18 @@ class EmployeeForm
                                                             ->preload()
                                                             ->live()
                                                             ->label(__('employees::filament/resources/employee.form.tabs.settings.fields.departure-reason'))
-                                                            ->createOptionForm(fn (Schema $schema) => DepartureReasonResource::form($schema)),
+                                                            ->createOptionForm(fn (Schema $schema): Schema => DepartureReasonResource::form($schema)),
                                                         DatePicker::make('departure_date')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.settings.fields.departure-date'))
                                                             ->native(false)
-                                                            ->hidden(fn (Get $get) => $get('departure_reason_id') === null)
-                                                            ->disabled(fn (Get $get) => $get('departure_reason_id') === null)
-                                                            ->required(fn (Get $get) => $get('departure_reason_id') !== null),
+                                                            ->hidden(fn (Get $get): bool => $get('departure_reason_id') === null)
+                                                            ->disabled(fn (Get $get): bool => $get('departure_reason_id') === null)
+                                                            ->required(fn (Get $get): bool => $get('departure_reason_id') !== null),
                                                         Textarea::make('departure_description')
                                                             ->label(__('employees::filament/resources/employee.form.tabs.settings.fields.departure-description'))
-                                                            ->hidden(fn (Get $get) => $get('departure_reason_id') === null)
-                                                            ->disabled(fn (Get $get) => $get('departure_reason_id') === null)
-                                                            ->required(fn (Get $get) => $get('departure_reason_id') !== null),
+                                                            ->hidden(fn (Get $get): bool => $get('departure_reason_id') === null)
+                                                            ->disabled(fn (Get $get): bool => $get('departure_reason_id') === null)
+                                                            ->required(fn (Get $get): bool => $get('departure_reason_id') !== null),
                                                     ])->columns(2),
                                                 Fieldset::make(__('employees::filament/resources/employee.form.tabs.settings.fields.additional-information'))
                                                     ->schema([

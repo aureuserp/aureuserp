@@ -48,56 +48,56 @@ class LocationFactory extends Factory
 
     public function supplier(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::SUPPLIER,
         ]);
     }
 
     public function view(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::VIEW,
         ]);
     }
 
     public function internal(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::INTERNAL,
         ]);
     }
 
     public function customer(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::CUSTOMER,
         ]);
     }
 
     public function inventory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::INVENTORY,
         ]);
     }
 
     public function production(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::PRODUCTION,
         ]);
     }
 
     public function transit(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type' => LocationType::TRANSIT,
         ]);
     }
 
     public function scrap(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'type'     => LocationType::INVENTORY,
             'is_scrap' => true,
         ]);
@@ -105,21 +105,21 @@ class LocationFactory extends Factory
 
     public function withWarehouse(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warehouse_id' => Warehouse::factory(),
         ]);
     }
 
     public function withStorageCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'storage_category_id' => StorageCategory::factory(),
         ]);
     }
 
     public function withParent(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'parent_id' => Location::factory(),
         ]);
     }

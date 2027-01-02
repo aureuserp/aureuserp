@@ -13,7 +13,7 @@ class CreateAction extends BaseCreateAction
 
         $this
             ->model(fn (FullCalendarWidget $livewire) => $livewire->getModel())
-            ->schema(fn (FullCalendarWidget $livewire) => $livewire->getFormSchema())
+            ->schema(fn (FullCalendarWidget $livewire): array => $livewire->getFormSchema())
             ->after(fn (FullCalendarWidget $livewire) => $livewire->refreshRecords())
             ->cancelParentActions();
     }

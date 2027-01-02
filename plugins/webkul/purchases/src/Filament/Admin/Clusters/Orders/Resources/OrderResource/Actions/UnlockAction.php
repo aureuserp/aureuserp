@@ -34,6 +34,6 @@ class UnlockAction extends Action
                     ->success()
                     ->send();
             })
-            ->visible(fn () => $this->getRecord()->state === OrderState::DONE);
+            ->visible(fn (): bool => $this->getRecord()->state === OrderState::DONE);
     }
 }

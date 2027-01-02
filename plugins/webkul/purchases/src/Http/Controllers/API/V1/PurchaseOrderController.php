@@ -230,13 +230,13 @@ class PurchaseOrderController extends Controller
             ], 422);
         }
 
-        if ($order->lines->contains(fn ($line) => (float) $line->qty_received > 0)) {
+        if ($order->lines->contains(fn ($line): bool => (float) $line->qty_received > 0)) {
             return response()->json([
                 'message' => 'The order cannot be canceled since they have receipts that are already done.',
             ], 422);
         }
 
-        if ($order->accountMoves->contains(fn ($move) => $move->state !== MoveState::CANCEL)) {
+        if ($order->accountMoves->contains(fn ($move): bool => $move->state !== MoveState::CANCEL)) {
             return response()->json([
                 'message' => 'The order cannot be canceled. You must first cancel their related vendor bills.',
             ], 422);

@@ -59,7 +59,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
         $rowIndex = 4;
 
         $totals = collect(['at_date', 'period_1', 'period_2', 'period_3', 'period_4', 'older', 'total'])
-            ->mapWithKeys(fn ($key) => [$key => 0])
+            ->mapWithKeys(fn ($key): array => [$key => 0])
             ->all();
 
         foreach ($this->partners as $partnerId => $partner) {
@@ -107,7 +107,7 @@ class AgedReceivableExport implements FromArray, WithColumnWidths, WithHeadings,
     public function columnWidths(): array
     {
         return collect(range('A', 'I'))
-            ->mapWithKeys(fn ($col) => [$col => $col === 'A' ? 50 : 15])
+            ->mapWithKeys(fn ($col): array => [$col => $col === 'A' ? 50 : 15])
             ->all();
     }
 

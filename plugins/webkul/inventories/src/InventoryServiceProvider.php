@@ -3,6 +3,8 @@
 namespace Webkul\Inventory;
 
 use Filament\Panel;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\DB;
@@ -220,13 +222,13 @@ class InventoryServiceProvider extends PackageServiceProvider
             return;
         }
 
-        ProductSchemaRegistry::form('left.inventory', fn () => InventoryProductSchema::formSection());
+        ProductSchemaRegistry::form('left.inventory', fn (): Section => InventoryProductSchema::formSection());
 
-        ProductSchemaRegistry::infolist('left.inventory', fn () => InventoryProductSchema::infolistSection());
+        ProductSchemaRegistry::infolist('left.inventory', fn (): Section => InventoryProductSchema::infolistSection());
 
-        ProductSchemaRegistry::table('columns', fn () => InventoryProductSchema::onHandColumn());
+        ProductSchemaRegistry::table('columns', fn (): TextColumn => InventoryProductSchema::onHandColumn());
 
-        ProductSchemaRegistry::table('columns', fn () => InventoryProductSchema::forecastedColumn());
+        ProductSchemaRegistry::table('columns', fn (): TextColumn => InventoryProductSchema::forecastedColumn());
 
         ProductSchemaRegistry::actions('header', fn () => UpdateQuantityAction::make());
 

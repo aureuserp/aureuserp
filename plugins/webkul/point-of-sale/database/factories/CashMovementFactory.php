@@ -32,11 +32,11 @@ class CashMovementFactory extends Factory
 
     public function out(): static
     {
-        return $this->state(fn () => ['type' => CashMovementType::OUT]);
+        return $this->state(fn (): array => ['type' => CashMovementType::OUT]);
     }
 
     public function amount(float $amount): static
     {
-        return $this->state(fn () => ['amount' => $amount]);
+        return $this->state(fn (): array => ['amount' => $amount]);
     }
 }

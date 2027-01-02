@@ -53,14 +53,14 @@ class LeaveTypeInfolist
                                                             ->icon('heroicon-o-user-group')
                                                             ->placeholder('—')
                                                             ->formatStateUsing(fn ($state) => EmployeeRequest::options()[$state])
-                                                            ->visible(fn ($record) => $record->requires_allocation === RequiresAllocation::YES->value)
+                                                            ->visible(fn ($record): bool => $record->requires_allocation === RequiresAllocation::YES->value)
                                                             ->badge(),
                                                         TextEntry::make('allocation_validation_type')
                                                             ->label(__('time-off::filament/clusters/configurations/resources/leave-type.infolist.sections.general.entries.approval'))
                                                             ->icon('heroicon-o-shield-check')
                                                             ->placeholder('—')
                                                             ->formatStateUsing(fn ($state) => AllocationValidationType::options()[$state])
-                                                            ->visible(fn ($record) => $record->requires_allocation === RequiresAllocation::YES->value)
+                                                            ->visible(fn ($record): bool => $record->requires_allocation === RequiresAllocation::YES->value)
                                                             ->badge(),
                                                     ]),
                                             ]),
@@ -109,13 +109,13 @@ class LeaveTypeInfolist
                                         ->badge(),
                                     IconEntry::make('allows_negative')
                                         ->boolean()
-                                        ->visible(fn ($record) => $record->requires_allocation === RequiresAllocation::YES->value)
+                                        ->visible(fn ($record): bool => $record->requires_allocation === RequiresAllocation::YES->value)
                                         ->placeholder('—'),
                                     TextEntry::make('max_allowed_negative')
                                         ->label(__('time-off::filament/clusters/configurations/resources/leave-type.infolist.sections.configuration.entries.max-negative-cap'))
                                         ->icon('heroicon-o-arrow-trending-down')
                                         ->placeholder('—')
-                                        ->visible(fn ($record) => $record->requires_allocation === RequiresAllocation::YES->value && $record->allows_negative === true)
+                                        ->visible(fn ($record): bool => $record->requires_allocation === RequiresAllocation::YES->value && $record->allows_negative === true)
                                         ->numeric(),
                                 ]),
                         ])->columnSpan(1),

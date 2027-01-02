@@ -228,8 +228,8 @@ class TaxForm
                                                             ->numeric()
                                                             ->minValue(0)
                                                             ->maxValue(100)
-                                                            ->required(fn (callable $get) => $get('repartition_type') !== 'base')
-                                                            ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
+                                                            ->required(fn (callable $get): bool => $get('repartition_type') !== 'base')
+                                                            ->disabled(fn (callable $get): bool => $get('repartition_type') === 'base'),
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
@@ -239,10 +239,10 @@ class TaxForm
                                                                 modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
                                                             )
                                                             ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
-                                                            ->required(fn (callable $get) => $get('repartition_type') !== 'base')
+                                                            ->required(fn (callable $get): bool => $get('repartition_type') !== 'base')
                                                             ->preload()
                                                             ->searchable(['code', 'name'])
-                                                            ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
+                                                            ->disabled(fn (callable $get): bool => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)
                                                     ->reorderable('sort')
@@ -292,8 +292,8 @@ class TaxForm
                                                             ->numeric()
                                                             ->minValue(0)
                                                             ->maxValue(100)
-                                                            ->required(fn (callable $get) => $get('repartition_type') !== 'base')
-                                                            ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
+                                                            ->required(fn (callable $get): bool => $get('repartition_type') !== 'base')
+                                                            ->disabled(fn (callable $get): bool => $get('repartition_type') === 'base'),
 
                                                         Select::make('account_id')
                                                             ->label(__('accounts::filament/resources/tax.form.sections.repeater.fields.account'))
@@ -303,10 +303,10 @@ class TaxForm
                                                                 modifyQueryUsing: fn (Builder $query) => $query->orderBy('code'),
                                                             )
                                                             ->getOptionLabelFromRecordUsing(fn (Account $record): string => $record->display_name)
-                                                            ->required(fn (callable $get) => $get('repartition_type') !== 'base')
+                                                            ->required(fn (callable $get): bool => $get('repartition_type') !== 'base')
                                                             ->preload()
                                                             ->searchable(['code', 'name'])
-                                                            ->disabled(fn (callable $get) => $get('repartition_type') === 'base'),
+                                                            ->disabled(fn (callable $get): bool => $get('repartition_type') === 'base'),
                                                     ])
                                                     ->columns(3)
                                                     ->reorderable('sort')

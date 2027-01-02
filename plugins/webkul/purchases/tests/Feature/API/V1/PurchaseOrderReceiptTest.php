@@ -139,5 +139,5 @@ it('includes operation type relationship for purchase order receipts', function 
 
     $this->getJson(purchaseOrderReceiptRoute($order->id).'?include=operationType')
         ->assertOk()
-        ->assertJsonPath('data.0.operation_type.id', fn ($id) => is_int($id));
+        ->assertJsonPath('data.0.operation_type.id', fn ($id): bool => is_int($id));
 });

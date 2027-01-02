@@ -158,7 +158,7 @@ it('supports includes on move listing', function () {
 
     $this->getJson(inventoryMoveRoute().'?include=move,operation,product')
         ->assertOk()
-        ->assertJsonPath('data.0.move.id', fn ($id) => is_int($id))
-        ->assertJsonPath('data.0.operation.id', fn ($id) => is_int($id))
-        ->assertJsonPath('data.0.product.id', fn ($id) => is_int($id));
+        ->assertJsonPath('data.0.move.id', fn ($id): bool => is_int($id))
+        ->assertJsonPath('data.0.operation.id', fn ($id): bool => is_int($id))
+        ->assertJsonPath('data.0.product.id', fn ($id): bool => is_int($id));
 });

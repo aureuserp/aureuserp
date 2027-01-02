@@ -236,7 +236,7 @@ class Location extends Model
             $descendants = $location->trashedAwareDescendants();
 
             $stockedLocationIds = $descendants
-                ->filter(fn (Location $descendant) => $descendant->type === LocationType::INTERNAL)
+                ->filter(fn (Location $descendant): bool => $descendant->type === LocationType::INTERNAL)
                 ->pluck('id')
                 ->push($location->id)
                 ->all();
@@ -326,11 +326,11 @@ class Location extends Model
         $categoryIds = $this->categoryAncestry($products);
 
         return $this->putawayRules
-            ->filter(fn ($rule) => (! $rule->product_id || $productIds->contains($rule->product_id))
+            ->filter(fn ($rule): bool => (! $rule->product_id || $productIds->contains($rule->product_id))
                 && (! $rule->category_id || $categoryIds->contains($rule->category_id))
                 && ($rule->packageTypes->isEmpty() || ($packageType && $rule->packageTypes->contains('id', $packageType->id)))
             )
-            ->sortByDesc(fn ($rule) => [
+            ->sortByDesc(fn ($rule): array => [
                 $rule->packageTypes->isNotEmpty() ? 1 : 0,
                 $rule->product_id ? 1 : 0,
                 $rule->category_id === $categoryIds->first() ? 1 : 0,
@@ -461,7 +461,7 @@ class Location extends Model
             }
 
             $shelves = $target->internalDescendants()
-                ->filter(fn (Location $shelf) => $shelf->storage_category_id === $rule->storage_category_id);
+                ->filter(fn (Location $shelf): bool => $shelf->storage_category_id === $rule->storage_category_id);
 
             foreach ($shelves as $shelf) {
                 if ($rejected->contains('id', $shelf->id) || ! $this->alreadyStocks($shelf, $packageType, $product, $occupancy)) {
@@ -519,7 +519,7 @@ class Location extends Model
     {
         if ($packageType) {
             return $shelf->quantities->some(
-                fn ($stock) => $stock->package_id && $stock->package?->package_type_id === $packageType->id
+                fn ($stock): bool => $stock->package_id && $stock->package?->package_type_id === $packageType->id
             );
         }
 
@@ -586,13 +586,13 @@ class Location extends Model
     {
         if ($package?->package_type_id) {
             $capacity = $this->storageCategory->storageCategoryCapacitiesByPackageType
-                ->first(fn ($entry) => $entry->package_type_id === $package->package_type_id);
+                ->first(fn ($entry): bool => $entry->package_type_id === $package->package_type_id);
 
             return ! $capacity || $locationQty < $capacity->qty;
         }
 
         $capacity = $this->storageCategory->storageCategoryCapacitiesByProduct
-            ->first(fn ($entry) => $entry->product_id === $product?->id);
+            ->first(fn ($entry): bool => $entry->product_id === $product?->id);
 
         if (! $capacity) {
             return true;
@@ -610,14 +610,14 @@ class Location extends Model
         }
 
         $stocked = $this->quantities->filter(
-            fn ($stock) => float_compare($stock->quantity ?? 0, 0, precisionRounding: $stock->product?->uom?->rounding ?? 0.01) > 0
+            fn ($stock): bool => float_compare($stock->quantity ?? 0, 0, precisionRounding: $stock->product?->uom?->rounding ?? 0.01) > 0
         );
 
         if ($policy === AllowNewProduct::EMPTY) {
             return $stocked->isEmpty();
         }
 
-        if ($stocked->contains(fn ($stock) => $stock->product_id !== $product->id)) {
+        if ($stocked->contains(fn ($stock): bool => $stock->product_id !== $product->id)) {
             return false;
         }
 
@@ -657,8 +657,8 @@ class Location extends Model
     public function ancestorIds(): array
     {
         return collect(explode('/', (string) $this->parent_path))
-            ->filter(fn ($id) => $id !== '' && (int) $id !== (int) $this->id)
-            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id): bool => $id !== '' && (int) $id !== (int) $this->id)
+            ->map(fn ($id): int => (int) $id)
             ->values()
             ->all();
     }

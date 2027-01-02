@@ -57,7 +57,7 @@ class ReconcileFactory extends Factory
 
     public function writeoffSuggestion(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'rule_type' => 'writeoff_suggestion',
         ]);
     }

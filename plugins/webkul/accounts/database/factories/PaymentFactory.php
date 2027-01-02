@@ -64,7 +64,7 @@ class PaymentFactory extends Factory
 
     public function posted(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'state'   => PaymentStatus::PAID,
             'move_id' => Move::factory(),
         ]);
@@ -72,14 +72,14 @@ class PaymentFactory extends Factory
 
     public function inbound(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'payment_type' => PaymentType::RECEIVE,
         ]);
     }
 
     public function reconciled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'is_reconciled' => true,
         ]);
     }

@@ -47,63 +47,63 @@ class EquipmentFactory extends Factory
 
     public function withCategory(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'category_id' => EquipmentCategory::factory(),
         ]);
     }
 
     public function withPartner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'partner_id' => Partner::query()->value('id') ?? Partner::factory(),
         ]);
     }
 
     public function withOwner(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'owner_user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }
 
     public function withTeam(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'maintenance_team_id' => Team::factory(),
         ]);
     }
 
     public function withTechnician(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'technician_user_id' => User::query()->value('id') ?? User::factory(),
         ]);
     }
 
     public function withWarranty(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'warranty_date' => now()->addYear(),
         ]);
     }
 
     public function assigned(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'assigned_at' => now(),
         ]);
     }
 
     public function scraped(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'scraped_at' => now(),
         ]);
     }
 
     public function withCost(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'cost' => fake()->randomFloat(2, 100, 10000),
         ]);
     }

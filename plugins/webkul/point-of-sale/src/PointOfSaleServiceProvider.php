@@ -3,6 +3,7 @@
 namespace Webkul\PointOfSale;
 
 use Filament\Panel;
+use Filament\Schemas\Components\Section;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\DB;
@@ -207,9 +208,9 @@ class PointOfSaleServiceProvider extends PackageServiceProvider
             'product_id',
         ));
 
-        ProductSchemaRegistry::form('left.append', fn () => PosProductSchema::formSection());
+        ProductSchemaRegistry::form('left.append', fn (): Section => PosProductSchema::formSection());
 
-        ProductSchemaRegistry::infolist('left.append', fn () => PosProductSchema::infolistSection());
+        ProductSchemaRegistry::infolist('left.append', fn (): Section => PosProductSchema::infolistSection());
 
         ProductSchemaRegistry::presetView(
             'pos_products',

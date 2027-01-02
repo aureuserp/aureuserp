@@ -11,12 +11,12 @@ class MoveCanceller
 {
     public function cancel(Collection $moves): bool
     {
-        if ($moves->some(fn (Move $move) => $move->state === MoveState::DONE && ! $move->is_scraped)) {
+        if ($moves->some(fn (Move $move): bool => $move->state === MoveState::DONE && ! $move->is_scraped)) {
             throw new \Exception(__('inventories::system.inventory-manager.cancel-move.already-done'));
         }
 
         $cancellable = $moves->filter(
-            fn (Move $move) => $move->state !== MoveState::CANCELED
+            fn (Move $move): bool => $move->state !== MoveState::CANCELED
                 && ! ($move->state === MoveState::DONE && $move->is_scraped)
         );
 
@@ -48,10 +48,10 @@ class MoveCanceller
             ->pluck('state');
 
         if ($move->propagate_cancel) {
-            if ($siblingStates->every(fn ($state) => $state === MoveState::CANCELED)) {
+            if ($siblingStates->every(fn ($state): bool => $state === MoveState::CANCELED)) {
                 $this->cancel(
                     $move->moveDestinations->filter(
-                        fn (Move $destination) => $destination->state !== MoveState::DONE
+                        fn (Move $destination): bool => $destination->state !== MoveState::DONE
                             && $destination->destination_location_id === $destination->moveDestinations->first()?->source_location_id
                     )
                 );
@@ -60,7 +60,7 @@ class MoveCanceller
             return;
         }
 
-        if (! $siblingStates->every(fn ($state) => in_array($state, [MoveState::DONE, MoveState::CANCELED]))) {
+        if (! $siblingStates->every(fn ($state): bool => in_array($state, [MoveState::DONE, MoveState::CANCELED]))) {
             return;
         }
 

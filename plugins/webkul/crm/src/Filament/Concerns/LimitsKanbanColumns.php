@@ -66,7 +66,7 @@ trait LimitsKanbanColumns
             : (clone $query)
                 ->where(function (Builder $query) use ($small, $scopeToColumn): void {
                     foreach ($small->keys() as $value) {
-                        $query->orWhere(fn (Builder $query) => $scopeToColumn($query, (string) $value));
+                        $query->orWhere(fn (Builder $query): Builder => $scopeToColumn($query, (string) $value));
                     }
                 })
                 ->get()
